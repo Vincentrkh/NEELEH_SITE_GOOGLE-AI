@@ -3,15 +3,17 @@
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { faDateTime, LEAD_STATUS_LABEL } from "@/lib/format";
+import { parseLeadDivision, type SectionDivision } from "@/lib/skin-shared";
 import {
   Search,
   Phone,
   Mail,
   Trash2,
-  CheckCircle2,
   UserPlus,
   Loader2,
   Inbox,
+  Building2,
+  GraduationCap,
 } from "lucide-react";
 
 type Lead = {
@@ -45,11 +47,13 @@ export function LeadsTable({
   const [busy, setBusy] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [divisionFilter, setDivisionFilter] = useState<"" | SectionDivision>("");
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return leads.filter((l) => {
       if (statusFilter && l.status !== statusFilter) return false;
+      if (divisionFilter && parseLeadDivision(l.message) !== divisionFilter) return false;
       if (search) {
         const q = search.toLowerCase();
         return (
@@ -60,7 +64,7 @@ export function LeadsTable({
       }
       return true;
     });
-  }, [leads, search, statusFilter]);
+  }, [leads, search, statusFilter, divisionFilter]);
 
   async function updateStatus(id: string, status: string) {
     setBusy(id);
@@ -112,6 +116,15 @@ export function LeadsTable({
           />
         </div>
         <select
+          value={divisionFilter}
+          onChange={(e) => setDivisionFilter(e.target.value as "" | SectionDivision)}
+          className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+        >
+          <option value="">همه بخش‌ها</option>
+          <option value="office">دفتر نیله (پروژه‌ها)</option>
+          <option value="academy">آکادمی نیله (آموزش)</option>
+        </select>
+        <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
@@ -119,26 +132,28 @@ export function LeadsTable({
           <option value="">همه وضعیت‌ها</option>
           <option value="NEW">جدید</option>
           <option value="CONTACTED">تماس گرفته شد</option>
-          <option value="CONVERTED">تبدیل به هنرجو</option>
+          <option value="CONVERTED">تبدیل شده</option>
         </select>
       </div>
 
       <div className="text-xs text-muted-foreground">
         {faDateTime(null) ? "" : ""}
-        {filtered.length} از {leads.length} لید
+        {filtered.length} از {leads.length} درخواست
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-12 text-center">
           <Inbox className="size-8 mx-auto text-muted-foreground mb-3" />
           <p className="text-sm text-muted-foreground">
-            {leads.length === 0 ? "هنوز لیدی ثبت نشده است." : "موردی یافت نشد."}
+            {leads.length === 0 ? "هنوز درخواستی ثبت نشده است." : "موردی یافت نشد."}
           </p>
         </div>
       ) : (
         <ul className="space-y-3">
           {filtered.map((l) => {
             const isExpanded = expanded === l.id;
+            const division = parseLeadDivision(l.message);
+            const isOffice = division === "office";
             return (
               <li
                 key={l.id}
@@ -146,8 +161,14 @@ export function LeadsTable({
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start gap-3">
-                    <div className="grid size-10 place-items-center rounded-full bg-amber-100 text-amber-700 text-sm font-medium shrink-0">
-                      {l.name.charAt(0)}
+                    <div
+                      className={`grid size-10 place-items-center rounded-full text-sm font-medium shrink-0 ${
+                        isOffice
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-amber-100 text-amber-700"
+                      }`}
+                    >
+                      {isOffice ? <Building2 className="size-4" /> : <GraduationCap className="size-4" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <button
@@ -157,6 +178,15 @@ export function LeadsTable({
                       >
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium">{l.name}</span>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium ${
+                              isOffice
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-zinc-100 text-zinc-800"
+                            }`}
+                          >
+                            {isOffice ? "دفتر نیله" : "آکادمی نیله"}
+                          </span>
                           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] ${STATUS_BADGE[l.status]}`}>
                             {LEAD_STATUS_LABEL[l.status]}
                           </span>
@@ -165,7 +195,7 @@ export function LeadsTable({
                           {l.phone}
                         </div>
                       </button>
-                      <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                      <p className="mt-2 text-sm text-muted-foreground line-clamp-2 whitespace-pre-line">
                         {l.message || "—"}
                       </p>
                     </div>
@@ -199,7 +229,7 @@ export function LeadsTable({
                         className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
                       >
                         <UserPlus className="size-3" />
-                        تبدیل به هنرجو
+                        {isOffice ? "تبدیل به قرارداد / پروژه" : "تبدیل به هنرجو"}
                       </button>
                     )}
                     {canDelete && (
@@ -237,7 +267,7 @@ export function LeadsTable({
                         <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">
                           پیام کامل
                         </div>
-                        <p className="text-sm leading-relaxed">{l.message || "—"}</p>
+                        <p className="text-sm leading-relaxed whitespace-pre-line">{l.message || "—"}</p>
                       </div>
                     </div>
                   )}

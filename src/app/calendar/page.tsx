@@ -4,13 +4,15 @@ import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
 import { localeDateTime, localeNumber, tierLabel } from "@/lib/format";
 import { PublicShell } from "@/components/public-shell";
+import { getSkin } from "@/lib/skin";
 import { ArrowUpRight, CalendarDays, Download, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function CalendarPage() {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const [sessions, courses] = await Promise.all([
     db.courseSession.findMany({
@@ -40,10 +42,16 @@ export default async function CalendarPage() {
         <div className="mb-10 sm:mb-14">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
             <CalendarDays className="size-3.5" aria-hidden />
-            <span>{fa ? "تقویم آموزشی و نوبت‌های برگزاری" : "Cohort & Session Schedule"}</span>
+            <span>
+              {isOffice
+                ? fa ? "تقویم نشست‌ها و کارگاه‌های دفتر نیله" : "Neeleh Office Sessions & Schedule"
+                : fa ? "تقویم آموزشی و نوبت‌های برگزاری" : "Cohort & Session Schedule"}
+            </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-tight">
-            {fa ? "تقویم کلاس‌ها و کارگاه‌های آکادمی نیله" : "Upcoming Studio Sessions & Cohorts"}
+            {isOffice
+              ? fa ? "تقویم جلسات تخصصی و کارگاه‌های دفتر نیله" : "Upcoming Studio Sessions & Workshops"
+              : fa ? "تقویم کلاس‌ها و کارگاه‌های آکادمی نیله" : "Upcoming Studio Sessions & Cohorts"}
           </h1>
           <p className="mt-4 text-base text-muted-foreground max-w-2xl leading-relaxed">
             {fa

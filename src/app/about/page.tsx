@@ -1,9 +1,15 @@
 import Link from "next/link";
+import { getServerLang } from "@/lib/i18n";
+import { getSkin } from "@/lib/skin";
 import { StaticCmsPage } from "@/components/static-cms-page";
 
 export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
+  const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
+
   return (
     <StaticCmsPage
       slug="about"
@@ -23,19 +29,39 @@ export default function AboutPage() {
         "- Studio-grounded projects built around real municipal codes and engineering deliverables",
         "- Focus on constructible geometry, portfolio rigor, and clear studio workflows",
       ]}
+      officeFallbackTitleFa="درباره دفتر معماری نیله"
+      officeFallbackTitleEn="About Neeleh Architecture Office"
+      officeFallbackBodyFa={[
+        "دفتر معماری و سیستم‌های هوشمند نیله با پشتوانه تجربه اجرایی از سال ۱۳۷۹ تا امروز در زمینه طراحی معماری، مستندسازی فاز دوم، هماهنگی BIM و پیاده‌سازی ابزارهای طراحی محاسباتی فعالیت می‌کند.",
+        "## استانداردها و روش دفتر",
+        "- تدوین و اجرای نقشه‌های فاز ۲، جزئیات ساختمانی و مدل‌های هماهنگ‌شده BIM مطابق ضوابط اجرایی",
+        "- بهره‌گیری از طراحی پارامتریک (Grasshopper) و اتوماسیون فرآیندهای دفتر برای دقت و سرعت بالاتر",
+        "- همراهی فنی با تیم‌های معماری و کارفرمایان از کانسپت تا اسناد کارگاهی",
+      ]}
+      officeFallbackBodyEn={[
+        "Neeleh Architecture Office builds on construction and design practice accumulated since 2000, specializing in Phase-2 documentation, BIM engineering, and computational architecture systems.",
+        "## Practice Methodology",
+        "- Construction-ready Phase-2 drawing sets, site detailing, and coordinated BIM models",
+        "- Parametric geometry workflows (Grasshopper) and office automation pipelines",
+        "- Technical partnership with architecture teams and clients from concept to execution",
+      ]}
       extra={
         <div className="flex flex-wrap gap-3">
           <Link
             href="/courses"
             className="inline-flex min-h-[44px] items-center rounded-md bg-foreground px-5 text-xs font-medium text-background hover:opacity-90 transition-opacity"
           >
-            مشاهده همه دوره‌ها / All Courses
+            {isOffice
+              ? fa ? "مشاهده تخصص‌ها و سیستم‌ها" : "View Capabilities"
+              : fa ? "مشاهده همه دوره‌ها" : "All Courses"}
           </Link>
           <Link
             href="/contact"
             className="inline-flex min-h-[44px] items-center rounded-md border border-border px-5 text-xs font-medium hover:bg-secondary transition-colors"
           >
-            تماس و مشاوره / Contact
+            {isOffice
+              ? fa ? "تماس با دفتر نیله" : "Contact Office"
+              : fa ? "تماس و مشاوره" : "Contact"}
           </Link>
         </div>
       }

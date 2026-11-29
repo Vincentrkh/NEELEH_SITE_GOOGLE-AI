@@ -72,6 +72,7 @@ test("isRegistrationAllowed enforces published, regStatus, sessionStatus, deadli
 test("generateTrackingCode builds deterministic formatted tracking IDs", () => {
   assert.equal(generateTrackingCode("NL", "revit-bim", 4821), "NL-REVI-5821");
   assert.equal(generateTrackingCode("REQ", "BIM", 1200), "REQ-BIM-2200");
+  assert.equal(generateTrackingCode("PRJ", "", 500), "PRJ-OFFC-1500");
 });
 
 test("getCourseArtworkKey maps all 9 courses to unique software keys", () => {

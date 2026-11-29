@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getSkin } from "@/lib/skin";
 import { getServerLang } from "@/lib/i18n";
 import { TmAbout } from "@/components/tm/tm-about";
-import { BrandLogoGraphic } from "@/components/brand-logo";
+import { OfficePageShell, PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -10,28 +10,17 @@ export default async function WhyNeelehPage() {
   const skin = await getSkin();
   const lang = await getServerLang();
 
-  // ── پوسته دوم: Tres Mares — قالب «درباره» کامل (تایم‌لاین + ارزش‌ها) ──
+  // ── دفتر نیله (Neeleh Office) ──
   if (skin === "tresmares") {
-    return <TmAbout />;
+    return (
+      <OfficePageShell>
+        <TmAbout />
+      </OfficePageShell>
+    );
   }
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <BrandLogoGraphic
-              maxHeight={34}
-              fallback={<img src="/logo-fill.svg" alt="Neeleh" className="w-7 h-7 object-contain" />}
-            />
-            <span className="text-sm font-medium">{lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}</span>
-          </Link>
-          <Link href="/courses" className="text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors">
-            {lang === "fa" ? "دوره‌ها" : "Courses"}
-          </Link>
-        </div>
-      </header>
-
+    <PublicShell>
       <div className="mx-auto max-w-[900px] px-5 sm:px-8 lg:px-12 py-12 sm:py-20">
         <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-3">[{lang === "fa" ? " چرا نیله " : " Why Neeleh "}]</p>
         <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.04em] leading-[0.95] mb-8">
@@ -109,6 +98,6 @@ export default async function WhyNeelehPage() {
           </section>
         </div>
       </div>
-    </main>
+    </PublicShell>
   );
 }

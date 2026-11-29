@@ -11,6 +11,8 @@ import {
 import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
 import { PublicShell } from "@/components/public-shell";
+import { getSkin } from "@/lib/skin";
+import { getSectionBrandName } from "@/lib/skin-shared";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { safeJsonLd } from "@/lib/security";
@@ -35,8 +37,9 @@ export default async function CoursePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const course = await db.course.findUnique({
     where: { slug },
@@ -68,8 +71,8 @@ export default async function CoursePage({
     name: lc.title,
     description: lc.description,
     provider: {
-      "@type": "EducationalOrganization",
-      name: fa ? "آکادمی معماری نیله" : "Neeleh Architecture Academy",
+      "@type": "Organization",
+      name: getSectionBrandName(skin, lang),
     },
   };
 
@@ -88,7 +91,11 @@ export default async function CoursePage({
             className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />
-            <span>{fa ? "بازگشت به کاتالوگ دوره‌ها" : "Back to course catalog"}</span>
+            <span>
+              {isOffice
+                ? fa ? "بازگشت به تخصص‌ها و BIM" : "Back to capabilities"
+                : fa ? "بازگشت به کاتالوگ دوره‌ها" : "Back to course catalog"}
+            </span>
           </Link>
           <CourseGuideDrawer />
         </div>

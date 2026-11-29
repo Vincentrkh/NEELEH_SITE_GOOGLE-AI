@@ -24,6 +24,20 @@ export default function PrivacyPage() {
         "## Optional AI Features & Explicit Consent",
         "Using the AI Course Path Advisor is entirely optional and requires explicit user consent prior to transmitting a query.",
       ]}
+      officeFallbackTitleFa="حریم خصوصی — دفتر معماری نیله"
+      officeFallbackTitleEn="Privacy & Confidentiality — Neeleh Office"
+      officeFallbackBodyFa={[
+        "دفتر معماری نیله متعهد به محرمانگی کامل اسناد پروژه‌ها، نقشه‌های اجرایی، اطلاعات تماس کارفرمایان و همکاران فنی است.",
+        "## نگهداری و استفاده از داده‌ها",
+        "- اطلاعات تماس و شرح پروژه‌ها صرفاً برای هماهنگی جلسات، برآورد فنی و پشتیبانی پروژه‌های دفتر استفاده می‌شود.",
+        "- مدارک و فایل‌های فنی هرگز بدون مجوز صریح در اختیار اشخاص ثالث قرار نمی‌گیرد.",
+      ]}
+      officeFallbackBodyEn={[
+        "Neeleh Architecture Office is committed to strict confidentiality across client drawings, BIM models, and project inquiries.",
+        "## Data Use",
+        "- Contact details and project briefs are used solely for studio coordination, technical scoping, and consultation.",
+        "- Project documents are never shared with third parties without explicit authorization.",
+      ]}
     />
   );
 }

@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Compass, FileText, Loader2, Newspaper, Search, Sparkles } from "lucide-react";
 import { useLang } from "@/components/language-provider";
+import { useSkin } from "@/components/skin-provider";
+import { getSectionBrandName } from "@/lib/skin-shared";
 import type { SmartSearchItem } from "@/app/api/search/route";
 
 const QUICK_TOPICS = {
@@ -33,7 +35,9 @@ export function SmartSearchPageClient({
   initialItems: SmartSearchItem[];
 }) {
   const { lang } = useLang();
+  const { skin } = useSkin();
   const fa = lang === "fa";
+  const brandShort = getSectionBrandName(skin, lang, true);
 
   const [query, setQuery] = React.useState(initialQuery);
   const [items, setItems] = React.useState<SmartSearchItem[]>(initialItems);
@@ -79,7 +83,7 @@ export function SmartSearchPageClient({
           <span>{fa ? "جستجوی هوشمند" : "Smart Search"}</span>
         </p>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] mb-5">
-          {fa ? "جستجو در آکادمی نیله" : "Search Neeleh Academy"}
+          {fa ? `جستجو در ${brandShort}` : `Search ${brandShort}`}
         </h1>
 
         <form action="/search" method="GET" className="flex gap-2">

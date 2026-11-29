@@ -5,7 +5,7 @@ import { getServerLang } from "@/lib/i18n";
 import { Reveal } from "@/lib/motion-effects";
 import { getSkin } from "@/lib/skin";
 import { TmTeamArchive } from "@/components/tm/tm-team-archive";
-import { BrandLogoGraphic } from "@/components/brand-logo";
+import { OfficePageShell, PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -32,41 +32,28 @@ export default async function InstructorsPage() {
     },
   });
 
-  // ── پوسته دوم: Tres Mares — قالب آرشیو تیم با فیلتر واقعی ──
+  // ── دفتر نیله (Neeleh Office) ──
   const skin = await getSkin();
   if (skin === "tresmares") {
     return (
-      <TmTeamArchive
-        people={instructors.map((p) => ({
-          id: p.id,
-          name: fa ? p.name : (p.nameEn || p.name),
-          bio: fa ? p.bio : (p.bioEn || p.bio),
-          field: p.field,
-          education: p.education,
-          avatarUrl: p.avatarUrl,
-          courseCount: p.coursesTaught.length,
-        }))}
-      />
+      <OfficePageShell>
+        <TmTeamArchive
+          people={instructors.map((p) => ({
+            id: p.id,
+            name: fa ? p.name : (p.nameEn || p.name),
+            bio: fa ? p.bio : (p.bioEn || p.bio),
+            field: p.field,
+            education: p.education,
+            avatarUrl: p.avatarUrl,
+            courseCount: p.coursesTaught.length,
+          }))}
+        />
+      </OfficePageShell>
     );
   }
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <BrandLogoGraphic
-              maxHeight={34}
-              fallback={<img src="/logo-fill.svg" alt="Neeleh" className="w-7 h-7 object-contain" />}
-            />
-            <span className="text-sm font-medium">{fa ? "آکادمی نیله" : "Neeleh Academy"}</span>
-          </Link>
-          <Link href="/courses" className="text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors">
-            {fa ? "دوره‌ها" : "Courses"}
-          </Link>
-        </div>
-      </header>
-
+    <PublicShell>
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="mb-12">
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-3">[{fa ? " مدرسین " : " Instructors "}]</p>
@@ -136,6 +123,6 @@ export default async function InstructorsPage() {
           ))}
         </div>
       </div>
-    </main>
+    </PublicShell>
   );
 }

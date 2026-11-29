@@ -15,6 +15,7 @@ import { TMX_STRATEGIES, TMX_CITIES } from "@/config/tm-theme";
 import { getServerLang } from "@/lib/i18n";
 import { getMenu } from "@/lib/menu";
 import { getCurrentUser, getPortalRole } from "@/lib/auth";
+import { localizeSectionAddress } from "@/lib/skin-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -99,7 +100,9 @@ async function loadTmData(): Promise<TmData> {
   const fa = lang === "fa";
   const fallback: TmData = {
     stats: { years: "+26", courses: "9", graduates: "+300" },
-    address: fa ? "دامغان — محل برگزاری کلاس‌های حضوری آکادمی نیله" : "Damghan — Neeleh Academy Class Venue",
+    address: fa
+      ? "دامغان — دفتر مرکزی معماری نیله (همراه با همکاری آنلاین سراسری)"
+      : "Damghan — Neeleh Office Main Studio (plus nationwide collaboration)",
     phone: "023-35230050 · 09120738211",
     email: "hello@neeleh.academy",
     hours: fa ? "شنبه تا چهارشنبه، ۹ تا ۱۸" : "Sat–Wed, 9:00–18:00",
@@ -125,6 +128,9 @@ async function loadTmData(): Promise<TmData> {
     ]);
 
     const map = new Map(settings.map((s) => [s.key, s.value] as const));
+    const rawAddress = fa
+      ? (map.get("contact.address") ?? fallback.address)
+      : (map.get("contact.addressEn") || fallback.address);
 
     return {
       stats: {
@@ -132,9 +138,7 @@ async function loadTmData(): Promise<TmData> {
         courses: map.get("stats.courses") ?? fallback.stats.courses,
         graduates: map.get("stats.graduates") ?? fallback.stats.graduates,
       },
-      address: fa
-        ? (map.get("contact.address") ?? fallback.address)
-        : (map.get("contact.addressEn") || fallback.address),
+      address: localizeSectionAddress(rawAddress, "tresmares", lang),
       phone: map.get("contact.phone") ?? fallback.phone,
       email: map.get("contact.email") ?? fallback.email,
       hours: fa

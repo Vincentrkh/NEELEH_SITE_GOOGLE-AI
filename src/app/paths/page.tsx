@@ -4,7 +4,7 @@ import { localeNumber, localePrice } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { pickString } from "@/lib/content";
 import { Reveal } from "@/lib/motion-effects";
-import { PublicShell } from "@/components/public-shell";
+import { OfficePageShell, PublicShell } from "@/components/public-shell";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { getSkin } from "@/lib/skin";
 import { TmPaths } from "@/components/tm/tm-paths";
@@ -31,40 +31,72 @@ export default async function PathsPage() {
     description: pickString(lang, c.description, c.descriptionEn),
   }));
 
+  const isOffice = skin === "tresmares";
+
   const paths = [
     {
       key: "BEGINNER",
-      title: lang === "fa" ? "مسیر ورود به بازار کار" : "Career-entry path",
-      subtitle: lang === "fa" ? "از دانشجو به نیروی آماده‌ی استخدام" : "From student to hire-ready",
-      description: lang === "fa"
-        ? "این مسیر برای کسانی است که تازه شروع کرده‌اند. پس از تکمیل این دوره‌ها، می‌توانید در یک دفتر معماری به‌عنوان نقشه‌کش یا طراح شروع به کار کنید."
-        : "For those just starting out. After completing these courses you can apply for junior roles at an architecture office.",
+      title: isOffice
+        ? lang === "fa" ? "گردش‌کار فاز ۲ و مستندات اجرایی" : "Phase-2 & Construction Docs Workflow"
+        : lang === "fa" ? "مسیر ورود به بازار کار" : "Career-entry path",
+      subtitle: isOffice
+        ? lang === "fa" ? "استاندارد ترسیم دقیق و تحویل کارگاهی" : "Drawing precision and site-ready documentation"
+        : lang === "fa" ? "از دانشجو به نیروی آماده‌ی استخدام" : "From student to hire-ready",
+      description: isOffice
+        ? lang === "fa"
+          ? "لایه پایه دفتر نیله برای استانداردسازی نقشه‌های اجرایی، دیتیل‌های فاز ۲، مدل‌سازی اولیه و آماده‌سازی اسناد قابل اجرا در کارگاه."
+          : "Neeleh Office's foundational studio workflow covering municipal codes, Phase-2 construction drawings, and initial BIM modeling."
+        : lang === "fa"
+          ? "این مسیر برای کسانی است که تازه شروع کرده‌اند. پس از تکمیل این دوره‌ها، می‌توانید در یک دفتر معماری به‌عنوان نقشه‌کش یا طراح شروع به کار کنید."
+          : "For those just starting out. After completing these courses you can apply for junior roles at an architecture office.",
       duration: lang === "fa" ? "۸۰-۱۳۶ ساعت" : "80–136 hours",
-      outcome: lang === "fa" ? "آمادگی کامل برای استخدام در دفتر معماری" : "Fully prepared for employment at an architecture office",
+      outcome: isOffice
+        ? lang === "fa" ? "اسناد اجرایی فاز ۲ و مدل استاندارد دفتر" : "Verified Phase-2 drawing sets & BIM base models"
+        : lang === "fa" ? "آمادگی کامل برای استخدام در دفتر معماری" : "Fully prepared for employment at an architecture office",
       courses: localizedCourses.filter((c) => c.tier === "BEGINNER"),
       color: "emerald",
     },
     {
       key: "INTERMEDIATE",
-      title: lang === "fa" ? "مسیر توسعه‌ی مهارت" : "Skill-development path",
-      subtitle: lang === "fa" ? "از نقشه‌کش به متخصص مدلسازی و رندر" : "From draftsman to modeling & render specialist",
-      description: lang === "fa"
-        ? "پس از تسلط بر ابزارهای پایه، این مسیر شما را به متخصص رندرینگ، مدلسازی پیشرفته و مدیریت دفتر تبدیل می‌کند."
-        : "Once you master the basics, this path takes you to advanced modeling, rendering and project workflows.",
+      title: isOffice
+        ? lang === "fa" ? "مهندسی BIM، مدلسازی و رندرینگ" : "BIM Coordination & Visualization"
+        : lang === "fa" ? "مسیر توسعه‌ی مهارت" : "Skill-development path",
+      subtitle: isOffice
+        ? lang === "fa" ? "هماهنگی سه‌بعدی، متره و ارائه حرفه‌ای" : "3D coordination, quantity takeoff & rendering"
+        : lang === "fa" ? "از نقشه‌کش به متخصص مدلسازی و رندر" : "From draftsman to modeling & render specialist",
+      description: isOffice
+        ? lang === "fa"
+          ? "ساختار میانی دفتر نیله برای هماهنگی مدل‌های معماری و سازه، استخراج دقیق مقادیر و رندرینگ رئال پروژه‌ها."
+          : "Studio coordination workflows uniting architectural BIM geometry, automated quantity schedules, and high-fidelity architectural rendering."
+        : lang === "fa"
+          ? "پس از تسلط بر ابزارهای پایه، این مسیر شما را به متخصص رندرینگ، مدلسازی پیشرفته و مدیریت دفتر تبدیل می‌کند."
+          : "Once you master the basics, this path takes you to advanced modeling, rendering and project workflows.",
       duration: lang === "fa" ? "۱۰۰-۱۳۶ ساعت" : "100–136 hours",
-      outcome: lang === "fa" ? "تخصص در مدلسازی پیشرفته، رندر و متره" : "Specialization in advanced modeling, rendering and quantity takeoff",
+      outcome: isOffice
+        ? lang === "fa" ? "مدل هماهنگ‌شده BIM، برآورد و رندرینگ" : "Coordinated BIM deliverables, takeoffs & visuals"
+        : lang === "fa" ? "تخصص در مدلسازی پیشرفته، رندر و متره" : "Specialization in advanced modeling, rendering and quantity takeoff",
       courses: localizedCourses.filter((c) => c.tier === "INTERMEDIATE"),
       color: "amber",
     },
     {
       key: "PRO",
-      title: lang === "fa" ? "مسیر متخصص پیشرفته" : "Advanced specialist path",
-      subtitle: lang === "fa" ? "طراحی محاسباتی، اتوماسیون و هوش مصنوعی" : "Computational design, automation & AI",
-      description: lang === "fa"
-        ? "این مسیر برای کسانی است که می‌خواهند در لبه‌ی تکنولوژی معماری بایستند — از طراحی پارامتریک تا AI Agent."
-        : "For those who want to work at the edge of architectural technology — from parametric design to AI-assisted workflows.",
+      title: isOffice
+        ? lang === "fa" ? "طراحی محاسباتی و اتوماسیون AI" : "Computational Design & AI Automation"
+        : lang === "fa" ? "مسیر متخصص پیشرفته" : "Advanced specialist path",
+      subtitle: isOffice
+        ? lang === "fa" ? "پارامتریک گرس‌هاپر و سیستم‌های هوشمند" : "Grasshopper algorithms & AI pipelines"
+        : lang === "fa" ? "طراحی محاسباتی، اتوماسیون و هوش مصنوعی" : "Computational design, automation & AI",
+      description: isOffice
+        ? lang === "fa"
+          ? "سیستم‌های پیشرفته دفتر نیله برای فرم‌یابی پارامتریک، اسکریپت‌نویسی فرآیندهای BIM و پیاده‌سازی دستیارهای هوش مصنوعی در طراحی."
+          : "Advanced studio engineering for parametric façade systems, automated BIM scripts, and AI-assisted architectural workflows."
+        : lang === "fa"
+          ? "این مسیر برای کسانی است که می‌خواهند در لبه‌ی تکنولوژی معماری بایستند — از طراحی پارامتریک تا AI Agent."
+          : "For those who want to work at the edge of architectural technology — from parametric design to AI-assisted workflows.",
       duration: lang === "fa" ? "۱۳۲ ساعت" : "132 hours",
-      outcome: lang === "fa" ? "تخصص در طراحی محاسباتی و AI در معماری" : "Specialization in computational design and AI in architecture",
+      outcome: isOffice
+        ? lang === "fa" ? "سیستم‌های پارامتریک و اتوماسیون دفتر" : "Parametric systems & automated studio pipelines"
+        : lang === "fa" ? "تخصص در طراحی محاسباتی و AI در معماری" : "Specialization in computational design and AI in architecture",
       courses: localizedCourses.filter((c) => c.tier === "PRO"),
       color: "rose",
     },
@@ -72,25 +104,27 @@ export default async function PathsPage() {
 
   if (skin === "tresmares") {
     return (
-      <TmPaths
-        paths={paths.map((p, idx) => ({
-          key: p.key,
-          index: String(idx + 1).padStart(2, "0"),
-          title: p.title,
-          subtitle: p.subtitle,
-          description: p.description,
-          duration: p.duration,
-          outcome: p.outcome,
-          courses: p.courses.map((c) => ({
-            id: c.id,
-            slug: c.slug,
-            title: c.title,
-            description: c.description,
-            durationHrs: c.durationHrs,
-            price: c.price,
-          })),
-        }))}
-      />
+      <OfficePageShell>
+        <TmPaths
+          paths={paths.map((p, idx) => ({
+            key: p.key,
+            index: String(idx + 1).padStart(2, "0"),
+            title: p.title,
+            subtitle: p.subtitle,
+            description: p.description,
+            duration: p.duration,
+            outcome: p.outcome,
+            courses: p.courses.map((c) => ({
+              id: c.id,
+              slug: c.slug,
+              title: c.title,
+              description: c.description,
+              durationHrs: c.durationHrs,
+              price: c.price,
+            })),
+          }))}
+        />
+      </OfficePageShell>
     );
   }
 

@@ -86,52 +86,93 @@ export async function emitDomainEvent(params: {
   for (const wf of workflows) {
     try {
       if (wf.key === "lead-triage-draft") {
+        const division = params.payload?.division === "office" ? "office" : "academy";
         const message = String(params.payload?.message ?? "");
         const topic = String(params.payload?.topic ?? "");
-        const name = String(params.payload?.name ?? "متقاضی");
+        const name = String(params.payload?.name ?? (division === "office" ? "کارفرما / همکار" : "متقاضی"));
+        const organization = String(params.payload?.organization ?? "");
+        const projectScale = String(params.payload?.projectScale ?? "");
         const requestId = String(params.payload?.requestId ?? "");
 
-        const courses = await db.course.findMany({
-          where: { published: true },
-          select: { slug: true, title: true, titleEn: true, tags: true, category: true, tier: true },
-          orderBy: { sortOrder: "asc" },
-        });
+        if (division === "office") {
+          const scopeLabel = topic || "همکاری پروژه / مشاوره فنی";
+          const orgPart = organization ? ` (مجموعه: ${organization})` : "";
+          const scalePart = projectScale ? ` — مقیاس: ${projectScale}` : "";
+          const draftOfficeFa = `سلام ${name} گرامی، درخواست همکاری/پروژه شما در دفتر معماری نیله${orgPart} با کد پیگیری ${requestId} ثبت شد. موضوع: ${scopeLabel}${scalePart}. تیم فنی و مدیریت پروژه دفتر پس از بررسی اسناد و جزئیات، برای جلسه هماهنگی با شما تماس می‌گیرد.`;
 
-        const matched = courses
-          .filter((c) => matchesNormalizedQuery(`${topic} ${message}`, c.title, c.titleEn, c.tags, c.category))
-          .slice(0, 3);
-        const suggested = matched.length > 0 ? matched : courses.slice(0, 2);
+          const run = await db.workflowRun.create({
+            data: {
+              workflowId: wf.id,
+              eventId: event.id,
+              status: wf.requiresApproval ? "WAITING_APPROVAL" : "SUCCEEDED",
+              summary: `Routed Neeleh Office inquiry (${requestId}) for ${name}`,
+              finishedAt: wf.requiresApproval ? null : new Date(),
+            },
+          });
 
-        const draftFa = `سلام ${name} عزیز، درخواست مشاوره شما (${requestId}) ثبت شد. بر اساس هدف شما، دوره‌های پیشنهادی: ${suggested
-          .map((c) => `${c.title} (/courses/${c.slug})`)
-          .join(" ، ")}. پس از تأیید نهایی کارشناس، هماهنگی تماس انجام می‌شود.`;
+          await db.approvalTask.create({
+            data: {
+              workflowRunId: run.id,
+              kind: "OFFICE_PROJECT_TRIAGE",
+              title: `درخواست پروژه دفتر نیله — ${name}${organization ? ` (${organization})` : ""}`,
+              entityType: "Lead",
+              entityId: params.entityId,
+              proposedAction: draftOfficeFa,
+              payloadJson: JSON.stringify({
+                division: "office",
+                requestId,
+                organization,
+                projectScale,
+                topic: scopeLabel,
+                phone: params.payload?.phone ?? "",
+              }),
+              status: "PENDING",
+            },
+          });
+        } else {
+          const courses = await db.course.findMany({
+            where: { published: true },
+            select: { slug: true, title: true, titleEn: true, tags: true, category: true, tier: true },
+            orderBy: { sortOrder: "asc" },
+          });
 
-        const run = await db.workflowRun.create({
-          data: {
-            workflowId: wf.id,
-            eventId: event.id,
-            status: wf.requiresApproval ? "WAITING_APPROVAL" : "SUCCEEDED",
-            summary: `Drafted ${suggested.length} course suggestions for ${name}`,
-            finishedAt: wf.requiresApproval ? null : new Date(),
-          },
-        });
+          const matched = courses
+            .filter((c) => matchesNormalizedQuery(`${topic} ${message}`, c.title, c.titleEn, c.tags, c.category))
+            .slice(0, 3);
+          const suggested = matched.length > 0 ? matched : courses.slice(0, 2);
 
-        await db.approvalTask.create({
-          data: {
-            workflowRunId: run.id,
-            kind: "LEAD_REPLY_DRAFT",
-            title: `پاسخ پیشنهادی برای ${name}`,
-            entityType: "Lead",
-            entityId: params.entityId,
-            proposedAction: draftFa,
-            payloadJson: JSON.stringify({
-              requestId,
-              suggestedSlugs: suggested.map((s) => s.slug),
-              phone: params.payload?.phone ?? "",
-            }),
-            status: "PENDING",
-          },
-        });
+          const draftFa = `سلام ${name} عزیز، درخواست مشاوره آموزشی شما (${requestId}) ثبت شد. بر اساس هدف شما، دوره‌های پیشنهادی آکادمی: ${suggested
+            .map((c) => `${c.title} (/courses/${c.slug})`)
+            .join(" ، ")}. پس از تأیید نهایی کارشناس، هماهنگی تماس انجام می‌شود.`;
+
+          const run = await db.workflowRun.create({
+            data: {
+              workflowId: wf.id,
+              eventId: event.id,
+              status: wf.requiresApproval ? "WAITING_APPROVAL" : "SUCCEEDED",
+              summary: `Drafted ${suggested.length} course suggestions for ${name}`,
+              finishedAt: wf.requiresApproval ? null : new Date(),
+            },
+          });
+
+          await db.approvalTask.create({
+            data: {
+              workflowRunId: run.id,
+              kind: "LEAD_REPLY_DRAFT",
+              title: `پاسخ پیشنهادی آکادمی برای ${name}`,
+              entityType: "Lead",
+              entityId: params.entityId,
+              proposedAction: draftFa,
+              payloadJson: JSON.stringify({
+                division: "academy",
+                requestId,
+                suggestedSlugs: suggested.map((s) => s.slug),
+                phone: params.payload?.phone ?? "",
+              }),
+              status: "PENDING",
+            },
+          });
+        }
       } else if (wf.key === "registration-onboarding-check") {
         const studentName = String(params.payload?.studentName ?? "هنرجو");
         const courseTitle = String(params.payload?.courseTitle ?? "دوره");

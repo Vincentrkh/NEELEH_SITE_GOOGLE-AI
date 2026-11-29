@@ -4,7 +4,9 @@ import { db } from "@/lib/db";
 import { localeNumber, localeDate } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedPost, pickName } from "@/lib/content";
-import { Clock, ArrowUpRight, Calendar } from "lucide-react";
+import { Clock, ArrowLeft, Calendar } from "lucide-react";
+import { getSkin } from "@/lib/skin";
+import { PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -26,31 +28,34 @@ export default async function BlogPostPage({
 
   if (!post || post.status !== "PUBLISHED") notFound();
 
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
+  const isOffice = skin === "tresmares";
   const lp = localizedPost(lang, post);
 
   const categories = post.categories.map((pc) => pc.category);
   const tags = post.tags.map((pt) => pt.tag);
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border sticky top-0 bg-background/80 backdrop-blur z-30">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between">
-          <Link href="/blog" className="flex items-center gap-2.5 min-h-[44px]">
-            <span className="grid size-7 place-items-center rounded-md bg-foreground text-background font-bold text-sm">
-              {lang === "fa" ? "ن" : "N"}
-            </span>
-            <span className="text-sm font-medium">{lang === "fa" ? "بلاگ نیله" : "Neeleh Blog"}</span>
-          </Link>
+    <PublicShell>
+      <div className="border-b border-border bg-secondary/20">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3">
           <Link
             href="/blog"
-            className="flex min-h-[44px] items-center gap-1 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            {lang === "fa" ? "همه مقالات" : "All posts"}
-            <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+            <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />
+            <span>
+              {isOffice
+                ? lang === "fa"
+                  ? "بازگشت به یادداشت‌های دفتر"
+                  : "Back to Office Journal"
+                : lang === "fa"
+                  ? "بازگشت به همه مقالات"
+                  : "Back to all posts"}
+            </span>
           </Link>
         </div>
-      </header>
+      </div>
 
       <article>
         {/* Cover */}
@@ -193,6 +198,6 @@ export default async function BlogPostPage({
           )}
         </div>
       </article>
-    </main>
+    </PublicShell>
   );
 }

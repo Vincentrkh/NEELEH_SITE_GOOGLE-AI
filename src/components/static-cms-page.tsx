@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
 import { localizedStaticPage } from "@/lib/content";
+import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
 
 export async function StaticCmsPage({
@@ -9,6 +10,10 @@ export async function StaticCmsPage({
   fallbackTitleEn,
   fallbackBodyFa,
   fallbackBodyEn,
+  officeFallbackTitleFa,
+  officeFallbackTitleEn,
+  officeFallbackBodyFa,
+  officeFallbackBodyEn,
   extra,
 }: {
   slug: string;
@@ -16,23 +21,41 @@ export async function StaticCmsPage({
   fallbackTitleEn: string;
   fallbackBodyFa: string[];
   fallbackBodyEn: string[];
+  officeFallbackTitleFa?: string;
+  officeFallbackTitleEn?: string;
+  officeFallbackBodyFa?: string[];
+  officeFallbackBodyEn?: string[];
   extra?: React.ReactNode;
 }) {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const page = await db.staticPage.findUnique({ where: { slug } }).catch(() => null);
   const lp = page && page.status === "PUBLISHED" ? localizedStaticPage(lang, page) : null;
 
-  const title = lp ? lp.title : fa ? fallbackTitleFa : fallbackTitleEn;
+  const title = lp
+    ? lp.title
+    : isOffice
+      ? fa
+        ? (officeFallbackTitleFa ?? fallbackTitleFa)
+        : (officeFallbackTitleEn ?? fallbackTitleEn)
+      : fa
+        ? fallbackTitleFa
+        : fallbackTitleEn;
+
   const paragraphs = lp
     ? lp.content
         .split("\n\n")
         .map((p) => p.trim())
         .filter(Boolean)
-    : fa
-      ? fallbackBodyFa
-      : fallbackBodyEn;
+    : isOffice
+      ? fa
+        ? (officeFallbackBodyFa ?? fallbackBodyFa)
+        : (officeFallbackBodyEn ?? fallbackBodyEn)
+      : fa
+        ? fallbackBodyFa
+        : fallbackBodyEn;
 
   return (
     <PublicShell>

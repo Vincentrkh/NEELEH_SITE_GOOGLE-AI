@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
 import { localizedStaticPage } from "@/lib/content";
-import { ArrowUpRight } from "lucide-react";
+import { PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -20,25 +20,7 @@ export default async function StaticPageView({
   const lp = localizedStaticPage(lang, page);
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border sticky top-0 bg-background/80 backdrop-blur z-30">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <span className="grid size-7 place-items-center rounded-md bg-foreground text-background font-bold text-sm">
-              {lang === "fa" ? "ن" : "N"}
-            </span>
-            <span className="text-sm font-medium">{lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}</span>
-          </Link>
-          <Link
-            href="/"
-            className="flex min-h-[44px] items-center gap-1 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {lang === "fa" ? "خانه" : "Home"}
-            <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-          </Link>
-        </div>
-      </header>
-
+    <PublicShell>
       <article className="mx-auto max-w-3xl px-5 sm:px-8 py-12 sm:py-16">
         <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-tight mb-4">
           <bdi>{lp.title}</bdi>
@@ -63,6 +45,6 @@ export default async function StaticPageView({
           })}
         </div>
       </article>
-    </main>
+    </PublicShell>
   );
 }

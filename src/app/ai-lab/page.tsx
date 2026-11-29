@@ -5,6 +5,7 @@ import { localizedCourse } from "@/lib/content";
 import { tierLabel } from "@/lib/format";
 import { getIntegrationStatuses } from "@/lib/ai/gateway";
 import { PublicShell } from "@/components/public-shell";
+import { getSkin } from "@/lib/skin";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { ArrowUpRight, Cpu, ShieldCheck } from "lucide-react";
@@ -12,8 +13,9 @@ import { ArrowUpRight, Cpu, ShieldCheck } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function AiLabPage() {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const courses = await db.course.findMany({
     where: { published: true },
@@ -30,7 +32,11 @@ export default async function AiLabPage() {
           <div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
               <Cpu className="size-3.5" aria-hidden />
-              <span>{fa ? "آزمایشگاه طراحی محاسباتی و AI" : "Computational Design & AI Lab"}</span>
+              <span>
+                {isOffice
+                  ? fa ? "آزمایشگاه طراحی محاسباتی و AI دفتر نیله" : "Neeleh Office Computational & AI Lab"
+                  : fa ? "آزمایشگاه طراحی محاسباتی و AI" : "Computational Design & AI Lab"}
+              </span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-balance">
               {fa
@@ -44,14 +50,22 @@ export default async function AiLabPage() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <CourseGuideDrawer
-                triggerLabel={fa ? "گفتگو با راهنمای هوشمند انتخاب دوره" : "Ask AI Course Path Advisor"}
+                triggerLabel={
+                  isOffice
+                    ? fa ? "مشاوره هوشمند سیستم‌ها و BIM" : "Ask AI Systems Advisor"
+                    : fa ? "گفتگو با راهنمای هوشمند انتخاب دوره" : "Ask AI Course Path Advisor"
+                }
                 triggerClassName="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
               />
               <Link
                 href="/courses?tier=PRO"
                 className="inline-flex min-h-[46px] items-center gap-1.5 rounded-md border border-border px-4 py-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
               >
-                <span>{fa ? "دوره‌های لایه پیشرفته" : "View Tier 3 courses"}</span>
+                <span>
+                  {isOffice
+                    ? fa ? "سیستم‌های پارامتریک و AI" : "Parametric & AI Capabilities"
+                    : fa ? "دوره‌های لایه پیشرفته" : "View Tier 3 courses"}
+                </span>
                 <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
               </Link>
             </div>

@@ -1,11 +1,13 @@
 import { StaticCmsPage } from "@/components/static-cms-page";
 import { getServerLang } from "@/lib/i18n";
+import { getSkin } from "@/lib/skin";
 
 export const dynamic = "force-dynamic";
 
 export default async function FaqPage() {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   return (
     <StaticCmsPage
@@ -30,11 +32,33 @@ export default async function FaqPage() {
         "## Are cohorts in-person or online?",
         "In-person cohorts take place in Damghan, with live online and hybrid formats scheduled on the academy calendar.",
       ]}
+      officeFallbackTitleFa="سوالات متداول دفتر معماری نیله"
+      officeFallbackTitleEn="Frequently Asked Questions — Neeleh Office"
+      officeFallbackBodyFa={[
+        "## دفتر نیله چه خدماتی در حوزه طراحی و BIM ارائه می‌دهد؟",
+        "تهیه نقشه‌های اجرایی فاز ۲، مدلسازی و هماهنگی BIM، طراحی پارامتریک با گرس‌هاپر و پیاده‌سازی اتوماسیون هوشمند برای پروژه‌ها و دفاتر معماری.",
+        "## امکان همکاری با دفاتر معماری خارج از دامغان وجود دارد؟",
+        "بله. دفتر نیله پروژه‌های مستندسازی، BIM و مشاوره فنی را به‌صورت سراسری و آنلاین با تیم‌های معماری و کارفرمایان پیش می‌برد.",
+        "## چگونه درخواست بررسی پروژه یا همکاری ثبت کنیم؟",
+        "از طریق صفحه همکاری و تماس می‌توانید مشخصات پروژه یا نیاز فنی دفتر خود را ارسال کنید تا جلسه بررسی اولیه هماهنگ شود.",
+      ]}
+      officeFallbackBodyEn={[
+        "## What services does Neeleh Office provide?",
+        "Phase-2 construction documentation, BIM coordination, parametric Grasshopper engineering, and AI workflow automation for architectural teams.",
+        "## Do you collaborate remotely with studios outside Damghan?",
+        "Yes. Neeleh Office supports nationwide and remote architectural collaboration alongside in-person studio consultations.",
+        "## How can we initiate a project inquiry?",
+        "Submit your project scope via the Contact page to schedule a technical scoping session with our studio leads.",
+      ]}
       extra={
         <p className="text-xs text-muted-foreground">
-          {fa
-            ? "پاسخ سوال خود را پیدا نکردید؟ از صفحه تماس و مشاوره برای ما بنویسید."
-            : "Still have questions? Visit the Contact & Advising page to reach our team directly."}
+          {isOffice
+            ? fa
+              ? "سوال دیگری درباره همکاری با دفتر دارید؟ از صفحه تماس و همکاری پیام بگذارید."
+              : "Have a project-specific question? Visit the Contact page to reach Neeleh Office directly."
+            : fa
+              ? "پاسخ سوال خود را پیدا نکردید؟ از صفحه تماس و مشاوره برای ما بنویسید."
+              : "Still have questions? Visit the Contact & Advising page to reach our team directly."}
         </p>
       }
     />

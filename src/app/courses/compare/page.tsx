@@ -3,14 +3,14 @@ import { db } from "@/lib/db";
 import { localeNumber, localePrice, tierLabel, regStatusLabel } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { pickString, pickLines } from "@/lib/content";
-import { Check, X, Clock, Users } from "lucide-react";
-import { Reveal } from "@/lib/motion-effects";
-import { BrandLogoGraphic } from "@/components/brand-logo";
+import { getSkin } from "@/lib/skin";
+import { PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
 export default async function ComparePage() {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
+  const isOffice = skin === "tresmares";
 
   const courses = await db.course.findMany({
     where: { published: true },
@@ -53,30 +53,27 @@ export default async function ComparePage() {
   ];
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <BrandLogoGraphic
-              maxHeight={34}
-              fallback={<img src="/logo-fill.svg" alt="Neeleh" className="w-7 h-7 object-contain" />}
-            />
-            <span className="text-sm font-medium">{lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}</span>
-          </Link>
-          <Link href="/courses" className="text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors">
-            {lang === "fa" ? "دوره‌ها" : "Courses"}
-          </Link>
-        </div>
-      </header>
-
+    <PublicShell>
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12">
         <div className="mb-8">
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-3">[{lang === "fa" ? " مقایسه " : " Compare "}]</p>
-          <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.04em]">{lang === "fa" ? "مقایسه‌ی دوره‌ها" : "Compare courses"}</h1>
+          <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.04em]">
+            {isOffice
+              ? lang === "fa"
+                ? "مقایسه تخصص‌ها و سیستم‌های دفتر نیله"
+                : "Compare Neeleh Office capabilities"
+              : lang === "fa"
+                ? "مقایسه‌ی دوره‌ها"
+                : "Compare courses"}
+          </h1>
           <p className="mt-4 text-sm text-muted-foreground">
-            {lang === "fa"
-              ? "همه‌ی دوره‌های نیله در یک نگاه — برای انتخاب آگاهانه."
-              : "All Neeleh courses at a glance — for an informed choice."}
+            {isOffice
+              ? lang === "fa"
+                ? "مقایسه ساختار، نرم‌افزارها و خروجی‌های تخصصی دفتر نیله در یک نگاه."
+                : "All Neeleh Office BIM & architectural capabilities at a glance."
+              : lang === "fa"
+                ? "همه‌ی دوره‌های نیله در یک نگاه — برای انتخاب آگاهانه."
+                : "All Neeleh courses at a glance — for an informed choice."}
           </p>
         </div>
 
@@ -147,6 +144,6 @@ export default async function ComparePage() {
           </table>
         </div>
       </div>
-    </main>
+    </PublicShell>
   );
 }

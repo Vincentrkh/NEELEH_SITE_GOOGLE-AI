@@ -91,11 +91,11 @@ export function isRegistrationAllowed(params: {
   return { allowed: true };
 }
 
-export function generateTrackingCode(prefix: "NL" | "REQ", slugOrTopic: string, seedNumber?: number): string {
+export function generateTrackingCode(prefix: "NL" | "REQ" | "PRJ", slugOrTopic: string, seedNumber?: number): string {
   const cleanCode = normalizeSearchText(slugOrTopic)
     .replace(/[^a-z0-9]/g, "")
     .slice(0, 4)
-    .toUpperCase() || "ACAD";
+    .toUpperCase() || (prefix === "PRJ" ? "OFFC" : "ACAD");
   const num =
     typeof seedNumber === "number"
       ? Math.abs(Math.floor(seedNumber)) % 9000 + 1000

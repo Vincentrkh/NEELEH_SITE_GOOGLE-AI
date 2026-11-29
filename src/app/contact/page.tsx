@@ -1,10 +1,11 @@
 import { getSiteSettings, localizedSetting } from "@/lib/settings";
 import { getServerLang } from "@/lib/i18n";
 import { localeNumber } from "@/lib/format";
-import { PublicShell } from "@/components/public-shell";
+import { OfficePageShell, PublicShell } from "@/components/public-shell";
 import { LeadForm } from "@/components/lead-form";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getSkin } from "@/lib/skin";
+import { localizeSectionAddress } from "@/lib/skin-shared";
 import { TmContact } from "@/components/tm/tm-contact";
 
 export const dynamic = "force-dynamic";
@@ -14,18 +15,21 @@ export default async function ContactPage() {
   const skin = await getSkin();
   const fa = lang === "fa";
   const settings = await getSiteSettings();
-  const address = localizedSetting(lang, settings, "contact.address");
+  const rawAddress = localizedSetting(lang, settings, "contact.address");
+  const address = localizeSectionAddress(rawAddress, skin, lang);
   const hours = localizedSetting(lang, settings, "contact.hours");
   const phone = localeNumber(lang, settings["contact.phone"]);
 
   if (skin === "tresmares") {
     return (
-      <TmContact
-        address={address}
-        phone={settings["contact.phone"]}
-        email={settings["contact.email"]}
-        hours={hours}
-      />
+      <OfficePageShell>
+        <TmContact
+          address={address}
+          phone={settings["contact.phone"]}
+          email={settings["contact.email"]}
+          hours={hours}
+        />
+      </OfficePageShell>
     );
   }
 

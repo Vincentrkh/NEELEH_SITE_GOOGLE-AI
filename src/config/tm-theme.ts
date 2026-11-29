@@ -186,10 +186,10 @@ export const TMX_MILESTONES = [
   },
   {
     year: 1405,
-    fa: "اکوسیستم جامع آموزش CAD · BIM · Parametric · AI در نیله",
-    en: "Unified Neeleh Academy ecosystem for CAD, BIM & AI",
-    faSub: "آکادمی بدون وابستگی به مکان خاص، با برگزاری کلاس‌های حضوری در دامغان و آنلاین سراسری.",
-    enSub: "Location-independent academy connecting in-person Damghan cohorts with studios nationwide.",
+    fa: "اکوسیستم یکپارچه دفتر نیله برای CAD · BIM · Parametric · AI",
+    en: "Unified Neeleh Office ecosystem for CAD, BIM & AI",
+    faSub: "دفتر معماری و مهندسی BIM بدون محدودیت جغرافیایی، با استودیوی مرکزی در دامغان و همکاری سراسری.",
+    enSub: "Location-independent studio practice connecting the Damghan atelier with projects nationwide.",
   },
 ] as const;
 
@@ -200,12 +200,12 @@ export const TMX_CITIES = [
   { caption: "Shiraz", captionFa: "شیراز", note: "Online" },
   { caption: "Isfahan", captionFa: "اصفهان", note: "Online" },
   { caption: "Mashhad", captionFa: "مشهد", note: "Online" },
-  { caption: "Damghan", captionFa: "دامغان", note: "Class Venue" },
+  { caption: "Damghan", captionFa: "دامغان", note: "Main Studio" },
   { caption: "Yazd", captionFa: "یزد", note: "Online" },
   { caption: "Ahvaz", captionFa: "اهواز", note: "Online" },
   { caption: "Kerman", captionFa: "کرمان", note: "Online" },
-  { caption: "Dubai", captionFa: "دبی", note: "Alumni" },
-  { caption: "London", captionFa: "لندن", note: "Alumni" },
+  { caption: "Dubai", captionFa: "دبی", note: "Partner" },
+  { caption: "London", captionFa: "لندن", note: "Partner" },
 ] as const;
 
 export const TMX_STATS_FALLBACK = {

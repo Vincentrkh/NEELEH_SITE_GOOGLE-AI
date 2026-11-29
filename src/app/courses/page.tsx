@@ -3,7 +3,7 @@ import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
 import { getSkin } from "@/lib/skin";
 import { TmPortfolio } from "@/components/tm/tm-portfolio";
-import { PublicShell } from "@/components/public-shell";
+import { OfficePageShell, PublicShell } from "@/components/public-shell";
 import {
   CoursesCatalogClient,
   type CatalogCourseItem,
@@ -40,22 +40,24 @@ export default async function CoursesPage({
         ? courses.filter((c) => c.tier === tierFilter)
         : courses;
     return (
-      <TmPortfolio
-        courses={filtered.map((c) => {
-          const lc = localizedCourse(lang, c);
-          return {
-            id: c.id,
-            slug: c.slug,
-            title: lc.title,
-            tier: c.tier,
-            category: lc.category,
-            description: lc.description,
-            durationHrs: c.durationHrs,
-            price: c.price,
-          };
-        })}
-        initialTier={tierFilter}
-      />
+      <OfficePageShell>
+        <TmPortfolio
+          courses={filtered.map((c) => {
+            const lc = localizedCourse(lang, c);
+            return {
+              id: c.id,
+              slug: c.slug,
+              title: lc.title,
+              tier: c.tier,
+              category: lc.category,
+              description: lc.description,
+              durationHrs: c.durationHrs,
+              price: c.price,
+            };
+          })}
+          initialTier={tierFilter}
+        />
+      </OfficePageShell>
     );
   }
 

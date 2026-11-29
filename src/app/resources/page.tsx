@@ -4,13 +4,15 @@ import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
 import { resourceKindLabel } from "@/lib/format";
 import { PublicShell } from "@/components/public-shell";
+import { getSkin } from "@/lib/skin";
 import { ArrowUpRight, Download, FolderOpen, Lock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function ResourcesPage() {
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const [publicResources, courses] = await Promise.all([
     db.courseResource.findMany({
@@ -34,15 +36,25 @@ export default async function ResourcesPage() {
         <div className="mb-10 sm:mb-14">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
             <FolderOpen className="size-3.5" aria-hidden />
-            <span>{fa ? "منابع آموزشی و فایل‌های پایه" : "Public Starter Resources"}</span>
+            <span>
+              {isOffice
+                ? fa ? "منابع فنی و استانداردهای دفتر نیله" : "Neeleh Office Standards & References"
+                : fa ? "منابع آموزشی و فایل‌های پایه" : "Public Starter Resources"}
+            </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-tight">
-            {fa ? "منابع عمومی و جزوات استودیو" : "Starter Packs & Public References"}
+            {isOffice
+              ? fa ? "منابع فنی، قالب‌ها و فایل‌های پایه دفتر" : "Studio Standards & Starter Packs"
+              : fa ? "منابع عمومی و جزوات استودیو" : "Starter Packs & Public References"}
           </h1>
           <p className="mt-4 text-base text-muted-foreground max-w-2xl leading-relaxed">
-            {fa
-              ? "فایل‌های عمومی پیش‌نمایش در این صفحه قابل دریافت هستند. تمرین‌ها و پکیج‌های پروژه کامل هر دوره، پس از تایید ثبت‌نام در پنل هنرجویی در دسترس قرار می‌گیرند."
-              : "Public starter files and guides are listed here. Full exercise datasets and studio hand-outs unlock inside the Student Portal once enrollment is confirmed."}
+            {isOffice
+              ? fa
+                ? "مستندات و فایل‌های مرجع عمومی دفتر نیله در این بخش ارائه می‌شوند. پکیج‌های تخصصی پروژه‌ای از طریق پنل کاربران در دسترس هستند."
+                : "Public technical references and starter templates from Neeleh Office. Full studio packs are accessible through the Portal."
+              : fa
+                ? "فایل‌های عمومی پیش‌نمایش در این صفحه قابل دریافت هستند. تمرین‌ها و پکیج‌های پروژه کامل هر دوره، پس از تایید ثبت‌نام در پنل هنرجویی در دسترس قرار می‌گیرند."
+                : "Public starter files and guides are listed here. Full exercise datasets and studio hand-outs unlock inside the Student Portal once enrollment is confirmed."}
           </p>
         </div>
 
@@ -56,22 +68,30 @@ export default async function ResourcesPage() {
             <div className="rounded-lg border border-dashed border-border p-8 text-center space-y-3">
               <Lock className="size-6 mx-auto text-muted-foreground" aria-hidden />
               <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-                {fa
-                  ? "در حال حاضر فایل عمومی روی سرور علامت‌گذاری نشده است. فایل‌های تخصصی هر دوره برای هنرجویان تاییدشده از طریق پنل کاربری قابل دسترسی است."
-                  : "No public starter packs have been marked public yet. Course datasets are unlocked directly for confirmed learners inside the Student Portal."}
+                {isOffice
+                  ? fa
+                    ? "در حال حاضر فایل عمومی روی سرور علامت‌گذاری نشده است. فایل‌های استاندارد و پکیج‌های تخصصی از طریق پنل کاربران قابل دسترسی هستند."
+                    : "No public starter packs are marked public yet. Full office standards are accessible through the Portal."
+                  : fa
+                    ? "در حال حاضر فایل عمومی روی سرور علامت‌گذاری نشده است. فایل‌های تخصصی هر دوره برای هنرجویان تاییدشده از طریق پنل کاربری قابل دسترسی است."
+                    : "No public starter packs have been marked public yet. Course datasets are unlocked directly for confirmed learners inside the Student Portal."}
               </p>
               <div className="flex justify-center gap-3 pt-2">
                 <Link
                   href="/panel/"
                   className="inline-flex min-h-[42px] items-center rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity"
                 >
-                  {fa ? "ورود به پنل هنرجو" : "Open Student Portal"}
+                  {isOffice
+                    ? fa ? "ورود به پنل کاربران" : "Open Portal"
+                    : fa ? "ورود به پنل هنرجو" : "Open Student Portal"}
                 </Link>
                 <Link
                   href="/courses"
                   className="inline-flex min-h-[42px] items-center rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary transition-colors"
                 >
-                  {fa ? "کاتالوگ دوره‌ها" : "Browse courses"}
+                  {isOffice
+                    ? fa ? "تخصص‌ها و BIM" : "Browse capabilities"
+                    : fa ? "کاتالوگ دوره‌ها" : "Browse courses"}
                 </Link>
               </div>
             </div>

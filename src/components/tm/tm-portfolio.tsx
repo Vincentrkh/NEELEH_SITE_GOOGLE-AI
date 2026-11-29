@@ -7,9 +7,6 @@ import { useLang } from "@/components/language-provider";
 import { toFaDigits } from "@/lib/i18n";
 import { localePrice } from "@/lib/format";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
-import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
-import { TmCursor } from "@/components/tm/tm-effects";
-import { TmScrollProgress } from "@/components/tm/tm-sections";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TmPortfolio — 1:1 Match of https://www.tresmarescapital.com/en/portfolio/
@@ -74,32 +71,28 @@ export function TmPortfolio({
   };
 
   return (
-    <div className="tm-root" style={{ background: "#fff", color: "#2b2b2b" }}>
-      <TmCursor />
-      <TmScrollProgress />
-      <TmHeader />
-      <main>
+    <main className="flex-1">
         {/* Asymmetric Top Editorial Intro matching 01:39..01:40 */}
         <section className="tm-archive-hero" dir={fa ? "rtl" : "ltr"}>
           <div className="tm-archive-hero__intro">
             <p>
               {fa
-                ? "از ترسیم فاز دوم تا طراحی پارامتریک و هوش مصنوعی — هر دوره برای استاندارد دفاتر معاصر طراحی شده است."
-                : "We design specialized studio courses engineered to meet evolving architectural practice demands."}
+                ? "از نقشه‌کشی اجرایی فاز ۲ و مهندسی BIM تا طراحی پارامتریک و اتوماسیون هوشمند در پروژه‌های دفتر نیله."
+                : "Specialized architectural drafting, BIM coordination, and computational systems engineered at Neeleh Office."}
             </p>
           </div>
           <h1 className="tm-archive-hero__title">
             {fa ? (
               <>
-                دوره‌های
+                تخصص‌های
                 <br />
-                آکادمی نیله
+                دفتر نیله
               </>
             ) : (
               <>
-                Neeleh
+                Neeleh Office
                 <br />
-                Portfolio
+                Capabilities
               </>
             )}
           </h1>
@@ -145,14 +138,14 @@ export function TmPortfolio({
 
             <span className="tm-archive__count" aria-live="polite">
               {fa
-                ? `${toFaDigits(String(filtered.length))} دوره`
-                : `${filtered.length} courses`}
+                ? `${toFaDigits(String(filtered.length))} تخصص`
+                : `${filtered.length} capabilities`}
             </span>
           </div>
 
           {filtered.length === 0 ? (
             <div className="tm-archive__empty">
-              <p>{fa ? "دوره‌ای با این فیلترها پیدا نشد." : "No courses match these filters."}</p>
+              <p>{fa ? "موردی با این فیلترها پیدا نشد." : "No capabilities match these filters."}</p>
               <button type="button" className="tm-link" onClick={clear}>
                 {fa ? "پاک کردن فیلترها" : "Clear filters"}
               </button>
@@ -184,8 +177,6 @@ export function TmPortfolio({
             </div>
           )}
         </section>
-      </main>
-      <TmFooter />
-    </div>
+    </main>
   );
 }

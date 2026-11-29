@@ -4,6 +4,8 @@ import { localeNumber, localeDate, POST_STATUS_LABEL } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedPost, pickName } from "@/lib/content";
 import { Clock, ArrowUpRight, Newspaper } from "lucide-react";
+import { getSkin } from "@/lib/skin";
+import { PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +14,12 @@ export default async function BlogPage({
 }: {
   searchParams: Promise<{ category?: string; tag?: string }>;
 }) {
-  const lang = await getServerLang();
-  const sp = await searchParams;
+  const [lang, skin, sp] = await Promise.all([
+    getServerLang(),
+    getSkin(),
+    searchParams,
+  ]);
+  const isOffice = skin === "tresmares";
   const activeCategory = sp.category?.trim() || "";
   const activeTag = sp.tag?.trim() || "";
 
@@ -46,46 +52,45 @@ export default async function BlogPage({
   const regularPosts = isFiltered ? posts : posts.filter((p) => !p.featured);
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border sticky top-0 bg-background/80 backdrop-blur z-30">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <span className="grid size-7 place-items-center rounded-md bg-foreground text-background font-bold text-sm">
-              {lang === "fa" ? "ن" : "N"}
-            </span>
-            <span className="text-sm font-medium">{lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}</span>
-          </Link>
-          <nav className="flex items-center gap-1">
-            <Link
-              href="/courses"
-              className="flex min-h-[44px] items-center px-3 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {lang === "fa" ? "دوره‌ها" : "Courses"}
-            </Link>
-            <Link
-              href="/blog"
-              className="flex min-h-[44px] items-center px-3 text-xs uppercase tracking-[0.14em] text-foreground transition-colors"
-            >
-              {lang === "fa" ? "بلاگ" : "Blog"}
-            </Link>
-          </nav>
-        </div>
-      </header>
-
+    <PublicShell>
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="mb-12">
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-3">
-            [{lang === "fa" ? " بلاگ آکادمی نیله " : " Neeleh Academy blog "}]
+            [
+            {isOffice
+              ? lang === "fa"
+                ? " یادداشت‌های دفتر نیله "
+                : " Neeleh Office journal "
+              : lang === "fa"
+                ? " بلاگ آکادمی نیله "
+                : " Neeleh Academy blog "}
+            ]
           </p>
           <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.04em] leading-[0.95]">
-            {lang === "fa" ? "مقالات و" : "Articles &"}
+            {isOffice
+              ? lang === "fa"
+                ? "یادداشت‌ها و"
+                : "Journal &"
+              : lang === "fa"
+                ? "مقالات و"
+                : "Articles &"}
             <br />
-            {lang === "fa" ? "یادداشت‌های معماری" : "architecture notes"}
+            {isOffice
+              ? lang === "fa"
+                ? "پژوهش‌های معماری"
+                : "studio research"
+              : lang === "fa"
+                ? "یادداشت‌های معماری"
+                : "architecture notes"}
           </h1>
           <p className="mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-xl">
-            {lang === "fa"
-              ? "تحلیل، آموزش و تجربه‌های واقعی از دنیای معماری محاسباتی، BIM و هوش مصنوعی در طراحی."
-              : "Analysis, teaching and real-world experience from computational architecture, BIM and AI in design."}
+            {isOffice
+              ? lang === "fa"
+                ? "گزارش‌های فنی، استانداردهای مستندسازی BIM و تجربه‌های اجرایی دفتر معماری نیله."
+                : "Technical notes, BIM standards, and architectural practice insights from Neeleh Office."
+              : lang === "fa"
+                ? "تحلیل، آموزش و تجربه‌های واقعی از دنیای معماری محاسباتی، BIM و هوش مصنوعی در طراحی."
+                : "Analysis, teaching and real-world experience from computational architecture, BIM and AI in design."}
           </p>
         </div>
 
@@ -231,6 +236,6 @@ export default async function BlogPage({
           )}
         </section>
       </div>
-    </main>
+    </PublicShell>
   );
 }

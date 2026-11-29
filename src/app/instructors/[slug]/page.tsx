@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { localeNumber, localePrice, tierLabel } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { pickString } from "@/lib/content";
+import { getSkin } from "@/lib/skin";
+import { PublicShell } from "@/components/public-shell";
 
 export const dynamic = "force-dynamic";
 
 export default async function InstructorPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const lang = await getServerLang();
+  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const fa = lang === "fa";
+  const isOffice = skin === "tresmares";
 
   const instructor = await db.user.findUnique({
     where: { id: slug },
@@ -41,17 +44,17 @@ export default async function InstructorPage({ params }: { params: Promise<{ slu
   const displayBio = fa ? instructor.bio : (instructor.bioEn || instructor.bio);
 
   return (
-    <main className="min-h-[100svh]">
-      <header className="border-b border-border">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 flex items-center justify-between">
-          <Link href="/instructors" className="flex items-center gap-2.5 min-h-[44px] text-sm text-muted-foreground hover:text-foreground transition-colors">
-            ← {fa ? "مدرسین" : "Instructors"}
+    <PublicShell>
+      <div className="border-b border-border bg-secondary/20">
+        <div className="mx-auto max-w-[1000px] px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between">
+          <Link href="/instructors" className="inline-flex items-center gap-2 min-h-[38px] text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
+            ← {isOffice ? (fa ? "تیم معماری دفتر" : "Office Team") : (fa ? "مدرسین" : "Instructors")}
           </Link>
-          <Link href="/courses" className="text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors">
-            {fa ? "دوره‌ها" : "Courses"}
+          <Link href="/courses" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            {isOffice ? (fa ? "تخصص‌ها و BIM" : "Capabilities") : (fa ? "دوره‌ها" : "Courses")}
           </Link>
         </div>
-      </header>
+      </div>
 
       <div className="mx-auto max-w-[1000px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         {/* پروفایل */}
@@ -84,9 +87,13 @@ export default async function InstructorPage({ params }: { params: Promise<{ slu
         {instructor.coursesTaught.length > 0 && (
           <div>
             <h2 className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-4">
-              {fa
-                ? `دوره‌های این مدرس (${localeNumber(lang, instructor.coursesTaught.length)})`
-                : `Courses by this instructor (${localeNumber(lang, instructor.coursesTaught.length)})`}
+              {isOffice
+                ? fa
+                  ? `تخصص‌ها و بخش‌های هدایت‌شده (${localeNumber(lang, instructor.coursesTaught.length)})`
+                  : `Led Capabilities (${localeNumber(lang, instructor.coursesTaught.length)})`
+                : fa
+                  ? `دوره‌های این مدرس (${localeNumber(lang, instructor.coursesTaught.length)})`
+                  : `Courses by this instructor (${localeNumber(lang, instructor.coursesTaught.length)})`}
             </h2>
             <div className="grid gap-3">
               {instructor.coursesTaught.map((c) => (
@@ -115,6 +122,6 @@ export default async function InstructorPage({ params }: { params: Promise<{ slu
           </div>
         )}
       </div>
-    </main>
+    </PublicShell>
   );
 }

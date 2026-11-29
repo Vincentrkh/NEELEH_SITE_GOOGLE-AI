@@ -5,9 +5,6 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { toFaDigits } from "@/lib/i18n";
-import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
-import { TmCursor } from "@/components/tm/tm-effects";
-import { TmScrollProgress } from "@/components/tm/tm-sections";
 import { TmInstructorPortraitSvg } from "@/components/tm/tm-svg-art";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -46,31 +43,27 @@ export function TmTeamArchive({ people }: { people: TmPerson[] }) {
   const visible = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   return (
-    <div className="tm-root" style={{ background: "#fff", color: "#2b2b2b" }}>
-      <TmCursor />
-      <TmScrollProgress />
-      <TmHeader />
-      <main>
+    <main className="flex-1">
         <section className="tm-archive-hero" dir={fa ? "rtl" : "ltr"}>
           <div className="tm-archive-hero__intro">
             <p>
               {fa
-                ? "مدرس‌های نیله هم می‌سازند و هم تدریس می‌کنند — تجربه‌ی واقعی دفاتر و کارگاه مستقیم به کلاس می‌آید."
-                : "Our faculty of practicing architects and BIM directors brings decades of execution expertise into studio training."}
+                ? "تیم معماران، مدیران BIM و متخصصان محاسباتی دفتر نیله — تجربه طراحی و اجرای پروژه‌های واقعی از سال ۱۳۷۹."
+                : "Our practice of architects, BIM leads, and computational specialists brings decades of real-world execution into every project."}
             </p>
           </div>
           <h1 className="tm-archive-hero__title">
             {fa ? (
               <>
-                مدرسین
+                تیم معماری
                 <br />
-                آکادمی نیله
+                دفتر نیله
               </>
             ) : (
               <>
                 Behind
                 <br />
-                Neeleh
+                Neeleh Office
               </>
             )}
           </h1>
@@ -113,14 +106,14 @@ export function TmTeamArchive({ people }: { people: TmPerson[] }) {
 
             <span className="tm-archive__count" aria-live="polite">
               {fa
-                ? `${toFaDigits(String(filtered.length))} مدرس`
-                : `${filtered.length} mentors`}
+                ? `${toFaDigits(String(filtered.length))} عضو تیم`
+                : `${filtered.length} architects`}
             </span>
           </div>
 
           {visible.length === 0 ? (
             <div className="tm-archive__empty">
-              <p>{fa ? "مدرسی با این فیلتر پیدا نشد." : "No instructors match this filter."}</p>
+              <p>{fa ? "عضوی با این فیلتر پیدا نشد." : "No team members match this filter."}</p>
             </div>
           ) : (
             <div className="tm-archive__grid tm-archive__grid--people">
@@ -136,7 +129,7 @@ export function TmTeamArchive({ people }: { people: TmPerson[] }) {
                   </div>
                   <div className="tm-teamcard__meta">
                     <div className="tm-teamcard__role">
-                      {p.field ?? (fa ? "مدرس معماری" : "Studio Instructor")}
+                      {p.field ?? (fa ? "معمار و متخصص BIM" : "Architect & BIM Lead")}
                     </div>
                     <h3 className="tm-teamcard__name">{p.name}</h3>
                   </div>
@@ -161,8 +154,6 @@ export function TmTeamArchive({ people }: { people: TmPerson[] }) {
             </nav>
           )}
         </section>
-      </main>
-      <TmFooter />
-    </div>
+    </main>
   );
 }

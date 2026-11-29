@@ -30,6 +30,7 @@ export async function dispatchEmailNotification(params: {
   subject: string;
   text: string;
   studentName: string;
+  division?: "academy" | "office";
 }): Promise<{ status: "SENT" | "FAILED" | "NOT_CONFIGURED" | "NO_EMAIL"; error?: string }> {
   const recipient = (params.to ?? "").trim();
   if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
@@ -39,6 +40,8 @@ export async function dispatchEmailNotification(params: {
   if (!isSmtpConfigured()) {
     return { status: "NOT_CONFIGURED" };
   }
+
+  const isOffice = params.division === "office";
 
   try {
     const port = Number(process.env.SMTP_PORT ?? "587");
@@ -53,15 +56,18 @@ export async function dispatchEmailNotification(params: {
       },
     });
 
+    const defaultSenderName = isOffice ? "Neeleh Office" : "Neeleh Academy";
     const from =
       process.env.SMTP_FROM?.trim() ||
-      `Neeleh Academy <${process.env.SMTP_USER!.trim()}>`;
+      `${defaultSenderName} <${process.env.SMTP_USER!.trim()}>`;
+
+    const signature = isOffice ? "دفتر معماری نیله" : "آکادمی معماری نیله";
 
     await transporter.sendMail({
       from,
       to: recipient,
       subject: params.subject,
-      text: `${params.studentName} عزیز،\n\n${params.text}\n\n— آکادمی معماری نیله`,
+      text: `${params.studentName} عزیز،\n\n${params.text}\n\n— ${signature}`,
     });
 
     return { status: "SENT" };

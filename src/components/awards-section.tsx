@@ -94,12 +94,12 @@ export function AwardsSection() {
           {t.awards.marquee.map((item, i) => (
             <span
               key={i}
-              className={`flex items-center gap-8 sm:gap-12 text-2xl sm:text-4xl whitespace-nowrap px-6 sm:px-10 ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-12 text-2xl sm:text-4xl text-center whitespace-normal sm:whitespace-nowrap px-4 sm:px-10 ${
                 isRTL ? "fa-serif" : "font-serif-display italic"
               }`}
             >
               {item}
-              <span className="text-xl text-muted-foreground" aria-hidden>
+              <span className="hidden sm:inline text-xl text-muted-foreground" aria-hidden>
                 ·
               </span>
             </span>
@@ -248,11 +248,13 @@ function localeMoreCount(lang: "en" | "fa", count: number): string {
 function Marquee({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex shrink-0 animate-marquee"
+      className="flex flex-col sm:flex-row items-center sm:items-stretch shrink-0 animate-marquee max-sm:[animation:none]"
       style={{ "--duration": "55s" } as React.CSSProperties}
     >
-      <div className="flex shrink-0">{children}</div>
-      <div className="flex shrink-0" aria-hidden>
+      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-0 shrink-0 w-full sm:w-auto">
+        {children}
+      </div>
+      <div className="hidden sm:flex shrink-0" aria-hidden>
         {children}
       </div>
     </div>

@@ -5,32 +5,50 @@ import { TmCursor } from "@/components/tm/tm-effects";
 import { TmScrollProgress } from "@/components/tm/tm-sections";
 import { getMenu } from "@/lib/menu";
 import { getSkin } from "@/lib/skin";
+import { getSectionLocations } from "@/lib/skin-shared";
 import { getCurrentUser, getPortalRole } from "@/lib/auth";
 
-export async function PublicShell({ children }: { children: React.ReactNode }) {
-  const [skin, currentUser] = await Promise.all([
-    getSkin(),
+export async function OfficePageShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [officeHeaderMenu, officeFooterMenu, currentUser] = await Promise.all([
+    getMenu("office_header"),
+    getMenu("office_footer"),
     getCurrentUser().catch(() => null),
   ]);
   const initialPortalRole = getPortalRole(currentUser);
 
+  return (
+    <div className="tm-root min-h-screen flex flex-col bg-[var(--tm-white)] text-[var(--tm-darkest)]">
+      <TmCursor />
+      <TmScrollProgress />
+      <TmHeader menu={officeHeaderMenu} initialPortalRole={initialPortalRole} />
+      {children}
+      <TmFooter menu={officeFooterMenu} />
+    </div>
+  );
+}
+
+export async function PublicShell({ children }: { children: React.ReactNode }) {
+  const skin = await getSkin();
+  const locations = getSectionLocations(skin);
+
   if (skin === "tresmares") {
-    const [officeHeaderMenu, officeFooterMenu] = await Promise.all([
-      getMenu("office_header"),
-      getMenu("office_footer"),
-    ]);
     return (
-      <div className="tm-root min-h-screen flex flex-col bg-[var(--tm-white)] text-[var(--tm-darkest)]">
-        <TmCursor />
-        <TmScrollProgress />
-        <TmHeader menu={officeHeaderMenu} initialPortalRole={initialPortalRole} />
+      <OfficePageShell>
         <main className="flex-1 pt-[72px]">{children}</main>
-        <TmFooter menu={officeFooterMenu} />
-      </div>
+      </OfficePageShell>
     );
   }
 
-  const headerMenu = await getMenu("header");
+  const [headerMenu, currentUser] = await Promise.all([
+    getMenu(locations.header),
+    getCurrentUser().catch(() => null),
+  ]);
+  const initialPortalRole = getPortalRole(currentUser);
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <SiteHeader menu={headerMenu} initialPortalRole={initialPortalRole} />

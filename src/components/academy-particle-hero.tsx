@@ -185,26 +185,22 @@ export function AcademyParticleHero() {
               </p>
             </div>
 
-            {/* Right / End focal intro + action */}
+            {/* Right / End focal action */}
             <HeroBlockEntrance
               delay={0.18}
               className="col-span-12 lg:col-span-4 space-y-4 pointer-events-auto"
             >
-              <p className="text-sm sm:text-base leading-relaxed text-foreground/85 bg-background/55 dark:bg-background/45 backdrop-blur-sm rounded-lg border border-border/50 p-3.5 sm:p-4">
-                {t.hero.tagline}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
                 <Link
                   href="/courses"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-foreground text-background px-5 py-2.5 text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+                  className="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md bg-foreground text-background px-2.5 sm:px-5 py-2.5 text-[11px] sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap min-w-0"
                 >
-                  <span>{fa ? "مشاهده کاتالوگ دوره‌ها" : "Explore Courses"}</span>
-                  <ArrowUpRight className={`size-4 ${isRTL ? "-scale-x-100" : ""}`} aria-hidden />
+                  <span className="truncate">{fa ? "مشاهده کاتالوگ دوره‌ها" : "Explore Courses"}</span>
+                  <ArrowUpRight className={`size-3.5 sm:size-4 shrink-0 ${isRTL ? "-scale-x-100" : ""}`} aria-hidden />
                 </Link>
                 <CourseGuideDrawer
                   triggerLabel={fa ? "راهنمای انتخاب مسیر" : "Course Path Guide"}
-                  triggerClassName="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-border bg-background/85 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm font-medium text-foreground hover:border-foreground transition-colors whitespace-nowrap shrink-0"
+                  triggerClassName="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-border bg-background/85 backdrop-blur-sm px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm font-medium text-foreground hover:border-foreground transition-colors whitespace-nowrap min-w-0"
                 />
               </div>
             </HeroBlockEntrance>

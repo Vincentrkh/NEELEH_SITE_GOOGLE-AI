@@ -7,9 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "@/components/language-provider";
 import { toFaDigits } from "@/lib/i18n";
 import { localePrice } from "@/lib/format";
-import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
-import { TmCursor, TmWordFill } from "@/components/tm/tm-effects";
-import { TmScrollProgress } from "@/components/tm/tm-sections";
+import { TmWordFill } from "@/components/tm/tm-effects";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -58,19 +56,16 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
   }, [selected]);
 
   return (
-    <div className="tm-root" style={{ background: "#fff", color: "#2b2b2b" }}>
-      <TmCursor />
-      <TmScrollProgress />
-      <TmHeader />
-      <main>
+    <>
+      <main className="flex-1">
         <section className="tm-paths-head" dir={fa ? "rtl" : "ltr"}>
-          <p className="tm-textblock__label">{fa ? "مسیرهای یادگیری" : "Career Pathways"}</p>
+          <p className="tm-textblock__label">{fa ? "مسیرهای استودیو و BIM" : "Studio Workflows"}</p>
           <TmWordFill
             className="tm-paths-head__title"
             text={
               fa
-                ? "تمامی مسیرهای ساختاریافته برای معماران و رهبران BIM"
-                : "All structured pathways for ambitious architects"
+                ? "تمامی مسیرهای تخصصی دفتر نیله برای معماری و مهندسی BIM"
+                : "Structured BIM & architectural delivery workflows at Neeleh Office"
             }
           />
         </section>
@@ -149,11 +144,11 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
                   <p>{selected.outcome}</p>
                 </div>
                 <div>
-                  <span className="tm-drawer-kicker">{fa ? "تعداد دوره‌ها" : "COURSES"}</span>
+                  <span className="tm-drawer-kicker">{fa ? "بخش‌های تخصصی" : "MODULES"}</span>
                   <p>
                     {fa
-                      ? `${toFaDigits(String(selected.courses.length))} کارگاه`
-                      : `${selected.courses.length} Studios`}
+                      ? `${toFaDigits(String(selected.courses.length))} بخش`
+                      : `${selected.courses.length} Modules`}
                   </p>
                 </div>
               </div>
@@ -187,8 +182,6 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
           </div>
         )}
       </AnimatePresence>
-
-      <TmFooter />
-    </div>
+    </>
   );
 }

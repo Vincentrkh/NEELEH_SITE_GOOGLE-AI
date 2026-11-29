@@ -7,9 +7,7 @@ import { useLang } from "@/components/language-provider";
 import {
   TmHistoryTimeline,
 } from "@/components/tm/tm-motion";
-import { TmMaskText, TmCursor, TmWordFill } from "@/components/tm/tm-effects";
-import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
-import { TmScrollProgress } from "@/components/tm/tm-sections";
+import { TmMaskText, TmWordFill } from "@/components/tm/tm-effects";
 import {
   TmArchitecturalPlate,
   TmValueSvg,
@@ -90,21 +88,17 @@ export function TmAbout() {
   const curVal = VALUES[activeVal];
 
   return (
-    <div className="tm-root" style={{ background: "#fff", color: "#2b2b2b" }}>
-      <TmCursor />
-      <TmScrollProgress />
-      <TmHeader />
-      <main>
+    <main className="flex-1">
         <TmPageHero
-          eyebrow={fa ? "درباره نیله" : "About Neeleh"}
-          lines={fa ? ["مسیر ما", "تا امروز"] : ["Our journey", "so far"]}
+          eyebrow={fa ? "درباره دفتر نیله" : "About Neeleh Office"}
+          lines={fa ? ["مسیر دفتر ما", "تا امروز"] : ["Our practice", "so far"]}
           body={
             fa
-              ? "آموزش معماری فراتر از ابزارها — هم‌افزایی تجربه‌های طراحی و اجرا از سال ۱۳۷۹ تا امروز از فاز دوم تا BIM و هوش مصنوعی."
-              : "Architecture education beyond tools — uniting architectural and BIM experiences since 2000 through AI workflows."
+              ? "دفتر معماری و سیستم‌های BIM نیله — هم‌افزایی تجربه‌های طراحی و اجرا از سال ۱۳۷۹ تا امروز، از فاز دوم تا طراحی محاسباتی و هوش مصنوعی."
+              : "Neeleh Architecture & BIM Practice — uniting architectural execution since 2000 with BIM systems and AI workflows."
           }
           ctaHref="/courses"
-          ctaLabel={fa ? "دوره‌ها" : "Browse courses"}
+          ctaLabel={fa ? "تخصص‌ها و سیستم‌ها" : "Explore capabilities"}
         />
 
         <TmHistoryTimeline milestones={TMX_MILESTONES} />
@@ -162,14 +156,14 @@ export function TmAbout() {
           </div>
         </section>
 
-        {/* Closing Editorial Asymmetric Split + Scroll-Fill Quote (01:31..01:34) */}
+        {/* Closing Editorial Asymmetric Split + Scroll-Fill Quote */}
         <section className="tm-about-split" dir={fa ? "rtl" : "ltr"}>
           <div className="tm-about-split__text">
-            <h2>{fa ? "بهترین همراه حرفه‌ای شما" : "Your best studio partner"}</h2>
+            <h2>{fa ? "بهترین همراه فنی پروژه‌های شما" : "Your best architectural partner"}</h2>
             <p>
               {fa
-                ? "آکادمی نیله معماران و دانشجویان مستعد را با آموزش‌های کارگاهی و سیستم‌های هوشمند دفتر به استانداردی ماندگار می‌رساند."
-                : "Neeleh Academy prepares architects for high-impact roles by uniting construction precision with BIM systems and AI workflows."}
+                ? "دفتر نیله با تلفیق تجربه اجرایی از سال ۱۳۷۹ و سیستم‌های هوشمند BIM و AI، استاندارد مستندسازی و طراحی پروژه‌های معاصر را ارتقا می‌دهد."
+                : "Neeleh Office partners with teams and clients by uniting construction precision, BIM standards, and AI-augmented design workflows."}
             </p>
           </div>
           <div className="tm-about-split__media">
@@ -182,14 +176,12 @@ export function TmAbout() {
             className="tm-textblock__text"
             text={
               fa
-                ? "ما با ذهنیت حرفه‌ای و تیمی متعهد به دقت، کیفیت و آینده‌نگری در کنار شما هستیم."
-                : "We operate with a studio-driven mindset, supported by mentors guided by precision and engineering rigor."
+                ? "ما در دفتر نیله با ذهنیت مهندسی، دقت اجرایی و تیمی متعهد به کیفیت و آینده‌نگری در کنار شما هستیم."
+                : "We operate with a studio-driven mindset, supported by architects guided by precision and engineering rigor."
             }
           />
         </section>
-      </main>
-      <TmFooter />
-    </div>
+    </main>
   );
 }
 

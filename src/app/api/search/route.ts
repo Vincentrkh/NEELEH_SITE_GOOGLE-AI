@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { localizedCourse, localizedPost } from "@/lib/content";
 import { normalizeSearchText } from "@/lib/domain/academy-rules";
 import { getApiLang } from "@/lib/i18n";
+import { getSkin } from "@/lib/skin";
+import type { Skin } from "@/lib/skin-shared";
 
 export type SmartSearchItem = {
   id: string;
@@ -92,58 +94,75 @@ function scoreMatch(
   return all.length > 0 ? score : 0;
 }
 
-const STATIC_DESTINATIONS = [
-  {
-    id: "page-paths",
-    href: "/paths",
-    titleFa: "مسیرهای یادگیری و شغلی معماری",
-    titleEn: "Architectural Learning & Career Paths",
-    subFa: "انتخاب مسیر از نقشه‌کشی فاز ۲ تا BIM و طراحی پارامتریک و AI",
-    subEn: "Guided trajectories from Phase-2 drafting to BIM, Grasshopper & AI",
-    tags: "paths مسیر یادگیری نقشه راه",
-    metaFa: "صفحه راهنما",
-    metaEn: "Guide",
-  },
-  {
-    id: "page-ailab",
-    href: "/ai-lab",
-    titleFa: "آزمایشگاه هوش مصنوعی و ابزارهای محاسباتی",
-    titleEn: "AI Lab & Computational Architecture Roadmap",
-    subFa: "هوش مصنوعی در ایده‌پردازی، راینو، گرس‌هاپر و اتوماسیون دفاتر",
-    subEn: "Generative AI, Rhino/Grasshopper workflows & office automation",
-    tags: "ai lab هوش مصنوعی ابزار محاسباتی",
-    metaFa: "آزمایشگاه AI",
-    metaEn: "AI Lab",
-  },
-  {
-    id: "page-calendar",
-    href: "/calendar",
-    titleFa: "تقویم ترم‌ها و نوبت‌های پیش‌رو",
-    titleEn: "Upcoming Cohort Calendar & Schedule",
-    subFa: "زمان‌بندی برگزاری دوره‌های حضوری در دامغان و آنلاین سراسری",
-    subEn: "Live dates for Damghan in-person and nationwide online cohorts",
-    tags: "calendar تقویم زمان بندی دامغان",
-    metaFa: "تقویم آموزشی",
-    metaEn: "Schedule",
-  },
-  {
-    id: "page-about",
-    href: "/why-neeleh",
-    titleFa: "درباره آکادمی نیله و تایم‌لاین تجربه‌ها",
-    titleEn: "About Neeleh Academy & Practice Timeline",
-    subFa: "تجربه‌های گردآمده در طراحی، BIM، پارامتریک و ساخت از ۱۳۷۹ تا ۱۴۰۵",
-    subEn: "Architectural, BIM, and computational milestones unified since 2000",
-    tags: "about تاریخچه درباره ما نیله دامغان",
-    metaFa: "درباره ما",
-    metaEn: "About",
-  },
-];
+function getStaticDestinations(skin: Skin) {
+  const office = skin === "tresmares";
+  return [
+    {
+      id: "page-paths",
+      href: "/paths",
+      titleFa: office ? "مسیرهای استودیو و گردش‌کارهای دفتر نیله" : "مسیرهای یادگیری و شغلی معماری",
+      titleEn: office ? "Neeleh Office Studio Workflows & Systems" : "Architectural Learning & Career Paths",
+      subFa: office
+        ? "گردش‌کارهای اجرایی از ترسیم فاز ۲ تا BIM و اتوماسیون هوشمند دفاتر"
+        : "انتخاب مسیر از نقشه‌کشی فاز ۲ تا BIM و طراحی پارامتریک و AI",
+      subEn: office
+        ? "Studio delivery standards from Phase-2 drafting to BIM & AI pipelines"
+        : "Guided trajectories from Phase-2 drafting to BIM, Grasshopper & AI",
+      tags: "paths مسیر یادگیری نقشه راه workflow studio",
+      metaFa: office ? "ساختار اجرایی" : "صفحه راهنما",
+      metaEn: office ? "Workflows" : "Guide",
+    },
+    {
+      id: "page-ailab",
+      href: "/ai-lab",
+      titleFa: office ? "آزمایشگاه AI و اتوماسیون دفتر نیله" : "آزمایشگاه هوش مصنوعی و ابزارهای محاسباتی",
+      titleEn: office ? "Neeleh Office AI Lab & Automation" : "AI Lab & Computational Architecture Roadmap",
+      subFa: office
+        ? "سیستم‌های هوش مصنوعی برای طراحی، پرزانته، اسکریپت‌نویسی و بهره‌وری دفتر"
+        : "هوش مصنوعی در ایده‌پردازی، راینو، گرس‌هاپر و اتوماسیون دفاتر",
+      subEn: office
+        ? "Generative AI, Rhino/Grasshopper & BIM automation systems in practice"
+        : "Generative AI, Rhino/Grasshopper workflows & office automation",
+      tags: "ai lab هوش مصنوعی ابزار محاسباتی",
+      metaFa: "آزمایشگاه AI",
+      metaEn: "AI Lab",
+    },
+    {
+      id: "page-calendar",
+      href: "/calendar",
+      titleFa: office ? "برنامه زمانی و نوبت‌های دفتر نیله" : "تقویم ترم‌ها و نوبت‌های پیش‌رو",
+      titleEn: office ? "Neeleh Office Schedule & Sessions" : "Upcoming Cohort Calendar & Schedule",
+      subFa: office
+        ? "زمان‌بندی جلسات تخصصی، کارگاه‌های دفتر و همکاری‌های آنلاین"
+        : "زمان‌بندی برگزاری دوره‌های حضوری در دامغان و آنلاین سراسری",
+      subEn: office
+        ? "Live studio reviews, workshops, and online collaborative sessions"
+        : "Live dates for Damghan in-person and nationwide online cohorts",
+      tags: "calendar تقویم زمان بندی دامغان",
+      metaFa: office ? "برنامه دفتر" : "تقویم آموزشی",
+      metaEn: "Schedule",
+    },
+    {
+      id: "page-about",
+      href: "/why-neeleh",
+      titleFa: office ? "درباره دفتر نیله و تایم‌لاین تجربه‌ها" : "درباره آکادمی نیله و تایم‌لاین تجربه‌ها",
+      titleEn: office ? "About Neeleh Office & Practice Timeline" : "About Neeleh Academy & Practice Timeline",
+      subFa: "تجربه‌های گردآمده در طراحی، BIM، پارامتریک و ساخت از ۱۳۷۹ تا ۱۴۰۵",
+      subEn: "Architectural, BIM, and computational milestones unified since 2000",
+      tags: "about تاریخچه درباره ما نیله دامغان",
+      metaFa: "درباره ما",
+      metaEn: "About",
+    },
+  ];
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const rawQ = (searchParams.get("q") ?? "").trim();
   const langParam = searchParams.get("lang");
   const lang = langParam === "fa" || langParam === "en" ? langParam : await getApiLang();
+  const skin = await getSkin();
+  const office = skin === "tresmares";
   const fa = lang === "fa";
 
   const nq = normalizeSearchText(rawQ);
@@ -195,7 +214,7 @@ export async function GET(req: NextRequest) {
         title: lp.title,
         subtitle: lp.excerpt,
         href: `/blog/${p.slug}`,
-        meta: fa ? "مجله معماری" : "Journal",
+        meta: office ? (fa ? "یادداشت دفتر" : "Office Journal") : (fa ? "مجله معماری" : "Journal"),
         score: sc,
       });
     }
@@ -213,13 +232,13 @@ export async function GET(req: NextRequest) {
         title: r.title,
         subtitle: r.description || (fa ? r.course?.title : r.course?.titleEn || r.course?.title) || "",
         href: "/resources",
-        meta: fa ? "منبع آموزشی" : "Resource",
+        meta: office ? (fa ? "اسناد دفتر" : "Studio File") : (fa ? "منبع آموزشی" : "Resource"),
         score: sc,
       });
     }
   }
 
-  for (const page of STATIC_DESTINATIONS) {
+  for (const page of getStaticDestinations(skin)) {
     const primary = `${page.titleFa} ${page.titleEn}`;
     const secondary = `${page.subFa} ${page.subEn}`;
     const sc = nq ? scoreMatch(nq, groups, primary, secondary, page.tags) : 6;

@@ -22,7 +22,7 @@ import { SmartSearchTrigger } from "@/components/smart-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BlockReveal } from "@/components/block-reveal";
 import { BrandLogoGraphic, hasCustomBrandLogo, useBrandLogo } from "@/components/brand-logo";
-import type { PublicMenuItem } from "@/lib/menu-defaults";
+import { PRESET_MENU, type PublicMenuItem } from "@/lib/menu-defaults";
 import type { PortalRole } from "@/lib/auth";
 import {
   TmArchitecturalPlate,
@@ -35,24 +35,13 @@ import {
    TM Chrome — Neeleh Office Header & Editorial Footer
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const OFFICE_HEADER_FALLBACK: PublicMenuItem[] = [
-  { labelFa: "دفتر نیله", labelEn: "Studio", href: "/why-neeleh", kind: "block", bgColor: "#cbcccd", fillIndicator: true },
-  { labelFa: "پروژه‌ها و دوره‌ها", labelEn: "Courses", href: "/courses", kind: "block", bgColor: "#d8d9da", fillIndicator: false },
-  { labelFa: "مسیرهای BIM", labelEn: "BIM Paths", href: "/paths", kind: "block", bgColor: "#e2e2e2", fillIndicator: false },
-  { labelFa: "تیم معماری", labelEn: "Architects", href: "/instructors", kind: "block", bgColor: "#ebebea", fillIndicator: false },
-  { labelFa: "آزمایشگاه AI", labelEn: "AI Lab", href: "/ai-lab", kind: "archive", bgColor: "#d8d9da", fillIndicator: false },
-  { labelFa: "تماس با دفتر", labelEn: "Contact", href: "/contact", kind: "block", bgColor: "#e6e6e6", fillIndicator: false },
-];
+const OFFICE_HEADER_FALLBACK: PublicMenuItem[] = PRESET_MENU
+  .filter((m) => m.location === "office_header")
+  .map((m, i) => ({ ...m, id: `preset-office-header-${i}` }));
 
-const OFFICE_FOOTER_FALLBACK: PublicMenuItem[] = [
-  { labelFa: "درباره دفتر", labelEn: "Studio", href: "/why-neeleh", kind: "block", bgColor: "#cbcccd", fillIndicator: false },
-  { labelFa: "دوره‌ها و کارگاه‌ها", labelEn: "Courses", href: "/courses", kind: "block", bgColor: "#d8d9da", fillIndicator: false },
-  { labelFa: "مسیرهای تخصصی", labelEn: "Paths", href: "/paths", kind: "block", bgColor: "#e2e2e2", fillIndicator: false },
-  { labelFa: "تیم و مدرسان", labelEn: "Team", href: "/instructors", kind: "block", bgColor: "#ebebea", fillIndicator: false },
-  { labelFa: "منابع", labelEn: "Resources", href: "/resources", kind: "block", bgColor: "#ededec", fillIndicator: false },
-  { labelFa: "حریم خصوصی", labelEn: "Privacy", href: "/privacy", kind: "block", bgColor: "#f0f0ef", fillIndicator: false },
-  { labelFa: "قوانین", labelEn: "Terms", href: "/terms", kind: "block", bgColor: "#f0f0ef", fillIndicator: false },
-];
+const OFFICE_FOOTER_FALLBACK: PublicMenuItem[] = PRESET_MENU
+  .filter((m) => m.location === "office_footer")
+  .map((m, i) => ({ ...m, id: `preset-office-footer-${i}` }));
 
 const COURSE_SUBMENU: readonly {
   href: string;
@@ -61,16 +50,16 @@ const COURSE_SUBMENU: readonly {
   svgKind: TmSubmenuKind;
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
-  { href: "/courses?tier=BEGINNER", en: "Beginner", fa: "مبتدی", svgKind: "beginner", Icon: Layers },
+  { href: "/courses?tier=BEGINNER", en: "Phase-2 & BIM", fa: "فاز ۲ و مبانی BIM", svgKind: "beginner", Icon: Layers },
   {
     href: "/courses?tier=INTERMEDIATE",
-    en: "Intermediate",
-    fa: "متوسط",
+    en: "Modeling & Viz",
+    fa: "مدلسازی و رندرینگ",
     svgKind: "intermediate",
     Icon: Box,
   },
-  { href: "/courses?tier=PRO", en: "Advanced & AI", fa: "پیشرفته و AI", svgKind: "pro", Icon: Network },
-  { href: "/courses/compare", en: "Compare", fa: "مقایسه", svgKind: "compare", Icon: Columns2 },
+  { href: "/courses?tier=PRO", en: "Parametric & AI", fa: "پارامتریک و AI", svgKind: "pro", Icon: Network },
+  { href: "/courses/compare", en: "Compare Capabilities", fa: "مقایسه سرفصل‌ها", svgKind: "compare", Icon: Columns2 },
 ];
 
 const FOOTER_PLATES: TmPlateVariant[] = ["atelier", "drafting", "bim", "parametric", "ai"];
@@ -267,13 +256,13 @@ export function TmHeader({
                     onMouseEnter={openMega}
                     onMouseLeave={closeMegaSoon}
                   >
-                    <button
-                      type="button"
+                    <Link
+                      href={href}
                       className="tm-nav__trigger"
                       aria-expanded={megaOpen}
                       aria-controls="tm-mega-courses"
                       aria-current={pathname.startsWith("/courses") ? "page" : undefined}
-                      onClick={() => setMegaOpen((v) => !v)}
+                      onClick={() => setMegaOpen(false)}
                       onFocus={openMega}
                     >
                       {label}
@@ -283,7 +272,7 @@ export function TmHeader({
                         strokeWidth={1.6}
                         aria-hidden="true"
                       />
-                    </button>
+                    </Link>
                     <div
                       id="tm-mega-courses"
                       className="tm-mega"

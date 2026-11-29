@@ -20,6 +20,20 @@ export default function TermsPage() {
         "- Course datasets and studio handouts available in the Student Portal are licensed exclusively for enrolled learners.",
         "- Cohort transfers or cancellation requests prior to session start are coordinated directly through the admissions desk.",
       ]}
+      officeFallbackTitleFa="شرایط همکاری و قوانین دفتر نیله"
+      officeFallbackTitleEn="Terms of Engagement — Neeleh Office"
+      officeFallbackBodyFa={[
+        "تمامی خدمات طراحی، مستندسازی فاز دوم، مدل‌سازی BIM و توسعه سیستم‌های محاسباتی در دفتر معماری نیله بر اساس قرارداد فنی و زمان‌بندی مصوب انجام می‌شود.",
+        "## مالکیت فکری و فایل‌های استاندارد",
+        "- الگوها، استانداردهای BIM و خروجی‌های فنی مطابق محدوده توافق‌شده در قرارداد پروژه به کارفرما یا تیم همکار تحویل داده می‌شوند.",
+        "- هرگونه تغییر در محدوده پروژه یا زمان‌بندی تحویل پیش از آغاز فاز اجرایی با هماهنگی مستقیم دفتر انجام می‌پذیرد.",
+      ]}
+      officeFallbackBodyEn={[
+        "Architectural design, Phase-2 documentation, BIM coordination, and computational system engagements at Neeleh Office are governed by agreed technical scopes and schedules.",
+        "## Deliverables & Intellectual Property",
+        "- BIM templates, drawing packages, and parametric tools are delivered under the agreed project scope.",
+        "- Scope adjustments or schedule updates prior to milestone delivery are coordinated directly with our project desk.",
+      ]}
     />
   );
 }

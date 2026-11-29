@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Loader2, Sparkles, X, ArrowUpRight, AlertCircle } from "lucide-react";
 import { useLang } from "@/components/language-provider";
+import { useSkin } from "@/components/skin-provider";
 
 const SAMPLE_PROMPTS_FA = [
   "هیچ پیش‌زمینه‌ای در BIM ندارم؛ از کجا شروع کنم؟",
@@ -25,7 +26,9 @@ export function CourseGuideDrawer({
   triggerClassName?: string;
 }) {
   const { lang, isRTL } = useLang();
+  const { skin } = useSkin();
   const fa = lang === "fa";
+  const office = skin === "tresmares";
 
   const [open, setOpen] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -89,8 +92,8 @@ export function CourseGuideDrawer({
           "inline-flex min-h-[44px] items-center gap-2 border border-border bg-background px-4 py-2 text-xs font-medium hover:border-foreground transition-colors whitespace-nowrap shrink-0"
         }
       >
-        <Sparkles className="size-3.5 text-[#D92B2B]" aria-hidden />
-        <span>{triggerLabel ?? (fa ? "راهنمای انتخاب دوره" : "Course Path Guide")}</span>
+        <Sparkles className="size-3.5 shrink-0 text-[#D92B2B]" aria-hidden />
+        <span className="truncate">{triggerLabel ?? (fa ? "راهنمای انتخاب دوره" : "Course Path Guide")}</span>
       </button>
 
       {open && (
@@ -108,10 +111,14 @@ export function CourseGuideDrawer({
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div>
                 <p className="text-xs text-muted-foreground mb-1">
-                  {fa ? "راهنمای دوره‌های آکادمی نیله" : "Neeleh Course Advisor"}
+                  {office
+                    ? (fa ? "راهنمای تخصصی دفتر نیله" : "Neeleh Office Advisor")
+                    : (fa ? "راهنمای دوره‌های آکادمی نیله" : "Neeleh Course Advisor")}
                 </p>
                 <h2 className="text-xl font-medium tracking-tight">
-                  {fa ? "پیشنهاد مسیر آموزشی متناسب با هدف شما" : "Find your learning track"}
+                  {office
+                    ? (fa ? "پیشنهاد تخصص و سیستم متناسب با پروژه شما" : "Find the right capability or system")
+                    : (fa ? "پیشنهاد مسیر آموزشی متناسب با هدف شما" : "Find your learning track")}
                 </h2>
               </div>
               <button

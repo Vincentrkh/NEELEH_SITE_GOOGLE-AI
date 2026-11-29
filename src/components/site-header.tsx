@@ -307,7 +307,7 @@ function MenuBlock({
           : `calc(${index} * var(--menu-w))`,
         bottom: item.isArchive ? 0 : "auto",
         width: "var(--menu-w)",
-        height: item.isArchive ? "var(--menu-h-arch)" : HEIGHT_VARS[index],
+        height: item.isArchive ? "var(--menu-h-arch)" : (HEIGHT_VARS[index] ?? "var(--menu-h-3)"),
         backgroundColor: item.bgColor,
       }}
       className="group block overflow-hidden text-black"
