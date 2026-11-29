@@ -361,8 +361,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         const bot = m === 1 ? b1 : m === 2 ? b2 : "#7a7a7a";
 
         if (isDark) {
-          container.style.backgroundImage = `linear-gradient(${ba}deg, #1a1514, #0c0d10)`;
-          container.style.backgroundColor = "#0c0d10";
+          container.style.backgroundImage = `linear-gradient(${ba}deg, #2b2c30, #202124)`;
+          container.style.backgroundColor = "#202124";
         } else {
           container.style.backgroundImage =
             m === 1
@@ -379,7 +379,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           fadeRef.current.style.height = `${toNum(o.fh, 28)}%`;
           fadeRef.current.style.opacity = String(toNum(o.fd, 0.45));
           const fc = isDark
-            ? "#0c0d10"
+            ? "#202124"
             : toBoolNum(o.fm)
               ? bot
               : String(o.fc || "#ffffff");

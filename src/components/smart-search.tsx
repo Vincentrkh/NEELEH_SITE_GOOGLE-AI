@@ -217,7 +217,7 @@ export function SmartSearchDialog() {
 
           {/* Centered Popup Panel */}
           <motion.div
-            className="relative w-full max-w-2xl overflow-hidden rounded-lg border border-black/15 bg-white text-[#18181a] shadow-2xl dark:border-white/15 dark:bg-zinc-950 dark:text-zinc-100"
+            className="relative w-full max-w-2xl overflow-hidden rounded-lg border border-black/15 bg-white text-[#18181a] shadow-2xl dark:border-white/15 dark:bg-[#202124] dark:text-[#f1f3f4]"
             initial={{ opacity: 0, y: 14, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
@@ -268,7 +268,7 @@ export function SmartSearchDialog() {
             </div>
 
             {/* Smart Quick Filters */}
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-black/10 dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-900/60 px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-black/10 dark:border-white/10 bg-zinc-50/80 dark:bg-[#28292d]/80 px-4 py-2.5 text-xs">
               <span className="inline-flex items-center gap-1 text-zinc-500 me-1">
                 <Sparkles className="size-3.5 text-[#e41613]" aria-hidden />
                 {fa ? "پیشنهاد هوشمند:" : "Quick topics:"}
@@ -313,8 +313,8 @@ export function SmartSearchDialog() {
                       onClick={() => navigateTo(item.href)}
                       className={`w-full text-start px-4 py-3 flex items-start justify-between gap-3 transition-colors ${
                         selected
-                          ? "bg-zinc-100 dark:bg-zinc-900"
-                          : "hover:bg-zinc-50 dark:hover:bg-zinc-900/60"
+                          ? "bg-zinc-100 dark:bg-[#2c2d31]"
+                          : "hover:bg-zinc-50 dark:hover:bg-[#28292d]/80"
                       }`}
                     >
                       <div className="flex items-start gap-3 min-w-0">
@@ -341,7 +341,7 @@ export function SmartSearchDialog() {
             </div>
 
             {/* Footer bar */}
-            <div className="flex items-center justify-between border-t border-black/10 dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-900/60 px-4 py-2.5 text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between border-t border-black/10 dark:border-white/10 bg-zinc-50/80 dark:bg-[#28292d]/80 px-4 py-2.5 text-[11px] text-zinc-500">
               <span>
                 {fa
                   ? "↑↓ برای جابجایی · Enter برای باز کردن · Esc برای بستن"

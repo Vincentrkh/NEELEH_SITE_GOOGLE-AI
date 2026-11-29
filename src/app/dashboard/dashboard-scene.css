@@ -93,20 +93,20 @@
 /* ═══ ۱.۵ حالت دارک ═════════════════════════════════════════════════════ */
 
 .dashboard-scene.dark-scene {
-  --ds-bg: #09090b;
-  --ds-card: #18181b;
-  --ds-ink: #fafafa;
-  --ds-ink-soft: #d4d4d8;
-  --ds-muted: #71717a;
-  --ds-muted-light: #52525b;
-  --ds-line: #27272a;
-  --ds-line-soft: #1f1f23;
-  --ds-overlay: rgba(255, 255, 255, 0.02);
+  --ds-bg: #202124;
+  --ds-card: #28292d;
+  --ds-ink: #f1f3f4;
+  --ds-ink-soft: #d4d6db;
+  --ds-muted: #9aa0a6;
+  --ds-muted-light: #7c828a;
+  --ds-line: #35373d;
+  --ds-line-soft: #2c2e33;
+  --ds-overlay: rgba(255, 255, 255, 0.03);
 
-  --ds-accent: #fafafa;
+  --ds-accent: #f1f3f4;
   --ds-accent-hover: #ffffff;
   --ds-accent-soft: rgba(255, 255, 255, 0.08);
-  --ds-accent-text: #09090b;
+  --ds-accent-text: #202124;
 
   --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --ds-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
