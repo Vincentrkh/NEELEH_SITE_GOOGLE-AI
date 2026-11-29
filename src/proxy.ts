@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Middleware امنیتی و مسیریابی:
+ * Proxy امنیتی و مسیریابی (جایگزین استاندارد middleware در Next.js 16):
  * ۱) محافظت CSRF (بررسی Origin/Host و Sec-Fetch-Site) برای تمام درخواست‌های تغییردهنده وضعیت روی /api/*.
  * ۲) هدایت کاربر لاگین‌نشده از /dashboard و /panel به /login/ با بررسی امن ?next=.
  * ۳) پاک‌سازی کوکی نشست دارای ساختار نامعتبر.
@@ -92,7 +92,7 @@ function buildRedirectUrl(req: NextRequest, targetPath: string): URL {
   return new URL(targetPath, req.url);
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // محافظت CSRF برای تمام APIهای تغییردهنده وضعیت

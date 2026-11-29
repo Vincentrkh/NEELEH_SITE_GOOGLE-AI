@@ -763,8 +763,9 @@ export async function applyZeroDowntimeUpdate(params: {
           const norm = rel.replace(/\\/g, "/");
           const top = norm.split("/")[0];
           if (protectedTop.has(top) || norm.startsWith("public/uploads/")) continue;
-          const target = path.resolve(root, norm);
-          if (target.startsWith(path.resolve(root) + path.sep) && fs.existsSync(target)) {
+          const rootResolved = path.resolve(/*turbopackIgnore: true*/ root);
+          const target = path.resolve(/*turbopackIgnore: true*/ root, norm);
+          if (target.startsWith(rootResolved + path.sep) && fs.existsSync(/*turbopackIgnore: true*/ target)) {
             await fs.promises.rm(target, { force: true }).catch(() => {});
             changedFiles.push(norm);
           }

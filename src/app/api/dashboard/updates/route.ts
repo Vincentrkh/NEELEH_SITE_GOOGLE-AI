@@ -1,9 +1,12 @@
+import fs from "fs";
 import os from "os";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
 import { db } from "@/lib/db";
+import { isValidBackupFilename, resolveSafeBackupPath } from "@/lib/backup-manager";
 import {
   encryptSecret,
   maskSecret,
@@ -16,6 +19,7 @@ import {
   deleteBackupByFilename,
   ensureUpdateConfig,
   getSafeUpdateStatus,
+  resolveAppRoot,
   restoreBackupByFilename,
   rollbackDatabaseFromLog,
   startBackgroundUpdate,
@@ -40,7 +44,7 @@ function formatRouteError(err: unknown): { message: string; isPermissionError: b
   return { isPermissionError: false, message: raw.slice(0, 240) };
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const admin = await requireAdmin();
     if (!admin) {
@@ -49,6 +53,50 @@ export async function GET() {
         { status: 403 },
       );
     }
+
+    const downloadName = req.nextUrl.searchParams.get("download")?.trim();
+    if (downloadName) {
+      if (!isValidBackupFilename(downloadName)) {
+        return NextResponse.json(
+          { error: await apiMsg("نام فایل بکاپ نامعتبر است", "Invalid backup filename") },
+          { status: 400 },
+        );
+      }
+
+      const found = await resolveSafeBackupPath(downloadName, resolveAppRoot());
+      if (!found) {
+        return NextResponse.json(
+          { error: await apiMsg("فایل بکاپ یافت نشد", "Backup archive not found") },
+          { status: 404 },
+        );
+      }
+
+      const stat = await fs.promises.stat(found.path);
+      const safeDownloadName = path.basename(found.path).replace(/[^a-zA-Z0-9._-]/g, "_");
+      const nodeStream = fs.createReadStream(found.path);
+      const webStream = new ReadableStream({
+        start(controller) {
+          nodeStream.on("data", (chunk) => controller.enqueue(chunk));
+          nodeStream.on("end", () => controller.close());
+          nodeStream.on("error", (err) => controller.error(err));
+        },
+        cancel() {
+          nodeStream.destroy();
+        },
+      });
+
+      return new NextResponse(webStream, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/zip",
+          "Content-Length": String(stat.size),
+          "Content-Disposition": `attachment; filename="${safeDownloadName}"`,
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "no-store, private",
+        },
+      });
+    }
+
     const status = await getSafeUpdateStatus();
     return NextResponse.json(status);
   } catch (err) {

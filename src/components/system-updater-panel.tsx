@@ -1130,7 +1130,7 @@ export function SystemUpdaterPanel({
                       <td className="py-3 px-4">
                         <div className="flex items-center justify-end gap-2">
                           <a
-                            href={`/api/dashboard/updates/backups/${encodeURIComponent(b.filename)}`}
+                            href={`/api/dashboard/updates/?download=${encodeURIComponent(b.filename)}`}
                             download={b.filename}
                             className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 text-[11px] font-medium hover:bg-secondary transition-colors whitespace-nowrap"
                           >
