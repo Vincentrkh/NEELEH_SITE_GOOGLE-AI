@@ -123,15 +123,22 @@ function spawnNextWorker(port, distDir) {
   const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
   const standaloneEntry = path.join(root, distDir, "standalone", "server.js");
 
-  const env = {
-    ...process.env,
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("__NEXT_PRIVATE_") || key.startsWith("NEXT_PRIVATE_")) {
+      delete env[key];
+    }
+  }
+  delete env.NEXT_RUNTIME;
+  delete env.NEXT_PHASE;
+  Object.assign(env, {
     NODE_ENV: "production",
     PORT: String(port),
     HOSTNAME: "127.0.0.1",
     NEXT_DIST_DIR: distDir,
     NEELEH_APP_ROOT: root,
     NEELEH_SUPERVISOR_PID: String(process.pid),
-  };
+  });
 
   if (fs.existsSync(nextBin) && fs.existsSync(path.join(root, distDir, "BUILD_ID"))) {
     return spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {

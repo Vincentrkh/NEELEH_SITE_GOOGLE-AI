@@ -97,19 +97,28 @@ async function main() {
     await sleep(250);
   }
 
+  const supervisorEnv = { ...process.env };
+  for (const key of Object.keys(supervisorEnv)) {
+    if (key.startsWith("__NEXT_PRIVATE_") || key.startsWith("NEXT_PRIVATE_")) {
+      delete supervisorEnv[key];
+    }
+  }
+  delete supervisorEnv.NEXT_RUNTIME;
+  delete supervisorEnv.NEXT_PHASE;
+  Object.assign(supervisorEnv, {
+    NODE_ENV: "production",
+    PORT: String(port),
+    HOSTNAME: host,
+    NEELEH_APP_ROOT: root,
+  });
+
   const supervisorScript = path.join(root, "scripts", "prod-server.mjs");
   const child = spawn(process.execPath, [supervisorScript], {
     cwd: root,
     detached: true,
     windowsHide: true,
     stdio: "ignore",
-    env: {
-      ...process.env,
-      NODE_ENV: "production",
-      PORT: String(port),
-      HOSTNAME: host,
-      NEELEH_APP_ROOT: root,
-    },
+    env: supervisorEnv,
   });
   child.unref();
 }

@@ -77,6 +77,20 @@ function hasCompiledCss(dir) {
   return false;
 }
 
+function createCleanBuildEnv(targetDistDir) {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("__NEXT_PRIVATE_") || key.startsWith("NEXT_PRIVATE_")) {
+      delete env[key];
+    }
+  }
+  delete env.NEXT_RUNTIME;
+  delete env.NEXT_PHASE;
+  env.NODE_ENV = "production";
+  env.NEXT_DIST_DIR = targetDistDir;
+  return env;
+}
+
 // Preserve recent hashed CSS/JS chunks before Next clears distDir
 fs.rmSync(preserveDir, { recursive: true, force: true });
 if (fs.existsSync(distStaticDir)) {
@@ -86,12 +100,20 @@ if (fs.existsSync(distStaticDir)) {
   });
 }
 
-const buildRes = spawnSync(isWin ? "npx.cmd" : "npx", ["next", "build"], {
-  cwd: root,
-  stdio: "inherit",
-  shell: isWin,
-  env: { ...process.env, NODE_ENV: "production", NEXT_DIST_DIR: distDir },
-});
+const localNextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
+const cleanEnv = createCleanBuildEnv(distDir);
+const buildRes = fs.existsSync(localNextBin)
+  ? spawnSync(process.execPath, [localNextBin, "build"], {
+      cwd: root,
+      stdio: "inherit",
+      env: cleanEnv,
+    })
+  : spawnSync(isWin ? "npx.cmd" : "npx", ["next", "build"], {
+      cwd: root,
+      stdio: "inherit",
+      shell: isWin,
+      env: cleanEnv,
+    });
 
 if (buildRes.status !== 0) {
   if (fs.existsSync(preserveDir)) {

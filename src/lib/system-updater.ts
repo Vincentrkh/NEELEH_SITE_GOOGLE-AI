@@ -251,6 +251,18 @@ function detectCurrentPort(): string {
   return "3000";
 }
 
+function createSanitizedEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("__NEXT_PRIVATE_") || key.startsWith("NEXT_PRIVATE_")) {
+      delete env[key];
+    }
+  }
+  delete env.NEXT_RUNTIME;
+  delete env.NEXT_PHASE;
+  return env;
+}
+
 async function execCmd(
   cmd: string,
   args: string[],
@@ -258,7 +270,7 @@ async function execCmd(
 ) {
   return execFileAsync(cmd, args, {
     cwd: opts.cwd,
-    env: opts.env,
+    env: createSanitizedEnv(opts.env ?? process.env),
     timeout: opts.timeout,
     maxBuffer: 16 * 1024 * 1024,
     shell: IS_WIN && (cmd === "npm" || cmd === "npx" || cmd === "pm2"),
@@ -1107,7 +1119,7 @@ export async function applyZeroDowntimeUpdate(params: {
           windowsHide: true,
           stdio: "ignore",
           env: {
-            ...process.env,
+            ...createSanitizedEnv(process.env),
             NEELEH_APP_ROOT: root,
           },
         },
