@@ -1,9 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200">
+<style>
+  :root, svg.light {
+    --t-bg1: #F2F0EB;
+    --t-bg2: #EAE7E0;
+    --t-line: #B8B5AE;
+    --t-accent: #8E3B3B;
+    --t-veg: #E4E6E0;
+    --t-water1: #DCE4E4;
+    --t-water2: #C9D6D6;
+    --t-fade: #F2F0EB;
+  }
+  @media (prefers-color-scheme: dark) {
+    svg:not(.light) {
+      --t-bg1: #202124;
+      --t-bg2: #1A1B1F;
+      --t-line: #686D78;
+      --t-accent: #D92B2B;
+      --t-veg: #2E3238;
+      --t-water1: #29363D;
+      --t-water2: #212C33;
+      --t-fade: #202124;
+    }
+  }
+  svg.dark {
+    --t-bg1: #202124;
+    --t-bg2: #1A1B1F;
+    --t-line: #686D78;
+    --t-accent: #D92B2B;
+    --t-veg: #2E3238;
+    --t-water1: #29363D;
+    --t-water2: #212C33;
+    --t-fade: #202124;
+  }
+  .st-bg1 { stop-color: var(--t-bg1); }
+  .st-bg2 { stop-color: var(--t-bg2); }
+  .st-w1 { stop-color: var(--t-water1); stop-opacity: .6; }
+  .st-w2 { stop-color: var(--t-water2); stop-opacity: .4; }
+</style>
 
 <defs>
   <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#F2F0EB"/>
-    <stop offset="1" stop-color="#EAE7E0"/>
+    <stop class="st-bg1"/>
+    <stop offset="1" class="st-bg2"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x2="0" y2="1">
+    <stop class="st-w1"/>
+    <stop offset="1" class="st-w2"/>
   </linearGradient>
   <clipPath id="pond2"><ellipse cx="330" cy="160" rx="45" ry="14"/></clipPath>
   <filter id="blur2"><feGaussianBlur stdDeviation="3"/></filter>
@@ -12,7 +54,7 @@
 <rect width="480" height="200" fill="url(#bg2)"/>
 
 <!-- Distant context — hairline -->
-<g stroke="#B8B5AE" stroke-width="0.35" fill="none" opacity="0.18">
+<g stroke="var(--t-line)" stroke-width="0.35" fill="none" opacity="0.18">
   <line x1="0" y1="50" x2="90" y2="50"/>
   <line x1="390" y1="45" x2="480" y2="45"/>
   <rect x="20" y="35" width="15" height="15"/>
@@ -20,7 +62,7 @@
 </g>
 
 <!-- Central rendering pavilion — main volume -->
-<g stroke="#B8B5AE" stroke-width="1.2" fill="none">
+<g stroke="var(--t-line)" stroke-width="1.2" fill="none">
   <!-- Perspective box -->
   <polygon points="180,80 300,60 350,90 230,110"/>
   <polygon points="180,80 180,130 230,160 230,110"/>
@@ -32,7 +74,7 @@
 </g>
 
 <!-- Interior glow — warm window lights -->
-<g fill="#8E3B3B" opacity="0.12">
+<g fill="var(--t-accent)" opacity="0.12">
   <rect x="230" y="115" width="15" height="10" transform="skewY(-15)"/>
   <rect x="260" y="110" width="15" height="10" transform="skewY(-15)"/>
   <rect x="290" y="105" width="15" height="10" transform="skewY(-15)"/>
@@ -40,7 +82,7 @@
 </g>
 
 <!-- Light rays from pavilion — animated radiance -->
-<g stroke="#8E3B3B" stroke-width="0.3" opacity="0.15" fill="none">
+<g stroke="var(--t-accent)" stroke-width="0.3" opacity="0.15" fill="none">
   <line x1="230" y1="125" x2="180" y2="160">
     <animate attributeName="opacity" values="0.1;0.25;0.1" dur="3s" repeatCount="indefinite"/>
   </line>
@@ -50,24 +92,24 @@
 </g>
 
 <!-- Vegetation — swaying trees -->
-<g fill="#E4E6E0" stroke="#B8B5AE" stroke-width="0.4" opacity="0.75">
+<g fill="var(--t-veg)" stroke="var(--t-line)" stroke-width="0.4" opacity="0.75">
   <g>
     <circle cx="120" cy="70" r="9">
       <animateTransform attributeName="transform" type="rotate" values="0 120 90; 4 120 90; 0 120 90; -4 120 90; 0 120 90" dur="6s" repeatCount="indefinite"/>
     </circle>
-    <line x1="120" y1="79" x2="120" y2="100" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="120" y1="79" x2="120" y2="100" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
   <g>
     <circle cx="380" cy="70" r="8">
       <animateTransform attributeName="transform" type="rotate" values="0 380 90; -3 380 90; 0 380 90; 3 380 90; 0 380 90" dur="7s" repeatCount="indefinite"/>
     </circle>
-    <line x1="380" y1="78" x2="380" y2="100" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="380" y1="78" x2="380" y2="100" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
   <g>
     <circle cx="400" cy="80" r="6">
       <animateTransform attributeName="transform" type="rotate" values="0 400 100; 3 400 100; 0 400 100" dur="5.5s" repeatCount="indefinite"/>
     </circle>
-    <line x1="400" y1="86" x2="400" y2="105" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="400" y1="86" x2="400" y2="105" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
 </g>
 
@@ -75,18 +117,18 @@
 <g>
   <ellipse cx="330" cy="160" rx="45" ry="14" fill="url(#waterGrad)"/>
   <g clip-path="url(#pond2)">
-    <path d="M295 158 Q312 155 330 158 Q348 161 365 158" fill="none" stroke="#B8B5AE" stroke-width="0.35" opacity="0.45">
+    <path d="M295 158 Q312 155 330 158 Q348 161 365 158" fill="none" stroke="var(--t-line)" stroke-width="0.35" opacity="0.45">
       <animate attributeName="d" dur="4.5s" repeatCount="indefinite"
         values="M295 158 Q312 155 330 158 Q348 161 365 158;
                 M295 158 Q312 161 330 155 Q348 158 365 158;
                 M295 158 Q312 155 330 158 Q348 161 365 158"/>
     </path>
   </g>
-  <ellipse cx="330" cy="160" rx="45" ry="14" fill="none" stroke="#B8B5AE" stroke-width="0.7" opacity="0.45"/>
+  <ellipse cx="330" cy="160" rx="45" ry="14" fill="none" stroke="var(--t-line)" stroke-width="0.7" opacity="0.45"/>
 </g>
 
 <!-- People with maroon accent -->
-<g fill="#8E3B3B">
+<g fill="var(--t-accent)">
   <circle cx="200" cy="140" r="1.5">
     <animate attributeName="cy" values="140;143;140" dur="4s" repeatCount="indefinite"/>
   </circle>
@@ -96,20 +138,20 @@
 </g>
 
 <!-- Draw-on dashed paths -->
-<g stroke="#B8B5AE" stroke-width="0.5" fill="none" opacity="0.35" stroke-dasharray="3,3">
+<g stroke="var(--t-line)" stroke-width="0.5" fill="none" opacity="0.35" stroke-dasharray="3,3">
   <path d="M180 140 Q200 150 220 150 Q260 150 280 155 Q310 160 330 160">
     <animate attributeName="stroke-dashoffset" values="0;18" dur="3s" repeatCount="indefinite"/>
   </path>
 </g>
 
 <!-- Datum lines -->
-<g stroke="#B8B5AE" stroke-width="0.2" opacity="0.12">
+<g stroke="var(--t-line)" stroke-width="0.2" opacity="0.12">
   <line x1="180" y1="160" x2="400" y2="160"/>
-  <text x="405" y="163" font-size="4" fill="#B8B5AE" font-family="monospace">+0.00</text>
+  <text x="405" y="163" font-size="4" fill="var(--t-line)" font-family="monospace">+0.00</text>
 </g>
 
 <!-- Edge fade -->
-<rect width="30" height="200" fill="#F2F0EB" opacity="0.3"/>
-<rect x="450" width="30" height="200" fill="#F2F0EB" opacity="0.3"/>
+<rect width="30" height="200" fill="var(--t-fade)" opacity="0.3"/>
+<rect x="450" width="30" height="200" fill="var(--t-fade)" opacity="0.3"/>
 
 </svg>

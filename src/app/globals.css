@@ -363,6 +363,15 @@ html[dir="rtl"] :is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl, .text
   font-style: normal;
 }
 
+/* Utility matching the site's heading (h1-h6) font stack */
+.font-heading {
+  font-family: var(--font-sans-display), ui-sans-serif, system-ui, sans-serif;
+}
+html[dir="rtl"] .font-heading {
+  font-family: "Sultan K Medium", "Estedad Var", "Vazirmatn Var", var(--font-sans-display),
+    sans-serif;
+}
+
 /* Persian letters are joined — any letter-spacing breaks the connections */
 html[dir="rtl"] * {
   letter-spacing: normal !important;
@@ -372,11 +381,18 @@ html[dir="rtl"] * {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+@keyframes marquee-rtl {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(50%); }
+}
 .animate-marquee {
-  animation: marquee var(--duration, 55s) linear infinite;
+  animation: marquee var(--duration, 40s) linear infinite;
 }
 html[dir="rtl"] .animate-marquee {
-  animation-direction: reverse;
+  animation-name: marquee-rtl;
+}
+.marquee-viewport:hover .animate-marquee {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {

@@ -11,8 +11,11 @@ import { TmMaskText, TmWordFill } from "@/components/tm/tm-effects";
 import {
   TmArchitecturalPlate,
   TmValueSvg,
-  type TmPlateVariant,
 } from "@/components/tm/tm-svg-art";
+import {
+  TmDeliveryPipelineSvg,
+  type PipelineNodeId,
+} from "@/components/tm/tm-delivery-pipeline-svg";
 import { TMX_MILESTONES } from "@/config/tm-theme";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -27,26 +30,26 @@ const VALUES = [
     en: "Precision",
     faCaption: "«مقیاس و اندازه در نقشه‌کشی یعنی صفر ابهام در کارگاه.»",
     enCaption: "“Dimension and tolerances transform ink on paper into standing structures.”",
-    faBody: "هر خط اجرایی دلیلی ساختاری دارد. ما دانشجویان را از ترسیم سطحی به درک دقیق کارگاهی می‌رسانیم.",
-    enBody: "Every drawing line carries structural intent. We train architects to think from construction tolerance outward.",
+    faBody: "هر خط اجرایی دلیلی ساختاری دارد. در دفتر نیله، طراحی از تلورانس واقعی کارگاه و نظام مهندسی شروع می‌شود.",
+    enBody: "Every drawing line carries structural intent. Our studio engineers every detail from construction tolerance outward.",
   },
   {
     key: "method",
     fa: "روش",
     en: "Method",
-    faCaption: "«ابزار تغییر می‌کند؛ روش تفکر معمار ماندگار است.»",
+    faCaption: "«ابزار تغییر می‌کند؛ روش تفکر مهندسی دفتر ماندگار است.»",
     enCaption: "“Software updates yearly; disciplined spatial methodology endures across decades.”",
-    faBody: "از ابزار شروع می‌شود، اما در سیستم فکری و استاندارد دفتر تمام می‌شود.",
-    enBody: "Learning begins with tools and matures into studio-grade standards and repeatable BIM workflows.",
+    faBody: "از نرم‌افزار شروع می‌شود، اما در استاندارد یکپارچه دفتر و فرآیندهای قابل اتکای BIM به نتیجه می‌رسد.",
+    enBody: "Execution starts with digital tools and matures into repeatable BIM standards and verifiable project workflows.",
   },
   {
     key: "craft",
     fa: "اجرا",
     en: "Practice",
-    faCaption: "«تجربه‌های اجرایی گردآمده از ۱۳۷۹ تا امروز، مستقیم در کلاس.»",
-    enCaption: "“Construction experience accumulated since 2000 poured straight into mentorship.”",
-    faBody: "تجربه‌های واقعی طراحی و اجرا در پروژه‌های متنوع معماری، پایه‌ی هر تمرین و پروژه‌ی آموزشی نیله است.",
-    enBody: "Each project in Neeleh draws directly from real execution challenges solved on site since 2000.",
+    faCaption: "«تجربه‌های اجرایی گردآمده از ۱۳۷۹ تا امروز، مستقیم در خدمت پروژه.»",
+    enCaption: "“Construction experience accumulated since 2000 poured straight into project delivery.”",
+    faBody: "تجربه‌های واقعی طراحی و اجرا در پروژه‌های متنوع معماری، پایه‌ی هر بسته فنی و نقشه کارگاهی دفتر نیله است.",
+    enBody: "Every commission at Neeleh draws directly from real architectural execution challenges solved on site since 2000.",
   },
   {
     key: "future",
@@ -54,21 +57,19 @@ const VALUES = [
     en: "Future",
     faCaption: "«هوش مصنوعی دست معمار را بازتر می‌کند، نه حذفش.»",
     enCaption: "“Parametric algorithms and AI expand the architect’s creative reach, never replacing craft.”",
-    faBody: "ترکیب گرس‌هاپر، اتوماسیون دفاتر و سیستم‌های AI برای خلق معماری کارآمدتر و خلاقانه‌تر.",
-    enBody: "Integrating Grasshopper, office automation, and AI pipelines to accelerate design ideation and BIM accuracy.",
+    faBody: "ترکیب گرس‌هاپر، اتوماسیون دفاتر و سیستم‌های AI برای خلق معماری کارآمدتر، سریع‌تر و دقیق‌تر.",
+    enBody: "Integrating Grasshopper, studio automation, and AI pipelines to accelerate design ideation and BIM accuracy.",
   },
   {
     key: "growth",
-    fa: "رشد",
-    en: "Growth",
-    faCaption: "«هر هنرجو یک مسیر شخصی از کلاس تا رهبری تیم دارد.»",
-    enCaption: "“Every student follows a bespoke trajectory from studio drafting to technical leadership.”",
-    faBody: "همراهی مداوم از نخستین جلسه تا ورود به دفاتر معماری یا راه‌اندازی استودیوی مستقل.",
-    enBody: "Long-term mentorship connecting alumni cohorts directly with leading studios and partner practices.",
+    fa: "هم‌پایی",
+    en: "Continuity",
+    faCaption: "«هر پروژه مسیر شفاف خود را از کانسپت تا تحویل کارگاه دارد.»",
+    enCaption: "“Every commission follows a transparent path from concept brief to field handoff.”",
+    faBody: "همراهی فنی مداوم از نخستین جلسه تعریف پروژه تا رفع تداخل کارگاهی و تحویل نهایی به کارفرما و مجری.",
+    enBody: "Sustained technical partnership from initial concept kickoff through clash resolution and jobsite handoff.",
   },
 ] as const;
-
-const STRIP_VARIANTS: TmPlateVariant[] = ["atelier", "drafting", "bim", "parametric", "ai"];
 
 export function TmAbout() {
   const { lang } = useLang();
@@ -97,8 +98,8 @@ export function TmAbout() {
               ? "دفتر معماری و سیستم‌های BIM نیله — هم‌افزایی تجربه‌های طراحی و اجرا از سال ۱۳۷۹ تا امروز، از فاز دوم تا طراحی محاسباتی و هوش مصنوعی."
               : "Neeleh Architecture & BIM Practice — uniting architectural execution since 2000 with BIM systems and AI workflows."
           }
-          ctaHref="/courses"
-          ctaLabel={fa ? "تخصص‌ها و سیستم‌ها" : "Explore capabilities"}
+          ctaHref="/services"
+          ctaLabel={fa ? "خدمات دفتر نیله" : "Explore services"}
         />
 
         <TmHistoryTimeline milestones={TMX_MILESTONES} />
@@ -220,6 +221,69 @@ export function TmPageHero({
   );
 }
 
+const PIPELINE_STEPS = [
+  {
+    numFa: "۰۱",
+    numEn: "01",
+    shortFa: "ثبت درخواست و بریف",
+    shortEn: "Request Intake",
+    triggerFa: "ارسال پلان اولیه، برنامه فیزیکی یا فایل ایده از سوی کارفرما",
+    triggerEn: "Client submits site brief, CAD/Revit input, or concept scope",
+    actionFa: "ثبت هوشمند پرونده، تحلیل هدف پروژه و تعیین مسیر مهندسی مناسب (فاز ۲، BIM یا پارامتریک)",
+    actionEn: "Automated project intake triage & workflow assignment across Phase-2, BIM, or Parametric desks",
+    outputFa: "پیشنهاد فنی، زمان‌بندی دقیق و نقشه راه پروژه",
+    outputEn: "Technical scope matrix, milestones & delivery schedule",
+  },
+  {
+    numFa: "۰۲",
+    numEn: "02",
+    shortFa: "پایش ضوابط و BEP",
+    shortEn: "Code & BEP Audit",
+    triggerFa: "تایید ساختار همکاری و انتقال داده‌های مبنای زمین و سازه",
+    triggerEn: "Scope sign-off and benchmark datum / code parameter handoff",
+    actionFa: "راستی‌آزمایی خودکار با ضوابط نظام مهندسی، تعریف BEP و تنظیم مختصات مشترک",
+    actionEn: "Automated building-code verification, BEP authoring & shared coordinates calibration",
+    outputFa: "سند BEP تاییدشده و چارچوب استاندارد مدلسازی",
+    outputEn: "Signed-off BEP framework & calibrated base template",
+  },
+  {
+    numFa: "۰۳",
+    numEn: "03",
+    shortFa: "مهندسی BIM و پارامتریک",
+    shortEn: "BIM & Parametric Engine",
+    triggerFa: "آغاز تولید لایه‌ای مدل‌های سه‌بعدی، هندسه نما و نقشه‌های اجرایی",
+    triggerEn: "Multi-layer 3D BIM authoring, facade algorithms & detailing sprint",
+    actionFa: "مدلسازی هم‌زمان معماری، سازه و تاسیسات در LOD توافق‌شده همراه با اسکریپت‌های شاپ‌دراوینگ",
+    actionEn: "Concurrent multi-discipline modeling at target LOD alongside parametric fabrication scripts",
+    outputFa: "مدل فدره زنده، جداول متره 5D و آلترناتیوهای شاپ",
+    outputEn: "Live federated BIM twin, 5D takeoffs & shop geometry",
+  },
+  {
+    numFa: "۰۴",
+    numEn: "04",
+    shortFa: "پایش تداخل و QA با AI",
+    shortEn: "Clash QC & AI Audit",
+    triggerFa: "تکمیل مدل و ارسال خودکار به چرخه کنترل کیفیت دفتر نیله",
+    triggerEn: "Completed discipline models routed into Neeleh QA/QC gate",
+    actionFa: "کِلَش‌چک بین‌رشته‌ای، کنترل یکپارچگی شیت‌ها با اسکریپت Dynamo/Python و پایش صفر خطا",
+    actionEn: "Navisworks clash sweep + Python/Dynamo sheet audit to guarantee zero field conflicts",
+    outputFa: "گزارش تاییدیه صفر تداخل (Zero-Clash Certificate)",
+    outputEn: "Zero-Clash QA verification dossier & issue sign-off",
+  },
+  {
+    numFa: "۰۵",
+    numEn: "05",
+    shortFa: "تحویل کارگاهی و پشتیبانی",
+    shortEn: "Handover & Site Ready",
+    triggerFa: "تایید نهایی کنترل کیفیت و آماده‌سازی بسته تحویل دیجیتال",
+    triggerEn: "Final QA clearance & production package compilation",
+    actionFa: "بسته‌بندی منظم فایل‌های بومی (RVT / DWG / IFC / DXF)، شیت‌های اجرایی و راهنمای نصب کارگاه",
+    actionEn: "Structured release of native RVT, layered DWG, open IFC, CNC cut sheets & site manuals",
+    outputFa: "تحویل رسمی پکیج نهایی + همراهی فنی تا اجرا",
+    outputEn: "Final production handoff + field execution support",
+  },
+] as const;
+
 export function TmEndCta({
   title,
   linkHref,
@@ -229,19 +293,117 @@ export function TmEndCta({
   linkHref: string;
   linkLabel: string;
 }) {
+  const { lang } = useLang();
+  const fa = lang === "fa";
+  const [activeStep, setActiveStep] = React.useState<PipelineNodeId>(0);
+  const [paused, setPaused] = React.useState(false);
+
+  React.useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => {
+      setActiveStep((prev) => ((prev + 1) % PIPELINE_STEPS.length) as PipelineNodeId);
+    }, 3600);
+    return () => window.clearInterval(id);
+  }, [paused]);
+
+  const current = PIPELINE_STEPS[activeStep];
+  const svgLabels = PIPELINE_STEPS.map((s) => ({
+    num: fa ? s.numFa : s.numEn,
+    short: fa ? s.shortFa : s.shortEn,
+  }));
+
   return (
-    <section className="tm-cta">
-      <div className="tm-cta__strip">
-        {STRIP_VARIANTS.map((variant, i) => (
-          <div key={i} className="tm-cta__plate">
-            <TmArchitecturalPlate variant={variant} />
+    <section
+      className="tm-cta"
+      dir={fa ? "rtl" : "ltr"}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="tm-cta__shell">
+        <div className="tm-cta__stage">
+          <TmDeliveryPipelineSvg
+            activeStep={activeStep}
+            onSelectStep={(idx) => {
+              setPaused(true);
+              setActiveStep(idx);
+            }}
+            fa={fa}
+            labels={svgLabels}
+          />
+        </div>
+
+        <div className="tm-cta__head">
+          <div>
+            <span className="tm-drawer-kicker mb-2!">
+              {fa
+                ? "۰۱ → ۰۵ · اتوماسیون دیجیتال تحویل خدمات دفتر نیله"
+                : "01 → 05 · NEELEH DIGITAL SERVICE AUTOMATION PIPELINE"}
+            </span>
+            <h2 className="tm-cta__heading">
+              {fa
+                ? "مسیر هوشمند پروژه؛ از لحظه ثبت درخواست تا تحویل نهایی"
+                : "Automated Studio Flow — From Request Intake to Final Delivery"}
+            </h2>
           </div>
-        ))}
-      </div>
-      <div className="tm-cta__link">
-        <Link href={linkHref} className="tm-link">
-          {linkLabel}
-        </Link>
+          <Link href={linkHref} className="tm-btn-dark shrink-0">
+            {linkLabel}
+          </Link>
+        </div>
+
+        {/* Interactive 5-Node Step Selector Tabs */}
+        <div
+          className="tm-cta__tabs"
+          role="tablist"
+          aria-label={fa ? "مراحل اتوماسیون خدمات" : "Service pipeline stages"}
+        >
+          {PIPELINE_STEPS.map((st, idx) => {
+            const nodeIdx = idx as PipelineNodeId;
+            const active = activeStep === nodeIdx;
+            return (
+              <button
+                key={st.numEn}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-active={active}
+                className="tm-cta__tab"
+                onClick={() => {
+                  setPaused(true);
+                  setActiveStep(nodeIdx);
+                }}
+              >
+                <span className="tm-cta__tab-num tabular-nums">
+                  {fa ? st.numFa : st.numEn}
+                </span>
+                <span className="tm-cta__tab-label">
+                  {fa ? st.shortFa : st.shortEn}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Stage Telemetry Readout */}
+        <div className="tm-cta__spec" aria-live="polite">
+          <div>
+            <span className="tm-drawer-kicker">
+              {fa ? "ورودی مرحله" : "STAGE TRIGGER"}
+            </span>
+            <p>{fa ? current.triggerFa : current.triggerEn}</p>
+          </div>
+          <div>
+            <span className="tm-drawer-kicker">
+              {fa ? "پردازش و کنترل کیفیت در دفتر" : "AUTOMATED STUDIO PROCESS"}
+            </span>
+            <p>{fa ? current.actionFa : current.actionEn}</p>
+          </div>
+          <div>
+            <span className="tm-drawer-kicker">
+              {fa ? "خروجی تاییدشده" : "VERIFIED DELIVERABLE"}
+            </span>
+            <p>{fa ? current.outputFa : current.outputEn}</p>
+          </div>
+        </div>
       </div>
       <span className="sr-only">{title}</span>
     </section>

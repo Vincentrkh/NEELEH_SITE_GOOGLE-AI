@@ -182,8 +182,8 @@ export function TmHistoryTimeline({
             <span className="tm-map__pin" aria-hidden="true" />
             <p>
               {fa
-                ? m.faSub ?? `سرفصل توسعه‌ی علمی و اجرایی آکادمی در سال ${toFaDigits(String(activeDisplayYear))}`
-                : m.enSub ?? `Architectural curriculum milestone established in ${activeDisplayYear}.`}
+                ? m.faSub ?? `سرفصل توسعه فنی و مهندسی دفتر نیله در سال ${toFaDigits(String(activeDisplayYear))}`
+                : m.enSub ?? `Architectural & engineering milestone established in ${activeDisplayYear}.`}
             </p>
           </div>
         </div>
@@ -267,22 +267,22 @@ export function TmCityWheel({
 
   const hubs: TmMapHubCard[] = [
     {
-      title: fa ? "محل برگزاری حضوری — دامغان" : "In-Person Venue — Damghan",
-      line: address ?? (fa ? "دامغان — محل برگزاری کلاس‌های حضوری آکادمی نیله" : "Damghan — Neeleh Academy In-Person Class Venue"),
+      title: fa ? "دفتر مرکزی معماری — دامغان" : "Main Architecture Studio — Damghan",
+      line: address ?? (fa ? "دامغان — دفتر مرکزی طراحی و مهندسی معماری نیله" : "Damghan — Neeleh Office Main Studio"),
       sub: normPhone,
     },
     {
-      title: fa ? "پردیس زنده آنلاین" : "Online Live Campus",
+      title: fa ? "همکاری و تحویل پروژه از راه دور" : "Nationwide Remote Delivery",
       line: fa
-        ? "کلاس‌های تعاملی زنده برای معماران در سراسر ایران و دنیا بدون محدودیت مکان."
-        : "Interactive live studios for architects anywhere — location independent.",
+        ? "ارائه خدمات طراحی، مدل‌سازی BIM و مستندسازی فاز دوم برای کارفرمایان و دفاتر سراسر کشور."
+        : "Architectural design, BIM modeling, and Phase-2 delivery for clients and studios nationwide.",
       sub: hours ?? (fa ? "شنبه تا چهارشنبه، ۹ تا ۱۸" : "Sat–Wed, 9:00–18:00"),
     },
     {
-      title: fa ? "شبکه استودیو و پشتیبانی" : "Practice & Advisory",
+      title: fa ? "شبکه استودیو و مشاوره فنی" : "Practice & Technical Advisory",
       line: fa
-        ? "همراهی فنی روی پروژه‌های فاز دوم، مدل‌سازی BIM و اتوماسیون AI."
-        : "Direct project review across drafting, BIM delivery and AI tools.",
+        ? "همکاری مستقیم در پروژه‌های فاز دوم، مدل‌سازی BIM و اتوماسیون هوشمند دفاتر."
+        : "Direct project execution across drafting, BIM delivery and AI tools.",
       sub: email ?? "hello@neeleh.academy",
     },
   ];
@@ -310,10 +310,10 @@ export function TmCityWheel({
           className="tm-map__title"
           text={
             fa
-              ? "آموزش عملی از دامغان تا تمام استودیوهای معماری"
-              : "Connecting Damghan cohorts with studios everywhere"
+              ? "طراحی و مهندسی معماری از دامغان تا پروژه‌های سراسر کشور"
+              : "Connecting Damghan studio craft with projects nationwide"
           }
-          highlight={fa ? "دامغان تا تمام استودیوها" : "Damghan cohorts"}
+          highlight={fa ? "دامغان تا پروژه‌های سراسر کشور" : "Damghan studio craft"}
         />
       </div>
 
@@ -355,8 +355,8 @@ export function TmCityWheel({
       <BlockReveal>
         <p className="tm-map__intro" dir={fa ? "rtl" : "ltr"}>
           {fa
-            ? "نیله وابسته به جغرافیای خاصی نیست؛ تجربه‌های گردآمده از سال ۱۳۷۹ زیر این نام، در کلاس‌های حضوری دامغان و بستر آموزش زنده آنلاین در سراسر کشور به استاندارد واحدی از اجرا تبدیل می‌شود."
-            : "Neeleh is not tied to a single city — grounded in architectural experiences brought together since 2000, our Damghan cohorts and live online studios unite practitioners nationwide."}
+            ? "دفتر نیله وابسته به جغرافیای خاصی نیست؛ تجربه‌های گردآمده از سال ۱۳۷۹ زیر این نام، از استودیوی مرکزی دامغان تا پروژه‌های طراحی، مدل‌سازی BIM و همکاری آنلاین سراسر کشور به استاندارد واحدی از اجرا تبدیل می‌شود."
+            : "Neeleh Office is not tied to a single city — grounded in architectural practice since 2000, our Damghan studio and remote engineering desk deliver unified execution nationwide."}
         </p>
 
         {/* Interactive Halftone Map + Regional Highlight Dots + Floating Card */}

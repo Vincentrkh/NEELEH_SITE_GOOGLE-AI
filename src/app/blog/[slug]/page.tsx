@@ -7,6 +7,8 @@ import { localizedPost, pickName } from "@/lib/content";
 import { Clock, ArrowLeft, Calendar } from "lucide-react";
 import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
+import { resolvePostCoverUrl } from "@/lib/post-cover";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +33,7 @@ export default async function BlogPostPage({
   const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
   const isOffice = skin === "tresmares";
   const lp = localizedPost(lang, post);
+  const coverSrc = resolvePostCoverUrl(post);
 
   const categories = post.categories.map((pc) => pc.category);
   const tags = post.tags.map((pt) => pt.tag);
@@ -59,16 +62,13 @@ export default async function BlogPostPage({
 
       <article>
         {/* Cover */}
-        {post.coverUrl && (
-          <div className="h-[40vh] sm:h-[50vh] overflow-hidden bg-secondary">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={post.coverUrl}
-              alt={lp.title}
-              className="size-full object-cover"
-            />
-          </div>
-        )}
+        <div className="h-[40vh] sm:h-[50vh] overflow-hidden bg-secondary">
+          <ThemedSvgImg
+            src={coverSrc}
+            alt={lp.title}
+            className="size-full object-cover"
+          />
+        </div>
 
         <div className="mx-auto max-w-3xl px-5 sm:px-8 py-12 sm:py-16">
           {/* Categories */}

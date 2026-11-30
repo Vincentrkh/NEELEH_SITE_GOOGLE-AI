@@ -75,6 +75,21 @@ describe("resolveProductionBuildAndReloadPlan", () => {
     assert.equal(plan.reloadStrategy, "restart-required");
     assert.equal(plan.buildDistDir, ".next");
   });
+
+  it("builds into .next without detached handoff when running directly under systemd without supervisor", () => {
+    const plan = resolveProductionBuildAndReloadPlan({
+      supervisorActive: false,
+      pm2Name: null,
+      customRestartCmd: null,
+      isCloudRun: false,
+      isSystemd: true,
+      hasHandoffScripts: true,
+      activeDist: ".next",
+    });
+
+    assert.equal(plan.reloadStrategy, "restart-required");
+    assert.equal(plan.buildDistDir, ".next");
+  });
 });
 
 describe("isPreservableHashedAsset", () => {

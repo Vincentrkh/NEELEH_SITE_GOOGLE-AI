@@ -23,7 +23,7 @@ const OFFICE_TILES: OrbitTile[] = [
   { src: "/images/tm/office-1.png", alt: "Neeleh Office — Architectural Systems", href: "#about-intro" },
   { src: "/images/tm/office-2.png", alt: "Neeleh Office — BIM Governance", href: "#about-intro" },
   { src: "/images/tm/office-3.png", alt: "Neeleh Office — Execution Craft", href: "#about-intro" },
-  { src: "/images/hero.png", alt: "Neeleh Studio & Academy", href: "#top" },
+  { src: "/images/hero.png", alt: "Neeleh Architecture Office", href: "#top" },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -125,16 +125,16 @@ export function TmTextBlock({
       ? eyebrow.fa
       : eyebrow.en
     : fa
-      ? "درباره آکادمی نیله"
-      : "About Neeleh";
+      ? "درباره دفتر معماری نیله"
+      : "About Neeleh Office";
 
   const copy = text
     ? fa
       ? text.fa
       : text.en
     : fa
-      ? "آکادمی تخصصی سیستم‌های هوشمند معماری — از ترسیم فاز دوم تا BIM، دیزاین محاسباتی و معماری افزوده با هوش مصنوعی."
-      : "An academy for smart architectural systems — from execution drafting to BIM, computational design and AI-augmented studios.";
+      ? "دفتر تخصصی معماری و سیستم‌های هوشمند BIM — از طراحی مفهومی و ترسیم فاز دوم تا مدیریت اجرا و معماری افزوده با هوش مصنوعی."
+      : "An architecture & BIM systems practice — from conceptual design and Phase-2 drafting to execution governance and AI workflows.";
 
   const hi = highlight ? (fa ? highlight.fa : highlight.en) : undefined;
 
@@ -198,19 +198,19 @@ export function TmGridNumbers({ stats }: { stats: TmData["stats"] }) {
       id: "founded",
       raw: fa ? TMX_STATS_FALLBACK.foundedShamsi : TMX_STATS_FALLBACK.founded,
       mode: "year",
-      label: fa ? "آغاز شکل‌گیری تجربه‌ها زیر نام نیله (۱۳۷۹ شمسی)" : "Experience unified under Neeleh (since 2000)",
+      label: fa ? "آغاز شکل‌گیری تجربه‌های طراحی و اجرا زیر نام نیله (۱۳۷۹ شمسی)" : "Architectural practice unified under Neeleh (since 2000)",
     },
     {
-      id: "graduates",
-      raw: stats.graduates || TMX_STATS_FALLBACK.graduates,
+      id: "projects",
+      raw: TMX_STATS_FALLBACK.projects,
       mode: "plusPrefix",
-      label: fa ? "فارغ‌التحصیل فعال در دفاتر معماری" : "Practicing alumni across architecture firms",
+      label: fa ? "پروژه طراحی، مدل‌سازی BIM و مستندسازی اجرایی تکمیل‌شده" : "Design, BIM modeling & Phase-2 documentation deliveries",
     },
     {
-      id: "courses",
-      raw: stats.courses || TMX_STATS_FALLBACK.courses,
+      id: "disciplines",
+      raw: TMX_STATS_FALLBACK.disciplines,
       mode: "plain",
-      label: fa ? "دوره تخصصی از فاز دوم تا AI" : "Specialized workshops from CAD to AI",
+      label: fa ? "حوزه تخصصی مهندسی دفتر از فاز دوم تا هوش مصنوعی" : "Core studio disciplines from Phase-2 to AI systems",
     },
   ];
 
@@ -222,16 +222,16 @@ export function TmGridNumbers({ stats }: { stats: TmData["stats"] }) {
       label: fa ? "سال تجربه حرفه‌ای گردآمده در طراحی و اجرا" : "Years of execution & design practice",
     },
     {
-      id: "hours",
-      raw: TMX_STATS_FALLBACK.hours,
+      id: "delivery",
+      raw: TMX_STATS_FALLBACK.deliveryWindow,
       mode: "range",
-      label: fa ? "ساعت آموزش فشرده و پروژه‌محور هر دوره" : "Hours of studio-grade intensive curriculum",
+      label: fa ? "روز میانگین بازه تحویل فازهای فنی و مدل BIM" : "Days typical turnaround for technical & BIM deliverables",
     },
     {
       id: "paths",
-      raw: TMX_STATS_FALLBACK.paths,
+      raw: TMX_STATS_FALLBACK.studioPaths,
       mode: "plain",
-      label: fa ? "مسیر جامع شغلی در معماری معاصر" : "Structured architectural career pathways",
+      label: fa ? "مسیر یکپارچه تحویل پروژه و همکاری مهندسی با کارفرمایان" : "Structured studio project delivery & B2B workflows",
     },
   ];
 
@@ -243,12 +243,12 @@ export function TmGridNumbers({ stats }: { stats: TmData["stats"] }) {
             as="p"
             text={
               fa
-                ? "از سال ۱۳۷۹ شمسی تا امروز — تجربه‌های گوناگون طراحی و اجرا در نام نیله گرد هم آمده و به آموزش تخصصی منتقل می‌شود."
-                : "Since 2000 — diverse design and construction experiences unified under Neeleh and brought into education."
+                ? "از سال ۱۳۷۹ شمسی تا امروز — تجربه‌های گوناگون طراحی و اجرا در نام نیله گرد هم آمده و در قالب خدمات مهندسی، طراحی و مستندسازی BIM به کارفرمایان ارائه می‌شود."
+                : "Since 2000 — diverse design and construction experience unified under Neeleh and delivered as engineering, BIM governance, and studio practice."
             }
           />
           <Link href="/why-neeleh" className="tm-link tm-numbers__intro-cta">
-            {fa ? "آشنایی با تاریخچه ما" : "Discover our history"}
+            {fa ? "آشنایی با تاریخچه دفتر" : "Discover our practice"}
           </Link>
         </div>
 
@@ -315,7 +315,7 @@ const FALLBACK_FACULTY = [
 ];
 
 function formatInstructorField(raw: string | null, fa: boolean): string {
-  if (!raw) return fa ? "مدرس معماری" : "Studio Instructor";
+  if (!raw) return fa ? "معمار و متخصص BIM" : "Senior Studio Architect";
   if (fa) return raw;
   const map: Record<string, string> = {
     "طراحی پارامتریک و هوش مصنوعی": "Parametric Design & AI",
@@ -324,7 +324,7 @@ function formatInstructorField(raw: string | null, fa: boolean): string {
     "مدلسازی سه‌بعدی و رندرینگ": "3D Modeling & Visualization",
   };
   if (map[raw]) return map[raw];
-  if (/[\u0600-\u06FF]/.test(raw)) return "Senior Studio Instructor";
+  if (/[\u0600-\u06FF]/.test(raw)) return "Senior Studio Architect";
   return raw;
 }
 
@@ -358,8 +358,8 @@ export function TmTeam({ instructors }: { instructors: TmData["instructors"] }) 
           className="tm-team__title"
           text={
             fa
-              ? "تیم مدرسان ما از معماران طراح و متخصصان BIM تشکیل شده است که آینده دفاتر معماری را می‌سازند."
-              : "We are a team of practicing architects and BIM leaders who shape the future of studios."
+              ? "تیم فنی و طراحی دفتر نیله از معماران طراح و متخصصان BIM تشکیل شده است که پروژه‌ها را از ایده تا اجرا پیش می‌برند."
+              : "We are a team of practicing architects and BIM leaders delivering projects from concept to construction."
           }
         />
       </div>

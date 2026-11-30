@@ -43,24 +43,28 @@ const OFFICE_FOOTER_FALLBACK: PublicMenuItem[] = PRESET_MENU
   .filter((m) => m.location === "office_footer")
   .map((m, i) => ({ ...m, id: `preset-office-footer-${i}` }));
 
-const COURSE_SUBMENU: readonly {
-  href: string;
-  en: string;
-  fa: string;
-  svgKind: TmSubmenuKind;
-  Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-}[] = [
-  { href: "/courses?tier=BEGINNER", en: "Phase-2 & BIM", fa: "فاز ۲ و مبانی BIM", svgKind: "beginner", Icon: Layers },
-  {
-    href: "/courses?tier=INTERMEDIATE",
-    en: "Modeling & Viz",
-    fa: "مدلسازی و رندرینگ",
-    svgKind: "intermediate",
-    Icon: Box,
-  },
-  { href: "/courses?tier=PRO", en: "Parametric & AI", fa: "پارامتریک و AI", svgKind: "pro", Icon: Network },
-  { href: "/courses/compare", en: "Compare Capabilities", fa: "مقایسه سرفصل‌ها", svgKind: "compare", Icon: Columns2 },
-];
+import {
+  OFFICE_SERVICE_SCOPES,
+  type OfficeServiceScope,
+} from "@/config/office-services";
+
+const OFFICE_SCOPE_ICONS: Record<
+  OfficeServiceScope,
+  React.ComponentType<{ className?: string; strokeWidth?: number }>
+> = {
+  architecture: Layers,
+  bim: Box,
+  parametric: Network,
+  ai: Columns2,
+};
+
+const OFFICE_SUBMENU = OFFICE_SERVICE_SCOPES.map((scope) => ({
+  href: `/services?scope=${scope.key}`,
+  en: scope.navEn,
+  fa: scope.navFa,
+  svgKind: scope.svgKind as TmSubmenuKind,
+  Icon: OFFICE_SCOPE_ICONS[scope.key],
+}));
 
 const FOOTER_PLATES: TmPlateVariant[] = ["atelier", "drafting", "bim", "parametric", "ai"];
 
@@ -245,7 +249,12 @@ export function TmHeader({
             {navItems.map((l, idx) => {
               const label = fa ? l.labelFa : l.labelEn;
               const href = formatHref(l.href);
-              const hasSubmenu = l.href === "/courses" || l.href.startsWith("/courses?");
+              const hasSubmenu =
+                l.href === "/services" ||
+                l.href.startsWith("/services?") ||
+                l.href === "/#solutions" ||
+                l.href === "/courses" ||
+                l.href.startsWith("/courses?");
 
               if (hasSubmenu) {
                 return (
@@ -260,8 +269,8 @@ export function TmHeader({
                       href={href}
                       className="tm-nav__trigger"
                       aria-expanded={megaOpen}
-                      aria-controls="tm-mega-courses"
-                      aria-current={pathname.startsWith("/courses") ? "page" : undefined}
+                      aria-controls="tm-mega-office"
+                      aria-current={pathname.startsWith("/services") ? "page" : undefined}
                       onClick={() => setMegaOpen(false)}
                       onFocus={openMega}
                     >
@@ -274,15 +283,15 @@ export function TmHeader({
                       />
                     </Link>
                     <div
-                      id="tm-mega-courses"
+                      id="tm-mega-office"
                       className="tm-mega"
                       data-open={megaOpen}
                       onMouseEnter={openMega}
                       onMouseLeave={closeMegaSoon}
                     >
-                      {COURSE_SUBMENU.map((c, i) => (
+                      {OFFICE_SUBMENU.map((c, i) => (
                         <Link
-                          key={c.href}
+                          key={c.svgKind}
                           href={c.href}
                           className="tm-mega__item"
                           style={{ "--i": i } as React.CSSProperties}
@@ -481,10 +490,10 @@ export function TmFooter({ menu }: { menu?: PublicMenuItem[] }) {
 
       {/* Centered Compact Square Outline Action Buttons */}
       <div className="tm-footer__social" aria-label={fa ? "دسترسی سریع" : "Quick links"}>
-        <Link href="/courses" className="tm-footer__social-btn" aria-label={fa ? "دوره‌ها" : "Courses"}>
+        <Link href="/services" className="tm-footer__social-btn" aria-label={fa ? "خدمات دفتر نیله" : "Office Services"}>
           <Compass className="size-4" strokeWidth={1.6} />
         </Link>
-        <Link href="/ai-lab" className="tm-footer__social-btn" aria-label={fa ? "آزمایشگاه AI" : "AI Lab"}>
+        <Link href="/ai-lab" className="tm-footer__social-btn" aria-label={fa ? "استودیوی AI دفتر" : "AI Studio"}>
           <Sparkles className="size-4" strokeWidth={1.6} />
         </Link>
         <Link href="/contact" className="tm-footer__social-btn" aria-label={fa ? "تماس" : "Contact"}>

@@ -6,6 +6,8 @@ import { localizedPost, pickName } from "@/lib/content";
 import { Clock, ArrowUpRight, Newspaper } from "lucide-react";
 import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
+import { resolvePostCoverUrl } from "@/lib/post-cover";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 
 export const dynamic = "force-dynamic";
 
@@ -138,22 +140,20 @@ export default async function BlogPage({
             <div className="grid sm:grid-cols-2 gap-4">
               {featuredPosts.map((p) => {
                 const lp = localizedPost(lang, p);
+                const coverSrc = resolvePostCoverUrl(p);
                 return (
                   <Link
                     key={p.id}
                     href={`/blog/${p.slug}`}
                     className="group rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/30 transition-colors"
                   >
-                    {p.coverUrl && (
-                      <div className="h-48 overflow-hidden bg-secondary/40">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={p.coverUrl}
-                          alt={lp.title}
-                          className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                    )}
+                    <div className="h-48 overflow-hidden bg-secondary/40">
+                      <ThemedSvgImg
+                        src={coverSrc}
+                        alt={lp.title}
+                        className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
                     <div className="p-5">
                       <h3 className="text-lg font-medium leading-snug mb-2 group-hover:text-foreground transition-colors line-clamp-2">
                         <bdi>{lp.title}</bdi>

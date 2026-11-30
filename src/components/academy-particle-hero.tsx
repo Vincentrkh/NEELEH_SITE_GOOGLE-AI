@@ -9,6 +9,7 @@ import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { toFaDigits } from "@/lib/i18n";
 import { HeroBlockEntrance } from "@/components/block-reveal";
 import { TmHeroScene } from "@/components/tm/tm-hero-scene";
+import { HERO_CATEGORY_KEYWORDS } from "@/lib/domain/academy-rules";
 import type { ParticleSphereHandle } from "@/components/tm/particle-sphere-canvas";
 
 /**
@@ -211,19 +212,20 @@ export function AcademyParticleHero() {
             delay={0.28}
             className="pt-4 border-t border-border/80 flex flex-col md:flex-row md:items-center justify-between gap-3 pointer-events-auto"
           >
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-foreground/75">
-              {t.hero.descriptors.map((word, i) => (
-                <span key={`${word}-${i}`} className="inline-flex items-center gap-4">
-                  <span
-                    className={
-                      i === 0 || i === t.hero.descriptors.length - 1
+            <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-foreground/75">
+              {HERO_CATEGORY_KEYWORDS.map((kw, i) => (
+                <span key={kw.key} className="inline-flex items-center gap-3 sm:gap-4">
+                  <Link
+                    href={`/courses/?category=${encodeURIComponent(kw.key)}`}
+                    className={`transition-colors hover:text-[#D92B2B] hover:underline underline-offset-4 ${
+                      i === 0 || i === HERO_CATEGORY_KEYWORDS.length - 1
                         ? "text-foreground font-medium"
                         : ""
-                    }
+                    }`}
                   >
-                    {word}
-                  </span>
-                  {i < t.hero.descriptors.length - 1 && (
+                    {fa ? kw.labelFa : kw.labelEn}
+                  </Link>
+                  {i < HERO_CATEGORY_KEYWORDS.length - 1 && (
                     <span aria-hidden className="text-border">
                       /
                     </span>

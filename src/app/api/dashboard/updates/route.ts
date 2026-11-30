@@ -166,7 +166,11 @@ export async function PUT(req: NextRequest) {
       checkIntervalMins: interval,
     };
 
-    const rawPat = (body.gitToken ?? "").trim();
+    const rawPat = (body.gitToken ?? "")
+      .trim()
+      .replace(/^(Bearer|token)\s+/i, "")
+      .replace(/^["']|["']$/g, "")
+      .trim();
     if (body.clearToken || authMethod === "PUBLIC") {
       updateData.encryptedToken = null;
       updateData.tokenHint = null;

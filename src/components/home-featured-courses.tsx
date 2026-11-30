@@ -6,6 +6,7 @@ import { localizedCourse } from "@/lib/content";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { BlockReveal } from "@/components/block-reveal";
 import { ArrowUpRight, Clock, Users } from "lucide-react";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 
 export const dynamic = "force-dynamic";
 
@@ -68,8 +69,7 @@ export async function FeaturedCoursesSection() {
                 >
                 <div className="h-44 relative border-b border-border bg-secondary/25 overflow-hidden">
                   {c.bannerUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <ThemedSvgImg
                       src={c.bannerUrl}
                       alt={lc.title}
                       referrerPolicy="no-referrer"

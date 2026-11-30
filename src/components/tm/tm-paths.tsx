@@ -6,7 +6,6 @@ import { ArrowRight, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "@/components/language-provider";
 import { toFaDigits } from "@/lib/i18n";
-import { localePrice } from "@/lib/format";
 import { TmWordFill } from "@/components/tm/tm-effects";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 
@@ -18,6 +17,15 @@ import { CourseSoftwareArtwork } from "@/components/course-software-svg";
      • Clicking any card slides open a 78vw right-side detail sheet over
        dimmed scrim with [X] close button!
    ═══════════════════════════════════════════════════════════════════════════ */
+
+export type TmDeliveryStage = {
+  step: string;
+  artworkKey: string;
+  title: string;
+  method: string;
+  phaseLabel: string;
+  deliverableFormat: string;
+};
 
 export type TmPathCourse = {
   id: string;
@@ -36,6 +44,8 @@ export type TmPathItem = {
   description: string;
   duration: string;
   outcome: string;
+  protocol: string;
+  stages: TmDeliveryStage[];
   courses: TmPathCourse[];
 };
 
@@ -90,7 +100,7 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
                 <div className="tm-path-card__foot">
                   <span className="tm-path-card__dur">{p.duration}</span>
                   <span className="tm-path-card__btn" aria-hidden="true">
-                    <ArrowRight className="size-4" strokeWidth={1.6} />
+                    <ArrowRight className="size-4 rtl:rotate-180" strokeWidth={1.6} />
                   </span>
                 </div>
               </button>
@@ -99,7 +109,7 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
         </section>
       </main>
 
-      {/* Slide-Over Detail Sheet matching Tres Mares Investors Drawer (02:17..02:23) */}
+      {/* Slide-Over Project Delivery Sheet */}
       <AnimatePresence>
         {selected && (
           <div className="tm-drawer-root" dir={fa ? "rtl" : "ltr"}>
@@ -123,7 +133,7 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
             >
               <div className="tm-drawer-top">
                 <span className="tm-textblock__label" style={{ margin: 0 }}>
-                  {selected.duration}
+                  {fa ? `شیوه ارائه پروژه · ${selected.duration}` : `Project Delivery · ${selected.duration}`}
                 </span>
                 <button
                   type="button"
@@ -140,43 +150,64 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
 
               <div className="tm-drawer-meta-row">
                 <div>
-                  <span className="tm-drawer-kicker">{fa ? "خروجی مسیر" : "OUTCOME"}</span>
+                  <span className="tm-drawer-kicker">{fa ? "خروجی و تحویل پروژه" : "FINAL DELIVERABLE"}</span>
                   <p>{selected.outcome}</p>
                 </div>
                 <div>
-                  <span className="tm-drawer-kicker">{fa ? "بخش‌های تخصصی" : "MODULES"}</span>
-                  <p>
-                    {fa
-                      ? `${toFaDigits(String(selected.courses.length))} بخش`
-                      : `${selected.courses.length} Modules`}
-                  </p>
+                  <span className="tm-drawer-kicker">{fa ? "استاندارد ارائه و کنترل کیفیت" : "DELIVERY PROTOCOL"}</span>
+                  <p>{selected.protocol}</p>
                 </div>
               </div>
 
+              <div className="mb-3 flex items-center justify-between">
+                <span className="tm-drawer-kicker" style={{ margin: 0 }}>
+                  {fa ? "مراحل ارائه و تحویل پروژه در دفتر نیله" : "PROJECT PRESENTATION & HANDOVER STAGES"}
+                </span>
+                <span className="text-xs font-mono text-[var(--tm-muted)] tabular-nums">
+                  {fa
+                    ? `${toFaDigits(String(selected.stages.length))} گام اجرایی`
+                    : `${selected.stages.length} Stages`}
+                </span>
+              </div>
+
               <div className="tm-drawer-courses">
-                {selected.courses.map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/courses/${c.slug}`}
-                    className="tm-drawer-course"
+                {selected.stages.map((stage) => (
+                  <div
+                    key={stage.step}
+                    className="tm-drawer-course cursor-default"
                   >
                     <div className="tm-drawer-course__art">
-                      <CourseSoftwareArtwork slugOrKey={c.slug} compact className="w-full h-full" />
+                      <CourseSoftwareArtwork slugOrKey={stage.artworkKey} compact className="w-full h-full" />
                     </div>
                     <div className="tm-drawer-course__info">
-                      <h4>{c.title}</h4>
-                      <p>{c.description}</p>
+                      <h4>
+                        <bdi>
+                          {fa ? toFaDigits(stage.step) : stage.step} · {stage.title}
+                        </bdi>
+                      </h4>
+                      <p className="![display:block] !leading-relaxed">{stage.method}</p>
                     </div>
-                    <div className="tm-drawer-course__right">
-                      {c.durationHrs && (
-                        <span>
-                          {fa ? `${toFaDigits(String(c.durationHrs))} ساعت` : `${c.durationHrs}h`}
-                        </span>
-                      )}
-                      {c.price > 0 && <strong>{localePrice(lang, c.price)}</strong>}
+                    <div className="tm-drawer-course__right shrink-0 text-end">
+                      <span>{stage.phaseLabel}</span>
+                      <strong dir="ltr">{stage.deliverableFormat}</strong>
                     </div>
-                  </Link>
+                  </div>
                 ))}
+              </div>
+
+              <div className="mt-7 pt-5 border-t border-[var(--tm-hairline)] flex flex-wrap items-center justify-between gap-4">
+                <p className="text-xs text-[var(--tm-dark)] max-w-md leading-relaxed">
+                  {fa
+                    ? "تمامی مراحل ارائه با چک‌لیست کنترل کیفیت، جلسات بازبینی کارفرما و فایل‌های باز قابل ویرایش تحویل داده می‌شوند."
+                    : "All stages include formal studio QA checks, client review milestones, and editable native deliverables."}
+                </p>
+                <Link
+                  href="/contact"
+                  onClick={() => setSelected(null)}
+                  className="tm-btn-dark"
+                >
+                  {fa ? "درخواست ارائه و مشاوره پروژه" : "Request Project Consultation"}
+                </Link>
               </div>
             </motion.aside>
           </div>

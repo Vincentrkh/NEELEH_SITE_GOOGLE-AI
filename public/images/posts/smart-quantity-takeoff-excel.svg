@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --s-bg1: #F6F4EF;
+      --s-bg2: #ECE8DF;
+      --s-panel: #FFFFFF;
+      --s-panel2: #EFECE4;
+      --s-panel3: #F7F5F0;
+      --s-ink: #202124;
+      --s-muted: #5F6368;
+      --s-grid: rgba(32, 33, 36, 0.08);
+      --s-border: rgba(32, 33, 36, 0.22);
+      --s-track: #DFDBD1;
+      --s-accent: #D92B2B;
+      --s-accent-text: #C81E1E;
+      --s-cyan: #0284C7;
+      --s-green: #059669;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --s-bg1: #17191E;
+        --s-bg2: #202124;
+        --s-panel: #16181D;
+        --s-panel2: #23262E;
+        --s-panel3: #1F222A;
+        --s-ink: #EAE7E0;
+        --s-muted: #9AA0A6;
+        --s-grid: rgba(234, 231, 224, 0.07);
+        --s-border: rgba(234, 231, 224, 0.22);
+        --s-track: #2A2E38;
+        --s-accent: #D92B2B;
+        --s-accent-text: #FF8A8A;
+        --s-cyan: #64D2FF;
+        --s-green: #34D399;
+      }
+    }
+    svg.dark {
+      --s-bg1: #17191E;
+      --s-bg2: #202124;
+      --s-panel: #16181D;
+      --s-panel2: #23262E;
+      --s-panel3: #1F222A;
+      --s-ink: #EAE7E0;
+      --s-muted: #9AA0A6;
+      --s-grid: rgba(234, 231, 224, 0.07);
+      --s-border: rgba(234, 231, 224, 0.22);
+      --s-track: #2A2E38;
+      --s-accent: #D92B2B;
+      --s-accent-text: #FF8A8A;
+      --s-cyan: #64D2FF;
+      --s-green: #34D399;
+    }
+    .st-bg1 { stop-color: var(--s-bg1); }
+    .st-bg2 { stop-color: var(--s-bg2); }
+  </style>
+  <defs>
+    <linearGradient id="bg-xl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="xl-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--s-grid)" stroke-width="0.6"/>
+    </pattern>
+    <path id="xl-pipe-1" d="M 425 190 C 485 190, 490 250, 545 250"/>
+    <path id="xl-pipe-2" d="M 425 280 L 545 280"/>
+    <path id="xl-pipe-3" d="M 425 365 C 485 365, 490 310, 545 310"/>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#bg-xl)"/>
+  <rect width="1200" height="560" fill="url(#xl-grid)"/>
+
+  <!-- Left: Architectural Section Being Tallied -->
+  <g transform="translate(170, 120)">
+    <rect width="255" height="320" rx="8" fill="var(--s-panel)" stroke="var(--s-border)" stroke-width="1.3"/>
+    <text x="18" y="28" fill="var(--s-muted)" font-family="monospace" font-size="10.5">ARCHITECTURAL ELEMENTS</text>
+
+    <g stroke="var(--s-ink)" stroke-opacity="0.72" stroke-width="1.4" fill="none">
+      <rect x="28" y="65" width="198" height="190"/>
+      <line x1="28" y1="130" x2="226" y2="130" stroke-opacity="0.45"/>
+      <line x1="28" y1="195" x2="226" y2="195" stroke-opacity="0.45"/>
+      <line x1="100" y1="65" x2="100" y2="255" stroke-opacity="0.45"/>
+      <line x1="164" y1="65" x2="164" y2="255" stroke-opacity="0.45"/>
+      <rect x="36" y="74" width="56" height="48" fill="var(--s-green)" fill-opacity="0.18" stroke="var(--s-green)"/>
+      <rect x="108" y="138" width="48" height="48" fill="var(--s-cyan)" fill-opacity="0.18" stroke="var(--s-cyan)"/>
+      <rect x="172" y="203" width="46" height="44" fill="var(--s-accent)" fill-opacity="0.2" stroke="var(--s-accent)"/>
+    </g>
+
+    <line x1="20" y1="70" x2="235" y2="70" stroke="var(--s-green)" stroke-width="1.8" stroke-opacity="0.85">
+      <animate attributeName="y1" values="65;255;65" dur="4.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="65;255;65" dur="4.8s" repeatCount="indefinite"/>
+    </line>
+
+    <text x="28" y="288" fill="var(--s-muted)" font-family="monospace" font-size="10">AUTO-SCAN: AREA · VOL · LENGTH</text>
+  </g>
+
+  <!-- Center: Formula Engine Bridge -->
+  <g fill="none" stroke-width="1.5">
+    <use href="#xl-pipe-1" stroke="var(--s-green)" stroke-opacity="0.65" stroke-dasharray="5 4">
+      <animate attributeName="stroke-dashoffset" values="18;0" dur="1.7s" repeatCount="indefinite"/>
+    </use>
+    <use href="#xl-pipe-2" stroke="var(--s-cyan)" stroke-opacity="0.65" stroke-dasharray="5 4">
+      <animate attributeName="stroke-dashoffset" values="18;0" dur="2s" repeatCount="indefinite"/>
+    </use>
+    <use href="#xl-pipe-3" stroke="var(--s-accent)" stroke-opacity="0.65" stroke-dasharray="5 4">
+      <animate attributeName="stroke-dashoffset" values="18;0" dur="2.3s" repeatCount="indefinite"/>
+    </use>
+
+    <circle r="4" fill="var(--s-green)"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#xl-pipe-1"/></animateMotion></circle>
+    <circle r="4" fill="var(--s-cyan)"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#xl-pipe-2"/></animateMotion></circle>
+    <circle r="4" fill="var(--s-accent-text)"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#xl-pipe-3"/></animateMotion></circle>
+  </g>
+
+  <g transform="translate(462, 256)">
+    <rect width="74" height="48" rx="6" fill="var(--s-panel)" stroke="var(--s-green)" stroke-width="1.5"/>
+    <text x="37" y="29" fill="var(--s-green)" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">fx</text>
+  </g>
+
+  <!-- Right: Structured Smart Excel BOQ Sheet -->
+  <g transform="translate(545, 114)">
+    <rect width="485" height="332" rx="8" fill="var(--s-panel)" stroke="var(--s-border)" stroke-width="1.3"/>
+    <rect width="485" height="44" rx="8" fill="var(--s-panel2)"/>
+    <rect y="36" width="485" height="8" fill="var(--s-panel2)"/>
+    <text x="18" y="27" fill="var(--s-green)" font-family="monospace" font-size="11.5" font-weight="bold">=SUMIFS(BOQ_Table[Qty], BOQ_Table[Floor], &quot;L2&quot;)</text>
+
+    <g transform="translate(18, 62)" font-family="monospace" font-size="10" fill="var(--s-muted)">
+      <rect width="449" height="26" fill="var(--s-panel3)"/>
+      <text x="14" y="17">ITEM</text>
+      <text x="150" y="17">FORMULA</text>
+      <text x="275" y="17">QTY</text>
+      <text x="360" y="17">COST INDEX</text>
+    </g>
+
+    <g transform="translate(18, 96)">
+      <rect width="449" height="38" fill="var(--s-green)" fill-opacity="0.09" stroke="var(--s-green)" stroke-opacity="0.35">
+        <animate attributeName="stroke-opacity" values="0.2;0.75;0.2" dur="3.6s" repeatCount="indefinite"/>
+      </rect>
+      <text x="14" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">Masonry Wall</text>
+      <text x="150" y="23" fill="var(--s-green)" font-family="monospace" font-size="10.5">=L*H-Open</text>
+      <text x="275" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">412 m²</text>
+      <rect x="360" y="14" width="70" height="9" rx="4" fill="var(--s-track)"/>
+      <rect x="360" y="14" width="54" height="9" rx="4" fill="var(--s-green)">
+        <animate attributeName="width" values="38;64;38" dur="4s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <g transform="translate(18, 142)">
+      <rect width="449" height="38" fill="var(--s-cyan)" fill-opacity="0.07" stroke="var(--s-cyan)" stroke-opacity="0.3">
+        <animate attributeName="stroke-opacity" values="0.2;0.75;0.2" dur="3.6s" begin="1.2s" repeatCount="indefinite"/>
+      </rect>
+      <text x="14" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">Curtain Glass</text>
+      <text x="150" y="23" fill="var(--s-cyan)" font-family="monospace" font-size="10.5">=XLOOKUP()</text>
+      <text x="275" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">186 m²</text>
+      <rect x="360" y="14" width="70" height="9" rx="4" fill="var(--s-track)"/>
+      <rect x="360" y="14" width="44" height="9" rx="4" fill="var(--s-cyan)">
+        <animate attributeName="width" values="28;56;28" dur="4.5s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <g transform="translate(18, 188)">
+      <rect width="449" height="38" fill="var(--s-accent)" fill-opacity="0.09" stroke="var(--s-accent)" stroke-opacity="0.35">
+        <animate attributeName="stroke-opacity" values="0.2;0.75;0.2" dur="3.6s" begin="2.4s" repeatCount="indefinite"/>
+      </rect>
+      <text x="14" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">RC Concrete</text>
+      <text x="150" y="23" fill="var(--s-accent-text)" font-family="monospace" font-size="10.5">=SUMIFS()</text>
+      <text x="275" y="23" fill="var(--s-ink)" font-family="monospace" font-size="11">94.5 m³</text>
+      <rect x="360" y="14" width="70" height="9" rx="4" fill="var(--s-track)"/>
+      <rect x="360" y="14" width="60" height="9" rx="4" fill="var(--s-accent)">
+        <animate attributeName="width" values="42;68;42" dur="3.8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <line x1="18" y1="248" x2="467" y2="248" stroke="var(--s-border)"/>
+    <text x="18" y="278" fill="var(--s-muted)" font-family="monospace" font-size="10.5">ZERO MANUAL ERRORS · 50% FASTER BOQ</text>
+    <rect x="330" y="266" width="136" height="24" rx="4" fill="var(--s-green)" fill-opacity="0.16" stroke="var(--s-green)" stroke-opacity="0.5"/>
+    <text x="398" y="282" fill="var(--s-green)" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">TOTAL SYNC ✓</text>
+  </g>
+</svg>

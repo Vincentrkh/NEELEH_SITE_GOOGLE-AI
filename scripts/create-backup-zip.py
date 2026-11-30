@@ -92,46 +92,93 @@ def should_skip(rel_path: str, is_dir: bool) -> bool:
     return False
 
 
+import sqlite3
+
+
+def create_sqlite_online_snapshot(db_path: str, snapshot_path: str) -> bool:
+    if not os.path.isfile(db_path):
+        return False
+    src = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        chk = src.execute("PRAGMA integrity_check").fetchone()
+        if not chk or chk[0] != "ok":
+            raise RuntimeError("SQLite integrity check failed")
+        dst = sqlite3.connect(snapshot_path)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+        return True
+    finally:
+        src.close()
+
+
 def create_backup(output_zip_path: str) -> tuple[int, int]:
     out_abs = os.path.abspath(output_zip_path)
     os.makedirs(os.path.dirname(out_abs), exist_ok=True)
     tmp_abs = out_abs + ".tmp"
+    db_abs = os.path.join(ROOT_DIR, "db", "custom.db")
+    db_snap_abs = out_abs + ".db.tmp"
+    has_clean_db_snap = False
+
+    try:
+        has_clean_db_snap = create_sqlite_online_snapshot(db_abs, db_snap_abs)
+    except Exception:
+        has_clean_db_snap = False
 
     file_count = 0
-    with zipfile.ZipFile(tmp_abs, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=3) as zf:
-        zf.writestr(f"{PREFIX}/RESTORE_INSTRUCTIONS.txt", RESTORE_GUIDE)
-        file_count += 1
+    try:
+        with zipfile.ZipFile(tmp_abs, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=3) as zf:
+            zf.writestr(f"{PREFIX}/RESTORE_INSTRUCTIONS.txt", RESTORE_GUIDE)
+            file_count += 1
 
-        for root, dirs, files in os.walk(ROOT_DIR):
-            rel_root = os.path.relpath(root, ROOT_DIR)
-            if rel_root == ".":
-                rel_root = ""
-
-            # Prune excluded directories in-place
-            kept_dirs = []
-            for d in sorted(dirs):
-                rel_d = os.path.join(rel_root, d) if rel_root else d
-                if not should_skip(rel_d, True):
-                    kept_dirs.append(d)
-            dirs[:] = kept_dirs
-
-            for fname in sorted(files):
-                rel_f = os.path.join(rel_root, fname) if rel_root else fname
-                abs_f = os.path.join(root, fname)
-                if abs_f == out_abs or abs_f == tmp_abs:
-                    continue
-                if should_skip(rel_f, False):
-                    continue
-                if os.path.islink(abs_f) or not os.path.isfile(abs_f):
-                    continue
-                arcname = f"{PREFIX}/{rel_f.replace(os.sep, '/')}"
-                comp = (
-                    zipfile.ZIP_STORED
-                    if fname.lower().endswith(PRECOMPRESSED_EXTS)
-                    else zipfile.ZIP_DEFLATED
-                )
-                zf.write(abs_f, arcname, compress_type=comp)
+            if has_clean_db_snap and os.path.isfile(db_snap_abs):
+                zf.write(db_snap_abs, f"{PREFIX}/db/custom.db", compress_type=zipfile.ZIP_DEFLATED)
                 file_count += 1
+
+            for root, dirs, files in os.walk(ROOT_DIR):
+                rel_root = os.path.relpath(root, ROOT_DIR)
+                if rel_root == ".":
+                    rel_root = ""
+
+                # Prune excluded directories in-place
+                kept_dirs = []
+                for d in sorted(dirs):
+                    rel_d = os.path.join(rel_root, d) if rel_root else d
+                    if not should_skip(rel_d, True):
+                        kept_dirs.append(d)
+                dirs[:] = kept_dirs
+
+                for fname in sorted(files):
+                    rel_f = os.path.join(rel_root, fname) if rel_root else fname
+                    rel_norm = rel_f.replace(os.sep, "/")
+                    if has_clean_db_snap and rel_norm in (
+                        "db/custom.db",
+                        "db/custom.db-wal",
+                        "db/custom.db-shm",
+                    ):
+                        continue
+                    abs_f = os.path.join(root, fname)
+                    if abs_f == out_abs or abs_f == tmp_abs or abs_f == db_snap_abs:
+                        continue
+                    if should_skip(rel_f, False):
+                        continue
+                    if os.path.islink(abs_f) or not os.path.isfile(abs_f):
+                        continue
+                    arcname = f"{PREFIX}/{rel_norm}"
+                    comp = (
+                        zipfile.ZIP_STORED
+                        if fname.lower().endswith(PRECOMPRESSED_EXTS)
+                        else zipfile.ZIP_DEFLATED
+                    )
+                    zf.write(abs_f, arcname, compress_type=comp)
+                    file_count += 1
+    finally:
+        if os.path.exists(db_snap_abs):
+            try:
+                os.remove(db_snap_abs)
+            except OSError:
+                pass
 
     os.replace(tmp_abs, out_abs)
     return file_count, os.path.getsize(out_abs)

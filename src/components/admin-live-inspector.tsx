@@ -20,6 +20,7 @@ import {
   Minimize2,
   Move,
   Palette,
+  Power,
   RotateCcw,
   Save,
   SlidersHorizontal,
@@ -327,6 +328,7 @@ export function AdminLiveInspector({
   const [rules, setRules] = React.useState<LiveOverrideRule[]>(initialRules);
 
   // Inspector UX State
+  const [inspectorDisabled, setInspectorDisabled] = React.useState(false);
   const [pickMode, setPickMode] = React.useState(false);
   const [panelOpen, setPanelOpen] = React.useState(false);
   const [minimized, setMinimized] = React.useState(false);
@@ -367,9 +369,16 @@ export function AdminLiveInspector({
 
   const isDashboard = pathname.startsWith("/dashboard") || pathname.startsWith("/login");
 
-  // Sync mount + initial position
+  // Sync mount + initial position + persisted disabled state
   React.useEffect(() => {
     setMounted(true);
+    try {
+      if (window.sessionStorage.getItem("neeleh-inspector-disabled") === "1") {
+        setInspectorDisabled(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
     const vw = window.innerWidth;
     setPos({
       x: Math.max(16, vw - 454),
@@ -421,6 +430,8 @@ export function AdminLiveInspector({
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.get("inspector") === "1") {
+        window.sessionStorage.removeItem("neeleh-inspector-disabled");
+        setInspectorDisabled(false);
         setPanelOpen(true);
         setMinimized(false);
         setPickMode(true);
@@ -431,6 +442,26 @@ export function AdminLiveInspector({
       // ignore URL parse error
     }
   }, [mounted, isAdmin, isDashboard, pathname]);
+
+  // Global Alt+Shift+I shortcut to restore/toggle inspector when disabled or closed
+  React.useEffect(() => {
+    if (!mounted || !isAdmin || isDashboard) return;
+    const onShortcut = (e: KeyboardEvent) => {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === "i") {
+        e.preventDefault();
+        try {
+          window.sessionStorage.removeItem("neeleh-inspector-disabled");
+        } catch {
+          // ignore
+        }
+        setInspectorDisabled(false);
+        setPanelOpen(true);
+        setMinimized(false);
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [mounted, isAdmin, isDashboard]);
 
   // Keep html[data-live-path] synced + fetch persisted rules
   React.useEffect(() => {
@@ -1045,8 +1076,8 @@ export function AdminLiveInspector({
   };
 
   // Persist current draft (CSS/Text + optional Hero Globe) to DB
-  const saveChanges = async () => {
-    if (!selected) return;
+  const saveChanges = async (): Promise<boolean> => {
+    if (!selected) return true;
     setSaving(true);
     try {
       const targetPath = draft.scope === "global" ? "*" : normPath;
@@ -1089,15 +1120,82 @@ export function AdminLiveInspector({
           ? "اصلاحات این آبجکت به‌صورت دائمی روی سایت ثبت گردید."
           : "Visual and content overrides have been persisted.",
       });
+      return true;
     } catch (err) {
       toast({
         title: fa ? "خطا در ذخیره" : "Save failed",
         description: err instanceof Error ? err.message : String(err),
         variant: "destructive",
       });
+      return false;
     } finally {
       setSaving(false);
     }
+  };
+
+  // Clear selection/pick overlays and completely close + disable inspector launcher
+  const closeAndDisableInspector = (finalized: boolean) => {
+    setPickMode(false);
+    setHoverRect(null);
+    setSelectedRect(null);
+    selectedElRef.current = null;
+    setSelected(null);
+    setAiNote(null);
+    setPanelOpen(false);
+    setMinimized(false);
+    setInspectorDisabled(true);
+    try {
+      window.sessionStorage.setItem("neeleh-inspector-disabled", "1");
+    } catch {
+      // ignore storage errors
+    }
+    toast({
+      title: finalized
+        ? fa
+          ? "تغییرات تأیید نهایی شد"
+          : "Changes finalized"
+        : fa
+          ? "پنل بازرس غیرفعال شد"
+          : "Inspector disabled",
+      description: fa
+        ? "پنل به‌طور کامل بسته شد. برای بازگشایی از داشبورد (بازرس صحنه) یا کلید Alt+Shift+I استفاده کنید."
+        : "Panel and launcher closed. Re-open from Dashboard or press Alt+Shift+I.",
+    });
+  };
+
+  // Save any pending draft changes, exit pick/selection mode, and fully close/disable the panel
+  const finalizeAndClosePanel = async () => {
+    if (selected && (previewRule !== null || Boolean(globePatchDraft))) {
+      const ok = await saveChanges();
+      if (!ok) return;
+    }
+    setGlobePatchDraft(null);
+    setDraft({
+      text: "",
+      textDirty: false,
+      styles: {},
+      customCss: "",
+      hidden: false,
+      scope: "page",
+    });
+    closeAndDisableInspector(true);
+  };
+
+  // Immediately disable/close the panel & floating bar without saving unconfirmed draft edits
+  const disableInspectorOnly = () => {
+    if (globeSettings && globePatchDraft) {
+      setGlobePatchDraft(null);
+      window.dispatchEvent(new CustomEvent("neeleh-globe-updated", { detail: globeSettings }));
+    }
+    setDraft({
+      text: "",
+      textDirty: false,
+      styles: {},
+      customCss: "",
+      hidden: false,
+      scope: "page",
+    });
+    closeAndDisableInspector(false);
   };
 
   const resetCurrentDraft = async () => {
@@ -1142,7 +1240,7 @@ export function AdminLiveInspector({
     }
   };
 
-  if (!mounted || !isAdmin || isDashboard) {
+  if (!mounted || !isAdmin || isDashboard || inspectorDisabled) {
     return null;
   }
 
@@ -1319,9 +1417,9 @@ export function AdminLiveInspector({
         );
       })()}
 
-      {/* 3. Admin Discreet Floating Launcher Bar */}
+      {/* 3. Admin Discreet Floating Launcher Bar (positioned cleanly above BrushSettings & forward in z-index) */}
       <div
-        className="print:hidden fixed bottom-14 md:bottom-3 right-3 md:right-4 z-[3050] flex items-center gap-1.5 border border-neutral-300 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-md text-neutral-900"
+        className="print:hidden fixed bottom-16 right-3 md:bottom-16 md:right-4 z-[4500] flex items-center gap-1.5 border border-neutral-300 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-md text-neutral-900"
         style={{ fontSize: 12 }}
       >
         <button
@@ -1365,6 +1463,20 @@ export function AdminLiveInspector({
               ({pageRulesCount})
             </span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={disableInspectorOnly}
+          className="inline-flex items-center justify-center border border-neutral-200 bg-neutral-50 p-1.5 text-neutral-500 hover:border-[#d92b2b] hover:bg-red-50 hover:text-[#d92b2b] transition-colors"
+          title={
+            fa
+              ? "بستن کامل و غیرفعالسازی نوار بازرس (بازگشت با Alt+Shift+I یا داشبورد)"
+              : "Close & disable inspector bar (restore via Alt+Shift+I or Dashboard)"
+          }
+          aria-label={fa ? "غیرفعال کردن پنل بازرس" : "Disable inspector"}
+        >
+          <Power className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -2405,6 +2517,42 @@ export function AdminLiveInspector({
                   </div>
                 </div>
               )}
+
+              {/* Final Confirm & Full Panel Close / Disable Bar */}
+              <div className="border-t border-neutral-200 bg-neutral-100/95 px-3 py-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void finalizeAndClosePanel()}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 transition-colors"
+                  title={
+                    fa
+                      ? "تأیید و ثبت نهایی تغییرات فعلی و بستن کامل پنل و نوار ابزار"
+                      : "Confirm & save pending changes and completely close inspector"
+                  }
+                >
+                  {saving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5" />
+                  )}
+                  <span>{fa ? "تأیید نهایی و بستن کامل" : "Finalize & Close"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={disableInspectorOnly}
+                  className="inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#d92b2b] hover:text-[#d92b2b] transition-colors"
+                  title={
+                    fa
+                      ? "بستن کامل و غیرفعالسازی پنل بازرس در این نشست (بازگشایی: Alt+Shift+I)"
+                      : "Disable inspector UI (restore with Alt+Shift+I)"
+                  }
+                >
+                  <Power className="w-3.5 h-3.5" />
+                  <span>{fa ? "غیرفعال کردن پنل" : "Disable"}</span>
+                </button>
+              </div>
 
               {/* Resize Handles */}
               {dockMode === "float" ? (

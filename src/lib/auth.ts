@@ -26,6 +26,29 @@ const globalAuthSecret = globalThis as unknown as {
  * - در غیر این صورت، یک کلید ۲۵۶ بیتی تصادفی در db/.session_secret با دسترسی 0600 تولید و کش می‌کند
  *   تا هیچ کلید هاردکدشده و قابل پیش‌بینی در کد وجود نداشته باشد.
  */
+function resolveSecretFilePath(): string {
+  const candidates = [
+    process.env.NEELEH_APP_ROOT?.trim(),
+    process.cwd(),
+    path.resolve(process.cwd(), ".."),
+    path.resolve(process.cwd(), "../.."),
+  ].filter((x): x is string => Boolean(x));
+
+  for (const base of candidates) {
+    const sf = path.join(base, "db", ".session_secret");
+    if (existsSync(sf)) return sf;
+  }
+  for (const base of candidates) {
+    if (
+      existsSync(path.join(base, "package.json")) &&
+      existsSync(path.join(base, "src"))
+    ) {
+      return path.join(base, "db", ".session_secret");
+    }
+  }
+  return path.join(process.cwd(), "db", ".session_secret");
+}
+
 export function getRuntimeSecret(): string {
   const envSecret = process.env.SESSION_SECRET?.trim();
   if (envSecret && envSecret.length >= 16) {
@@ -34,7 +57,7 @@ export function getRuntimeSecret(): string {
   if (globalAuthSecret.__neelehSessionSecret) {
     return globalAuthSecret.__neelehSessionSecret;
   }
-  const secretFile = path.join(process.cwd(), "db", ".session_secret");
+  const secretFile = resolveSecretFilePath();
   try {
     if (existsSync(secretFile)) {
       const stored = readFileSync(secretFile, "utf8").trim();

@@ -103,14 +103,14 @@ export function ContactSection() {
             <div className="mt-7 w-full max-w-md rounded-lg border border-white/20 bg-black/35 p-4">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs text-white/70">
-                  {fa ? "شماره‌گیر خط مستقیم استودیو" : "Studio Rotary Line"}
+                  {fa ? "شماره‌گیر خط مستقیم آکادمی" : "Academy Rotary Line"}
                 </span>
                 <button
                   type="button"
                   onClick={handleQuickFillStudio}
                   className="text-xs underline underline-offset-4 text-amber-200 hover:text-white transition-colors whitespace-nowrap"
                 >
-                  {fa ? "پرکردن شماره آکادمی" : "Quick-fill studio line"}
+                  {fa ? "پرکردن شماره آکادمی" : "Quick-fill academy line"}
                 </button>
               </div>
               <div
@@ -153,7 +153,7 @@ export function ContactSection() {
                         : "Call dialed number"
                       : fa
                         ? `تماس با آکادمی (${STUDIO_PHONE_DISPLAY_FA})`
-                        : `Call Studio (${STUDIO_PHONE_DISPLAY_EN})`}
+                        : `Call Academy (${STUDIO_PHONE_DISPLAY_EN})`}
                   </span>
                 </a>
                 <Link
@@ -186,7 +186,7 @@ export function ContactSection() {
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
               <div className="rounded-lg border border-white/20 bg-black/20 p-4 space-y-1.5">
                 <div className="text-xs text-white/65">
-                  {fa ? "تلفن استودیو و ساعات پاسخ‌گویی" : "Studio Phone & Hours"}
+                  {fa ? "تلفن آکادمی و ساعات پاسخ‌گویی" : "Academy Phone & Hours"}
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <a
@@ -237,7 +237,7 @@ export function ContactSection() {
                   </button>
                 </div>
                 <p className="text-xs text-white/75">
-                  {fa ? "پاسخ‌گویی به سوالات سرفصل‌ها و مشاوره دفاتر" : "Syllabus & studio advisory inquiries"}
+                  {fa ? "پاسخ‌گویی به سوالات سرفصل‌ها و مشاوره ثبت‌نام" : "Syllabus & admissions inquiries"}
                 </p>
               </div>
             </div>
@@ -349,7 +349,7 @@ function VintageRotaryDial({
           {isRTL ? "۰۲۳-۳۵۲۳۰۰۵۰" : "023 · NEELEH"}
         </span>
         <span className="mt-1 text-sm font-medium text-white">
-          {isRTL ? "استودیوی نیله" : "Studio Dial"}
+          {isRTL ? "آکادمی نیله" : "Academy Dial"}
         </span>
         <span className="mt-0.5 text-[11px] text-white/60">
           {isRTL ? "کلیک کنید" : "Click to dial"}

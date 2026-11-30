@@ -88,20 +88,25 @@ export function AwardsSection() {
         </div>
       </div>
 
-      {/* Marquee ticker */}
-      <div className="mt-16 sm:mt-24 overflow-hidden border-y border-border py-5 sm:py-6 bg-foreground/[0.02]">
-        <Marquee>
+      {/* Running ticker / تابلوی روان */}
+      <div
+        dir="ltr"
+        className="mt-16 sm:mt-24 overflow-hidden border-y border-border py-4 sm:py-6 bg-foreground/[0.03] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+      >
+        <Marquee isRTL={isRTL}>
           {t.awards.marquee.map((item, i) => (
             <span
               key={i}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-12 text-2xl sm:text-4xl text-center whitespace-normal sm:whitespace-nowrap px-4 sm:px-10 ${
+              dir={isRTL ? "rtl" : "ltr"}
+              className={`inline-flex shrink-0 items-center gap-6 sm:gap-12 text-xl sm:text-4xl whitespace-nowrap px-4 sm:px-8 ${
                 isRTL ? "fa-serif" : "font-serif-display italic"
               }`}
             >
-              {item}
-              <span className="hidden sm:inline text-xl text-muted-foreground" aria-hidden>
-                ·
-              </span>
+              <span>{item}</span>
+              <span
+                className="inline-block size-2 rounded-full bg-[#D92B2B] shrink-0"
+                aria-hidden
+              />
             </span>
           ))}
         </Marquee>
@@ -245,18 +250,35 @@ function localeMoreCount(lang: "en" | "fa", count: number): string {
   return lang === "fa" ? `${toFaDigits(count)} سرفصل دیگر` : `${count} more modules`;
 }
 
-function Marquee({ children }: { children: React.ReactNode }) {
+function Marquee({
+  children,
+  isRTL,
+}: {
+  children: React.ReactNode;
+  isRTL: boolean;
+}) {
+  const reduced = useSafeReducedMotion();
+
   return (
-    <div
-      className="flex flex-col sm:flex-row items-center sm:items-stretch shrink-0 animate-marquee max-sm:[animation:none]"
-      style={{ "--duration": "55s" } as React.CSSProperties}
+    <motion.div
+      className="flex w-max flex-row flex-nowrap items-center shrink-0 will-change-transform"
+      animate={
+        reduced
+          ? undefined
+          : { x: isRTL ? ["-50%", "0%"] : ["0%", "-50%"] }
+      }
+      transition={
+        reduced
+          ? undefined
+          : { duration: 22, ease: "linear", repeat: Infinity }
+      }
     >
-      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-0 shrink-0 w-full sm:w-auto">
+      <div className="flex flex-row flex-nowrap items-center shrink-0">
         {children}
       </div>
-      <div className="hidden sm:flex shrink-0" aria-hidden>
+      <div className="flex flex-row flex-nowrap items-center shrink-0" aria-hidden>
         {children}
       </div>
-    </div>
+    </motion.div>
   );
 }

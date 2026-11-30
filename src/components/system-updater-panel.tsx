@@ -934,6 +934,25 @@ export function SystemUpdaterPanel({
           </div>
         </div>
 
+        {authMethod === "PAT" && (
+          <div className="rounded-md border border-border bg-secondary/40 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-muted-foreground">
+            {fa ? (
+              <>
+                برای مخازن خصوصی (Private): در گیت‌هاب Fine-grained PAT با دسترسی{" "}
+                <code dir="ltr" className="font-mono text-foreground">Contents: Read-only</code>{" "}
+                (یا Classic PAT با تیک <code dir="ltr" className="font-mono text-foreground">repo</code>)، و در GitLab دسترسی{" "}
+                <code dir="ltr" className="font-mono text-foreground">read_repository</code> لازم است. توکن بدون کلمه Bearer/token وارد شود.
+              </>
+            ) : (
+              <>
+                For Private repos: grant <code className="font-mono text-foreground">Contents: Read-only</code> (or classic{" "}
+                <code className="font-mono text-foreground">repo</code> scope) on GitHub, or{" "}
+                <code className="font-mono text-foreground">read_repository</code> on GitLab.
+              </>
+            )}
+          </div>
+        )}
+
         <div className="grid md:grid-cols-2 gap-4 pt-2 border-t border-border">
           <div className="grid gap-1.5">
             <label className="text-xs text-muted-foreground">

@@ -185,3 +185,105 @@ export function sanitizeRetrievedContext(raw: string): string {
     .trim()
     .slice(0, 4000);
 }
+
+export type HeroCategoryKeyword = {
+  key: string;
+  labelFa: string;
+  labelEn: string;
+  terms: string[];
+};
+
+export const HERO_CATEGORY_KEYWORDS: HeroCategoryKeyword[] = [
+  {
+    key: "phase-2",
+    labelFa: "نقشه‌کشی فاز ۲",
+    labelEn: "Phase-2 CAD",
+    terms: ["phase-2", "phase 2", "phase2", "autocad", "gstarcad", "فاز دو", "فاز ۲", "نقشه کشی", "نقشه‌کشی"],
+  },
+  {
+    key: "bim",
+    labelFa: "BIM و رویت",
+    labelEn: "Revit BIM",
+    terms: ["bim", "revit", "سیستم های bim", "سیستم‌های bim", "رویت"],
+  },
+  {
+    key: "3d-modeling",
+    labelFa: "مدلسازی ۳ بعدی",
+    labelEn: "3D Modeling",
+    terms: ["3d-modeling", "3d modeling", "sketchup", "مدلسازی ۳ بعدی", "مدلسازی سه بعدی"],
+  },
+  {
+    key: "advanced-modeling",
+    labelFa: "مدلسازی راینو",
+    labelEn: "Rhino NURBS",
+    terms: ["advanced-modeling", "advanced modeling", "rhino", "nurbs", "مدلسازی پیشرفته", "راینو"],
+  },
+  {
+    key: "rendering",
+    labelFa: "رندرینگ رئال",
+    labelEn: "Rendering",
+    terms: ["rendering", "render", "enscape", "vray", "v-ray", "lumion", "رندرینگ"],
+  },
+  {
+    key: "computational",
+    labelFa: "طراحی محاسباتی",
+    labelEn: "Computational",
+    terms: ["computational", "parametric", "grasshopper", "محاسباتی", "پارامتریک", "الگوریتمیک"],
+  },
+  {
+    key: "automation",
+    labelFa: "اتوماسیون دفاتر",
+    labelEn: "Automation",
+    terms: ["automation", "b2b", "excel", "takeoff", "dynamo", "اتوماسیون", "متره"],
+  },
+  {
+    key: "ai",
+    labelFa: "هوش مصنوعی در معماری",
+    labelEn: "AI in Arch",
+    terms: ["ai", "ai-architecture", "ai in architecture", "هوش مصنوعی"],
+  },
+];
+
+export function resolveCategoryKeyword(categoryParam?: string | null): HeroCategoryKeyword | null {
+  const norm = normalizeSearchText(categoryParam ?? "");
+  if (!norm) return null;
+  return (
+    HERO_CATEGORY_KEYWORDS.find(
+      (kw) =>
+        normalizeSearchText(kw.key) === norm ||
+        normalizeSearchText(kw.labelFa) === norm ||
+        normalizeSearchText(kw.labelEn) === norm ||
+        kw.terms.some((t) => normalizeSearchText(t) === norm)
+    ) ?? null
+  );
+}
+
+export function matchesCourseCategoryFilter(
+  course: {
+    slug?: string | null;
+    title?: string | null;
+    category?: string | null;
+    categoryEn?: string | null;
+    tags?: string[] | string | null;
+    tools?: string | null;
+  },
+  categoryParam?: string | null
+): boolean {
+  const normFilter = normalizeSearchText(categoryParam ?? "");
+  if (!normFilter || normFilter === "all") return true;
+
+  const tagsStr = Array.isArray(course.tags) ? course.tags.join(" ") : course.tags ?? "";
+  const combined = normalizeSearchText(
+    [course.slug, course.title, course.category, course.categoryEn, tagsStr, course.tools]
+      .filter(Boolean)
+      .join(" ")
+  );
+
+  const matchedKeyword = resolveCategoryKeyword(normFilter);
+  if (matchedKeyword) {
+    return matchedKeyword.terms.some((term) => combined.includes(normalizeSearchText(term)));
+  }
+
+  return combined.includes(normFilter);
+}
+

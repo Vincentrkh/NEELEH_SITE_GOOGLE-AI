@@ -5,7 +5,13 @@ import { useState } from "react";
 import { ArrowUpRight, Clock, Search, Users } from "lucide-react";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
-import { matchesNormalizedQuery } from "@/lib/domain/academy-rules";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
+import {
+  HERO_CATEGORY_KEYWORDS,
+  matchesCourseCategoryFilter,
+  matchesNormalizedQuery,
+  resolveCategoryKeyword,
+} from "@/lib/domain/academy-rules";
 import { localeNumber, localePrice, regStatusLabel, tierLabel } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 
@@ -16,6 +22,7 @@ export type CatalogCourseItem = {
   title: string;
   description: string;
   category: string;
+  categoryEn?: string | null;
   tags: string[];
   tools: string | null;
   durationHrs: number;
@@ -30,10 +37,12 @@ export function CoursesCatalogClient({
   courses,
   lang,
   initialTier,
+  initialCategory,
 }: {
   courses: CatalogCourseItem[];
   lang: Lang;
   initialTier?: string;
+  initialCategory?: string;
 }) {
   const fa = lang === "fa";
   const [tier, setTier] = useState<string>(
@@ -41,6 +50,7 @@ export function CoursesCatalogClient({
       ? initialTier
       : "ALL"
   );
+  const [category, setCategory] = useState<string>(initialCategory ?? "");
   const [query, setQuery] = useState("");
 
   const tierTabs = [
@@ -66,14 +76,18 @@ export function CoursesCatalogClient({
     },
   ];
 
+  const activeKeyword = resolveCategoryKeyword(category);
+
   const filtered = courses.filter((c) => {
     if (tier !== "ALL" && c.tier !== tier) return false;
+    if (category.trim() && !matchesCourseCategoryFilter(c, category)) return false;
     if (!query.trim()) return true;
     return matchesNormalizedQuery(
       query,
       c.title,
       c.description,
       c.category,
+      c.categoryEn,
       c.tools,
       c.tags.join(" ")
     );
@@ -82,49 +96,85 @@ export function CoursesCatalogClient({
   return (
     <div className="space-y-8">
       {/* Interactive filter toolbar + advisor drawer trigger */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border">
-        <div
-          role="tablist"
-          aria-label={fa ? "فیلتر سطح دوره‌ها" : "Filter courses by tier"}
-          className="flex flex-wrap items-center gap-1.5 rounded-lg bg-secondary/50 p-1 w-fit"
-        >
-          {tierTabs.map((tab) => {
-            const active = tier === tab.key;
+      <div className="space-y-4 pb-6 border-b border-border">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label={fa ? "فیلتر سطح دوره‌ها" : "Filter courses by tier"}
+            className="flex flex-wrap items-center gap-1.5 rounded-lg bg-secondary/50 p-1 w-fit"
+          >
+            {tierTabs.map((tab) => {
+              const active = tier === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTier(tab.key)}
+                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                    active
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.label} ({localeNumber(lang, tab.count)})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+            <div className="relative flex-1 sm:w-64">
+              <Search
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3 size-4 text-muted-foreground"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={fa ? "جستجو (Revit، رندر، نما…)" : "Search (Revit, Rhino, AI…)"}
+                aria-label={fa ? "فیلتر نام دوره یا نرم‌افزار" : "Filter courses by title or software"}
+                className="w-full min-h-[42px] rounded-md border border-border bg-background ps-9 pe-3 text-xs outline-none focus:border-foreground transition-colors"
+              />
+            </div>
+            <CourseGuideDrawer />
+          </div>
+        </div>
+
+        {/* Category keyword quick filter strip */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setCategory("")}
+            className={`transition-colors whitespace-nowrap ${
+              !category
+                ? "text-foreground font-medium underline underline-offset-4"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {fa ? "همه دسته‌ها" : "All categories"}
+          </button>
+          {HERO_CATEGORY_KEYWORDS.map((kw) => {
+            const isActive =
+              activeKeyword?.key === kw.key ||
+              category.toLowerCase() === kw.key.toLowerCase();
             return (
               <button
-                key={tab.key}
+                key={kw.key}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTier(tab.key)}
-                className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                  active
-                    ? "bg-background text-foreground shadow-sm"
+                onClick={() => setCategory(isActive ? "" : kw.key)}
+                className={`transition-colors whitespace-nowrap ${
+                  isActive
+                    ? "text-[#D92B2B] font-medium underline underline-offset-4"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tab.label} ({localeNumber(lang, tab.count)})
+                {fa ? kw.labelFa : kw.labelEn}
               </button>
             );
           })}
-        </div>
-
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
-          <div className="relative flex-1 sm:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3 size-4 text-muted-foreground"
-              aria-hidden
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={fa ? "جستجو (Revit، رندر، نما…)" : "Search (Revit, Rhino, AI…)"}
-              aria-label={fa ? "فیلتر نام دوره یا نرم‌افزار" : "Filter courses by title or software"}
-              className="w-full min-h-[42px] rounded-md border border-border bg-background ps-9 pe-3 text-xs outline-none focus:border-foreground transition-colors"
-            />
-          </div>
-          <CourseGuideDrawer />
         </div>
       </div>
 
@@ -140,6 +190,7 @@ export function CoursesCatalogClient({
             type="button"
             onClick={() => {
               setTier("ALL");
+              setCategory("");
               setQuery("");
             }}
             className="inline-flex min-h-[40px] items-center rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
@@ -160,8 +211,7 @@ export function CoursesCatalogClient({
               >
                 <div className="h-44 relative border-b border-border bg-secondary/25 overflow-hidden">
                   {c.bannerUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <ThemedSvgImg
                       src={c.bannerUrl}
                       alt={c.title}
                       referrerPolicy="no-referrer"

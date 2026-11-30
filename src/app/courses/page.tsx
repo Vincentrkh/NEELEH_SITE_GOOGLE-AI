@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
 import { getSkin } from "@/lib/skin";
-import { TmPortfolio } from "@/components/tm/tm-portfolio";
+import { TmServices } from "@/components/tm/tm-services";
+import { mapTierToOfficeScope } from "@/config/office-services";
 import { OfficePageShell, PublicShell } from "@/components/public-shell";
 import {
   CoursesCatalogClient,
@@ -14,12 +15,23 @@ export const dynamic = "force-dynamic";
 export default async function CoursesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tier?: string }>;
+  searchParams: Promise<{ tier?: string; category?: string; scope?: string }>;
 }) {
   const lang = await getServerLang();
   const fa = lang === "fa";
   const sp = await searchParams;
   const tierFilter = sp.tier;
+  const categoryFilter = sp.category?.trim() || "";
+
+  const skin = await getSkin();
+  if (skin === "tresmares") {
+    const initialScope = sp.scope || mapTierToOfficeScope(tierFilter);
+    return (
+      <OfficePageShell>
+        <TmServices initialScope={initialScope} />
+      </OfficePageShell>
+    );
+  }
 
   const courses = await db.course.findMany({
     where: { published: true },
@@ -33,34 +45,6 @@ export default async function CoursesPage({
     },
   });
 
-  const skin = await getSkin();
-  if (skin === "tresmares") {
-    const filtered =
-      tierFilter && ["BEGINNER", "INTERMEDIATE", "PRO"].includes(tierFilter)
-        ? courses.filter((c) => c.tier === tierFilter)
-        : courses;
-    return (
-      <OfficePageShell>
-        <TmPortfolio
-          courses={filtered.map((c) => {
-            const lc = localizedCourse(lang, c);
-            return {
-              id: c.id,
-              slug: c.slug,
-              title: lc.title,
-              tier: c.tier,
-              category: lc.category,
-              description: lc.description,
-              durationHrs: c.durationHrs,
-              price: c.price,
-            };
-          })}
-          initialTier={tierFilter}
-        />
-      </OfficePageShell>
-    );
-  }
-
   const catalogItems: CatalogCourseItem[] = courses.map((c) => {
     const lc = localizedCourse(lang, c);
     return {
@@ -70,6 +54,7 @@ export default async function CoursesPage({
       title: lc.title,
       description: lc.description,
       category: lc.category,
+      categoryEn: c.categoryEn ?? null,
       tags: lc.tags,
       tools: c.tools,
       durationHrs: c.durationHrs,
@@ -104,6 +89,7 @@ export default async function CoursesPage({
           courses={catalogItems}
           lang={lang}
           initialTier={tierFilter}
+          initialCategory={categoryFilter}
         />
       </div>
     </PublicShell>

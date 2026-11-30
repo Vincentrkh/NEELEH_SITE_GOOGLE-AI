@@ -15,6 +15,7 @@ import { getSkin } from "@/lib/skin";
 import { getSectionBrandName } from "@/lib/skin-shared";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { safeJsonLd } from "@/lib/security";
 import {
   Clock,
@@ -133,8 +134,7 @@ export default async function CoursePage({
 
             <div className="rounded-lg border border-border bg-card p-5 aspect-[16/11] relative overflow-hidden">
               {course.bannerUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <ThemedSvgImg
                   src={course.bannerUrl}
                   alt={lc.title}
                   referrerPolicy="no-referrer"

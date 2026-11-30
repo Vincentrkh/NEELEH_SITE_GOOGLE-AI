@@ -42,9 +42,9 @@ const en = {
     roleA: "Architecture",
     roleB: "& Education",
     /** 7 slots matching the big descriptor grid (last row shares the tagline cell) */
-    descriptors: ["Architecture", "Computational", "BIM", "Parametric", "& AI-", "driven", "studio"],
+    descriptors: ["Architecture", "Computational", "BIM", "Parametric", "& AI-", "driven", "academy"],
     tagline:
-      "Studio Neeleh — architecture education that takes you beyond tools: from Phase-2 drafting to AI-augmented BIM and computational design.",
+      "Neeleh Academy — architecture education that takes you beyond tools: from Phase-2 drafting to AI-augmented BIM and computational design.",
     taglineAccent: "learn architecture beyond tools.",
   },
   preloader: { percent: "%" },
@@ -757,7 +757,7 @@ const fa: typeof en = {
     roleB: "و آموزش",
     descriptors: ["معماری", "محاسباتی", "BIM", "پارامتریک", "هوش", "مصنوعی", "عصر AI"],
     tagline:
-      "استودیوی تخصصی نیله با تکیه بر تجربه‌ی حرفه‌ای و تسلط بر ابزارهای نوین طراحی محاسباتی، مدلسازی اطلاعات ساختمان (BIM) و هوش مصنوعی، مسیر نوین یادگیری و ارتقای مهندسی معماری را ترسیم می‌کند.",
+      "آکادمی تخصصی نیله با تکیه بر تجربه‌ی حرفه‌ای و تسلط بر ابزارهای نوین طراحی محاسباتی، مدلسازی اطلاعات ساختمان (BIM) و هوش مصنوعی، مسیر نوین یادگیری و ارتقای مهندسی معماری را ترسیم می‌کند.",
     taglineAccent: "معماری را فراتر از ابزارها یاد بگیرید.",
   },
   preloader: { percent: "٪" },

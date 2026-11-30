@@ -5,6 +5,7 @@ import { localizedCourse } from "@/lib/content";
 import { resourceKindLabel } from "@/lib/format";
 import { PublicShell } from "@/components/public-shell";
 import { getSkin } from "@/lib/skin";
+import { OFFICE_ENGINEERING_STANDARDS } from "@/config/office-services";
 import { ArrowUpRight, Download, FolderOpen, Lock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +24,13 @@ export default async function ResourcesPage() {
         file: { select: { url: true, filename: true } },
       },
     }),
-    db.course.findMany({
-      where: { published: true },
-      orderBy: { sortOrder: "asc" },
-      select: { slug: true, title: true, titleEn: true, tools: true },
-    }),
+    isOffice
+      ? Promise.resolve([])
+      : db.course.findMany({
+          where: { published: true },
+          orderBy: { sortOrder: "asc" },
+          select: { slug: true, title: true, titleEn: true, tools: true },
+        }),
   ]);
 
   return (
@@ -86,11 +89,11 @@ export default async function ResourcesPage() {
                     : fa ? "ورود به پنل هنرجو" : "Open Student Portal"}
                 </Link>
                 <Link
-                  href="/courses"
+                  href={isOffice ? "/services" : "/courses"}
                   className="inline-flex min-h-[42px] items-center rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary transition-colors"
                 >
                   {isOffice
-                    ? fa ? "تخصص‌ها و BIM" : "Browse capabilities"
+                    ? fa ? "خدمات دفتر نیله" : "Browse services"
                     : fa ? "کاتالوگ دوره‌ها" : "Browse courses"}
                 </Link>
               </div>
@@ -132,48 +135,78 @@ export default async function ResourcesPage() {
           )}
         </section>
 
-        {/* Course Guides Overview */}
-        <section>
-          <h2 className="text-sm font-semibold text-foreground mb-4">
-            {fa ? "نرم‌افزارها و پیش‌نیازهای دوره‌ها" : "Software & Tooling per Course"}
-          </h2>
-          <div className="divide-y divide-border rounded-lg border border-border bg-card">
-            {courses.map((c) => {
-              const lc = localizedCourse(lang, {
-                ...c,
-                description: null,
-                descriptionEn: null,
-                category: "",
-                categoryEn: null,
-                about: null,
-                aboutEn: null,
-                tags: null,
-                tagsEn: null,
-                outputs: null,
-                outputsEn: null,
-                prereqs: null,
-                prereqsEn: null,
-              });
-              return (
-                <div key={c.slug} className="p-4 flex flex-wrap items-center justify-between gap-3">
+        {/* Bottom Standards or Course Guides Overview */}
+        {isOffice ? (
+          <section>
+            <h2 className="text-sm font-semibold text-foreground mb-4">
+              {fa ? "استانداردها و فرمت‌های تحویل مهندسی دفتر نیله" : "Neeleh Office Engineering Standards & Deliverable Formats"}
+            </h2>
+            <div className="divide-y divide-border rounded-lg border border-border bg-card">
+              {OFFICE_ENGINEERING_STANDARDS.map((std) => (
+                <div key={std.id} className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-medium">
-                      <bdi>{lc.title}</bdi>
-                    </div>
-                    {c.tools && <div className="text-xs text-muted-foreground mt-0.5">{c.tools}</div>}
+                    <div className="text-sm font-medium">{fa ? std.titleFa : std.titleEn}</div>
+                    <div className="text-xs text-muted-foreground mt-1">{fa ? std.detailFa : std.detailEn}</div>
                   </div>
-                  <Link
-                    href={`/courses/${c.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium hover:underline underline-offset-4 whitespace-nowrap"
-                  >
-                    <span>{fa ? "مشاهده سرفصل" : "View syllabus"}</span>
-                    <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-                  </Link>
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-mono text-muted-foreground" dir="ltr">
+                      {std.format}
+                    </span>
+                    <Link
+                      href={`/services?scope=${std.scope}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium hover:underline underline-offset-4 whitespace-nowrap"
+                    >
+                      <span>{fa ? "سرویس مرتبط" : "Related service"}</span>
+                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                    </Link>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section>
+            <h2 className="text-sm font-semibold text-foreground mb-4">
+              {fa ? "نرم‌افزارها و پیش‌نیازهای دوره‌ها" : "Software & Tooling per Course"}
+            </h2>
+            <div className="divide-y divide-border rounded-lg border border-border bg-card">
+              {courses.map((c) => {
+                const lc = localizedCourse(lang, {
+                  ...c,
+                  description: null,
+                  descriptionEn: null,
+                  category: "",
+                  categoryEn: null,
+                  about: null,
+                  aboutEn: null,
+                  tags: null,
+                  tagsEn: null,
+                  outputs: null,
+                  outputsEn: null,
+                  prereqs: null,
+                  prereqsEn: null,
+                });
+                return (
+                  <div key={c.slug} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-medium">
+                        <bdi>{lc.title}</bdi>
+                      </div>
+                      {c.tools && <div className="text-xs text-muted-foreground mt-0.5">{c.tools}</div>}
+                    </div>
+                    <Link
+                      href={`/courses/${c.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium hover:underline underline-offset-4 whitespace-nowrap"
+                    >
+                      <span>{fa ? "مشاهده سرفصل" : "View syllabus"}</span>
+                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
     </PublicShell>
   );

@@ -44,13 +44,13 @@ export async function ConsultationSection() {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.1] mb-5 text-balance">
-              {fa ? "مسیر خود را با هم بچینیم" : "Plan your studio path together"}
+              {fa ? "مسیر خود را با هم بچینیم" : "Plan your learning path together"}
             </h2>
 
             <p className="text-base leading-relaxed text-muted-foreground max-w-md mb-8">
               {fa
                 ? "مطمئن نیستید از کجا شروع کنید؟ فرم زیر را پر کنید تا بر اساس رشته و هدف شغلی‌تان، مناسب‌ترین دوره و نوبت را پیشنهاد دهیم."
-                : "Not sure which tier matches your studio goals? Leave your background and we will recommend the exact track and upcoming cohort."}
+                : "Not sure which tier matches your learning goals? Leave your background and we will recommend the exact track and upcoming cohort."}
             </p>
 
             <ul className="space-y-3 text-sm text-muted-foreground mb-8">
@@ -76,7 +76,7 @@ export async function ConsultationSection() {
                   {localeNumber(lang, settings["stats.years"])}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
-                  {fa ? "سال تجربه حرفه‌ای و اجرایی" : "years of practice"}
+                  {fa ? "سال تجربه آموزشی و حرفه‌ای" : "years of teaching & practice"}
                 </div>
               </div>
             </div>

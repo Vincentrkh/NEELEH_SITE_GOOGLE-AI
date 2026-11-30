@@ -4,7 +4,9 @@ import { localeDate, localeNumber } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedPost } from "@/lib/content";
 import { BlockReveal } from "@/components/block-reveal";
-import { ArrowUpRight, Clock, Newspaper } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
+import { resolvePostCoverUrl } from "@/lib/post-cover";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +52,7 @@ export async function LatestPostsSection() {
               <span>{fa ? "مجله و یادداشت‌ها" : "Architecture Journal"}</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em]">
-              {fa ? "یادداشت‌های معماری و ابزار" : "Notes on practice & computation"}
+              {fa ? "یادداشت‌های معماری و ابزار" : "Notes on architecture & learning"}
             </h2>
           </div>
           <Link
@@ -65,6 +67,7 @@ export async function LatestPostsSection() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {posts.map((p, idx) => {
             const lp = localizedPost(lang, p);
+            const coverSrc = resolvePostCoverUrl(p);
             const authorName = fa ? (p.author?.name ?? "") : (p.author?.nameEn || p.author?.name || "");
             return (
               <BlockReveal key={p.id} delay={idx * 0.08}>
@@ -73,17 +76,12 @@ export async function LatestPostsSection() {
                   className="group flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
                 >
                 <div className="h-44 overflow-hidden bg-secondary/35 flex items-center justify-center relative border-b border-border">
-                  {p.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={p.coverUrl}
-                      alt={lp.title}
-                      referrerPolicy="no-referrer"
-                      className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <Newspaper className="size-8 text-muted-foreground/60" aria-hidden />
-                  )}
+                  <ThemedSvgImg
+                    src={coverSrc}
+                    alt={lp.title}
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
                 <div className="flex-1 p-5 flex flex-col justify-between">
                   <div>

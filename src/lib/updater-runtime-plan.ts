@@ -12,6 +12,7 @@ export type ProductionPlanInput = {
   pm2Name: string | null;
   customRestartCmd?: string | null;
   isCloudRun: boolean;
+  isSystemd?: boolean;
   hasHandoffScripts: boolean;
   activeDist: DistSlot;
 };
@@ -24,11 +25,13 @@ export type ProductionPlan = {
 /**
  * Computes the safe build slot and zero-downtime reload mechanism.
  *
- * Critical invariant:
- * When `scripts/prod-server.mjs` (`supervisorActive`) is managing traffic, it MUST
- * take precedence over PM2 detection (even if PM2 launched `prod-server.mjs`),
- * otherwise `buildDistDir` builds into the inactive `.next-blue` slot while PM2
- * restarts `prod-server.mjs` still pointing at `.next` (or vice-versa).
+ * Critical invariants:
+ * 1. When `scripts/prod-server.mjs` (`supervisorActive`) is managing traffic, it MUST
+ *    take precedence over PM2/systemd detection, otherwise `buildDistDir` builds into
+ *    the inactive `.next-blue` slot while PM2/systemd restarts `.next`.
+ * 2. When running directly under `systemd` (`isSystemd`) without `prod-server.mjs`,
+ *    NEVER spawn `handoff-restart.mjs`: killing PID inside a systemd cgroup triggers
+ *    cgroup cleanup/restart loops on `.next`, so we must build into `.next` cleanly.
  */
 export function resolveProductionBuildAndReloadPlan(
   input: ProductionPlanInput,
@@ -40,6 +43,7 @@ export function resolveProductionBuildAndReloadPlan(
     !hasPm2 &&
     !customCmd &&
     !input.isCloudRun &&
+    !input.isSystemd &&
     input.hasHandoffScripts;
 
   const altDist: DistSlot = input.activeDist === ".next" ? ".next-blue" : ".next";

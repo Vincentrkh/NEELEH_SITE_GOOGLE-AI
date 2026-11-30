@@ -1,15 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200">
+<style>
+  :root, svg.light {
+    --t-bg1: #F2F0EB;
+    --t-bg2: #EDEAE4;
+    --t-line: #B8B5AE;
+    --t-accent: #8E3B3B;
+    --t-veg: #E4E6E0;
+    --t-water1: #DCE4E4;
+    --t-water2: #C9D6D6;
+    --t-fade: #F2F0EB;
+  }
+  @media (prefers-color-scheme: dark) {
+    svg:not(.light) {
+      --t-bg1: #202124;
+      --t-bg2: #1A1B1F;
+      --t-line: #686D78;
+      --t-accent: #D92B2B;
+      --t-veg: #2E3238;
+      --t-water1: #29363D;
+      --t-water2: #212C33;
+      --t-fade: #202124;
+    }
+  }
+  svg.dark {
+    --t-bg1: #202124;
+    --t-bg2: #1A1B1F;
+    --t-line: #686D78;
+    --t-accent: #D92B2B;
+    --t-veg: #2E3238;
+    --t-water1: #29363D;
+    --t-water2: #212C33;
+    --t-fade: #202124;
+  }
+  .st-bg1 { stop-color: var(--t-bg1); }
+  .st-bg2 { stop-color: var(--t-bg2); }
+  .st-w1 { stop-color: var(--t-water1); stop-opacity: .6; }
+  .st-w2 { stop-color: var(--t-water2); stop-opacity: .4; }
+</style>
 
 <defs>
   <!-- Reference architectural palette -->
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#F2F0EB"/>
-    <stop offset="1" stop-color="#EDEAE4"/>
+    <stop class="st-bg1"/>
+    <stop offset="1" class="st-bg2"/>
   </linearGradient>
 
   <linearGradient id="waterGrad" x2="0" y2="1">
-    <stop stop-color="#DCE4E4" stop-opacity=".6"/>
-    <stop offset="1" stop-color="#C9D6D6" stop-opacity=".4"/>
+    <stop class="st-w1"/>
+    <stop offset="1" class="st-w2"/>
   </linearGradient>
 
   <clipPath id="pond">
@@ -29,7 +67,7 @@
 <rect width="480" height="200" fill="url(#bg)"/>
 
 <!-- Distant city fabric — hairline, fading at edges -->
-<g stroke="#B8B5AE" stroke-width="0.4" fill="none" opacity="0.2">
+<g stroke="var(--t-line)" stroke-width="0.4" fill="none" opacity="0.2">
   <line x1="0" y1="45" x2="100" y2="45"/>
   <line x1="0" y1="55" x2="80" y2="55"/>
   <line x1="380" y1="40" x2="480" y2="40"/>
@@ -42,7 +80,7 @@
 </g>
 
 <!-- Buildings — thick outline, architectural volumes -->
-<g stroke="#B8B5AE" stroke-width="1.5" fill="none">
+<g stroke="var(--t-line)" stroke-width="1.5" fill="none">
   <rect x="55" y="60" width="70" height="90"/>
   <rect x="55" y="60" width="70" height="25"/>
   <line x1="55" y1="85" x2="125" y2="85"/>
@@ -62,7 +100,7 @@
 </g>
 
 <!-- Poché — section cut fill in maroon -->
-<g fill="#8E3B3B" opacity="0.15">
+<g fill="var(--t-accent)" opacity="0.15">
   <rect x="55" y="60" width="5" height="90"/>
   <rect x="120" y="60" width="5" height="90"/>
   <rect x="55" y="145" width="70" height="5"/>
@@ -75,13 +113,13 @@
   <ellipse cx="140" cy="150" rx="55" ry="18" fill="url(#waterGrad)"/>
   <g clip-path="url(#pond)">
     <!-- Water ripple lines — animated -->
-    <path d="M100 148 Q120 145 140 148 Q160 151 180 148" fill="none" stroke="#B8B5AE" stroke-width="0.4" opacity="0.5">
+    <path d="M100 148 Q120 145 140 148 Q160 151 180 148" fill="none" stroke="var(--t-line)" stroke-width="0.4" opacity="0.5">
       <animate attributeName="d" dur="4s" repeatCount="indefinite"
         values="M100 148 Q120 145 140 148 Q160 151 180 148;
                 M100 148 Q120 151 140 145 Q160 148 180 148;
                 M100 148 Q120 145 140 148 Q160 151 180 148"/>
     </path>
-    <path d="M110 154 Q130 151 150 154" fill="none" stroke="#B8B5AE" stroke-width="0.3" opacity="0.35">
+    <path d="M110 154 Q130 151 150 154" fill="none" stroke="var(--t-line)" stroke-width="0.3" opacity="0.35">
       <animate attributeName="d" dur="3s" repeatCount="indefinite"
         values="M110 154 Q130 151 150 154;
                 M110 154 Q130 157 150 151;
@@ -89,33 +127,33 @@
     </path>
   </g>
   <!-- Pond edge — outline -->
-  <ellipse cx="140" cy="150" rx="55" ry="18" fill="none" stroke="#B8B5AE" stroke-width="0.8" opacity="0.5"/>
+  <ellipse cx="140" cy="150" rx="55" ry="18" fill="none" stroke="var(--t-line)" stroke-width="0.8" opacity="0.5"/>
 </g>
 
 <!-- Vegetation — pale sage circles, animated sway -->
-<g fill="#E4E6E0" stroke="#B8B5AE" stroke-width="0.4" opacity="0.8">
+<g fill="var(--t-veg)" stroke="var(--t-line)" stroke-width="0.4" opacity="0.8">
   <g>
     <circle cx="200" cy="80" r="8">
       <animateTransform attributeName="transform" type="rotate" values="0 200 95; 3 200 95; 0 200 95; -3 200 95; 0 200 95" dur="6s" repeatCount="indefinite"/>
     </circle>
-    <line x1="200" y1="88" x2="200" y2="105" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="200" y1="88" x2="200" y2="105" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
   <g>
     <circle cx="220" cy="75" r="6">
       <animateTransform attributeName="transform" type="rotate" values="0 220 95; -3 220 95; 0 220 95; 3 220 95; 0 220 95" dur="7s" repeatCount="indefinite"/>
     </circle>
-    <line x1="220" y1="81" x2="220" y2="105" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="220" y1="81" x2="220" y2="105" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
   <g>
     <circle cx="285" cy="70" r="7">
       <animateTransform attributeName="transform" type="rotate" values="0 285 95; 2 285 95; 0 285 95; -2 285 95; 0 285 95" dur="5.5s" repeatCount="indefinite"/>
     </circle>
-    <line x1="285" y1="77" x2="285" y2="105" stroke="#B8B5AE" stroke-width="0.4"/>
+    <line x1="285" y1="77" x2="285" y2="105" stroke="var(--t-line)" stroke-width="0.4"/>
   </g>
 </g>
 
 <!-- People — maroon accent figures, animated walk -->
-<g fill="#8E3B3B">
+<g fill="var(--t-accent)">
   <!-- Person 1 — walking along path -->
   <circle cx="180" cy="110" r="1.5">
     <animate attributeName="cx" values="180;200;180" dur="8s" repeatCount="indefinite"/>
@@ -138,7 +176,7 @@
 </g>
 
 <!-- Birds — animated maroon flight -->
-<g fill="#8E3B3B" opacity="0.7">
+<g fill="var(--t-accent)" opacity="0.7">
   <path d="M 70 35 Q 73 32 76 35 Q 73 34 70 35 Z">
     <animate attributeName="d" dur="12s" repeatCount="indefinite"
       values="M 70 35 Q 73 32 76 35 Q 73 34 70 35 Z;
@@ -166,7 +204,7 @@
 </g>
 
 <!-- Pathways — dashed draw-on lines -->
-<g stroke="#B8B5AE" stroke-width="0.5" fill="none" opacity="0.4" stroke-dasharray="3,3">
+<g stroke="var(--t-line)" stroke-width="0.5" fill="none" opacity="0.4" stroke-dasharray="3,3">
   <path d="M125 105 Q 170 105 200 105 Q 230 105 250 125 Q 270 140 300 140">
     <animate attributeName="stroke-dashoffset" values="0;20" dur="3s" repeatCount="indefinite"/>
   </path>
@@ -176,18 +214,18 @@
 </g>
 
 <!-- Level datum lines — very faint -->
-<g stroke="#B8B5AE" stroke-width="0.2" opacity="0.15">
+<g stroke="var(--t-line)" stroke-width="0.2" opacity="0.15">
   <line x1="55" y1="150" x2="360" y2="150"/>
-  <text x="365" y="153" font-size="4" fill="#B8B5AE" opacity="0.3" font-family="monospace">+0.00</text>
+  <text x="365" y="153" font-size="4" fill="var(--t-line)" opacity="0.3" font-family="monospace">+0.00</text>
   <line x1="55" y1="60" x2="360" y2="60"/>
-  <text x="365" y="63" font-size="4" fill="#B8B5AE" opacity="0.3" font-family="monospace">+9.00</text>
+  <text x="365" y="63" font-size="4" fill="var(--t-line)" opacity="0.3" font-family="monospace">+9.00</text>
 </g>
 
 <!-- Edge fade overlay -->
-<rect width="480" height="200" fill="#F2F0EB" opacity="0.12" style="mix-blend-mode: lighten;">
+<rect width="480" height="200" fill="var(--t-fade)" opacity="0.12" style="mix-blend-mode: lighten;">
   <animate attributeName="opacity" values="0.08;0.18;0.08" dur="6s" repeatCount="indefinite"/>
 </rect>
-<rect width="30" height="200" fill="#F2F0EB" opacity="0.35"/>
-<rect x="450" width="30" height="200" fill="#F2F0EB" opacity="0.35"/>
+<rect width="30" height="200" fill="var(--t-fade)" opacity="0.35"/>
+<rect x="450" width="30" height="200" fill="var(--t-fade)" opacity="0.35"/>
 
 </svg>

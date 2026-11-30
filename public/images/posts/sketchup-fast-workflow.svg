@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --s-bg1: #F6F4EF;
+      --s-bg2: #ECE8DF;
+      --s-panel: #FFFFFF;
+      --s-panel2: #EFECE4;
+      --s-ink: #202124;
+      --s-muted: #5F6368;
+      --s-border: rgba(32, 33, 36, 0.2);
+      --s-shadow: rgba(32, 33, 36, 0.16);
+      --s-accent: #D92B2B;
+      --s-accent-text: #C81E1E;
+      --s-cyan: #0284C7;
+      --s-amber: #D97706;
+      --s-glass1: rgba(2, 132, 199, 0.22);
+      --s-glass2: rgba(30, 58, 138, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --s-bg1: #191B20;
+        --s-bg2: #202124;
+        --s-panel: #16181D;
+        --s-panel2: #24272E;
+        --s-ink: #EAE7E0;
+        --s-muted: #9AA0A6;
+        --s-border: rgba(234, 231, 224, 0.22);
+        --s-shadow: rgba(13, 14, 18, 0.65);
+        --s-accent: #D92B2B;
+        --s-accent-text: #FF6B6B;
+        --s-cyan: #64D2FF;
+        --s-amber: #FBBF24;
+        --s-glass1: rgba(100, 210, 255, 0.28);
+        --s-glass2: rgba(30, 58, 138, 0.16);
+      }
+    }
+    svg.dark {
+      --s-bg1: #191B20;
+      --s-bg2: #202124;
+      --s-panel: #16181D;
+      --s-panel2: #24272E;
+      --s-ink: #EAE7E0;
+      --s-muted: #9AA0A6;
+      --s-border: rgba(234, 231, 224, 0.22);
+      --s-shadow: rgba(13, 14, 18, 0.65);
+      --s-accent: #D92B2B;
+      --s-accent-text: #FF6B6B;
+      --s-cyan: #64D2FF;
+      --s-amber: #FBBF24;
+      --s-glass1: rgba(100, 210, 255, 0.28);
+      --s-glass2: rgba(30, 58, 138, 0.16);
+    }
+    .st-bg1 { stop-color: var(--s-bg1); }
+    .st-bg2 { stop-color: var(--s-bg2); }
+    .st-sun0 { stop-color: var(--s-amber); stop-opacity: 0.32; }
+    .st-sun1 { stop-color: var(--s-amber); stop-opacity: 0; }
+    .st-g0 { stop-color: var(--s-glass1); }
+    .st-g1 { stop-color: var(--s-glass2); }
+  </style>
+  <defs>
+    <linearGradient id="bg-skp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <linearGradient id="sun-ray" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-sun0"/>
+      <stop offset="100%" class="st-sun1"/>
+    </linearGradient>
+    <linearGradient id="render-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-g0"/>
+      <stop offset="100%" class="st-g1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#bg-skp)"/>
+
+  <!-- RGB 3D Inference Axes -->
+  <g stroke-width="1.3" stroke-opacity="0.7">
+    <line x1="560" y1="365" x2="1030" y2="230" stroke="#EF4444"/>
+    <line x1="560" y1="365" x2="210" y2="465" stroke="#EF4444" stroke-dasharray="6 5" stroke-opacity="0.38"/>
+    <line x1="560" y1="365" x2="180" y2="255" stroke="#16A34A"/>
+    <line x1="560" y1="365" x2="940" y2="475" stroke="#16A34A" stroke-dasharray="6 5" stroke-opacity="0.38"/>
+    <line x1="560" y1="365" x2="560" y2="75" stroke="#2563EB"/>
+  </g>
+
+  <!-- Orbiting Sun Path -->
+  <path d="M 280 155 Q 600 35 920 155" fill="none" stroke="var(--s-amber)" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <g>
+    <animateMotion dur="9s" repeatCount="indefinite" path="M 280 155 Q 600 35 920 155 M 920 155 Q 600 35 280 155"/>
+    <circle r="18" fill="var(--s-amber)" fill-opacity="0.18"/>
+    <circle r="7" fill="var(--s-amber)"/>
+  </g>
+
+  <!-- Left Volume: Massing & Push/Pull Extrusion -->
+  <g>
+    <polygon points="270,320 400,282 510,315 380,353" fill="var(--s-panel2)" stroke="var(--s-ink)" stroke-width="1.4" stroke-opacity="0.7"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-38; 0,0" dur="5.5s" repeatCount="indefinite"/>
+      <polygon points="295,210 400,180 485,205 380,235" fill="var(--s-accent)" fill-opacity="0.24" stroke="var(--s-accent-text)" stroke-width="1.6"/>
+      <polygon points="295,210 380,235 380,320 295,295" fill="var(--s-panel2)" fill-opacity="0.95" stroke="var(--s-ink)" stroke-width="1.3"/>
+      <polygon points="380,235 485,205 485,290 380,320" fill="var(--s-panel)" fill-opacity="0.95" stroke="var(--s-ink)" stroke-width="1.3"/>
+      <path d="M 390 155 L 390 185 M 383 163 L 390 155 L 397 163" fill="none" stroke="var(--s-accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Center-Right Volume: Pavilion Transitioning to Render -->
+  <g>
+    <polygon points="560,365 760,308 870,348 670,405" fill="var(--s-shadow)">
+      <animate attributeName="points" values="560,365 760,308 870,348 670,405; 560,365 760,308 820,372 620,425; 560,365 760,308 870,348 670,405" dur="9s" repeatCount="indefinite"/>
+    </polygon>
+
+    <polygon points="560,260 760,202 860,234 660,292" fill="var(--s-panel2)" stroke="var(--s-ink)" stroke-width="1.6"/>
+    <polygon points="560,260 660,292 660,398 560,365" fill="url(#render-glass)" stroke="var(--s-cyan)" stroke-width="1.4"/>
+    <polygon points="660,292 860,234 860,340 660,398" fill="var(--s-panel)" stroke="var(--s-ink)" stroke-width="1.5"/>
+
+    <g stroke="var(--s-ink)" stroke-opacity="0.4" stroke-width="1">
+      <line x1="700" y1="280" x2="700" y2="386"/>
+      <line x1="740" y1="268" x2="740" y2="374"/>
+      <line x1="780" y1="257" x2="780" y2="363"/>
+      <line x1="820" y1="245" x2="820" y2="351"/>
+    </g>
+
+    <polygon points="680,315 835,270 835,332 680,377" fill="url(#sun-ray)">
+      <animate attributeName="opacity" values="0.35;0.9;0.35" dur="4s" repeatCount="indefinite"/>
+    </polygon>
+  </g>
+
+  <!-- Sweeping Render Pass Divider -->
+  <g>
+    <line x1="690" y1="115" x2="690" y2="455" stroke="var(--s-ink)" stroke-width="1.4" stroke-opacity="0.7" stroke-dasharray="6 4">
+      <animate attributeName="x1" values="520;900;520" dur="6.5s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="520;900;520" dur="6.5s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="690" cy="115" r="5" fill="var(--s-accent)">
+      <animate attributeName="cx" values="520;900;520" dur="6.5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Bottom Workflow Step Indicators -->
+  <g transform="translate(260, 472)" font-family="monospace" font-size="11">
+    <rect x="0" y="0" width="160" height="30" rx="4" fill="var(--s-panel)" stroke="var(--s-border)"/>
+    <text x="16" y="19" fill="var(--s-ink)">01 MASSING</text>
+    <line x1="170" y1="15" x2="235" y2="15" stroke="var(--s-accent)" stroke-width="1.4" stroke-dasharray="4 4">
+      <animate attributeName="stroke-dashoffset" values="16;0" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <rect x="245" y="0" width="175" height="30" rx="4" fill="var(--s-panel)" stroke="var(--s-border)"/>
+    <text x="261" y="19" fill="var(--s-cyan)">02 LAYERS &amp; TAGS</text>
+    <line x1="430" y1="15" x2="495" y2="15" stroke="var(--s-accent)" stroke-width="1.4" stroke-dasharray="4 4">
+      <animate attributeName="stroke-dashoffset" values="16;0" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <rect x="505" y="0" width="175" height="30" rx="4" fill="var(--s-panel)" stroke="var(--s-amber)" stroke-opacity="0.6"/>
+    <text x="521" y="19" fill="var(--s-amber)">03 LIVE RENDER</text>
+  </g>
+</svg>

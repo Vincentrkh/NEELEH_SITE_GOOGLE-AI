@@ -166,4 +166,36 @@ if (distDir === ".next-blue") {
   });
 }
 
+// Keep tsconfig.json clean from temporary .next-blue type includes so `git pull --ff-only` never hits dirty tracked files
+if (distDir === ".next-blue") {
+  const tsconfigPath = path.join(root, "tsconfig.json");
+  try {
+    if (fs.existsSync(tsconfigPath)) {
+      const raw = fs.readFileSync(tsconfigPath, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.include)) {
+        const filtered = parsed.include.filter(
+          (item) => typeof item !== "string" || !item.startsWith(".next-blue/"),
+        );
+        if (filtered.length !== parsed.include.length) {
+          parsed.include = filtered;
+          fs.writeFileSync(tsconfigPath, JSON.stringify(parsed, null, 2) + "\n", "utf8");
+        }
+      }
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
+// Keep db/.active-dist synchronized with the most recently verified production build
+// so manual CLI `npm run build` + `systemctl restart` never boots an older `.next-blue` slot.
+try {
+  const dbDir = path.join(root, "db");
+  fs.mkdirSync(dbDir, { recursive: true });
+  fs.writeFileSync(path.join(dbDir, ".active-dist"), distDir, "utf8");
+} catch {
+  // ignore read-only build environments
+}
+
 console.log(`[build-standalone] Next.js production bundle ready in ${distDir}.`);

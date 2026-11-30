@@ -43,8 +43,8 @@ export function PhilosophySection() {
             <QuoteLine key={`a-${i}`} text={line} />
           ))}
 
-          {/* Parenthesized live studio clock flanking architectural compass motif */}
-          <div className="my-6 sm:my-10 flex items-center justify-center gap-3 sm:gap-6">
+          {/* Parenthesized live studio clock flanking analog second-hand clock */}
+          <div dir="ltr" className="my-6 sm:my-10 flex items-center justify-center gap-3 sm:gap-6">
             <ParenPart text="(" />
             <div className="flex items-center gap-3 sm:gap-5">
               <LiveHour fa={lang === "fa"} />
@@ -52,22 +52,10 @@ export function PhilosophySection() {
                 :
               </div>
               <div
-                className="relative w-14 sm:w-20 h-20 sm:h-28 rounded border border-border bg-foreground text-background flex items-center justify-center overflow-hidden"
+                className="relative w-16 sm:w-22 h-20 sm:h-28 rounded border border-border bg-foreground text-background flex items-center justify-center overflow-hidden"
                 aria-hidden
               >
-                <svg viewBox="0 0 80 110" className="w-full h-full">
-                  <g stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.75">
-                    <line x1="40" y1="8" x2="40" y2="102" />
-                    <line x1="8" y1="55" x2="72" y2="55" />
-                    <circle cx="40" cy="55" r="26" fill="none" />
-                  </g>
-                  <g stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round">
-                    <path d="M40 20 L22 86" />
-                    <path d="M40 20 L58 86" />
-                    <circle cx="40" cy="20" r="3" fill="currentColor" />
-                    <path d="M24 66 A 24 24 0 0 0 56 66" stroke="#D92B2B" strokeWidth="1.5" />
-                  </g>
-                </svg>
+                <AnalogTehranClock reduced={reduced} />
               </div>
               <div className="text-3xl sm:text-5xl md:text-6xl font-medium text-muted-foreground">
                 :
@@ -86,11 +74,164 @@ export function PhilosophySection() {
           ))}
 
           <p className="mt-8 text-xs text-muted-foreground">
-            {isRTL ? "ساعت ایران · طراحی محاسباتی و آموزش معماری" : "Iran Standard Time · Architectural Practice & Computation"}
+            {isRTL ? "ساعت ایران · طراحی محاسباتی و آموزش معماری" : "Iran Standard Time · Architectural Education & Computation"}
           </p>
         </motion.div>
       </div>
     </section>
+  );
+}
+
+function getTehranClockParts(now: Date): { h: number; m: number; s: number; ms: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tehran",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+    hour12: false,
+  }).formatToParts(now);
+
+  const lookup = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+
+  return {
+    h: lookup("hour") % 24,
+    m: lookup("minute") % 60,
+    s: lookup("second") % 60,
+    ms: now.getMilliseconds(),
+  };
+}
+
+function AnalogTehranClock({ reduced }: { reduced: boolean }) {
+  const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
+
+  useEffect(() => {
+    let rafId = 0;
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+
+    const update = () => {
+      const { h, m, s, ms } = getTehranClockParts(new Date());
+      const smoothSec = reduced ? s : s + ms / 1000;
+      const minute = (m + smoothSec / 60) * 6;
+      const hour = ((h % 12) + m / 60 + s / 3600) * 30;
+      const second = smoothSec * 6;
+      setAngles({ hour, minute, second });
+    };
+
+    update();
+
+    if (reduced) {
+      intervalId = setInterval(update, 1000);
+    } else {
+      const loop = () => {
+        update();
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [reduced]);
+
+  return (
+    <svg viewBox="0 0 80 110" className="w-full h-full">
+      {/* Architectural coordinate hairlines */}
+      <g stroke="currentColor" strokeOpacity="0.18" strokeWidth="0.7">
+        <line x1="40" y1="6" x2="40" y2="104" />
+        <line x1="6" y1="55" x2="74" y2="55" />
+      </g>
+
+      {/* Outer rotating calibration ring */}
+      <motion.circle
+        cx="40"
+        cy="55"
+        r="32"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.32"
+        strokeWidth="0.9"
+        strokeDasharray="3 4"
+        animate={reduced ? undefined : { rotate: 360 }}
+        transition={reduced ? undefined : { duration: 60, repeat: Infinity, ease: "linear" }}
+        style={{ transformOrigin: "40px 55px" }}
+      />
+
+      {/* Main watch dial bezel */}
+      <circle
+        cx="40"
+        cy="55"
+        r="27"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.75"
+        strokeWidth="1.25"
+      />
+
+      {/* 12 hour & 4 cardinal markers */}
+      {Array.from({ length: 12 }).map((_, i) => {
+        const deg = i * 30;
+        const major = i % 3 === 0;
+        return (
+          <line
+            key={i}
+            x1="40"
+            y1={major ? "30" : "31.5"}
+            x2="40"
+            y2="34.5"
+            stroke={major ? "#D92B2B" : "currentColor"}
+            strokeOpacity={major ? 0.95 : 0.6}
+            strokeWidth={major ? "1.5" : "0.95"}
+            strokeLinecap="round"
+            transform={`rotate(${deg} 40 55)`}
+          />
+        );
+      })}
+
+      {/* Hour hand */}
+      <line
+        x1="40"
+        y1="57"
+        x2="40"
+        y2="41"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        transform={`rotate(${angles.hour.toFixed(2)} 40 55)`}
+      />
+
+      {/* Minute hand */}
+      <line
+        x1="40"
+        y1="58"
+        x2="40"
+        y2="33"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        transform={`rotate(${angles.minute.toFixed(2)} 40 55)`}
+      />
+
+      {/* Live Second hand (ثانیه‌شمار) */}
+      <g transform={`rotate(${angles.second.toFixed(2)} 40 55)`}>
+        <line
+          x1="40"
+          y1="63"
+          x2="40"
+          y2="29.5"
+          stroke="#D92B2B"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <circle cx="40" cy="63" r="1.4" fill="#D92B2B" />
+      </g>
+
+      {/* Center pivot pin */}
+      <circle cx="40" cy="55" r="2.3" fill="#D92B2B" />
+      <circle cx="40" cy="55" r="0.9" fill="currentColor" />
+    </svg>
   );
 }
 

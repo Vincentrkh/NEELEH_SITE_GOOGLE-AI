@@ -36,7 +36,7 @@ export function StickyNameSection() {
           className="flex flex-wrap items-baseline justify-center gap-x-4 sm:gap-x-8 gap-y-2 text-center text-foreground max-w-full"
         >
           <span
-            className={`font-medium leading-[0.95] text-[clamp(2.75rem,11vw,11rem)] whitespace-nowrap ${
+            className={`font-heading font-semibold leading-[0.95] text-[clamp(2.75rem,11vw,11rem)] whitespace-nowrap bg-gradient-to-l from-[#2B4CFF] via-[#6D4AFF] to-[#D92B2B] dark:from-[#6EA8FE] dark:via-[#A78BFA] dark:to-[#FF5C5C] bg-clip-text text-transparent ${
               isRTL ? "" : "tracking-[-0.04em]"
             }`}
           >

@@ -282,6 +282,126 @@ function buildGitArgs(root: string, args: string[]): string[] {
   return ["-c", "safe.directory=*", "-c", `safe.directory=${normRoot}`, ...args];
 }
 
+function normalizePatToken(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(Bearer|token)\s+/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
+}
+
+function resolvePatToken(cfg: {
+  authMethod: string;
+  encryptedToken: string | null;
+}): { token: string; isEnvFallback: boolean; error?: string } {
+  if (cfg.authMethod !== "PAT") {
+    return { token: "", isEnvFallback: false };
+  }
+  const dbToken = normalizePatToken(decryptSecret(cfg.encryptedToken));
+  if (dbToken) {
+    return { token: dbToken, isEnvFallback: false };
+  }
+  const envToken = normalizePatToken(process.env.GITHUB_UPDATE_TOKEN ?? "");
+  if (envToken) {
+    return { token: envToken, isEnvFallback: true };
+  }
+  if (cfg.encryptedToken) {
+    return {
+      token: "",
+      isEnvFallback: false,
+      error:
+        "توکن مخزن خصوصی (PAT) در سرور قابل رمزگشایی نیست (کلید رمزنگاری تغییر کرده یا جابه‌جا شده است). لطفاً در فرم تنظیمات، توکن جدید گیت را دوباره وارد و ذخیره کنید.",
+    };
+  }
+  return {
+    token: "",
+    isEnvFallback: false,
+    error:
+      "نوع دسترسی روی «خصوصی با توکن (Private PAT)» است اما توکنی ذخیره نشده است. لطفاً توکن گیت (PAT) را وارد کرده و تنظیمات را ذخیره کنید.",
+  };
+}
+
+function inferGitHttpsUsername(repoUrl: string): string {
+  try {
+    const host = new URL(repoUrl).hostname.toLowerCase();
+    if (host.includes("gitlab")) return "oauth2";
+    if (host.includes("bitbucket")) return "x-token-auth";
+  } catch {
+    // ignore
+  }
+  return "x-access-token";
+}
+
+function formatGitHubAuthError(status: number, authMethod: string, detail: string): string {
+  if (status === 401) {
+    return "توکن دسترسی گیت (PAT) نامعتبر یا منقضی شده است (GitHub 401). لطفاً توکن معتبر با دسترسی خواندن مخزن وارد و ذخیره کنید.";
+  }
+  if (status === 403) {
+    return `دسترسی به مخزن با توکن فعلی مجاز نیست (GitHub 403). برای Fine-grained PAT دسترسی Contents: Read و در صورت نیاز مجوز سازمان (SSO) را فعال کنید. (${detail.slice(0, 100)})`;
+  }
+  if (status === 404) {
+    if (authMethod !== "PAT") {
+      return "مخزن یا شاخه یافت نشد (GitHub 404). اگر مخزن خصوصی (Private) است، نوع دسترسی را روی «خصوصی با توکن (PAT)» گذاشته و توکن دسترسی را وارد کنید.";
+    }
+    return "مخزن یا شاخه با توکن فعلی پیدا نشد (GitHub 404). آدرس مخزن، نام شاخه و دسترسی PAT به این مخزن خصوصی (Contents: Read یا scope repo) را بررسی کنید.";
+  }
+  return `GitHub API HTTP ${status}: ${detail.slice(0, 140)}`;
+}
+
+async function withGitAuthContext<T>(
+  repoUrl: string,
+  token: string,
+  fn: (ctx: { env: NodeJS.ProcessEnv; gitPrefixArgs: string[] }) => Promise<T>,
+): Promise<T> {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: "0",
+    GCM_INTERACTIVE: "never",
+    GIT_ASKPASS_REQUIRE: "force",
+  };
+  const gitPrefixArgs: string[] = ["-c", "credential.helper="];
+
+  if (!token) {
+    return fn({ env, gitPrefixArgs });
+  }
+
+  const askpassDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "neeleh-git-auth-"));
+  try {
+    const username = inferGitHttpsUsername(repoUrl);
+    env.NEELEH_GIT_ASKPASS_USER = username;
+    env.NEELEH_GIT_ASKPASS_PASS = token;
+
+    if (IS_WIN) {
+      const cmdPath = path.join(askpassDir, "askpass.cmd");
+      const cmdBody = [
+        "@echo off",
+        "setlocal",
+        'set "PROMPT=%~1"',
+        'echo %PROMPT% | findstr /I "username" >nul && (echo %NEELEH_GIT_ASKPASS_USER%& exit /b 0)',
+        "echo %NEELEH_GIT_ASKPASS_PASS%",
+      ].join("\r\n");
+      await fs.promises.writeFile(cmdPath, cmdBody, { encoding: "utf8", mode: 0o700 });
+      env.GIT_ASKPASS = cmdPath;
+    } else {
+      const shPath = path.join(askpassDir, "askpass.sh");
+      const shBody = [
+        "#!/bin/sh",
+        'case "$1" in',
+        '  *sername*|*USER*) printf "%s\\n" "$NEELEH_GIT_ASKPASS_USER" ;;',
+        '  *) printf "%s\\n" "$NEELEH_GIT_ASKPASS_PASS" ;;',
+        "esac",
+      ].join("\n");
+      await fs.promises.writeFile(shPath, shBody, { encoding: "utf8", mode: 0o700 });
+      await fs.promises.chmod(shPath, 0o700);
+      env.GIT_ASKPASS = shPath;
+    }
+
+    return await fn({ env, gitPrefixArgs });
+  } finally {
+    await fs.promises.rm(askpassDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 export async function createPreUpdateSnapshot(prefix = "pre-update"): Promise<string> {
   const root = resolveAppRoot();
   const targetDir = await ensureWritableBackupDir(root);
@@ -343,9 +463,11 @@ export async function checkForRemoteUpdates(params: {
     return { ok: false, error: "نام شاخه (Branch) نامعتبر است.", errorEn: "Invalid branch name." };
   }
 
-  const dbToken = cfg.authMethod === "PAT" ? decryptSecret(cfg.encryptedToken) : "";
-  const envToken = cfg.authMethod === "PAT" && !dbToken ? (process.env.GITHUB_UPDATE_TOKEN?.trim() || "") : "";
-  const token = dbToken || envToken;
+  const patState = resolvePatToken(cfg);
+  if (patState.error) {
+    return { ok: false, error: patState.error, errorEn: patState.error };
+  }
+  const token = patState.token;
 
   let remoteSha = "";
   let commitMessage = "";
@@ -366,7 +488,7 @@ export async function checkForRemoteUpdates(params: {
           },
           signal: controller.signal,
         });
-        if (res.status === 401 && !dbToken && envToken) {
+        if ((res.status === 401 || res.status === 404) && patState.isEnvFallback) {
           // Stale container env token should never block public GitHub repositories
           res = await fetch(apiUrl, {
             headers: {
@@ -378,12 +500,7 @@ export async function checkForRemoteUpdates(params: {
         }
         if (!res.ok) {
           const msg = await res.text().catch(() => "");
-          if (res.status === 401) {
-            throw new Error(
-              "توکن دسترسی گیت (PAT) نامعتبر یا منقضی شده است (GitHub 401). اگر مخزن عمومی است، نوع دسترسی را روی «عمومی (Public HTTPS)» بگذارید؛ در غیر این صورت توکن جدید معتبر وارد کنید.",
-            );
-          }
-          throw new Error(`GitHub API HTTP ${res.status}: ${msg.slice(0, 140)}`);
+          throw new Error(formatGitHubAuthError(res.status, cfg.authMethod, msg));
         }
         const json = (await res.json()) as {
           sha?: string;
@@ -403,21 +520,13 @@ export async function checkForRemoteUpdates(params: {
         clearTimeout(timer);
       }
     } else {
-      // Generic HTTPS Git remote via git ls-remote without shell interpolation
-      const env: NodeJS.ProcessEnv = {
-        ...process.env,
-        GIT_TERMINAL_PROMPT: "0",
-      };
-      if (token) {
-        const basic = Buffer.from(`x-access-token:${token}`).toString("base64");
-        env.GIT_CONFIG_COUNT = "1";
-        env.GIT_CONFIG_KEY_0 = "http.extraHeader";
-        env.GIT_CONFIG_VALUE_0 = `Authorization: Basic ${basic}`;
-      }
-      const { stdout } = await execCmd(
-        "git",
-        buildGitArgs(resolveAppRoot(), ["ls-remote", repoCheck.normalized, `refs/heads/${cfg.branch}`]),
-        { env, timeout: 15_000 },
+      // Generic HTTPS Git remote (GitLab / Gitea / Bitbucket / self-hosted) via universal GIT_ASKPASS
+      const { stdout } = await withGitAuthContext(repoCheck.normalized, token, ({ env, gitPrefixArgs }) =>
+        execCmd(
+          "git",
+          buildGitArgs(resolveAppRoot(), [...gitPrefixArgs, "ls-remote", repoCheck.normalized, `refs/heads/${cfg.branch}`]),
+          { env, timeout: 20_000 },
+        ),
       );
       const firstLine = stdout.trim().split("\n")[0] ?? "";
       remoteSha = firstLine.split(/\s+/)[0]?.slice(0, 12) ?? "";
@@ -655,12 +764,34 @@ export async function applyZeroDowntimeUpdate(params: {
     }
     return { ok: false, error: repoCheck.error, errorEn: repoCheck.error };
   }
-  const dbToken = freshCfg.authMethod === "PAT" ? decryptSecret(freshCfg.encryptedToken) : "";
-  const envToken = freshCfg.authMethod === "PAT" && !dbToken ? (process.env.GITHUB_UPDATE_TOKEN?.trim() || "") : "";
-  const token = dbToken || envToken;
+  const patState = resolvePatToken(freshCfg);
+  if (patState.error) {
+    await db.systemUpdateConfig.update({
+      where: { id: freshCfg.id },
+      data: { lastStatus: "ERROR", lastError: patState.error.slice(0, 240) },
+    }).catch(() => {});
+    if (activeLogId) {
+      await db.systemUpdateLog
+        .update({
+          where: { id: activeLogId },
+          data: {
+            status: "FAILED",
+            summary: "خطا در احراز هویت مخزن خصوصی",
+            errorMessage: patState.error.slice(0, 240),
+            durationMs: Date.now() - startedAt,
+          },
+        })
+        .catch(() => {});
+    }
+    return { ok: false, error: patState.error, errorEn: patState.error };
+  }
+  const token = patState.token;
 
   const isProduction = process.env.NODE_ENV === "production";
   const isCloudRun = Boolean(process.env.K_SERVICE || process.env.K_REVISION);
+  const isSystemd = Boolean(
+    process.env.INVOCATION_ID || process.env.NOTIFY_SOCKET || process.env.SYSTEMD_EXEC_PID,
+  );
 
   await db.systemUpdateConfig.update({
     where: { id: freshCfg.id },
@@ -696,7 +827,17 @@ export async function applyZeroDowntimeUpdate(params: {
       `۲/۴ در حال دریافت و همگام‌سازی فایل‌ها از مخزن گیت (${targetCommit})...`,
     );
 
-    const pkgHashBefore = await sha256File(path.join(root, "package.json"));
+    const depManifestPaths = [
+      "package.json",
+      "package-lock.json",
+      "bun.lock",
+      "bun.lockb",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+    ];
+    const depHashesBefore = await Promise.all(
+      depManifestPaths.map((rel) => sha256File(path.join(root, rel))),
+    );
     const schemaHashBefore = await sha256File(path.join(root, "prisma", "schema.prisma"));
     const changedFiles: string[] = [];
 
@@ -715,91 +856,85 @@ export async function applyZeroDowntimeUpdate(params: {
     ]);
 
     let syncedViaNativeGit = false;
+    let nativeGitFailureReason = "";
     if (hasGitDir) {
-      // Step 2A: Native Git fetch + protected staging sync (never overwrites or locks db/ & public/uploads/ & .env)
-      const env: NodeJS.ProcessEnv = {
-        ...process.env,
-        GIT_TERMINAL_PROMPT: "0",
-      };
-      if (token) {
-        const basic = Buffer.from(`x-access-token:${token}`).toString("base64");
-        env.GIT_CONFIG_COUNT = "1";
-        env.GIT_CONFIG_KEY_0 = "http.extraHeader";
-        env.GIT_CONFIG_VALUE_0 = `Authorization: Basic ${basic}`;
-      }
+      // Step 2A: Native Git fetch via GIT_ASKPASS + protected staging sync
       const stagingDir = path.join(os.tmpdir(), `neeleh-git-stage-${Date.now()}`);
       const extractDir = path.join(stagingDir, "extracted");
       const archiveFile = path.join(stagingDir, "head.tar");
       try {
-        await execCmd(
-          "git",
-          buildGitArgs(root, ["fetch", repoCheck.normalized, freshCfg.branch]),
-          { cwd: root, env, timeout: 60_000 },
-        );
-        const { stdout: statusOut } = await execCmd(
-          "git",
-          buildGitArgs(root, ["diff", "--name-status", "HEAD", "FETCH_HEAD"]),
-          { cwd: root, env, timeout: 15_000 },
-        ).catch(() => ({ stdout: "" }));
+        await withGitAuthContext(repoCheck.normalized, token, async ({ env, gitPrefixArgs }) => {
+          await execCmd(
+            "git",
+            buildGitArgs(root, [...gitPrefixArgs, "fetch", "--no-tags", repoCheck.normalized, freshCfg.branch]),
+            { cwd: root, env, timeout: 60_000 },
+          );
+          const { stdout: statusOut } = await execCmd(
+            "git",
+            buildGitArgs(root, ["diff", "--name-status", "HEAD", "FETCH_HEAD"]),
+            { cwd: root, env, timeout: 15_000 },
+          ).catch(() => ({ stdout: "" }));
 
-        const deletedRelPaths: string[] = [];
-        for (const rawLine of statusOut.split("\n")) {
-          const line = rawLine.trim();
-          if (!line) continue;
-          const parts = line.split(/\t+/);
-          if (parts[0]?.startsWith("D") && parts[1]) {
-            deletedRelPaths.push(parts[1].trim());
+          const deletedRelPaths: string[] = [];
+          for (const rawLine of statusOut.split("\n")) {
+            const line = rawLine.trim();
+            if (!line) continue;
+            const parts = line.split(/\t+/);
+            if (parts[0]?.startsWith("D") && parts[1]) {
+              deletedRelPaths.push(parts[1].trim());
+            }
           }
-        }
 
-        await fs.promises.mkdir(extractDir, { recursive: true });
-        await execCmd(
-          "git",
-          buildGitArgs(root, ["archive", "--format=tar", `--output=${archiveFile}`, "FETCH_HEAD"]),
-          { cwd: root, env, timeout: 45_000 },
-        );
-        await execCmd(
-          "tar",
-          ["-xf", archiveFile, "-C", extractDir],
-          { cwd: root, timeout: 30_000 },
-        );
-        await syncDirectoryDiffAware(
-          extractDir,
-          root,
-          "",
-          changedFiles,
-          new Date(),
-          protectedTop,
-        );
-        for (const rel of deletedRelPaths) {
-          const norm = rel.replace(/\\/g, "/");
-          const top = norm.split("/")[0];
-          if (protectedTop.has(top) || norm.startsWith("public/uploads/")) continue;
-          const rootResolved = path.resolve(/*turbopackIgnore: true*/ root);
-          const target = path.resolve(/*turbopackIgnore: true*/ root, norm);
-          if (target.startsWith(rootResolved + path.sep) && fs.existsSync(/*turbopackIgnore: true*/ target)) {
-            await fs.promises.rm(target, { force: true }).catch(() => {});
-            changedFiles.push(norm);
+          await fs.promises.mkdir(extractDir, { recursive: true });
+          await execCmd(
+            "git",
+            buildGitArgs(root, ["archive", "--format=tar", `--output=${archiveFile}`, "FETCH_HEAD"]),
+            { cwd: root, env, timeout: 45_000 },
+          );
+          await execCmd(
+            "tar",
+            ["-xf", archiveFile, "-C", extractDir],
+            { cwd: root, timeout: 30_000 },
+          );
+          await syncDirectoryDiffAware(
+            extractDir,
+            root,
+            "",
+            changedFiles,
+            new Date(),
+            protectedTop,
+          );
+          for (const rel of deletedRelPaths) {
+            const norm = rel.replace(/\\/g, "/");
+            const top = norm.split("/")[0];
+            if (protectedTop.has(top) || norm.startsWith("public/uploads/")) continue;
+            const rootResolved = path.resolve(/*turbopackIgnore: true*/ root);
+            const target = path.resolve(/*turbopackIgnore: true*/ root, norm);
+            if (target.startsWith(rootResolved + path.sep) && fs.existsSync(/*turbopackIgnore: true*/ target)) {
+              await fs.promises.rm(target, { force: true }).catch(() => {});
+              changedFiles.push(norm);
+            }
           }
-        }
-        await execCmd(
-          "git",
-          buildGitArgs(root, ["update-ref", `refs/heads/${freshCfg.branch}`, "FETCH_HEAD"]),
-          { cwd: root, env, timeout: 15_000 },
-        ).catch(() => {});
-        await execCmd(
-          "git",
-          buildGitArgs(root, ["symbolic-ref", "HEAD", `refs/heads/${freshCfg.branch}`]),
-          { cwd: root, env, timeout: 15_000 },
-        ).catch(() => {});
-        await execCmd(
-          "git",
-          buildGitArgs(root, ["reset", "--mixed", "HEAD"]),
-          { cwd: root, env, timeout: 15_000 },
-        ).catch(() => {});
+          await execCmd(
+            "git",
+            buildGitArgs(root, ["update-ref", `refs/heads/${freshCfg.branch}`, "FETCH_HEAD"]),
+            { cwd: root, env, timeout: 15_000 },
+          ).catch(() => {});
+          await execCmd(
+            "git",
+            buildGitArgs(root, ["symbolic-ref", "HEAD", `refs/heads/${freshCfg.branch}`]),
+            { cwd: root, env, timeout: 15_000 },
+          ).catch(() => {});
+          await execCmd(
+            "git",
+            buildGitArgs(root, ["reset", "--mixed", "HEAD"]),
+            { cwd: root, env, timeout: 15_000 },
+          ).catch(() => {});
+        });
         syncedViaNativeGit = true;
       } catch (gitErr) {
         const msg = gitErr instanceof Error ? gitErr.message : String(gitErr);
+        nativeGitFailureReason = msg;
         console.warn(
           "[system-updater] Native git fetch skipped; falling back to clean staging sync:",
           msg,
@@ -818,65 +953,89 @@ export async function applyZeroDowntimeUpdate(params: {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45_000);
       try {
+        let downloadedFromGithubTarball = false;
         if (repoCheck.githubOwnerRepo) {
           const tarUrl = `https://api.github.com/repos/${repoCheck.githubOwnerRepo}/tarball/${encodeURIComponent(freshCfg.branch)}`;
-          let res = await fetch(tarUrl, {
-            headers: {
-              Accept: "application/vnd.github+json",
-              "User-Agent": "neeleh-academy-updater",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            signal: controller.signal,
-          });
-          if (res.status === 401 && !dbToken && envToken) {
-            res = await fetch(tarUrl, {
+          try {
+            let res = await fetch(tarUrl, {
               headers: {
                 Accept: "application/vnd.github+json",
                 "User-Agent": "neeleh-academy-updater",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
               },
               signal: controller.signal,
             });
-          }
-          if (!res.ok) {
-            if (res.status === 401) {
-              throw new Error(
-                "توکن دسترسی گیت (PAT) نامعتبر یا منقضی شده است (GitHub 401).",
-              );
+            if ((res.status === 401 || res.status === 404) && patState.isEnvFallback) {
+              res = await fetch(tarUrl, {
+                headers: {
+                  Accept: "application/vnd.github+json",
+                  "User-Agent": "neeleh-academy-updater",
+                },
+                signal: controller.signal,
+              });
             }
-            throw new Error(`Tarball download failed with HTTP ${res.status}`);
+            if (!res.ok) {
+              const errBody = await res.text().catch(() => "");
+              throw new Error(formatGitHubAuthError(res.status, freshCfg.authMethod, errBody));
+            }
+            const buf = Buffer.from(await res.arrayBuffer());
+            const tarFile = path.join(stagingDir, "release.tar.gz");
+            await fs.promises.writeFile(tarFile, buf);
+            await execCmd(
+              "tar",
+              ["-xzf", tarFile, "-C", extractDir, "--strip-components=1"],
+              { timeout: 30_000 },
+            );
+            downloadedFromGithubTarball = true;
+          } catch (tarErr) {
+            // Fallback to shallow HTTPS git clone via GIT_ASKPASS when tarball endpoint fails/blocked
+            console.warn(
+              "[system-updater] GitHub tarball download failed; attempting authenticated git clone fallback:",
+              tarErr instanceof Error ? tarErr.message : tarErr,
+            );
+            await withGitAuthContext(repoCheck.normalized, token, ({ env, gitPrefixArgs }) =>
+              execCmd(
+                "git",
+                buildGitArgs(root, [
+                  ...gitPrefixArgs,
+                  "clone",
+                  "--depth",
+                  "1",
+                  "--branch",
+                  freshCfg.branch,
+                  repoCheck.normalized,
+                  extractDir,
+                ]),
+                { env, timeout: 60_000 },
+              ),
+            ).catch((cloneErr) => {
+              const tMsg = tarErr instanceof Error ? tarErr.message : String(tarErr);
+              const cMsg = cloneErr instanceof Error ? cloneErr.message : String(cloneErr);
+              throw new Error(
+                `${tMsg}${nativeGitFailureReason ? ` | git fetch: ${nativeGitFailureReason.slice(0, 90)}` : ""} | git clone: ${cMsg.slice(0, 90)}`,
+              );
+            });
+            downloadedFromGithubTarball = true;
           }
-          const buf = Buffer.from(await res.arrayBuffer());
-          const tarFile = path.join(stagingDir, "release.tar.gz");
-          await fs.promises.writeFile(tarFile, buf);
-          await execCmd(
-            "tar",
-            ["-xzf", tarFile, "-C", extractDir, "--strip-components=1"],
-            { timeout: 30_000 },
-          );
-        } else {
-          // Generic HTTPS Git remote (GitLab / Gitea / Bitbucket / Self-hosted)
-          const env: NodeJS.ProcessEnv = {
-            ...process.env,
-            GIT_TERMINAL_PROMPT: "0",
-          };
-          if (token) {
-            const basic = Buffer.from(`x-access-token:${token}`).toString("base64");
-            env.GIT_CONFIG_COUNT = "1";
-            env.GIT_CONFIG_KEY_0 = "http.extraHeader";
-            env.GIT_CONFIG_VALUE_0 = `Authorization: Basic ${basic}`;
-          }
-          await execCmd(
-            "git",
-            buildGitArgs(root, [
-              "clone",
-              "--depth",
-              "1",
-              "--branch",
-              freshCfg.branch,
-              repoCheck.normalized,
-              extractDir,
-            ]),
-            { env, timeout: 60_000 },
+        }
+
+        if (!downloadedFromGithubTarball) {
+          // Generic HTTPS Git remote (GitLab / Gitea / Bitbucket / Self-hosted) via GIT_ASKPASS
+          await withGitAuthContext(repoCheck.normalized, token, ({ env, gitPrefixArgs }) =>
+            execCmd(
+              "git",
+              buildGitArgs(root, [
+                ...gitPrefixArgs,
+                "clone",
+                "--depth",
+                "1",
+                "--branch",
+                freshCfg.branch,
+                repoCheck.normalized,
+                extractDir,
+              ]),
+              { env, timeout: 60_000 },
+            ),
           );
         }
 
@@ -905,31 +1064,48 @@ export async function applyZeroDowntimeUpdate(params: {
       }
     }
 
-    // Step 3A: Install dependencies only if package.json changed
+    // Step 3A: Install dependencies only if package.json or lockfiles changed
     // Force NODE_ENV=development + --include=dev so build-time packages (tailwindcss, @tailwindcss/postcss)
     // are never pruned when running inside a production server process.
     await updateStageLog(activeLogId, "۳/۴ در حال بررسی وابستگی‌ها و همگام‌سازی دیتابیس...");
-    const pkgHashAfter = await sha256File(path.join(root, "package.json"));
-    if (pkgHashAfter && pkgHashAfter !== pkgHashBefore) {
-      await execCmd("npm", ["install", "--include=dev", "--no-audit", "--no-fund"], {
+    const depHashesAfter = await Promise.all(
+      depManifestPaths.map((rel) => sha256File(path.join(root, rel))),
+    );
+    const depsChanged = depHashesAfter.some((h, i) => h !== depHashesBefore[i]);
+    if (depsChanged) {
+      const hasPkgLock = fs.existsSync(path.join(root, "package-lock.json"));
+      const installArgs = hasPkgLock
+        ? ["ci", "--include=dev", "--no-audit", "--no-fund"]
+        : ["install", "--include=dev", "--no-audit", "--no-fund"];
+      await execCmd("npm", installArgs, {
         cwd: root,
         env: { ...process.env, NODE_ENV: "development" },
         timeout: 180_000,
       });
     }
 
-    // Step 3B: Safe additive schema sync & Prisma client regen
+    // Step 3B: Safe additive schema sync & Prisma client regen using local binary
     const schemaHashAfter = await sha256File(path.join(root, "prisma", "schema.prisma"));
+    const localPrismaJs = path.join(root, "node_modules", "prisma", "build", "index.js");
+    const runPrisma = (args: string[], timeout: number) =>
+      fs.existsSync(localPrismaJs)
+        ? execCmd(process.execPath, [localPrismaJs, ...args], { cwd: root, timeout })
+        : execCmd("npx", ["prisma", ...args], { cwd: root, timeout });
+
+    const migrationsDir = path.join(root, "prisma", "migrations");
+    const hasSqlMigrations =
+      fs.existsSync(migrationsDir) &&
+      fs.readdirSync(migrationsDir, { withFileTypes: true }).some(
+        (d) =>
+          d.isDirectory() &&
+          fs.existsSync(path.join(migrationsDir, d.name, "migration.sql")),
+      );
+    const syncCmd = hasSqlMigrations ? ["migrate", "deploy"] : ["db", "push"];
+
     if (schemaHashAfter && schemaHashAfter !== schemaHashBefore) {
-      await execCmd("npx", ["prisma", "db", "push"], {
-        cwd: root,
-        timeout: 90_000,
-      });
+      await runPrisma(syncCmd, 90_000);
       try {
-        await execCmd("npx", ["prisma", "generate"], {
-          cwd: root,
-          timeout: 90_000,
-        });
+        await runPrisma(["generate"], 90_000);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (!(IS_WIN && /EPERM|EBUSY|query_engine/i.test(msg))) {
@@ -938,10 +1114,8 @@ export async function applyZeroDowntimeUpdate(params: {
         console.warn("[system-updater] Windows locked Prisma DLL during generate; continuing build.");
       }
     } else {
-      await execCmd("npx", ["prisma", "db", "push"], {
-        cwd: root,
-        timeout: 60_000,
-      }).catch(() => {});
+      await runPrisma(syncCmd, 60_000).catch(() => {});
+      await runPrisma(["generate"], 60_000).catch(() => {});
     }
 
     // Step 4: Production build & zero-downtime reload handling
@@ -971,6 +1145,7 @@ export async function applyZeroDowntimeUpdate(params: {
         pm2Name,
         customRestartCmd,
         isCloudRun,
+        isSystemd,
         hasHandoffScripts,
         activeDist,
       });
@@ -1062,6 +1237,9 @@ export async function applyZeroDowntimeUpdate(params: {
     } else if (needsRestart && isCloudRun) {
       summary = `${changedCount} فایل همگام‌سازی و بیلد شد (${targetCommit})، اما روی سرویس Cloud Run/Shared پیش‌نمایش برای اعمال روی ترافیک زنده باید Publish مجدد شود (${samplePaths}).`;
       userMessage = `تغییرات (${changedCount} فایل) دریافت و بیلد شدند، اما در محیط Shared App (Cloud Run) فرآیند سرور به‌صورت خودکار ری‌استارت نمی‌شود؛ برای دیدن تغییر در سایت اصلی باید اپلیکیشن را دوباره Publish کنید یا روی سرور با اسکریپت npm run start اجرا نمایید.`;
+    } else if (needsRestart && isSystemd) {
+      summary = `${changedCount} فایل بروز شد و بیلد تولیدی در .next ساخته شد (${targetCommit})؛ برای فعال‌سازی سرویس systemd را ری‌استارت کنید.`;
+      userMessage = `${changedCount} فایل بروزرسانی و در پوشه .next بیلد شدند. چون سرویس فعلی مستقیماً زیر نظر systemd اجرا می‌شود، برای اعمال نسخه جدید دستور systemctl restart neeleh.service را اجرا کنید (یا سرویس را روی npm run start قرار دهید تا آپدیت‌های بعدی کاملاً خودکار و بدون قطعی ریلود شوند).`;
     } else if (needsRestart) {
       summary = `${changedCount} فایل بروز شد و بیلد تولیدی ساخته شد (${targetCommit})؛ برای فعال‌سازی روی ترافیک زنده سرویس را ری‌استارت نمایید.`;
       userMessage = `${changedCount} فایل بروزرسانی و بیلد شدند، اما فرآیند سرور امکان ری‌استارت خودکار نداشت.`;
