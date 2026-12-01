@@ -183,3 +183,22 @@ export function isPreservableHashedAsset(relPath: string): boolean {
   }
   return false;
 }
+
+/**
+ * Formats filesystem permission errors (`EACCES`, `EPERM`, `EROFS`) into an
+ * actionable single-line Persian remediation including the exact `chown` command.
+ */
+export function formatUpdaterPermissionError(
+  rawMessage: string,
+  root: string,
+  username: string,
+): string | null {
+  if (!/EACCES|EPERM|EROFS|permission denied/i.test(rawMessage)) {
+    return null;
+  }
+  const safeUser = /^[a-zA-Z0-9_.-]+$/.test(username) ? username : "node";
+  const pathMatch =
+    rawMessage.match(/open ['"]([^'"]+)['"]/i) || rawMessage.match(/['"]([^'"]+)['"]/);
+  const badPath = pathMatch?.[1] || root;
+  return `عدم دسترسی نوشتن کاربر سرویس «${safeUser}» روی «${badPath}». برای رفع دائمی روی سرور اجرا کنید: sudo chown -R ${safeUser}:${safeUser} ${root}`;
+}

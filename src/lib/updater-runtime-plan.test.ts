@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  formatUpdaterPermissionError,
   isPreservableHashedAsset,
   parseSystemdUnitFromCgroup,
   resolveProductionBuildAndReloadPlan,
@@ -224,5 +225,26 @@ describe("isPreservableHashedAsset", () => {
     assert.equal(isPreservableHashedAsset("BUILD_ID/_buildManifest.js"), false);
     assert.equal(isPreservableHashedAsset("chunks/app.js.map"), false);
     assert.equal(isPreservableHashedAsset(""), false);
+  });
+});
+
+describe("formatUpdaterPermissionError", () => {
+  it("formats EACCES error with exact user and chown command", () => {
+    const formatted = formatUpdaterPermissionError(
+      "EACCES: permission denied, open '/var/www/neeleh/next-env.d.ts'",
+      "/var/www/neeleh",
+      "www-data",
+    );
+    assert.ok(formatted);
+    assert.ok(formatted.includes("www-data"));
+    assert.ok(formatted.includes("/var/www/neeleh/next-env.d.ts"));
+    assert.ok(formatted.includes("sudo chown -R www-data:www-data /var/www/neeleh"));
+  });
+
+  it("returns null for non-permission errors", () => {
+    assert.equal(
+      formatUpdaterPermissionError("GitHub 401 unauthorized", "/var/www/neeleh", "www-data"),
+      null,
+    );
   });
 });
