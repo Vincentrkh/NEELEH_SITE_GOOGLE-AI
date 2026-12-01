@@ -11,6 +11,7 @@
     "ops": "node scripts/ops-scenario.mjs",
     "assistant": "node scripts/assistant.mjs",
     "backup": "bash scripts/backup-db.sh",
+    "postinstall": "prisma generate",
     "mcp": "node --experimental-strip-types --no-warnings src/mcp/server.ts",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate",

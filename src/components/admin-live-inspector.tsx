@@ -1419,7 +1419,7 @@ export function AdminLiveInspector({
 
       {/* 3. Admin Discreet Floating Launcher Bar (positioned cleanly above BrushSettings & forward in z-index) */}
       <div
-        className="print:hidden fixed bottom-16 right-3 md:bottom-16 md:right-4 z-[4500] flex items-center gap-1.5 border border-neutral-300 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-md text-neutral-900"
+        className="print:hidden fixed bottom-16 right-3 md:bottom-16 md:right-4 z-[4500] flex items-center gap-1.5 rounded-lg border border-white/55 dark:border-white/15 bg-white/65 dark:bg-neutral-950/65 px-2 py-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-150 text-neutral-900 dark:text-neutral-100"
         style={{ fontSize: 12 }}
       >
         <button
@@ -1480,12 +1480,14 @@ export function AdminLiveInspector({
         </button>
       </div>
 
-      {/* 4. Resizable, Draggable, Dockable Companion Panel */}
+      {/* 4. Resizable, Draggable, Dockable Companion Panel (Glassmorphic Surface) */}
       {panelOpen && (
         <aside
           aria-label={fa ? "پنل همراه ویرایش صحنه" : "Live Scene Inspector Panel"}
           style={panelStyle}
-          className="flex flex-col border border-neutral-300 bg-white text-neutral-900 shadow-2xl overflow-hidden select-none"
+          className={`flex flex-col border border-white/55 dark:border-white/15 bg-white/68 dark:bg-neutral-950/68 backdrop-blur-2xl backdrop-saturate-150 text-neutral-900 dark:text-neutral-100 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.3)] overflow-hidden select-none ${
+            dockMode === "float" ? "rounded-xl" : ""
+          }`}
         >
           {/* Header Bar (Draggable in Float Mode) */}
           <div
@@ -1493,7 +1495,7 @@ export function AdminLiveInspector({
             onDoubleClick={() => {
               if (dockMode === "float") setMinimized((v) => !v);
             }}
-            className={`flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-950 px-3 py-2 text-white ${
+            className={`flex items-center justify-between gap-2 border-b border-black/10 dark:border-white/10 bg-neutral-950/80 backdrop-blur-md px-3 py-2 text-white ${
               dockMode === "float" ? "cursor-move" : ""
             }`}
           >
@@ -1573,9 +1575,9 @@ export function AdminLiveInspector({
           {!minimized && (
             <>
               {/* Target Element Selector & Tree Stepper */}
-              <div className="border-b border-neutral-200 bg-neutral-50 px-3 py-2 flex items-center justify-between gap-2">
+              <div className="border-b border-black/10 dark:border-white/10 bg-white/40 dark:bg-white/5 px-3 py-2 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] text-neutral-500">
+                  <div className="text-[11px] text-neutral-600 dark:text-neutral-300">
                     {selected
                       ? fa
                         ? "آبجکت انتخاب‌شده"
@@ -1585,7 +1587,7 @@ export function AdminLiveInspector({
                         : "No object selected"}
                   </div>
                   <div
-                    className="text-xs font-medium text-neutral-900 truncate font-mono"
+                    className="text-xs font-medium text-neutral-900 dark:text-neutral-100 truncate font-mono"
                     dir="ltr"
                     title={selected?.selector ?? ""}
                   >
@@ -1599,7 +1601,7 @@ export function AdminLiveInspector({
                       <button
                         type="button"
                         onClick={stepParent}
-                        className="p-1.5 border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100"
+                        className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-700 dark:text-neutral-200 hover:bg-white/85 dark:hover:bg-white/20"
                         title={fa ? "انتخاب لایه والد" : "Select parent"}
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -1607,7 +1609,7 @@ export function AdminLiveInspector({
                       <button
                         type="button"
                         onClick={stepChild}
-                        className="p-1.5 border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100"
+                        className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-700 dark:text-neutral-200 hover:bg-white/85 dark:hover:bg-white/20"
                         title={fa ? "انتخاب لایه فرزند" : "Select child"}
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -1617,10 +1619,10 @@ export function AdminLiveInspector({
                   <button
                     type="button"
                     onClick={() => setPickMode((v) => !v)}
-                    className={`inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium border ${
+                    className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-[11px] font-medium border ${
                       pickMode
                         ? "border-[#d92b2b] bg-[#d92b2b] text-white"
-                        : "border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100"
+                        : "border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-800 dark:text-neutral-100 hover:bg-white/85 dark:hover:bg-white/20"
                     }`}
                   >
                     <Crosshair className="w-3 h-3" />
@@ -1630,14 +1632,14 @@ export function AdminLiveInspector({
               </div>
 
               {/* Tabs */}
-              <div className="grid grid-cols-3 border-b border-neutral-200 bg-white text-xs">
+              <div className="grid grid-cols-3 border-b border-black/10 dark:border-white/10 bg-white/35 dark:bg-white/5 text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab("ai")}
                   className={`flex items-center justify-center gap-1.5 py-2.5 border-b-2 transition-colors ${
                     activeTab === "ai"
-                      ? "border-[#d92b2b] text-neutral-950 font-semibold bg-neutral-50/70"
-                      : "border-transparent text-neutral-500 hover:text-neutral-900"
+                      ? "border-[#d92b2b] text-neutral-950 dark:text-white font-semibold bg-white/55 dark:bg-white/10"
+                      : "border-transparent text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -1648,8 +1650,8 @@ export function AdminLiveInspector({
                   onClick={() => setActiveTab("visual")}
                   className={`flex items-center justify-center gap-1.5 py-2.5 border-b-2 transition-colors ${
                     activeTab === "visual"
-                      ? "border-[#d92b2b] text-neutral-950 font-semibold bg-neutral-50/70"
-                      : "border-transparent text-neutral-500 hover:text-neutral-900"
+                      ? "border-[#d92b2b] text-neutral-950 dark:text-white font-semibold bg-white/55 dark:bg-white/10"
+                      : "border-transparent text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
                   }`}
                 >
                   <Palette className="w-3.5 h-3.5" />
@@ -1660,8 +1662,8 @@ export function AdminLiveInspector({
                   onClick={() => setActiveTab("rules")}
                   className={`flex items-center justify-center gap-1.5 py-2.5 border-b-2 transition-colors ${
                     activeTab === "rules"
-                      ? "border-[#d92b2b] text-neutral-950 font-semibold bg-neutral-50/70"
-                      : "border-transparent text-neutral-500 hover:text-neutral-900"
+                      ? "border-[#d92b2b] text-neutral-950 dark:text-white font-semibold bg-white/55 dark:bg-white/10"
+                      : "border-transparent text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white"
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
@@ -1674,9 +1676,9 @@ export function AdminLiveInspector({
               {/* Scrollable Body */}
               <div className="flex-1 overflow-y-auto p-3.5 space-y-4 select-text">
                 {activeTab !== "rules" && !selected && (
-                  <div className="border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center space-y-3">
+                  <div className="rounded-lg border border-dashed border-black/15 dark:border-white/20 bg-white/45 dark:bg-white/5 p-6 text-center space-y-3">
                     <Crosshair className="w-6 h-6 mx-auto text-[#d92b2b]" />
-                    <p className="text-xs leading-6 text-neutral-700">
+                    <p className="text-xs leading-6 text-neutral-700 dark:text-neutral-200">
                       {fa
                         ? "روی «انتخاب از صحنه» کلیک کنید و سپس هر آبجکتی (تیتر، دکمه، کارت یا کره سه‌بعدی Hero) را انتخاب کنید تا تنظیمات و پرامپت هوش مصنوعی آن فعال شود."
                         : "Click Pick above and choose any element on the page (heading, button, card, or 3D Hero sphere) to customize it or edit via AI."}
@@ -1684,7 +1686,7 @@ export function AdminLiveInspector({
                     <button
                       type="button"
                       onClick={() => setPickMode(true)}
-                      className="inline-flex items-center gap-1.5 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-neutral-800"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-neutral-800"
                     >
                       <Crosshair className="w-3.5 h-3.5" />
                       <span>{fa ? "شروع انتخاب از صحنه" : "Pick element on scene"}</span>
@@ -1714,11 +1716,11 @@ export function AdminLiveInspector({
                               ? "مثلاً: رنگ این تیتر را زرشکی کن، فونتش را بزرگ‌تر و فاصله پایینش را بیشتر کن، یا متنش را حرفه‌ای‌تر بنویس..."
                               : "e.g. Make this headline crimson, larger font size, add spacing below, or rewrite copy..."
                         }
-                        className="w-full border border-neutral-300 bg-white p-2.5 text-xs leading-6 text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                        className="w-full rounded-md border border-black/15 dark:border-white/15 bg-white/55 dark:bg-white/10 p-2.5 text-xs leading-6 text-neutral-900 dark:text-neutral-100 focus:border-neutral-900 dark:focus:border-white focus:outline-none"
                       />
 
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 text-[11px] text-neutral-600">
+                        <div className="flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-300">
                           <span>{fa ? "محدوده:" : "Scope:"}</span>
                           <select
                             value={draft.scope}
@@ -1728,7 +1730,7 @@ export function AdminLiveInspector({
                                 scope: e.target.value === "global" ? "global" : "page",
                               }))
                             }
-                            className="border border-neutral-300 bg-white px-2 py-1 text-[11px] text-neutral-800"
+                            className="rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2 py-1 text-[11px] text-neutral-800 dark:text-neutral-100"
                           >
                             <option value="page">{fa ? `فقط صفحه فعلی (${normPath})` : `This page (${normPath})`}</option>
                             <option value="global">{fa ? "کل سایت" : "Site-wide"}</option>
@@ -1738,7 +1740,7 @@ export function AdminLiveInspector({
                         <button
                           type="submit"
                           disabled={aiLoading || aiPrompt.trim().length < 2}
-                          className="inline-flex items-center gap-1.5 bg-[#d92b2b] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#b91c1c] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-md bg-[#d92b2b] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#b91c1c] disabled:opacity-50"
                         >
                           {aiLoading ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1752,7 +1754,7 @@ export function AdminLiveInspector({
 
                     {/* Quick AI Prompt Suggestions */}
                     <div className="space-y-1.5 pt-1">
-                      <div className="text-[11px] text-neutral-500">
+                      <div className="text-[11px] text-neutral-600 dark:text-neutral-300">
                         {fa ? "پیشنهادهای سریع:" : "Quick prompts:"}
                       </div>
                       <div className="flex flex-col gap-1">
@@ -1765,7 +1767,7 @@ export function AdminLiveInspector({
                               setAiPrompt(qp);
                               void runAiEdit(undefined, qp);
                             }}
-                            className="text-start border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-[11.5px] text-neutral-700 hover:border-neutral-400 hover:bg-neutral-100 transition-colors"
+                            className="text-start rounded border border-black/10 dark:border-white/15 bg-white/45 dark:bg-white/5 px-2.5 py-1.5 text-[11.5px] text-neutral-800 dark:text-neutral-200 hover:border-black/25 dark:hover:border-white/30 hover:bg-white/75 dark:hover:bg-white/15 transition-colors"
                           >
                             {qp}
                           </button>
@@ -1775,19 +1777,19 @@ export function AdminLiveInspector({
 
                     {/* AI Result Summary */}
                     {aiNote && (
-                      <div className="border border-neutral-200 bg-neutral-50 p-3 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] text-neutral-500">
-                          <span className="inline-flex items-center gap-1 font-medium text-neutral-900">
+                      <div className="rounded-md border border-black/10 dark:border-white/15 bg-white/50 dark:bg-white/5 p-3 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] text-neutral-600 dark:text-neutral-300">
+                          <span className="inline-flex items-center gap-1 font-medium text-neutral-900 dark:text-neutral-100">
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
                             {fa ? "پیش‌نمایش AI آماده است" : "AI preview active"}
                           </span>
                           {aiModelBadge && <span className="font-mono text-[10px]">{aiModelBadge}</span>}
                         </div>
-                        <p className="text-xs leading-6 text-neutral-800">{aiNote}</p>
+                        <p className="text-xs leading-6 text-neutral-800 dark:text-neutral-200">{aiNote}</p>
                         {Object.keys(draft.styles).length > 0 && (
                           <pre
                             dir="ltr"
-                            className="max-h-28 overflow-auto border border-neutral-200 bg-white p-2 text-[10.5px] font-mono text-neutral-700"
+                            className="max-h-28 overflow-auto rounded border border-black/10 dark:border-white/15 bg-white/65 dark:bg-black/30 p-2 text-[10.5px] font-mono text-neutral-800 dark:text-neutral-200"
                           >
                             {Object.entries(draft.styles)
                               .map(([k, v]) => `${k}: ${v};`)
@@ -1805,7 +1807,7 @@ export function AdminLiveInspector({
                     {/* Text Content Editor */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="font-medium text-neutral-800">
+                        <label className="font-medium text-neutral-800 dark:text-neutral-200">
                           {fa ? "متن آبجکت" : "Text content"}
                         </label>
                         {draft.textDirty && (
@@ -1827,10 +1829,10 @@ export function AdminLiveInspector({
                           onChange={(e) =>
                             setDraft((d) => ({ ...d, text: e.target.value, textDirty: true }))
                           }
-                          className="w-full border border-neutral-300 bg-white p-2 text-xs leading-5 text-neutral-900"
+                          className="w-full rounded border border-black/15 dark:border-white/15 bg-white/55 dark:bg-white/10 p-2 text-xs leading-5 text-neutral-900 dark:text-neutral-100"
                         />
                       ) : (
-                        <p className="border border-neutral-200 bg-neutral-50 p-2 text-[11px] text-neutral-500">
+                        <p className="rounded border border-black/10 dark:border-white/15 bg-white/45 dark:bg-white/5 p-2 text-[11px] text-neutral-600 dark:text-neutral-300">
                           {fa
                             ? "این لایه شامل زیرمجموعه‌های پیچیده/گرافیکی است؛ برای تغییر متن روی لایه فرزند کلیک کنید."
                             : "Container includes nested graphics/children; step into a child element to edit text safely."}
@@ -1839,16 +1841,16 @@ export function AdminLiveInspector({
                     </div>
 
                     {/* Position & Dimensions (Live Layout + On-Canvas Move/Resize) */}
-                    <div className="space-y-3 border-t border-neutral-200 pt-3">
+                    <div className="space-y-3 border-t border-black/10 dark:border-white/10 pt-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-neutral-900 flex items-center gap-1.5">
+                        <span className="font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                           <Move className="w-3.5 h-3.5 text-[#d92b2b]" />
                           <span>{fa ? "موقعیت و ابعاد (Position & Size)" : "Position & Size"}</span>
                         </span>
                         <button
                           type="button"
                           onClick={resetElementPositionAndSize}
-                          className="text-[11px] text-neutral-500 hover:text-[#d92b2b] transition-colors"
+                          className="text-[11px] text-neutral-600 dark:text-neutral-300 hover:text-[#d92b2b] transition-colors"
                           title={fa ? "بازگردانی موقعیت و ابعاد" : "Reset position & size"}
                         >
                           {fa ? "بازنشانی مکان/ابعاد" : "Reset layout"}
@@ -1857,12 +1859,12 @@ export function AdminLiveInspector({
 
                       {/* Direct On-Canvas Move/Resize Toggle */}
                       {!["canvas", "html", "body"].includes(selected.tagName) && (
-                        <div className="flex items-center justify-between gap-2 border border-neutral-200 bg-neutral-50 px-2.5 py-2">
+                        <div className="flex items-center justify-between gap-2 rounded border border-black/10 dark:border-white/15 bg-white/45 dark:bg-white/5 px-2.5 py-2">
                           <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-neutral-900">
+                            <div className="text-[11px] font-medium text-neutral-900 dark:text-neutral-100">
                               {fa ? "جابه‌جایی و تغییر اندازه مستقیم روی صحنه" : "Direct Canvas Move & Resize"}
                             </div>
-                            <div className="text-[10px] text-neutral-500">
+                            <div className="text-[10px] text-neutral-600 dark:text-neutral-300">
                               {fa
                                 ? "کادر قرمز را بکشید تا جابه‌جا شود یا از دستگیره‌ها اندازه را تغییر دهید"
                                 : "Drag the element box to move, drag corners/edges to resize"}
@@ -1871,10 +1873,10 @@ export function AdminLiveInspector({
                           <button
                             type="button"
                             onClick={() => setDirectTransformOn((v) => !v)}
-                            className={`shrink-0 px-2.5 py-1 text-[11px] font-medium border transition-colors ${
+                            className={`shrink-0 rounded px-2.5 py-1 text-[11px] font-medium border transition-colors ${
                               directTransformOn
                                 ? "border-[#d92b2b] bg-[#d92b2b] text-white"
-                                : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100"
+                                : "border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-800 dark:text-neutral-200 hover:bg-white/85"
                             }`}
                           >
                             {directTransformOn ? (fa ? "فعال" : "Active") : fa ? "خاموش" : "Off"}
@@ -1883,12 +1885,12 @@ export function AdminLiveInspector({
                       )}
 
                       {/* Quick 4-Way Nudge Pad + Step Selector */}
-                      <div className="flex items-center justify-between gap-2 border border-neutral-200 bg-white px-2.5 py-2">
+                      <div className="flex items-center justify-between gap-2 rounded border border-black/10 dark:border-white/15 bg-white/45 dark:bg-white/5 px-2.5 py-2">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => nudgeSelectedElement(0, -nudgeStep)}
-                            className="p-1.5 border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-800"
+                            className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 hover:bg-white/85 text-neutral-800 dark:text-neutral-200"
                             title={fa ? "حرکت به بالا" : "Move up"}
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -1896,7 +1898,7 @@ export function AdminLiveInspector({
                           <button
                             type="button"
                             onClick={() => nudgeSelectedElement(0, nudgeStep)}
-                            className="p-1.5 border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-800"
+                            className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 hover:bg-white/85 text-neutral-800 dark:text-neutral-200"
                             title={fa ? "حرکت به پایین" : "Move down"}
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -1904,7 +1906,7 @@ export function AdminLiveInspector({
                           <button
                             type="button"
                             onClick={() => nudgeSelectedElement(-nudgeStep, 0)}
-                            className="p-1.5 border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-800"
+                            className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 hover:bg-white/85 text-neutral-800 dark:text-neutral-200"
                             title={fa ? "حرکت به چپ" : "Move left"}
                           >
                             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1912,7 +1914,7 @@ export function AdminLiveInspector({
                           <button
                             type="button"
                             onClick={() => nudgeSelectedElement(nudgeStep, 0)}
-                            className="p-1.5 border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-800"
+                            className="p-1.5 rounded border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 hover:bg-white/85 text-neutral-800 dark:text-neutral-200"
                             title={fa ? "حرکت به راست" : "Move right"}
                           >
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -1920,16 +1922,16 @@ export function AdminLiveInspector({
                         </div>
 
                         <div className="flex items-center gap-1 text-[10.5px] font-mono">
-                          <span className="text-neutral-500 me-1">{fa ? "گام:" : "Step:"}</span>
+                          <span className="text-neutral-600 dark:text-neutral-300 me-1">{fa ? "گام:" : "Step:"}</span>
                           {([1, 8, 24] as const).map((step) => (
                             <button
                               key={step}
                               type="button"
                               onClick={() => setNudgeStep(step)}
-                              className={`px-1.5 py-0.5 border tabular-nums ${
+                              className={`rounded px-1.5 py-0.5 border tabular-nums ${
                                 nudgeStep === step
-                                  ? "border-neutral-900 bg-neutral-900 text-white"
-                                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+                                  ? "border-neutral-900 dark:border-white bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
+                                  : "border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-700 dark:text-neutral-200 hover:bg-white/85"
                               }`}
                             >
                               {step}px
@@ -1941,14 +1943,14 @@ export function AdminLiveInspector({
                       {/* Position Mode + Z-Index */}
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="block text-[11px] text-neutral-600">
+                          <label className="block text-[11px] text-neutral-600 dark:text-neutral-300">
                             {fa ? "نوع قرارگیری (Position)" : "Position"}
                           </label>
                           <select
                             dir="ltr"
                             value={draft.styles["position"] ?? ""}
                             onChange={(e) => setStyleProp("position", e.target.value)}
-                            className="w-full border border-neutral-300 bg-white px-2 py-1.5 text-[11px] font-mono"
+                            className="w-full rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2 py-1.5 text-[11px] font-mono text-neutral-900 dark:text-neutral-100"
                           >
                             <option value="">
                               {fa
@@ -2277,14 +2279,14 @@ export function AdminLiveInspector({
                     </div>
 
                     {/* Visibility & Scope */}
-                    <div className="flex items-center justify-between border-t border-neutral-200 pt-3">
+                    <div className="flex items-center justify-between border-t border-black/10 dark:border-white/10 pt-3">
                       <button
                         type="button"
                         onClick={() => setDraft((d) => ({ ...d, hidden: !d.hidden }))}
-                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[11px] font-medium ${
+                        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-[11px] font-medium ${
                           draft.hidden
-                            ? "border-[#d92b2b] bg-[#d92b2b]/10 text-[#d92b2b]"
-                            : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+                            ? "border-[#d92b2b] bg-[#d92b2b]/15 text-[#d92b2b]"
+                            : "border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 text-neutral-800 dark:text-neutral-200 hover:bg-white/85"
                         }`}
                       >
                         {draft.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2299,7 +2301,7 @@ export function AdminLiveInspector({
                             scope: e.target.value === "global" ? "global" : "page",
                           }))
                         }
-                        className="border border-neutral-300 bg-white px-2 py-1.5 text-[11px] text-neutral-800"
+                        className="rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2 py-1.5 text-[11px] text-neutral-800 dark:text-neutral-100"
                       >
                         <option value="page">{fa ? `مسیر: ${normPath}` : `Path: ${normPath}`}</option>
                         <option value="global">{fa ? "کل سایت (*)" : "Site-wide (*)"}</option>
@@ -2308,9 +2310,9 @@ export function AdminLiveInspector({
 
                     {/* Hero Sphere Quick Controls (when Hero scene is selected) */}
                     {selected.isHeroScene && (globePatchDraft || globeSettings) && (
-                      <div className="border border-neutral-300 bg-neutral-50 p-3 space-y-2.5">
+                      <div className="rounded-lg border border-black/10 dark:border-white/15 bg-white/45 dark:bg-white/5 p-3 space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-neutral-900">
+                          <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                             {fa ? "تنظیمات سریع کره Hero" : "Hero Sphere Quick Controls"}
                           </span>
                           <Link
@@ -2398,8 +2400,8 @@ export function AdminLiveInspector({
                     )}
 
                     {/* Custom Scoped CSS */}
-                    <div className="space-y-1 border-t border-neutral-200 pt-3">
-                      <label className="block text-[11px] text-neutral-600">
+                    <div className="space-y-1 border-t border-black/10 dark:border-white/10 pt-3">
+                      <label className="block text-[11px] text-neutral-600 dark:text-neutral-300">
                         {fa ? "CSS سفارشی برای این آبجکت" : "Custom CSS declarations"}
                       </label>
                       <textarea
@@ -2408,7 +2410,7 @@ export function AdminLiveInspector({
                         value={draft.customCss}
                         onChange={(e) => setDraft((d) => ({ ...d, customCss: e.target.value }))}
                         placeholder="letter-spacing: 0.04em; box-shadow: 0 12px 30px rgba(0,0,0,0.08);"
-                        className="w-full border border-neutral-300 bg-neutral-50 p-2 text-[11px] font-mono text-neutral-800"
+                        className="w-full rounded border border-black/15 dark:border-white/15 bg-white/55 dark:bg-white/10 p-2 text-[11px] font-mono text-neutral-900 dark:text-neutral-100"
                       />
                     </div>
                   </div>
@@ -2418,7 +2420,7 @@ export function AdminLiveInspector({
                 {activeTab === "rules" && (
                   <div className="space-y-2.5 text-xs">
                     {rules.length === 0 ? (
-                      <div className="border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-neutral-500">
+                      <div className="rounded-lg border border-dashed border-black/15 dark:border-white/20 bg-white/45 dark:bg-white/5 p-6 text-center text-neutral-600 dark:text-neutral-300">
                         {fa
                           ? "هنوز تغییری برای آبجکت‌های سایت ذخیره نشده است."
                           : "No persisted scene overrides yet."}
@@ -2427,11 +2429,11 @@ export function AdminLiveInspector({
                       rules.map((r) => (
                         <div
                           key={r.id}
-                          className="border border-neutral-200 bg-white p-2.5 flex items-start justify-between gap-2"
+                          className="rounded-md border border-black/10 dark:border-white/15 bg-white/50 dark:bg-white/5 p-2.5 flex items-start justify-between gap-2"
                         >
                           <div className="min-w-0 flex-1 space-y-1">
-                            <div className="font-medium text-neutral-900 truncate">{r.label}</div>
-                            <div className="flex items-center gap-2 text-[10.5px] text-neutral-500 font-mono">
+                            <div className="font-medium text-neutral-900 dark:text-neutral-100 truncate">{r.label}</div>
+                            <div className="flex items-center gap-2 text-[10.5px] text-neutral-600 dark:text-neutral-300 font-mono">
                               <span>{r.path}</span>
                               <span>·</span>
                               <span className="truncate">{r.selector}</span>
@@ -2449,7 +2451,7 @@ export function AdminLiveInspector({
                                     setActiveTab("visual");
                                   }
                                 }}
-                                className="px-2 py-1 border border-neutral-200 text-[11px] text-neutral-700 hover:bg-neutral-100"
+                                className="rounded px-2 py-1 border border-black/15 dark:border-white/15 bg-white/55 dark:bg-white/10 text-[11px] text-neutral-800 dark:text-neutral-200 hover:bg-white/85"
                               >
                                 {fa ? "انتخاب" : "Select"}
                               </button>
@@ -2457,7 +2459,7 @@ export function AdminLiveInspector({
                             <button
                               type="button"
                               onClick={() => void deleteRuleById(r.id)}
-                              className="p-1 text-neutral-400 hover:text-[#d92b2b]"
+                              className="p-1 text-neutral-500 dark:text-neutral-300 hover:text-[#d92b2b]"
                               title={fa ? "حذف" : "Delete"}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2472,11 +2474,11 @@ export function AdminLiveInspector({
 
               {/* Footer Action Bar */}
               {selected && activeTab !== "rules" && (
-                <div className="border-t border-neutral-200 bg-neutral-50 px-3 py-2.5 flex items-center justify-between gap-2">
+                <div className="border-t border-black/10 dark:border-white/10 bg-white/45 dark:bg-white/5 backdrop-blur-md px-3 py-2.5 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => void resetCurrentDraft()}
-                    className="inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-700 hover:bg-neutral-100"
+                    className="inline-flex items-center gap-1.5 rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 hover:bg-white/85 dark:hover:bg-white/20"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                     <span>{fa ? "بازگردانی" : "Reset"}</span>
@@ -2495,7 +2497,7 @@ export function AdminLiveInspector({
                         }));
                         setAiNote(null);
                       }}
-                      className="inline-flex items-center gap-1 border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-700 hover:bg-neutral-100"
+                      className="inline-flex items-center gap-1 rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 hover:bg-white/85 dark:hover:bg-white/20"
                       title={fa ? "لغو پیش‌نمایش بدون حذف قانون قبلی" : "Discard preview"}
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -2505,7 +2507,7 @@ export function AdminLiveInspector({
                       type="button"
                       disabled={saving}
                       onClick={() => void saveChanges()}
-                      className="inline-flex items-center gap-1.5 bg-neutral-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded bg-neutral-950 dark:bg-white px-3.5 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:opacity-90 disabled:opacity-50"
                     >
                       {saving ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2519,12 +2521,12 @@ export function AdminLiveInspector({
               )}
 
               {/* Final Confirm & Full Panel Close / Disable Bar */}
-              <div className="border-t border-neutral-200 bg-neutral-100/95 px-3 py-2 flex items-center justify-between gap-2">
+              <div className="border-t border-black/10 dark:border-white/10 bg-white/45 dark:bg-white/5 backdrop-blur-md px-3 py-2 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => void finalizeAndClosePanel()}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 transition-colors"
                   title={
                     fa
                       ? "تأیید و ثبت نهایی تغییرات فعلی و بستن کامل پنل و نوار ابزار"
@@ -2542,7 +2544,7 @@ export function AdminLiveInspector({
                 <button
                   type="button"
                   onClick={disableInspectorOnly}
-                  className="inline-flex items-center gap-1.5 border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#d92b2b] hover:text-[#d92b2b] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:border-[#d92b2b] hover:text-[#d92b2b] transition-colors"
                   title={
                     fa
                       ? "بستن کامل و غیرفعالسازی پنل بازرس در این نشست (بازگشایی: Alt+Shift+I)"
@@ -2570,9 +2572,9 @@ export function AdminLiveInspector({
                   <div
                     onPointerDown={(e) => startResize(e, "bottom")}
                     aria-hidden="true"
-                    className="h-2 w-full cursor-ns-resize bg-neutral-100 border-t border-neutral-200 flex items-center justify-center hover:bg-neutral-200"
+                    className="h-2 w-full cursor-ns-resize bg-white/35 dark:bg-white/5 border-t border-black/10 dark:border-white/10 flex items-center justify-center hover:bg-white/60 dark:hover:bg-white/15"
                   >
-                    <GripHorizontal className="w-4 h-3 text-neutral-400" />
+                    <GripHorizontal className="w-4 h-3 text-neutral-500 dark:text-neutral-300" />
                   </div>
                   <div
                     onPointerDown={(e) => startResize(e, fa ? "corner-left" : "corner-right")}
