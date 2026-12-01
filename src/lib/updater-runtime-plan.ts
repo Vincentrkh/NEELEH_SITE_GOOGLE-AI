@@ -202,3 +202,35 @@ export function formatUpdaterPermissionError(
   const badPath = pathMatch?.[1] || root;
   return `عدم دسترسی نوشتن کاربر سرویس «${safeUser}» روی «${badPath}». برای رفع دائمی روی سرور اجرا کنید: sudo chown -R ${safeUser}:${safeUser} ${root}`;
 }
+
+/**
+ * Detects npm peer-dependency resolution errors (`ERESOLVE`) across error message or stderr.
+ */
+export function isNpmEresolveError(errOrText: unknown): boolean {
+  if (!errOrText) return false;
+  const parts: string[] = [];
+  if (typeof errOrText === "string") {
+    parts.push(errOrText);
+  } else if (typeof errOrText === "object") {
+    const rec = errOrText as { message?: unknown; stderr?: unknown; stdout?: unknown };
+    if (typeof rec.message === "string") parts.push(rec.message);
+    if (typeof rec.stderr === "string") parts.push(rec.stderr);
+    if (typeof rec.stdout === "string") parts.push(rec.stdout);
+  }
+  const combined = parts.join("\n");
+  return /\bERESOLVE\b|could not resolve|Conflicting peer dependency/i.test(combined);
+}
+
+/**
+ * Builds deterministic npm install arguments, supporting `--legacy-peer-deps` fallback
+ * when upstream package manifests mix Bun-resolved peer dependency versions.
+ */
+export function buildNpmInstallArgs(hasPkgLock: boolean, legacyPeerDeps = false): string[] {
+  const base = hasPkgLock && !legacyPeerDeps
+    ? ["ci", "--include=dev", "--no-audit", "--no-fund"]
+    : ["install", "--include=dev", "--no-audit", "--no-fund"];
+  if (legacyPeerDeps) {
+    base.push("--legacy-peer-deps");
+  }
+  return base;
+}

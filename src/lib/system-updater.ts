@@ -22,7 +22,9 @@ import {
 } from "@/lib/backup-manager";
 import {
   type SystemdReloadAction,
+  buildNpmInstallArgs,
   formatUpdaterPermissionError,
+  isNpmEresolveError,
   parseSystemdUnitFromCgroup,
   resolveProductionBuildAndReloadPlan,
   resolveSystemdReloadAction,
@@ -1201,14 +1203,26 @@ export async function applyZeroDowntimeUpdate(params: {
     const depsChanged = depHashesAfter.some((h, i) => h !== depHashesBefore[i]);
     if (depsChanged) {
       const hasPkgLock = fs.existsSync(path.join(root, "package-lock.json"));
-      const installArgs = hasPkgLock
-        ? ["ci", "--include=dev", "--no-audit", "--no-fund"]
-        : ["install", "--include=dev", "--no-audit", "--no-fund"];
-      await execCmd("npm", installArgs, {
-        cwd: root,
-        env: { ...process.env, NODE_ENV: "development" },
-        timeout: 180_000,
-      });
+      const installEnv = { ...process.env, NODE_ENV: "development" };
+      try {
+        await execCmd("npm", buildNpmInstallArgs(hasPkgLock, false), {
+          cwd: root,
+          env: installEnv,
+          timeout: 180_000,
+        });
+      } catch (err) {
+        if (!isNpmEresolveError(err)) {
+          throw err;
+        }
+        console.warn(
+          "[system-updater] npm peer-dependency conflict (ERESOLVE) detected; retrying with --legacy-peer-deps.",
+        );
+        await execCmd("npm", buildNpmInstallArgs(hasPkgLock, true), {
+          cwd: root,
+          env: installEnv,
+          timeout: 180_000,
+        });
+      }
     }
 
     // Step 3B: Safe additive schema sync & Prisma client regen using local binary

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildNpmInstallArgs,
   formatUpdaterPermissionError,
+  isNpmEresolveError,
   isPreservableHashedAsset,
   parseSystemdUnitFromCgroup,
   resolveProductionBuildAndReloadPlan,
@@ -246,5 +248,41 @@ describe("formatUpdaterPermissionError", () => {
       formatUpdaterPermissionError("GitHub 401 unauthorized", "/var/www/neeleh", "www-data"),
       null,
     );
+  });
+});
+
+describe("isNpmEresolveError & buildNpmInstallArgs", () => {
+  it("detects ERESOLVE from error objects and stderr", () => {
+    assert.equal(
+      isNpmEresolveError({
+        message: "Command failed: npm install --include=dev",
+        stderr: "npm error code ERESOLVE\nnpm error While resolving: next-auth@4.24.15",
+      }),
+      true,
+    );
+    assert.equal(isNpmEresolveError(new Error("EACCES: permission denied")), false);
+  });
+
+  it("switches to npm install --legacy-peer-deps on fallback even if package-lock exists", () => {
+    assert.deepEqual(buildNpmInstallArgs(true, false), [
+      "ci",
+      "--include=dev",
+      "--no-audit",
+      "--no-fund",
+    ]);
+    assert.deepEqual(buildNpmInstallArgs(false, true), [
+      "install",
+      "--include=dev",
+      "--no-audit",
+      "--no-fund",
+      "--legacy-peer-deps",
+    ]);
+    assert.deepEqual(buildNpmInstallArgs(true, true), [
+      "install",
+      "--include=dev",
+      "--no-audit",
+      "--no-fund",
+      "--legacy-peer-deps",
+    ]);
   });
 });
