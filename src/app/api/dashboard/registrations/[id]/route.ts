@@ -3,6 +3,14 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { apiMsg, getServerLang } from "@/lib/i18n";
 import { syncAndGetRegistrationGantt } from "@/lib/attendance-sync";
+import {
+  clampSessionDurationHrs,
+  getTehranTimeParts,
+} from "@/lib/domain/schedule-conflict";
+import {
+  checkSessionSlotConflict,
+  resolveNextNonConflictingStart,
+} from "@/lib/studio-schedule";
 
 /**
  * PATCH /api/dashboard/registrations/[id] — تغییر وضعیت ثبت‌نام و تنظیمات برنامه دوره
@@ -46,7 +54,23 @@ export async function PATCH(
     return NextResponse.json({ error: await apiMsg("وضعیت پرداخت نامعتبر است", "Invalid payment status") }, { status: 400 });
   }
 
-  const existing = await db.registration.findUnique({ where: { id } });
+  const existing = await db.registration.findUnique({
+    where: { id },
+    include: {
+      course: {
+        select: {
+          id: true,
+          sessionDurationHrs: true,
+          sessions: {
+            where: { status: { notIn: ["CANCELLED", "COMPLETED"] } },
+            orderBy: [{ startAt: "asc" }, { date: "asc" }],
+            take: 1,
+          },
+        },
+      },
+      session: { select: { id: true, startAt: true, date: true, endAt: true } },
+    },
+  });
   if (!existing) {
     return NextResponse.json({ error: await apiMsg("ثبت‌نام یافت نشد", "Registration not found") }, { status: 404 });
   }
@@ -57,7 +81,21 @@ export async function PATCH(
     if (body.status === "CONFIRMED") {
       if (!existing.confirmedAt) data.confirmedAt = new Date();
       if (!existing.scheduleStartDate && body.scheduleStartDate === undefined) {
-        data.scheduleStartDate = new Date();
+        const courseSessStart =
+          existing.session?.startAt ??
+          existing.session?.date ??
+          existing.course.sessions[0]?.startAt ??
+          existing.course.sessions[0]?.date;
+        if (courseSessStart) {
+          data.scheduleStartDate = courseSessStart;
+        } else {
+          const nextFree = await resolveNextNonConflictingStart(
+            db,
+            existing.courseId,
+            existing.sessionHours ?? existing.course.sessionDurationHrs,
+          );
+          data.scheduleStartDate = nextFree.startAt;
+        }
       }
     }
   }
@@ -91,6 +129,30 @@ export async function PATCH(
   }
   if (body.examUnlocked !== undefined) {
     data.examUnlocked = Boolean(body.examUnlocked);
+  }
+
+  const effectiveStatus = (data.status as string | undefined) ?? existing.status;
+  const effectiveStart = (data.scheduleStartDate as Date | null | undefined) ?? existing.scheduleStartDate;
+  const effectiveHours = (data.sessionHours as number | null | undefined) ?? existing.sessionHours ?? existing.course.sessionDurationHrs;
+
+  if (effectiveStatus !== "CANCELLED" && effectiveStart) {
+    const parts = getTehranTimeParts(effectiveStart);
+    if (parts.hour !== 0 || parts.minute !== 0) {
+      const durMs = clampSessionDurationHrs(effectiveHours) * 3600_000;
+      const check = await checkSessionSlotConflict({
+        courseId: existing.courseId,
+        startAt: effectiveStart,
+        endAt: new Date(effectiveStart.getTime() + durMs),
+        excludeSessionId: existing.session?.id,
+        ignoreSameCourse: true,
+      });
+      if (!check.ok) {
+        return NextResponse.json(
+          { error: await apiMsg(check.messageFa, check.messageEn) },
+          { status: 409 },
+        );
+      }
+    }
   }
 
   const updated = await db.registration.update({

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { StudioSessionManager } from "@/components/studio-session-manager";
 import { Loader2, Plus, Trash2, ChevronUp, ChevronDown, Save, X } from "lucide-react";
 
 /**
@@ -487,6 +488,8 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           افزودن فصل جدید
         </button>
       </fieldset>
+
+      {isEdit && data.id && <StudioSessionManager courseId={data.id} sessionDurationHrs={2} />}
 
       {/* Submit */}
       <div className="flex items-center justify-end gap-3 sticky bottom-4 z-10">

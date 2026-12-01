@@ -22,6 +22,7 @@ import {
 import { type GanttData, formatSessionLabel } from "@/lib/attendance-gantt";
 import { AttendanceGantt } from "@/components/attendance-gantt";
 import { type MessageChannel, type MessengerDispatchLink } from "@/lib/messaging";
+import type { StudioMasterItem } from "@/lib/domain/schedule-conflict";
 import {
   Search,
   Download,
@@ -133,6 +134,7 @@ export function RegistrationsTable({
   initialRegistrations,
   courses,
   initialMessages,
+  studioTimetable = [],
   capabilities,
   canUpdate,
   canDelete,
@@ -141,6 +143,7 @@ export function RegistrationsTable({
   initialRegistrations: EnrichedRegistration[];
   courses: CourseFilterOption[];
   initialMessages: SentMessageRecord[];
+  studioTimetable?: StudioMasterItem[];
   capabilities: { smtpConfigured: boolean; telegramBotConfigured: boolean };
   canUpdate: boolean;
   canDelete: boolean;
@@ -151,6 +154,7 @@ export function RegistrationsTable({
   const { toast } = useToast();
 
   const [tab, setTab] = useState<TabKey>("registrations");
+  const [showStudioSchedule, setShowStudioSchedule] = useState(false);
   const [registrations, setRegistrations] =
     useState<EnrichedRegistration[]>(initialRegistrations);
   const [messages, setMessages] = useState<SentMessageRecord[]>(initialMessages);
@@ -327,21 +331,37 @@ export function RegistrationsTable({
     if (selectedIds.length === 0) return;
     setBusyId("bulk");
     try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/dashboard/registrations/${id}`, {
+      const results = await Promise.all(
+        selectedIds.map(async (id) => {
+          const res = await fetch(`/api/dashboard/registrations/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "CONFIRMED" }),
-          }),
-        ),
+          });
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          return { id, ok: res.ok, error: data.error };
+        }),
       );
-      setRegistrations((list) =>
-        list.map((r) => (selectedIds.includes(r.id) ? { ...r, status: "CONFIRMED" } : r)),
-      );
-      toast({
-        title: fa ? "تایید گروهی انجام شد" : "Bulk confirmation complete",
-      });
+      const confirmedIds = new Set(results.filter((r) => r.ok).map((r) => r.id));
+      const failed = results.filter((r) => !r.ok);
+      if (confirmedIds.size > 0) {
+        setRegistrations((list) =>
+          list.map((r) => (confirmedIds.has(r.id) ? { ...r, status: "CONFIRMED" } : r)),
+        );
+      }
+      if (failed.length > 0) {
+        toast({
+          title: fa
+            ? `${localeNumber(lang, failed.length)} مورد به دلیل تداخل زمانی تایید نشد`
+            : `${failed.length} failed due to schedule conflict`,
+          description: failed[0]?.error,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: fa ? "تایید گروهی انجام شد" : "Bulk confirmation complete",
+        });
+      }
       setSelectedIds([]);
     } finally {
       setBusyId(null);
@@ -555,6 +575,63 @@ export function RegistrationsTable({
             <Send className="size-3.5" aria-hidden />
             <span>{fa ? "ارسال پیام جمعی / کارتابل" : "Send Group Message"}</span>
           </button>
+        )}
+      </div>
+
+      {/* Single-Room & Single-Instructor Master Timetable Banner */}
+      <div className="rounded-lg border border-border bg-card px-4 py-3 text-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-foreground font-medium">
+            <Clock className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
+            <span>
+              {fa
+                ? `برنامه یکپارچه کلاس و مربی واحد (بدون تداخل ساعت): ${localeNumber(lang, studioTimetable.length)} سانس فعال`
+                : `Single-Studio & Instructor Timetable: ${studioTimetable.length} active session(s)`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowStudioSchedule((v) => !v)}
+            className="text-muted-foreground hover:text-foreground underline underline-offset-4 whitespace-nowrap"
+          >
+            {showStudioSchedule
+              ? fa ? "بستن جدول ساعات" : "Hide studio schedule"
+              : fa ? "مشاهده ساعات اشغال‌شده" : "View occupied hours"}
+          </button>
+        </div>
+
+        {showStudioSchedule && (
+          <div className="border-t border-border pt-3 divide-y divide-border max-h-56 overflow-y-auto">
+            {studioTimetable.length === 0 ? (
+              <div className="text-muted-foreground py-2">
+                {fa ? "هنوز هیچ سانس فعالی ثبت نشده است." : "No active studio sessions yet."}
+              </div>
+            ) : (
+              studioTimetable.map((item) => (
+                <div
+                  key={item.id}
+                  className="py-2 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <span className="font-medium text-foreground">{item.courseTitle}</span>
+                    <span className="text-muted-foreground mx-1.5">·</span>
+                    <span className="text-muted-foreground">{item.title}</span>
+                  </div>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <span className="text-muted-foreground">
+                      {fa ? item.dateLabelFa : item.dateLabelEn}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-secondary text-foreground font-medium">
+                      {fa ? item.timeRangeFa : item.timeRangeEn}
+                    </span>
+                    <span className="text-muted-foreground">
+                      ({localeNumber(lang, item.takenCount)}/{localeNumber(lang, item.capacity)})
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         )}
       </div>
 

@@ -4,6 +4,7 @@ import { RegistrationsTable } from "@/components/registrations-table";
 import { localeNumber } from "@/lib/format";
 import { dict, getServerLang } from "@/lib/i18n";
 import { syncAndGetRegistrationGantt } from "@/lib/attendance-sync";
+import { getStudioMasterTimetable } from "@/lib/studio-schedule";
 import {
   MESSAGE_CHANNELS,
   type MessageChannel,
@@ -30,7 +31,7 @@ export default async function DashboardRegistrationsPage() {
   const canExport = isAdmin || !!user?.permissions.includes("registration.export");
   const t = dict[lang].dashboard;
 
-  const [registrations, courses, sentMessages] = await Promise.all([
+  const [registrations, courses, sentMessages, studioTimetable] = await Promise.all([
     db.registration.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -109,6 +110,7 @@ export default async function DashboardRegistrationsPage() {
         },
       },
     }),
+    getStudioMasterTimetable(),
   ]);
 
   const enrichedRegistrations = await Promise.all(
@@ -194,6 +196,7 @@ export default async function DashboardRegistrationsPage() {
         initialRegistrations={enrichedRegistrations}
         courses={courses}
         initialMessages={initialMessages}
+        studioTimetable={studioTimetable}
         capabilities={{
           smtpConfigured: isSmtpConfigured(),
           telegramBotConfigured: isTelegramBotConfigured(),

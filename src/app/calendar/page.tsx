@@ -5,7 +5,13 @@ import { localizedCourse } from "@/lib/content";
 import { localeDateTime, localeNumber, tierLabel } from "@/lib/format";
 import { PublicShell } from "@/components/public-shell";
 import { getSkin } from "@/lib/skin";
-import { ArrowUpRight, CalendarDays, Download, MapPin } from "lucide-react";
+import {
+  formatTehranDateHeader,
+  formatTehranTimeRange,
+  getTehranDateKey,
+  resolveSessionInterval,
+} from "@/lib/domain/schedule-conflict";
+import { ArrowUpRight, CalendarDays, Clock, Download, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +51,7 @@ export default async function CalendarPage() {
             <span>
               {isOffice
                 ? fa ? "تقویم نشست‌ها و کارگاه‌های دفتر نیله" : "Neeleh Office Sessions & Schedule"
-                : fa ? "تقویم آموزشی و نوبت‌های برگزاری" : "Cohort & Session Schedule"}
+                : fa ? "تقویم یکپارچه فضای آموزشی و مربی واحد" : "Synchronized Single-Studio Cohort Schedule"}
             </span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-tight">
@@ -55,8 +61,8 @@ export default async function CalendarPage() {
           </h1>
           <p className="mt-4 text-base text-muted-foreground max-w-2xl leading-relaxed">
             {fa
-              ? "برنامه زمان‌بندی جلسات ثبت‌شده را ببینید، با فایل .ics به تقویم شخصی اضافه کنید یا مستقیم صندلی رزرو کنید."
-              : "Browse live scheduled sessions, add any session to your personal calendar via .ics export, or reserve a seat."}
+              ? "برنامه زمان‌بندی یکپارچه استودیو (بدون تداخل ساعتی کلاس‌ها) را ببینید، با فایل .ics به تقویم شخصی اضافه کنید یا مستقیم صندلی رزرو کنید."
+              : "Browse our synchronized single-classroom schedule (no overlapping class hours), export to .ics, or reserve an open seat."}
           </p>
         </div>
 
@@ -78,6 +84,19 @@ export default async function CalendarPage() {
                 const cap = s.capacity ?? s.course.capacity;
                 const taken = s._count.registrations || s.course._count.registrations;
                 const remaining = Math.max(0, cap - taken);
+                const interval = resolveSessionInterval({
+                  startAt: s.startAt,
+                  date: s.date,
+                  endAt: s.endAt,
+                  sessionDurationHrs: s.course.sessionDurationHrs,
+                  status: s.status,
+                });
+                const dateLabel = interval
+                  ? formatTehranDateHeader(getTehranDateKey(interval.start), lang)
+                  : localeDateTime(lang, s.startAt ?? s.date);
+                const timeRange = interval
+                  ? formatTehranTimeRange(interval.start, interval.end, lang)
+                  : "";
                 return (
                   <div
                     key={s.id}
@@ -87,7 +106,7 @@ export default async function CalendarPage() {
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <span>{tierLabel(lang, s.course.tier)}</span>
                         <span aria-hidden>·</span>
-                        <span>{s.format}</span>
+                        <span>{s.format ?? "IN_PERSON"}</span>
                         <span aria-hidden>·</span>
                         <span className="tabular-nums">
                           {localeNumber(lang, remaining)} {fa ? "صندلی خالی" : "seats left"}
@@ -101,7 +120,13 @@ export default async function CalendarPage() {
                       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                         <span>{s.title}</span>
                         <span aria-hidden>·</span>
-                        <span className="tabular-nums">{localeDateTime(lang, s.startAt ?? s.date)}</span>
+                        <span className="tabular-nums">{dateLabel}</span>
+                        {timeRange && (
+                          <span className="inline-flex items-center gap-1 text-foreground font-medium tabular-nums">
+                            <Clock className="size-3" aria-hidden />
+                            {timeRange}
+                          </span>
+                        )}
                         {s.locationOrPlatform && (
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="size-3" aria-hidden />

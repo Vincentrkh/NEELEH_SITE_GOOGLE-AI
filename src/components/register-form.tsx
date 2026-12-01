@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useLang } from "@/components/language-provider";
 import {
@@ -12,13 +12,26 @@ import {
   type SocialPlatform,
   type StudentSocials,
 } from "@/lib/socials";
-import { CheckCircle2, Loader2, MessageSquareShare, AlertCircle } from "lucide-react";
+import { toPersianDigits, type StudioDayView } from "@/lib/domain/schedule-conflict";
+import {
+  CheckCircle2,
+  Loader2,
+  MessageSquareShare,
+  AlertCircle,
+  CalendarDays,
+  Clock,
+  Lock,
+} from "lucide-react";
 
 type SessionOption = {
   id: string;
   title: string;
   dateLabel: string;
+  timeRangeLabel?: string;
   format: string;
+  remainingSeats?: number;
+  isFull?: boolean;
+  conflictReason?: string | null;
 };
 
 type Success = {
@@ -37,6 +50,7 @@ export function RegisterForm({
   initialSocials,
   isLoggedIn,
   sessions = [],
+  studioDays = [],
 }: {
   slug: string;
   initialName?: string;
@@ -47,11 +61,47 @@ export function RegisterForm({
   initialSocials?: StudentSocials;
   isLoggedIn?: boolean;
   sessions?: SessionOption[];
+  studioDays?: StudioDayView[];
 }) {
   const router = useRouter();
   const { toast } = useToast();
   const { lang } = useLang();
   const fa = lang === "fa";
+
+  const firstSelectableSession = useMemo(
+    () => sessions.find((s) => !s.isFull && !s.conflictReason) ?? null,
+    [sessions],
+  );
+
+  const [scheduleMode, setScheduleMode] = useState<"session" | "slot">(
+    sessions.length > 0 && firstSelectableSession ? "session" : "slot",
+  );
+  const [selectedSessionId, setSelectedSessionId] = useState<string>(
+    firstSelectableSession?.id ?? "",
+  );
+  const [selectedDayKey, setSelectedDayKey] = useState<string>(
+    studioDays[0]?.dateKey ?? "",
+  );
+  const [selectedSlotStart, setSelectedSlotStart] = useState<string>(() => {
+    for (const day of studioDays) {
+      const free = day.slots.find((s) => s.status !== "BUSY_OTHER_COURSE");
+      if (free) return free.startIso;
+    }
+    return "";
+  });
+
+  const activeDayView = useMemo(
+    () => studioDays.find((d) => d.dateKey === selectedDayKey) ?? studioDays[0] ?? null,
+    [studioDays, selectedDayKey],
+  );
+
+  const selectedDaySlot = useMemo(() => {
+    for (const day of studioDays) {
+      const hit = day.slots.find((s) => s.startIso === selectedSlotStart);
+      if (hit) return hit;
+    }
+    return null;
+  }, [studioDays, selectedSlotStart]);
 
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState<Success | null>(null);
@@ -89,6 +139,19 @@ export function RegisterForm({
       return;
     }
 
+    let resolvedSessionId: string | undefined;
+    let resolvedPreferredSlot: string | undefined;
+
+    if (scheduleMode === "session" && selectedSessionId) {
+      resolvedSessionId = selectedSessionId;
+    } else if (scheduleMode === "slot" && selectedDaySlot) {
+      if (selectedDaySlot.existingSessionId) {
+        resolvedSessionId = selectedDaySlot.existingSessionId;
+      } else {
+        resolvedPreferredSlot = selectedDaySlot.startIso;
+      }
+    }
+
     const fd = new FormData(e.currentTarget);
     setBusy(true);
     try {
@@ -97,7 +160,8 @@ export function RegisterForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           slug,
-          sessionId: fd.get("sessionId") || undefined,
+          sessionId: resolvedSessionId,
+          preferredSlotStart: resolvedPreferredSlot,
           name: fd.get("name"),
           phone: fd.get("phone") || initialPhone,
           password: fd.get("password"),
@@ -201,23 +265,231 @@ export function RegisterForm({
         </div>
       )}
 
-      {sessions.length > 0 && (
-        <div className="grid gap-2">
-          <label htmlFor="reg-session" className="text-xs text-muted-foreground">
-            {fa ? "انتخاب نوبت / زمان‌بندی (اختیاری)" : "Cohort / Session (optional)"}
-          </label>
-          <select
-            id="reg-session"
-            name="sessionId"
-            defaultValue={sessions[0]?.id ?? ""}
-            className="bg-background border border-border rounded-md px-3 py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
-          >
-            {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title} · {s.dateLabel} ({s.format})
-              </option>
-            ))}
-          </select>
+      {/* Single-instructor / Single-classroom synchronized schedule selector */}
+      {(sessions.length > 0 || studioDays.length > 0) && (
+        <div className="rounded-lg border border-border bg-secondary/20 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="size-4 text-muted-foreground shrink-0" aria-hidden />
+              <span className="text-sm font-medium">
+                {fa
+                  ? "انتخاب زمان برگزاری (ظرفیت فضای آموزشی و مربی واحد)"
+                  : "Class schedule selection (single studio & instructor)"}
+              </span>
+            </div>
+            {sessions.length > 0 && studioDays.length > 0 && (
+              <div className="inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setScheduleMode("session")}
+                  className={`px-3 py-1 rounded transition-colors ${
+                    scheduleMode === "session"
+                      ? "bg-foreground text-background font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {fa ? "نوبت‌های این دوره" : "Course cohorts"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduleMode("slot")}
+                  className={`px-3 py-1 rounded transition-colors ${
+                    scheduleMode === "slot"
+                      ? "bg-foreground text-background font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {fa ? "ساعت‌های آزاد استودیو" : "Open studio hours"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {fa
+              ? "به دلیل تدریس تک‌استاد و وجود یک فضای آموزشی، کلاس‌ها بدون تداخل ساعت برگزار می‌شوند و ساعت‌های اشغال‌شده به‌طور خودکار قفل هستند."
+              : "Because we operate one classroom with one instructor, booked studio hours are locked automatically so no two classes run simultaneously."}
+          </p>
+
+          {scheduleMode === "session" && sessions.length > 0 && (
+            <div className="grid gap-2.5">
+              {sessions.map((s) => {
+                const disabled = Boolean(s.isFull || s.conflictReason);
+                const selected = selectedSessionId === s.id && !disabled;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setSelectedSessionId(s.id)}
+                    className={`w-full text-start rounded-md border p-3.5 transition-colors flex flex-wrap items-center justify-between gap-3 ${
+                      disabled
+                        ? "border-destructive/25 bg-destructive/5 text-muted-foreground cursor-not-allowed opacity-80"
+                        : selected
+                          ? "border-foreground bg-background ring-1 ring-foreground"
+                          : "border-border bg-background hover:bg-secondary/40"
+                    }`}
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-sm font-medium text-foreground flex items-center gap-2">
+                        {disabled ? (
+                          <Lock className="size-3.5 text-destructive shrink-0" aria-hidden />
+                        ) : (
+                          <CheckCircle2
+                            className={`size-3.5 shrink-0 ${
+                              selected ? "text-emerald-600" : "text-muted-foreground/50"
+                            }`}
+                            aria-hidden
+                          />
+                        )}
+                        <span>{s.title}</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 tabular-nums">
+                        <span>{s.dateLabel}</span>
+                        {s.timeRangeLabel && (
+                          <>
+                            <span aria-hidden>·</span>
+                            <span className="inline-flex items-center gap-1 text-foreground font-medium">
+                              <Clock className="size-3" aria-hidden />
+                              {s.timeRangeLabel}
+                            </span>
+                          </>
+                        )}
+                        <span aria-hidden>·</span>
+                        <span>{s.format}</span>
+                      </div>
+                      {s.conflictReason && (
+                        <div className="text-[11px] text-destructive font-medium">
+                          {s.conflictReason}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-xs shrink-0 tabular-nums">
+                      {s.isFull ? (
+                        <span className="text-amber-700 font-medium">
+                          {fa ? "ظرفیت تکمیل" : "Full"}
+                        </span>
+                      ) : typeof s.remainingSeats === "number" ? (
+                        <span className="text-emerald-700 font-medium">
+                          {fa
+                            ? `${toPersianDigits(s.remainingSeats)} صندلی خالی`
+                            : `${s.remainingSeats} seats left`}
+                        </span>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {scheduleMode === "slot" && studioDays.length > 0 && (
+            <div className="space-y-3">
+              {/* Day picker strip */}
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {studioDays.map((day) => {
+                  const active = activeDayView?.dateKey === day.dateKey;
+                  const freeCount = day.slots.filter(
+                    (sl) => sl.status !== "BUSY_OTHER_COURSE",
+                  ).length;
+                  return (
+                    <button
+                      key={day.dateKey}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDayKey(day.dateKey);
+                        const firstFree = day.slots.find(
+                          (sl) => sl.status !== "BUSY_OTHER_COURSE",
+                        );
+                        if (firstFree) setSelectedSlotStart(firstFree.startIso);
+                      }}
+                      className={`shrink-0 rounded-md border px-3 py-2 text-xs text-start transition-colors ${
+                        active
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border bg-background hover:bg-secondary/50 text-foreground"
+                      }`}
+                    >
+                      <div className="font-medium whitespace-nowrap">
+                        {fa ? day.dateLabelFa : day.dateLabelEn}
+                      </div>
+                      <div
+                        className={`text-[11px] mt-0.5 tabular-nums ${
+                          active ? "text-background/75" : "text-muted-foreground"
+                        }`}
+                      >
+                        {fa
+                          ? `${toPersianDigits(freeCount)} سانس آزاد`
+                          : `${freeCount} free`}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Slots for active day */}
+              {activeDayView && (
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {activeDayView.slots.map((slot) => {
+                    const isBusy = slot.status === "BUSY_OTHER_COURSE";
+                    const isSelected = selectedSlotStart === slot.startIso && !isBusy;
+                    const isSameCourse = slot.status === "SAME_COURSE_OPEN";
+                    return (
+                      <button
+                        key={slot.startIso}
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setSelectedSlotStart(slot.startIso)}
+                        className={`rounded-md border p-3 text-start transition-colors ${
+                          isBusy
+                            ? "border-destructive/25 bg-destructive/5 text-muted-foreground cursor-not-allowed opacity-80"
+                            : isSelected
+                              ? "border-foreground bg-background ring-1 ring-foreground"
+                              : isSameCourse
+                                ? "border-emerald-500/40 bg-emerald-500/5 hover:bg-emerald-500/10"
+                                : "border-border bg-background hover:bg-secondary/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-sm font-medium tabular-nums">
+                          <span>
+                            {fa
+                              ? `${slot.startTimeFa} تا ${slot.endTimeFa}`
+                              : `${slot.startTimeEn}–${slot.endTimeEn}`}
+                          </span>
+                          {isBusy ? (
+                            <Lock className="size-3.5 text-destructive shrink-0" aria-hidden />
+                          ) : (
+                            <CheckCircle2
+                              className={`size-3.5 shrink-0 ${
+                                isSelected ? "text-emerald-600" : "text-muted-foreground/40"
+                              }`}
+                              aria-hidden
+                            />
+                          )}
+                        </div>
+                        <div className="mt-1 text-[11px] truncate">
+                          {isBusy ? (
+                            <span className="text-destructive">
+                              {fa
+                                ? `اشغال: ${slot.occupiedByCourseTitle || "کلاس دیگر"}`
+                                : `Busy: ${slot.occupiedByCourseTitleEn || slot.occupiedByCourseTitle || "Booked"}`}
+                            </span>
+                          ) : isSameCourse ? (
+                            <span className="text-emerald-700 font-medium">
+                              {fa ? "نوبت فعال همین دوره" : "Open cohort for this course"}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              {fa ? "آزاد — قابل رزرو" : "Available"}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -419,4 +691,3 @@ export function RegisterForm({
     </form>
   );
 }
-

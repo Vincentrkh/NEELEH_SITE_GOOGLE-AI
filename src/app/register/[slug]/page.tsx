@@ -13,6 +13,20 @@ import { getServerLang } from "@/lib/i18n";
 import { pickString } from "@/lib/content";
 import { RegisterForm } from "@/components/register-form";
 import { PublicShell } from "@/components/public-shell";
+import {
+  findSessionScheduleConflict,
+  findStudentScheduleConflict,
+  formatTehranDateHeader,
+  formatTehranTimeRange,
+  getTehranDateKey,
+  getTehranTimeParts,
+  resolveSessionInterval,
+  type ScheduledSessionLike,
+} from "@/lib/domain/schedule-conflict";
+import {
+  buildUpcomingStudioDays,
+  loadOccupiedStudioSlots,
+} from "@/lib/studio-schedule";
 import { ArrowRight, Clock, Users, CheckCircle2, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +43,16 @@ export default async function RegisterPage({
   const course = await db.course.findUnique({
     where: { slug },
     include: {
-      sessions: { orderBy: [{ startAt: "asc" }, { order: "asc" }] },
+      sessions: {
+        orderBy: [{ startAt: "asc" }, { date: "asc" }, { order: "asc" }],
+        include: {
+          _count: {
+            select: {
+              registrations: { where: { status: { not: "CANCELLED" } } },
+            },
+          },
+        },
+      },
       _count: {
         select: {
           registrations: { where: { status: { not: "CANCELLED" } } },
@@ -41,19 +64,166 @@ export default async function RegisterPage({
   if (!course || !course.published) notFound();
 
   const user = await getCurrentUser();
-  const userSocials = user
-    ? await db.user.findUnique({
-        where: { id: user.id },
-        select: {
-          telegram: true,
-          whatsapp: true,
-          eitaa: true,
-          bale: true,
-          instagram: true,
-          linkedin: true,
-        },
-      })
-    : null;
+  const [userSocials, occupiedSlots, studioDays, studentOtherRegs] = await Promise.all([
+    user
+      ? db.user.findUnique({
+          where: { id: user.id },
+          select: {
+            telegram: true,
+            whatsapp: true,
+            eitaa: true,
+            bale: true,
+            instagram: true,
+            linkedin: true,
+          },
+        })
+      : Promise.resolve(null),
+    loadOccupiedStudioSlots(),
+    buildUpcomingStudioDays({
+      daysCount: 12,
+      durationHrs: course.sessionDurationHrs,
+      currentCourseId: course.id,
+    }),
+    user
+      ? db.registration.findMany({
+          where: {
+            studentId: user.id,
+            status: { not: "CANCELLED" },
+            courseId: { not: course.id },
+          },
+          include: {
+            course: {
+              select: {
+                id: true,
+                title: true,
+                titleEn: true,
+                sessionDurationHrs: true,
+                sessions: {
+                  where: { status: { notIn: ["CANCELLED", "COMPLETED"] } },
+                },
+              },
+            },
+            session: true,
+          },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const studentRegNormalized = studentOtherRegs.map((r) => {
+    const sessList: ScheduledSessionLike[] = [];
+    if (r.session) {
+      sessList.push({
+        id: r.session.id,
+        courseId: r.courseId,
+        courseTitle: r.course.title,
+        courseTitleEn: r.course.titleEn,
+        title: r.session.title,
+        startAt: r.session.startAt,
+        date: r.session.date,
+        endAt: r.session.endAt,
+        sessionDurationHrs: r.sessionHours ?? r.course.sessionDurationHrs,
+        status: r.session.status,
+      });
+    } else if (r.scheduleStartDate) {
+      const p = getTehranTimeParts(r.scheduleStartDate);
+      if (p.hour !== 0 || p.minute !== 0) {
+        sessList.push({
+          id: `reg-${r.id}`,
+          courseId: r.courseId,
+          courseTitle: r.course.title,
+          courseTitleEn: r.course.titleEn,
+          title: r.course.title,
+          startAt: r.scheduleStartDate,
+          date: r.scheduleStartDate,
+          sessionDurationHrs: r.sessionHours ?? r.course.sessionDurationHrs,
+          status: "OPEN",
+        });
+      }
+    }
+    return {
+      registrationId: r.id,
+      courseId: r.courseId,
+      courseTitle: r.course.title,
+      courseTitleEn: r.course.titleEn,
+      registrationStatus: r.status,
+      sessions: sessList,
+    };
+  });
+
+  const sessionOptions = course.sessions
+    .filter((s) => s.status !== "CANCELLED" && s.status !== "COMPLETED")
+    .map((s) => {
+      const cap = s.capacity ?? course.capacity;
+      const taken = s._count.registrations;
+      const sessRemaining = Math.max(0, cap - taken);
+      const isFull = s.status === "FULL" || sessRemaining <= 0;
+      const resolved = resolveSessionInterval({
+        startAt: s.startAt,
+        date: s.date,
+        endAt: s.endAt,
+        sessionDurationHrs: course.sessionDurationHrs,
+        status: s.status,
+      });
+
+      let conflictReason: string | null = null;
+      if (resolved) {
+        const studioConflict = findSessionScheduleConflict(
+          {
+            courseId: course.id,
+            sessionId: s.id,
+            startAt: resolved.start,
+            endAt: resolved.end,
+          },
+          occupiedSlots,
+          { excludeSessionId: s.id, ignoreSameCourse: true },
+        );
+        if (studioConflict) {
+          const otherTitle = fa
+            ? studioConflict.conflict.courseTitle || "کلاس دیگر"
+            : studioConflict.conflict.courseTitleEn || studioConflict.conflict.courseTitle || "another class";
+          conflictReason = fa
+            ? `تداخل با کلاس «${otherTitle}» در این ساعت`
+            : `Overlaps "${otherTitle}" in studio calendar`;
+        } else if (studentRegNormalized.length > 0) {
+          const studentConflict = findStudentScheduleConflict(
+            {
+              courseId: course.id,
+              startAt: resolved.start,
+              endAt: resolved.end,
+            },
+            studentRegNormalized,
+          );
+          if (studentConflict) {
+            const ownTitle = fa
+              ? studentConflict.conflict.courseTitle || "دوره دیگر شما"
+              : studentConflict.conflict.courseTitleEn || studentConflict.conflict.courseTitle || "your active course";
+            conflictReason = fa
+              ? `تداخل با ثبت‌نام فعال شما در «${ownTitle}»`
+              : `Overlaps your active enrollment in "${ownTitle}"`;
+          }
+        }
+      }
+
+      const dKey = resolved ? getTehranDateKey(resolved.start) : null;
+      const dateLabel = dKey
+        ? formatTehranDateHeader(dKey, lang)
+        : localeDateTime(lang, s.startAt ?? s.date);
+      const timeRangeLabel = resolved
+        ? formatTehranTimeRange(resolved.start, resolved.end, lang)
+        : "";
+
+      return {
+        id: s.id,
+        title: s.title,
+        dateLabel,
+        timeRangeLabel,
+        format: s.format ?? "IN_PERSON",
+        remainingSeats: sessRemaining,
+        isFull,
+        conflictReason,
+      };
+    });
+
   const remaining = Math.max(0, course.capacity - course._count.registrations);
   const isOpen = course.regStatus === "OPEN" && remaining > 0;
 
@@ -121,12 +291,8 @@ export default async function RegisterPage({
             initialEducation={user?.education ?? undefined}
             initialSocials={userSocials ?? undefined}
             isLoggedIn={!!user}
-            sessions={course.sessions.map((s) => ({
-              id: s.id,
-              title: s.title,
-              dateLabel: localeDateTime(lang, s.startAt ?? s.date),
-              format: s.format ?? "IN_PERSON",
-            }))}
+            sessions={sessionOptions}
+            studioDays={studioDays}
           />
         ) : (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-8 text-center">

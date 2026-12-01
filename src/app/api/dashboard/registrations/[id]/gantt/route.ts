@@ -4,6 +4,8 @@ import { requirePermission } from "@/lib/auth";
 import { apiMsg, getServerLang } from "@/lib/i18n";
 import { generateCourseScheduleDays, isValidDateKey } from "@/lib/attendance-gantt";
 import { syncAndGetRegistrationGantt } from "@/lib/attendance-sync";
+import { clampSessionDurationHrs, getTehranTimeParts } from "@/lib/domain/schedule-conflict";
+import { checkSessionSlotConflict } from "@/lib/studio-schedule";
 
 /**
  * GET /api/dashboard/registrations/[id]/gantt
@@ -78,6 +80,7 @@ export async function PATCH(
     include: {
       course: {
         select: {
+          id: true,
           durationHrs: true,
           sessionDurationHrs: true,
           sessionsPerWeek: true,
@@ -87,7 +90,7 @@ export async function PATCH(
           },
         },
       },
-      session: { select: { startAt: true, date: true } },
+      session: { select: { id: true, startAt: true, date: true } },
     },
   });
 
@@ -124,6 +127,32 @@ export async function PATCH(
     }
     if (body.autoAttendance !== undefined) {
       updateData.autoAttendance = Boolean(body.autoAttendance);
+    }
+
+    const nextStart =
+      (updateData.scheduleStartDate as Date | null | undefined) ?? reg.scheduleStartDate;
+    const nextHours =
+      (updateData.sessionHours as number | undefined) ??
+      reg.sessionHours ??
+      reg.course.sessionDurationHrs;
+    if (reg.status !== "CANCELLED" && nextStart) {
+      const parts = getTehranTimeParts(nextStart);
+      if (parts.hour !== 0 || parts.minute !== 0) {
+        const durMs = clampSessionDurationHrs(nextHours) * 3600_000;
+        const check = await checkSessionSlotConflict({
+          courseId: reg.courseId,
+          startAt: nextStart,
+          endAt: new Date(nextStart.getTime() + durMs),
+          excludeSessionId: reg.session?.id,
+          ignoreSameCourse: true,
+        });
+        if (!check.ok) {
+          return NextResponse.json(
+            { error: await apiMsg(check.messageFa, check.messageEn) },
+            { status: 409 },
+          );
+        }
+      }
     }
 
     await db.registration.update({ where: { id }, data: updateData });

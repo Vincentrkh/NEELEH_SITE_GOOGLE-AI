@@ -18,6 +18,12 @@ import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { safeJsonLd } from "@/lib/security";
 import {
+  formatTehranDateHeader,
+  formatTehranTimeRange,
+  getTehranDateKey,
+  resolveSessionInterval,
+} from "@/lib/domain/schedule-conflict";
+import {
   Clock,
   CheckCircle2,
   ArrowLeft,
@@ -234,7 +240,21 @@ export default async function CoursePage({
                   {fa ? "زمان‌بندی نوبت‌ها و جلسات" : "Scheduled sessions & cohorts"}
                 </h2>
                 <div className="divide-y divide-border rounded-lg border border-border bg-card">
-                  {course.sessions.map((sess) => (
+                  {course.sessions.map((sess) => {
+                    const interval = resolveSessionInterval({
+                      startAt: sess.startAt,
+                      date: sess.date,
+                      endAt: sess.endAt,
+                      sessionDurationHrs: course.sessionDurationHrs,
+                      status: sess.status,
+                    });
+                    const dLabel = interval
+                      ? formatTehranDateHeader(getTehranDateKey(interval.start), lang)
+                      : localeDateTime(lang, sess.startAt ?? sess.date);
+                    const tRange = interval
+                      ? formatTehranTimeRange(interval.start, interval.end, lang)
+                      : "";
+                    return (
                     <div
                       key={sess.id}
                       className="p-4 flex flex-wrap items-center justify-between gap-3"
@@ -242,11 +262,15 @@ export default async function CoursePage({
                       <div>
                         <div className="text-sm font-medium">{sess.title}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span className="tabular-nums">
-                            {sess.startAt
-                              ? localeDateTime(lang, sess.startAt)
-                              : localeDateTime(lang, sess.date)}
-                          </span>
+                          <span className="tabular-nums">{dLabel}</span>
+                          {tRange && (
+                            <>
+                              <span aria-hidden>·</span>
+                              <span className="text-foreground font-medium tabular-nums">
+                                {tRange}
+                              </span>
+                            </>
+                          )}
                           {sess.locationOrPlatform && (
                             <>
                               <span aria-hidden>·</span>
@@ -254,7 +278,7 @@ export default async function CoursePage({
                             </>
                           )}
                           <span aria-hidden>·</span>
-                          <span>{sess.format}</span>
+                          <span>{sess.format ?? "IN_PERSON"}</span>
                         </div>
                       </div>
                       <a
@@ -265,7 +289,8 @@ export default async function CoursePage({
                         <span>{fa ? "افزودن به تقویم (.ics)" : "Add to calendar (.ics)"}</span>
                       </a>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}

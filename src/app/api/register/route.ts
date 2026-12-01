@@ -7,10 +7,24 @@ import { generateTrackingCode, isRegistrationAllowed } from "@/lib/domain/academ
 import { emitDomainEvent } from "@/lib/events/dispatcher";
 import { checkSlidingRateLimit, extractClientIp } from "@/lib/security";
 import { hasAtLeastOneSocial, normalizeSocialsInput } from "@/lib/socials";
+import {
+  clampSessionDurationHrs,
+  formatTehranDateHeader,
+  formatTehranTimeRange,
+  getTehranDateKey,
+  getTehranTimeParts,
+  resolveSessionInterval,
+  toValidDate,
+} from "@/lib/domain/schedule-conflict";
+import {
+  checkSessionSlotConflict,
+  checkStudentEnrollmentOverlap,
+} from "@/lib/studio-schedule";
 
 type Body = {
   slug?: string;
   sessionId?: string;
+  preferredSlotStart?: string;
   name?: string;
   phone?: string;
   password?: string;
@@ -28,7 +42,7 @@ type Body = {
 
 /**
  * POST /api/register
- * ساخت حساب کاربری + ثبت‌نام اتمی در دوره (با تراکنش دیتابیس و الزام ثبت حداقل یک شبکه اجتماعی).
+ * ساخت حساب کاربری + ثبت‌نام اتمی در دوره (با تراکنش دیتابیس، الزام ثبت حداقل یک شبکه اجتماعی، و قفل تداخل زمانی کلاس و مربی واحد).
  */
 export async function POST(req: NextRequest) {
   try {
@@ -48,6 +62,7 @@ export async function POST(req: NextRequest) {
     const password = String(body.password ?? "");
     const note = (body.note ?? "").trim().slice(0, 1000);
     const requestedSessionId = (body.sessionId ?? "").trim() || null;
+    const preferredSlotStartRaw = (body.preferredSlotStart ?? "").trim() || null;
 
     const incomingSocials = normalizeSocialsInput({
       telegram: body.telegram,
@@ -99,6 +114,7 @@ export async function POST(req: NextRequest) {
       status: string;
       registrationDeadline: Date | null;
       startAt: Date | null;
+      endAt: Date | null;
       date: Date | null;
     } | null = null;
     if (requestedSessionId) {
@@ -111,6 +127,7 @@ export async function POST(req: NextRequest) {
           status: true,
           registrationDeadline: true,
           startAt: true,
+          endAt: true,
           date: true,
         },
       });
@@ -121,6 +138,34 @@ export async function POST(req: NextRequest) {
         );
       }
       chosenSession = s;
+    }
+
+    let requestedSlotStart: Date | null = null;
+    let requestedSlotEnd: Date | null = null;
+    if (!chosenSession && preferredSlotStartRaw) {
+      const parsedStart = toValidDate(preferredSlotStartRaw);
+      if (!parsedStart) {
+        return NextResponse.json(
+          { error: await apiMsg("زمان انتخاب‌شده معتبر نیست", "Selected time slot is invalid") },
+          { status: 400 }
+        );
+      }
+      const tehranParts = getTehranTimeParts(parsedStart);
+      if (tehranParts.weekdayIndex === 5) {
+        return NextResponse.json(
+          { error: await apiMsg("روزهای جمعه کلاس برگزار نمی‌شود", "Classes are not scheduled on Fridays") },
+          { status: 400 }
+        );
+      }
+      if (tehranParts.hour < 8 || tehranParts.hour > 20) {
+        return NextResponse.json(
+          { error: await apiMsg("ساعت انتخاب‌شده خارج از ساعات کاری استودیو (۹ تا ۲۰) است", "Selected hour is outside studio operating hours (09:00–20:00)") },
+          { status: 400 }
+        );
+      }
+      const durMs = clampSessionDurationHrs(course.sessionDurationHrs) * 3600_000;
+      requestedSlotStart = parsedStart;
+      requestedSlotEnd = new Date(parsedStart.getTime() + durMs);
     }
 
     // حساب کاربری: کاربر واردشده، حساب موجود، یا ایجاد حساب جدید
@@ -220,15 +265,139 @@ export async function POST(req: NextRequest) {
     }
 
     const trackingCode = generateTrackingCode("NL", course.slug);
-    const priceSnapshot = chosenSession?.priceAmount ?? course.price;
-    const effectiveCapacity = chosenSession?.capacity ?? course.capacity;
-    const sessionStart = chosenSession?.startAt ?? chosenSession?.date ?? null;
 
     const txResult = await db.$transaction(async (tx) => {
+      let targetSession = chosenSession;
+
+      // اگر کاربر از تقویم آزاد استودیو سانس انتخاب کرده، ابتدا بررسی تداخل و یا اتصال به سانس هم‌زمان همین دوره انجام می‌شود
+      if (!targetSession && requestedSlotStart && requestedSlotEnd) {
+        const sameExactSession = await tx.courseSession.findFirst({
+          where: {
+            courseId: course.id,
+            status: { notIn: ["CANCELLED", "COMPLETED"] },
+            OR: [
+              { startAt: requestedSlotStart },
+              { AND: [{ startAt: null }, { date: requestedSlotStart }] },
+            ],
+          },
+          select: {
+            id: true,
+            capacity: true,
+            priceAmount: true,
+            status: true,
+            registrationDeadline: true,
+            startAt: true,
+            endAt: true,
+            date: true,
+          },
+        });
+
+        if (sameExactSession) {
+          targetSession = sameExactSession;
+        } else {
+          const studioCheck = await checkSessionSlotConflict({
+            tx,
+            courseId: course.id,
+            startAt: requestedSlotStart,
+            endAt: requestedSlotEnd,
+            ignoreSameCourse: false,
+          });
+          if (!studioCheck.ok) {
+            return {
+              errorCode: "SCHEDULE_CONFLICT" as const,
+              conflictFa: studioCheck.messageFa,
+              conflictEn: studioCheck.messageEn,
+            };
+          }
+        }
+      }
+
+      // بررسی تداخل زمانی با فضای آموزشی واحد و برنامه مربی + تداخل برنامه شخصی هنرجو
+      const sessionInterval = targetSession
+        ? resolveSessionInterval({
+            startAt: targetSession.startAt,
+            date: targetSession.date,
+            endAt: targetSession.endAt,
+            sessionDurationHrs: course.sessionDurationHrs,
+            status: targetSession.status,
+          })
+        : requestedSlotStart && requestedSlotEnd
+          ? { start: requestedSlotStart, end: requestedSlotEnd, isOccupying: true }
+          : null;
+
+      if (sessionInterval && sessionInterval.isOccupying) {
+        const studioCheck = await checkSessionSlotConflict({
+          tx,
+          courseId: course.id,
+          startAt: sessionInterval.start,
+          endAt: sessionInterval.end,
+          excludeSessionId: targetSession?.id,
+          ignoreSameCourse: true,
+        });
+        if (!studioCheck.ok) {
+          return {
+            errorCode: "SCHEDULE_CONFLICT" as const,
+            conflictFa: studioCheck.messageFa,
+            conflictEn: studioCheck.messageEn,
+          };
+        }
+
+        const studentCheck = await checkStudentEnrollmentOverlap({
+          tx,
+          studentId: user.id,
+          courseId: course.id,
+          candidateStart: sessionInterval.start,
+          candidateEnd: sessionInterval.end,
+        });
+        if (!studentCheck.ok) {
+          return {
+            errorCode: "SCHEDULE_CONFLICT" as const,
+            conflictFa: studentCheck.messageFa,
+            conflictEn: studentCheck.messageEn,
+          };
+        }
+      }
+
+      // اگر کاربر سانس جدیدی از ساعات آزاد استودیو انتخاب کرده که هنوز رکورد ندارد، همین‌جا اتمی بساز
+      if (!targetSession && requestedSlotStart && requestedSlotEnd) {
+        const count = await tx.courseSession.count({ where: { courseId: course.id } });
+        const dKey = getTehranDateKey(requestedSlotStart);
+        const autoTitle = `نوبت ${formatTehranDateHeader(dKey, "fa")} · ${formatTehranTimeRange(
+          requestedSlotStart,
+          requestedSlotEnd,
+          "fa",
+        )}`;
+        const createdSession = await tx.courseSession.create({
+          data: {
+            courseId: course.id,
+            title: autoTitle,
+            date: requestedSlotStart,
+            startAt: requestedSlotStart,
+            endAt: requestedSlotEnd,
+            format: "IN_PERSON",
+            capacity: course.capacity,
+            status: "OPEN",
+            order: count,
+          },
+          select: {
+            id: true,
+            capacity: true,
+            priceAmount: true,
+            status: true,
+            registrationDeadline: true,
+            startAt: true,
+            endAt: true,
+            date: true,
+          },
+        });
+        targetSession = createdSession;
+      }
+
+      const effectiveCapacity = targetSession?.capacity ?? course.capacity;
       const activeTaken = await tx.registration.count({
         where: {
           courseId: course.id,
-          ...(chosenSession ? { sessionId: chosenSession.id } : {}),
+          ...(targetSession ? { sessionId: targetSession.id } : {}),
           status: { not: "CANCELLED" },
         },
       });
@@ -238,8 +407,8 @@ export async function POST(req: NextRequest) {
         regStatus: course.regStatus,
         capacity: effectiveCapacity,
         activeTaken,
-        sessionStatus: chosenSession?.status,
-        registrationDeadline: chosenSession?.registrationDeadline,
+        sessionStatus: targetSession?.status,
+        registrationDeadline: targetSession?.registrationDeadline,
       });
 
       if (!gate.allowed) {
@@ -256,13 +425,16 @@ export async function POST(req: NextRequest) {
         return { errorCode: "DUPLICATE" } as const;
       }
 
+      const priceSnapshot = targetSession?.priceAmount ?? course.price;
+      const sessionStart = targetSession?.startAt ?? targetSession?.date ?? requestedSlotStart ?? null;
+
       const registration = existing
         ? await tx.registration.update({
             where: { id: existing.id },
             data: {
               status: "PENDING",
               note,
-              sessionId: chosenSession?.id ?? existing.sessionId,
+              sessionId: targetSession?.id ?? existing.sessionId,
               trackingCode: existing.trackingCode || trackingCode,
               priceSnapshot,
               scheduleStartDate: sessionStart ?? existing.scheduleStartDate,
@@ -272,7 +444,7 @@ export async function POST(req: NextRequest) {
             data: {
               studentId: user.id,
               courseId: course.id,
-              sessionId: chosenSession?.id ?? null,
+              sessionId: targetSession?.id ?? null,
               trackingCode,
               priceSnapshot,
               note,
@@ -280,10 +452,16 @@ export async function POST(req: NextRequest) {
             },
           });
 
-      return { registration } as const;
+      return { registration, priceSnapshot } as const;
     });
 
     if ("errorCode" in txResult) {
+      if (txResult.errorCode === "SCHEDULE_CONFLICT") {
+        return NextResponse.json(
+          { error: await apiMsg(txResult.conflictFa, txResult.conflictEn) },
+          { status: 409 }
+        );
+      }
       if (txResult.errorCode === "DUPLICATE") {
         return NextResponse.json(
           { error: await apiMsg("شما قبلاً در این دوره ثبت‌نام کرده‌اید", "You have already registered for this course") },
@@ -307,6 +485,8 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const priceSnapshot = txResult.priceSnapshot;
 
     await setSessionCookie(user.id);
 
