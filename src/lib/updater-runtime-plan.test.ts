@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   isPreservableHashedAsset,
+  parseSystemdUnitFromCgroup,
   resolveProductionBuildAndReloadPlan,
+  resolveSystemdReloadAction,
 } from "./updater-runtime-plan";
 
 describe("resolveProductionBuildAndReloadPlan", () => {
@@ -76,7 +78,7 @@ describe("resolveProductionBuildAndReloadPlan", () => {
     assert.equal(plan.buildDistDir, ".next");
   });
 
-  it("builds into .next without detached handoff when running directly under systemd without supervisor", () => {
+  it("uses .next and systemd auto-reload when running directly under systemd without supervisor", () => {
     const plan = resolveProductionBuildAndReloadPlan({
       supervisorActive: false,
       pm2Name: null,
@@ -87,8 +89,126 @@ describe("resolveProductionBuildAndReloadPlan", () => {
       activeDist: ".next",
     });
 
+    assert.equal(plan.reloadStrategy, "systemd");
+    assert.equal(plan.buildDistDir, ".next");
+  });
+
+  it("falls back to restart-required under systemd only when auto-reload is explicitly unsupported", () => {
+    const plan = resolveProductionBuildAndReloadPlan({
+      supervisorActive: false,
+      pm2Name: null,
+      customRestartCmd: null,
+      isCloudRun: false,
+      isSystemd: true,
+      systemdAutoReloadSupported: false,
+      hasHandoffScripts: true,
+      activeDist: ".next",
+    });
+
     assert.equal(plan.reloadStrategy, "restart-required");
     assert.equal(plan.buildDistDir, ".next");
+  });
+});
+
+describe("parseSystemdUnitFromCgroup", () => {
+  it("parses system slice .service unit names", () => {
+    const parsed = parseSystemdUnitFromCgroup("0::/system.slice/neeleh.service\n");
+    assert.deepEqual(parsed, { unitName: "neeleh.service", isUserUnit: false });
+  });
+
+  it("parses user slice .service unit names and ignores bare user@NNN manager units", () => {
+    const appUserUnit = parseSystemdUnitFromCgroup(
+      "0::/user.slice/user-1000.slice/user@1000.service/app.slice/neeleh-web.service\n",
+    );
+    assert.deepEqual(appUserUnit, { unitName: "neeleh-web.service", isUserUnit: true });
+
+    const loginOnly = parseSystemdUnitFromCgroup(
+      "0::/user.slice/user-1000.slice/user@1000.service\n",
+    );
+    assert.equal(loginOnly, null);
+  });
+});
+
+describe("resolveSystemdReloadAction", () => {
+  it("prefers systemctl restart when running as root, user unit, or passwordless sudo", () => {
+    assert.deepEqual(
+      resolveSystemdReloadAction({
+        unitName: "neeleh.service",
+        isUserUnit: false,
+        isRoot: true,
+        hasPasswordlessSudo: false,
+        restartPolicy: "no",
+      }),
+      {
+        supported: true,
+        mode: "systemctl",
+        unitName: "neeleh.service",
+        useSudo: false,
+        isUserUnit: false,
+      },
+    );
+
+    assert.deepEqual(
+      resolveSystemdReloadAction({
+        unitName: "neeleh.service",
+        isUserUnit: false,
+        isRoot: false,
+        hasPasswordlessSudo: true,
+        restartPolicy: "always",
+      }),
+      {
+        supported: true,
+        mode: "systemctl",
+        unitName: "neeleh.service",
+        useSudo: true,
+        isUserUnit: false,
+      },
+    );
+  });
+
+  it("uses clean process exit when Restart=always or Restart=on-failure without sudo", () => {
+    assert.deepEqual(
+      resolveSystemdReloadAction({
+        unitName: "neeleh.service",
+        isUserUnit: false,
+        isRoot: false,
+        hasPasswordlessSudo: false,
+        restartPolicy: "always",
+      }),
+      {
+        supported: true,
+        mode: "exit",
+        unitName: "neeleh.service",
+        exitCode: 0,
+      },
+    );
+
+    assert.deepEqual(
+      resolveSystemdReloadAction({
+        unitName: "neeleh.service",
+        isUserUnit: false,
+        isRoot: false,
+        hasPasswordlessSudo: false,
+        restartPolicy: "on-failure",
+      }),
+      {
+        supported: true,
+        mode: "exit",
+        unitName: "neeleh.service",
+        exitCode: 1,
+      },
+    );
+  });
+
+  it("refuses self-exit when unit explicitly has Restart=no and no systemctl privilege", () => {
+    const res = resolveSystemdReloadAction({
+      unitName: "neeleh.service",
+      isUserUnit: false,
+      isRoot: false,
+      hasPasswordlessSudo: false,
+      restartPolicy: "no",
+    });
+    assert.equal(res.supported, false);
   });
 });
 

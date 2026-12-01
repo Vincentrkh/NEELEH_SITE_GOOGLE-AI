@@ -20,7 +20,12 @@ import {
   listBackupArchives,
   resolveSafeBackupPath,
 } from "@/lib/backup-manager";
-import { resolveProductionBuildAndReloadPlan } from "@/lib/updater-runtime-plan";
+import {
+  type SystemdReloadAction,
+  parseSystemdUnitFromCgroup,
+  resolveProductionBuildAndReloadPlan,
+  resolveSystemdReloadAction,
+} from "@/lib/updater-runtime-plan";
 
 const execFileAsync = promisify(execFile);
 
@@ -275,6 +280,98 @@ async function execCmd(
     maxBuffer: 16 * 1024 * 1024,
     shell: IS_WIN && (cmd === "npm" || cmd === "npx" || cmd === "pm2"),
   });
+}
+
+async function inspectSystemdReloadCapability(root: string): Promise<SystemdReloadAction> {
+  if (IS_WIN) {
+    return { supported: false, unitName: null, reason: "not linux" };
+  }
+
+  let parsedUnit: { unitName: string; isUserUnit: boolean } | null = null;
+  try {
+    const cgroupRaw = await fs.promises.readFile("/proc/self/cgroup", "utf8");
+    parsedUnit = parseSystemdUnitFromCgroup(cgroupRaw);
+  } catch {
+    parsedUnit = null;
+  }
+
+  const unitName = parsedUnit?.unitName ?? null;
+  const isUserUnit = parsedUnit?.isUserUnit ?? false;
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+
+  let restartPolicy = "";
+  let hasPasswordlessSudo = false;
+
+  if (unitName) {
+    const showArgs = isUserUnit
+      ? ["--user", "show", unitName, "-p", "Restart", "--value"]
+      : ["show", unitName, "-p", "Restart", "--value"];
+    try {
+      const { stdout } = await execCmd("systemctl", showArgs, { cwd: root, timeout: 1500 });
+      restartPolicy = stdout.trim().toLowerCase();
+    } catch {
+      restartPolicy = "";
+    }
+
+    if (!isRoot && !isUserUnit) {
+      try {
+        await execCmd("sudo", ["-n", "-l", "systemctl", "restart", unitName], {
+          cwd: root,
+          timeout: 1500,
+        });
+        hasPasswordlessSudo = true;
+      } catch {
+        try {
+          await execCmd("sudo", ["-n", "true"], { cwd: root, timeout: 1500 });
+          hasPasswordlessSudo = true;
+        } catch {
+          hasPasswordlessSudo = false;
+        }
+      }
+    }
+  }
+
+  return resolveSystemdReloadAction({
+    unitName,
+    isUserUnit,
+    isRoot,
+    hasPasswordlessSudo,
+    restartPolicy,
+  });
+}
+
+function scheduleSystemdReload(
+  root: string,
+  action: Extract<SystemdReloadAction, { supported: true }>,
+) {
+  setTimeout(async () => {
+    await db.$disconnect().catch(() => {});
+    if (action.mode === "systemctl") {
+      const cmd = action.useSudo ? "sudo" : "systemctl";
+      const args = [
+        ...(action.useSudo ? ["-n", "systemctl"] : []),
+        ...(action.isUserUnit ? ["--user"] : []),
+        "restart",
+        "--no-block",
+        action.unitName,
+      ];
+      try {
+        console.info(`[system-updater] Reloading systemd service (${action.unitName})...`);
+        await execCmd(cmd, args, { cwd: root, timeout: 5_000 });
+        return;
+      } catch (err) {
+        console.warn(
+          `[system-updater] systemctl restart failed for ${action.unitName}; exiting cleanly for systemd restart:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+    } else {
+      console.info(
+        `[system-updater] Exiting cleanly (code ${action.exitCode}) so systemd restarts the updated build...`,
+      );
+    }
+    process.exit(action.mode === "exit" ? action.exitCode : 1);
+  }, 1200);
 }
 
 function buildGitArgs(root: string, args: string[]): string[] {
@@ -1127,8 +1224,10 @@ export async function applyZeroDowntimeUpdate(params: {
       | "handoff"
       | "pm2"
       | "custom"
+      | "systemd"
       | "restart-required" = "dev-live";
     let pendingHandoff = false;
+    let pendingSystemdReload: Extract<SystemdReloadAction, { supported: true }> | null = null;
     let buildDistDir: ".next" | ".next-blue" = ".next";
 
     if (isProduction) {
@@ -1139,6 +1238,10 @@ export async function applyZeroDowntimeUpdate(params: {
         fs.existsSync(path.join(root, "scripts", "handoff-restart.mjs")) &&
         fs.existsSync(path.join(root, "scripts", "prod-server.mjs"));
       const activeDist = readActiveDist(root);
+      const systemdCap =
+        isSystemd && !isCloudRun && !supervisorActive && !pm2Name && !customRestartCmd
+          ? await inspectSystemdReloadCapability(root)
+          : null;
 
       const plan = resolveProductionBuildAndReloadPlan({
         supervisorActive,
@@ -1146,6 +1249,7 @@ export async function applyZeroDowntimeUpdate(params: {
         customRestartCmd,
         isCloudRun,
         isSystemd,
+        systemdAutoReloadSupported: systemdCap ? systemdCap.supported : true,
         hasHandoffScripts,
         activeDist,
       });
@@ -1215,6 +1319,10 @@ export async function applyZeroDowntimeUpdate(params: {
         reloadMethod = "handoff";
         reloaded = true;
         pendingHandoff = true;
+      } else if (plan.reloadStrategy === "systemd" && systemdCap?.supported) {
+        reloadMethod = "systemd";
+        reloaded = true;
+        pendingSystemdReload = systemdCap;
       } else {
         reloadMethod = "restart-required";
         reloaded = false;
@@ -1237,18 +1345,18 @@ export async function applyZeroDowntimeUpdate(params: {
     } else if (needsRestart && isCloudRun) {
       summary = `${changedCount} فایل همگام‌سازی و بیلد شد (${targetCommit})، اما روی سرویس Cloud Run/Shared پیش‌نمایش برای اعمال روی ترافیک زنده باید Publish مجدد شود (${samplePaths}).`;
       userMessage = `تغییرات (${changedCount} فایل) دریافت و بیلد شدند، اما در محیط Shared App (Cloud Run) فرآیند سرور به‌صورت خودکار ری‌استارت نمی‌شود؛ برای دیدن تغییر در سایت اصلی باید اپلیکیشن را دوباره Publish کنید یا روی سرور با اسکریپت npm run start اجرا نمایید.`;
-    } else if (needsRestart && isSystemd) {
-      summary = `${changedCount} فایل بروز شد و بیلد تولیدی در .next ساخته شد (${targetCommit})؛ برای فعال‌سازی سرویس systemd را ری‌استارت کنید.`;
-      userMessage = `${changedCount} فایل بروزرسانی و در پوشه .next بیلد شدند. چون سرویس فعلی مستقیماً زیر نظر systemd اجرا می‌شود، برای اعمال نسخه جدید دستور systemctl restart neeleh.service را اجرا کنید (یا سرویس را روی npm run start قرار دهید تا آپدیت‌های بعدی کاملاً خودکار و بدون قطعی ریلود شوند).`;
     } else if (needsRestart) {
-      summary = `${changedCount} فایل بروز شد و بیلد تولیدی ساخته شد (${targetCommit})؛ برای فعال‌سازی روی ترافیک زنده سرویس را ری‌استارت نمایید.`;
-      userMessage = `${changedCount} فایل بروزرسانی و بیلد شدند، اما فرآیند سرور امکان ری‌استارت خودکار نداشت.`;
+      summary = `${changedCount} فایل بروز شد و بیلد تولیدی در .next ساخته شد (${targetCommit})؛ سرویس را روی Restart=always یا npm run start قرار دهید.`;
+      userMessage = `${changedCount} فایل بروزرسانی و بیلد شدند، اما سرویس اجازه ری‌استارت خودکار نداشت (توصیه: تنظیم Restart=always در سرویس یا اجرا با npm run start).`;
     } else if (isProduction && reloadMethod === "handoff") {
       summary = `${changedCount} فایل همگام‌سازی، بیلد و به‌طور خودکار به سوپروایزر بدون قطعی منتقل شد (${targetCommit}): ${samplePaths}`;
       userMessage = `بروزرسانی کامل انجام شد (${changedCount} فایل تغییر یافت، بیلد جدید ساخته شد و سرور به‌طور خودکار به حالت بدون قطعی سوئیچ و ریلود شد).`;
     } else if (isProduction && reloadMethod === "supervisor") {
       summary = `${changedCount} فایل همگام‌سازی، بیلد و توسط سوپروایزر داخلی بدون قطعی جایگزین شد (${targetCommit}): ${samplePaths}`;
       userMessage = `بروزرسانی کامل انجام شد (${changedCount} فایل تغییر یافت، بیلد جدید ساخته شد و سرویس بدون قطعی به‌طور خودکار ریلود شد).`;
+    } else if (isProduction && reloadMethod === "systemd") {
+      summary = `${changedCount} فایل همگام‌سازی، بیلد و سرویس به‌طور خودکار ریلود شد (${targetCommit}): ${samplePaths}`;
+      userMessage = `بروزرسانی کامل انجام شد (${changedCount} فایل تغییر یافت، بیلد جدید ساخته شد و سرویس به‌طور خودکار ریلود شد).`;
     } else if (isProduction) {
       summary = `${changedCount} فایل همگام‌سازی، بیلد و بدون قطعی ریلود شد (${targetCommit}): ${samplePaths}`;
       userMessage = `بروزرسانی کامل انجام شد (${changedCount} فایل تغییر یافت، بیلد جدید ساخته شد و سرویس بدون قطعی ریلود شد).`;
@@ -1303,6 +1411,8 @@ export async function applyZeroDowntimeUpdate(params: {
         },
       );
       child.unref();
+    } else if (pendingSystemdReload) {
+      scheduleSystemdReload(root, pendingSystemdReload);
     }
 
     return {

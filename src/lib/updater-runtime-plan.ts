@@ -5,6 +5,7 @@ export type ReloadStrategy =
   | "pm2"
   | "custom"
   | "handoff"
+  | "systemd"
   | "restart-required";
 
 export type ProductionPlanInput = {
@@ -13,6 +14,7 @@ export type ProductionPlanInput = {
   customRestartCmd?: string | null;
   isCloudRun: boolean;
   isSystemd?: boolean;
+  systemdAutoReloadSupported?: boolean;
   hasHandoffScripts: boolean;
   activeDist: DistSlot;
 };
@@ -21,6 +23,84 @@ export type ProductionPlan = {
   buildDistDir: DistSlot;
   reloadStrategy: ReloadStrategy;
 };
+
+export type SystemdReloadAction =
+  | {
+      supported: true;
+      mode: "systemctl";
+      unitName: string;
+      useSudo: boolean;
+      isUserUnit: boolean;
+    }
+  | {
+      supported: true;
+      mode: "exit";
+      unitName: string | null;
+      exitCode: 0 | 1;
+    }
+  | {
+      supported: false;
+      unitName: string | null;
+      reason: string;
+    };
+
+/**
+ * Extracts and validates the current `.service` unit name from `/proc/self/cgroup`.
+ */
+export function parseSystemdUnitFromCgroup(
+  cgroupContent: string,
+): { unitName: string; isUserUnit: boolean } | null {
+  if (!cgroupContent) return null;
+  for (const line of cgroupContent.split(/\r?\n/)) {
+    const colonIdx = line.lastIndexOf(":");
+    const cgroupPath = (colonIdx >= 0 ? line.slice(colonIdx + 1) : line).trim();
+    if (!cgroupPath) continue;
+    const parts = cgroupPath.split("/").filter(Boolean);
+    const tail = parts[parts.length - 1];
+    if (!tail || !/^[a-zA-Z0-9_.@-]+\.service$/.test(tail)) continue;
+    if (/^user@\d+\.service$/.test(tail)) continue;
+    return {
+      unitName: tail,
+      isUserUnit: cgroupPath.includes("/user@"),
+    };
+  }
+  return null;
+}
+
+/**
+ * Picks the safest automatic reload action for a process managed directly by systemd.
+ */
+export function resolveSystemdReloadAction(input: {
+  unitName: string | null;
+  isUserUnit: boolean;
+  isRoot: boolean;
+  hasPasswordlessSudo: boolean;
+  restartPolicy: string;
+}): SystemdReloadAction {
+  const policy = input.restartPolicy.trim().toLowerCase();
+  if (input.unitName && (input.isRoot || input.isUserUnit || input.hasPasswordlessSudo)) {
+    return {
+      supported: true,
+      mode: "systemctl",
+      unitName: input.unitName,
+      useSudo: !input.isRoot && !input.isUserUnit && input.hasPasswordlessSudo,
+      isUserUnit: input.isUserUnit,
+    };
+  }
+  if (input.unitName && policy === "no") {
+    return {
+      supported: false,
+      unitName: input.unitName,
+      reason: "systemd Restart=no without systemctl privileges",
+    };
+  }
+  return {
+    supported: true,
+    mode: "exit",
+    unitName: input.unitName,
+    exitCode: policy === "always" ? 0 : 1,
+  };
+}
 
 /**
  * Computes the safe build slot and zero-downtime reload mechanism.
@@ -31,7 +111,8 @@ export type ProductionPlan = {
  *    the inactive `.next-blue` slot while PM2/systemd restarts `.next`.
  * 2. When running directly under `systemd` (`isSystemd`) without `prod-server.mjs`,
  *    NEVER spawn `handoff-restart.mjs`: killing PID inside a systemd cgroup triggers
- *    cgroup cleanup/restart loops on `.next`, so we must build into `.next` cleanly.
+ *    cgroup cleanup/restart conflicts; instead build cleanly into `.next` and trigger
+ *    an automatic systemd service reload (`systemctl restart` or graceful exit).
  */
 export function resolveProductionBuildAndReloadPlan(
   input: ProductionPlanInput,
@@ -73,6 +154,13 @@ export function resolveProductionBuildAndReloadPlan(
     return {
       buildDistDir: altDist,
       reloadStrategy: "handoff",
+    };
+  }
+
+  if (input.isSystemd && !input.isCloudRun && input.systemdAutoReloadSupported !== false) {
+    return {
+      buildDistDir: ".next",
+      reloadStrategy: "systemd",
     };
   }
 

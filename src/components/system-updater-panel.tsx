@@ -94,7 +94,7 @@ function formatArchiveBytes(bytes: number, fa: boolean): string {
 
 async function waitForHealthyAndReload(initialDelayMs = 1500) {
   await new Promise((r) => setTimeout(r, initialDelayMs));
-  const deadline = Date.now() + 18_000;
+  const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     try {
       const res = await fetch(`/api/health/?t=${Date.now()}`, { cache: "no-store" });
@@ -772,8 +772,8 @@ export function SystemUpdaterPanel({
               <div className="font-semibold">
                 {reconnecting
                   ? fa
-                    ? "در حال جابجایی سرور بدون قطعی (سوئیچ Blue-Green)..."
-                    : "Switching live server worker (zero-downtime reload)..."
+                    ? "در حال جابجایی و ریلود خودکار سرور..."
+                    : "Reloading updated server worker..."
                   : fa
                     ? "بروزرسانی خودکار در حال اجراست..."
                     : "Automatic update running..."}
