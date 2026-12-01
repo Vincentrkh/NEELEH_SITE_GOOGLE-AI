@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
 import { sanitizeSafeMediaUrl } from "@/lib/security";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 type SectionInput = { title: string; items: string[] };
 type Body = {
@@ -100,6 +101,10 @@ export async function PATCH(
       });
     }
   }
+
+  await syncCourseStatsAndStatus(db, id, {
+    forceAutoStatus: body.regStatus !== undefined && body.regStatus !== "CLOSED",
+  });
 
   return NextResponse.json({ ok: true });
 }

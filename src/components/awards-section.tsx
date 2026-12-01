@@ -3,41 +3,52 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Users } from "lucide-react";
 import { SplitText } from "./split-text";
 import { useLang } from "./language-provider";
+import { localeNumber, regStatusLabel, tierLabel } from "@/lib/format";
 import { toFaDigits } from "@/lib/i18n";
-import { COURSE_ID_TO_SLUG } from "@/lib/domain/academy-rules";
-import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { ThemedSvgImg } from "./themed-svg-img";
 import { useSafeReducedMotion } from "@/hooks/use-safe-reduced-motion";
+import type { LiveCourseView } from "@/lib/public-courses";
 
 type CourseRow = {
+  indexCode: string;
   id: string;
   slug: string;
-  tier: 1 | 2 | 3;
+  tierKey: string;
   title: string;
   description: string;
   discipline: string;
+  bannerUrl: string;
+  capacity: number;
+  activeCount: number;
+  remainingSeats: number;
+  regStatus: "OPEN" | "FULL" | "CLOSED";
   syllabus: string[];
 };
 
-function useCourses(): CourseRow[] {
-  const { t } = useLang();
-  return t.courses.map((c) => ({
+export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) {
+  const { t, isRTL, lang } = useLang();
+
+  const rows: CourseRow[] = courses.map((c, idx) => ({
+    indexCode: String(idx + 1).padStart(2, "0"),
     id: c.id,
-    slug: COURSE_ID_TO_SLUG[c.id] ?? "autocad-phase2",
-    tier: c.tier as 1 | 2 | 3,
+    slug: c.slug,
+    tierKey: c.tier,
     title: c.title,
     description: c.description,
-    discipline: c.discipline,
-    syllabus: c.syllabus,
+    discipline: c.category,
+    bannerUrl: c.bannerUrl,
+    capacity: c.capacity,
+    activeCount: c.activeCount,
+    remainingSeats: c.remainingSeats,
+    regStatus: c.regStatus,
+    syllabus:
+      c.sections.length > 0
+        ? c.sections.map((s) => s.title)
+        : c.outputs.slice(0, 4),
   }));
-}
-
-export function AwardsSection() {
-  const { t, isRTL, lang } = useLang();
-  const courses = useCourses();
 
   return (
     <section
@@ -77,13 +88,13 @@ export function AwardsSection() {
         <div className="hidden md:grid grid-cols-12 gap-4 border-b border-border pb-3 text-xs text-muted-foreground">
           <div className="col-span-1">{isRTL ? "کد" : "Code"}</div>
           <div className="col-span-5">{isRTL ? "دوره و ابزار" : "Course & Software"}</div>
-          <div className="col-span-2">{isRTL ? "سطح" : "Tier"}</div>
+          <div className="col-span-2">{isRTL ? "سطح و ظرفیت" : "Tier & Seats"}</div>
           <div className="col-span-4">{t.awards.syllabusLabel}</div>
         </div>
 
         {/* Course rows */}
         <div className="border-t md:border-t-0 border-border divide-y divide-border">
-          {courses.map((c, i) => (
+          {rows.map((c, i) => (
             <CourseRowCard key={c.id} course={c} index={i} />
           ))}
         </div>
@@ -143,9 +154,17 @@ function HeadingWord({
 }
 
 function CourseRowCard({ course, index }: { course: CourseRow; index: number }) {
-  const { lang, t, isRTL } = useLang();
+  const { lang, isRTL } = useLang();
   const [open, setOpen] = useState(index === 0);
   const reduced = useSafeReducedMotion();
+  const fa = lang === "fa";
+
+  const statusTone =
+    course.regStatus === "OPEN"
+      ? "text-emerald-700 dark:text-emerald-400"
+      : course.regStatus === "FULL"
+        ? "text-amber-700 dark:text-amber-400"
+        : "text-muted-foreground";
 
   return (
     <motion.div
@@ -167,14 +186,14 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
       >
         {/* Index */}
         <div className="col-span-2 md:col-span-1 text-sm font-mono text-muted-foreground tabular-nums">
-          {lang === "fa" ? toFaDigits(course.id) : course.id}
+          {localeNumber(lang, course.indexCode)}
         </div>
 
         {/* Artwork + Title */}
         <div className="col-span-10 md:col-span-5 flex items-center gap-3.5 min-w-0">
           <div className="hidden sm:block w-20 h-11 shrink-0 overflow-hidden rounded border border-border/70 bg-secondary/20">
             <ThemedSvgImg
-              src={resolveCourseCoverUrl({ slug: course.slug, title: course.title })}
+              src={course.bannerUrl}
               alt={course.title}
               referrerPolicy="no-referrer"
               className="size-full object-cover"
@@ -184,23 +203,32 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
             <div className="text-base sm:text-lg font-medium tracking-tight leading-snug text-foreground">
               <bdi>{course.title}</bdi>
             </div>
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground md:hidden">
-              <span>{t.awards.titles[`tier${course.tier}`]}</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
+              <span>{tierLabel(lang, course.tierKey)}</span>
               <span aria-hidden>·</span>
-              <span>{t.work.disciplines[course.discipline] ?? course.discipline}</span>
+              <span className="tabular-nums">
+                {localeNumber(lang, course.activeCount)}/{localeNumber(lang, course.capacity)}
+              </span>
+              <span aria-hidden>·</span>
+              <span className={statusTone}>{regStatusLabel(lang, course.regStatus)}</span>
             </div>
           </div>
         </div>
 
-        {/* Tier & discipline — clean unboxed text */}
-        <div className="hidden md:flex md:col-span-2 items-center gap-1.5 text-xs text-muted-foreground">
-          <span>{t.awards.titles[`tier${course.tier}`]}</span>
+        {/* Tier & live capacity */}
+        <div className="hidden md:flex md:col-span-2 flex-col justify-center text-xs text-muted-foreground">
+          <span>{tierLabel(lang, course.tierKey)}</span>
+          <span className={`tabular-nums mt-0.5 ${statusTone}`}>
+            {fa
+              ? `${localeNumber(lang, course.activeCount)}/${localeNumber(lang, course.capacity)} · ${regStatusLabel(lang, course.regStatus)}`
+              : `${course.activeCount}/${course.capacity} · ${regStatusLabel(lang, course.regStatus)}`}
+          </span>
         </div>
 
         {/* Syllabus summary + toggle chevron */}
         <div className="hidden md:flex md:col-span-4 items-center justify-between gap-4">
           <span className="text-xs text-muted-foreground truncate">
-            {course.syllabus[0]}
+            {course.syllabus[0] ?? course.discipline}
             {course.syllabus.length > 1 &&
               ` (+${localeMoreCount(lang, course.syllabus.length - 1)})`}
           </span>
@@ -219,7 +247,7 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
           <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-lg border border-border/80 bg-secondary/20 p-4 sm:p-5">
             <div className="w-full max-w-[220px] aspect-[16/10] overflow-hidden rounded border border-border bg-card">
               <ThemedSvgImg
-                src={resolveCourseCoverUrl({ slug: course.slug, title: course.title })}
+                src={course.bannerUrl}
                 alt={course.title}
                 referrerPolicy="no-referrer"
                 className="size-full object-cover"
@@ -229,14 +257,16 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
               <p className="text-sm leading-relaxed text-foreground/85 max-w-2xl mb-4">
                 {course.description}
               </p>
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground mb-5">
-                {course.syllabus.map((s, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="mt-2 size-1 rounded-full bg-foreground/50 shrink-0" aria-hidden />
-                    <span>{s}</span>
-                  </li>
-                ))}
-              </ul>
+              {course.syllabus.length > 0 && (
+                <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground mb-5">
+                  {course.syllabus.map((s, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="mt-2 size-1 rounded-full bg-foreground/50 shrink-0" aria-hidden />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-border/70">
                 <Link
                   href={`/courses/${course.slug}`}
@@ -245,8 +275,14 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
                   <span>{isRTL ? "مشاهده صفحه دوره و ثبت‌نام" : "View course & syllabus"}</span>
                   <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
                 </Link>
-                <span className="text-xs text-muted-foreground">
-                  {t.work.disciplines[course.discipline] ?? course.discipline}
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                  <Users className="size-3.5" aria-hidden />
+                  {fa
+                    ? `${localeNumber(lang, course.activeCount)} ثبت‌نام از ${localeNumber(lang, course.capacity)} نفر (${localeNumber(lang, course.remainingSeats)} صندلی باقیمانده)`
+                    : `${course.activeCount}/${course.capacity} enrolled (${course.remainingSeats} left)`}
+                </span>
+                <span className={`text-xs font-medium ${statusTone}`}>
+                  {regStatusLabel(lang, course.regStatus)}
                 </span>
               </div>
             </div>

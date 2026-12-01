@@ -135,6 +135,7 @@ export function RegistrationsTable({
   courses,
   initialMessages,
   studioTimetable = [],
+  initialCourseId = "",
   capabilities,
   canUpdate,
   canDelete,
@@ -144,6 +145,7 @@ export function RegistrationsTable({
   courses: CourseFilterOption[];
   initialMessages: SentMessageRecord[];
   studioTimetable?: StudioMasterItem[];
+  initialCourseId?: string;
   capabilities: { smtpConfigured: boolean; telegramBotConfigured: boolean };
   canUpdate: boolean;
   canDelete: boolean;
@@ -164,7 +166,7 @@ export function RegistrationsTable({
 
   // Filters & selection
   const [search, setSearch] = useState("");
-  const [courseFilter, setCourseFilter] = useState("");
+  const [courseFilter, setCourseFilter] = useState(initialCourseId);
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
   const [socialFilter, setSocialFilter] = useState<"" | SocialPlatform>("");

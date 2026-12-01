@@ -28,8 +28,12 @@ export type CatalogCourseItem = {
   durationHrs: number;
   capacity: number;
   takenCount: number;
+  confirmedCount: number;
+  pendingCount: number;
+  remainingSeats: number;
+  occupancyPercent: number;
   price: number;
-  regStatus: string;
+  regStatus: "OPEN" | "FULL" | "CLOSED";
   bannerUrl: string | null;
 };
 
@@ -201,8 +205,18 @@ export function CoursesCatalogClient({
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => {
-            const remaining = Math.max(0, c.capacity - c.takenCount);
-            const full = remaining === 0 || c.regStatus !== "OPEN";
+            const effectiveStatus =
+              c.regStatus === "CLOSED"
+                ? "CLOSED"
+                : c.remainingSeats === 0 || c.regStatus === "FULL"
+                  ? "FULL"
+                  : "OPEN";
+            const statusTone =
+              effectiveStatus === "OPEN"
+                ? "text-emerald-700 dark:text-emerald-400"
+                : effectiveStatus === "FULL"
+                  ? "text-amber-700 dark:text-amber-400"
+                  : "text-muted-foreground";
             return (
               <Link
                 key={c.id}
@@ -227,8 +241,8 @@ export function CoursesCatalogClient({
                         <bdi>{c.category}</bdi>
                       </span>
                       <span aria-hidden>·</span>
-                      <span className={full ? "text-amber-700" : "text-emerald-700"}>
-                        {full ? regStatusLabel(lang, "FULL") : regStatusLabel(lang, "OPEN")}
+                      <span className={statusTone}>
+                        {regStatusLabel(lang, effectiveStatus)}
                       </span>
                     </div>
 
@@ -247,24 +261,53 @@ export function CoursesCatalogClient({
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-4 border-t border-border text-xs text-muted-foreground">
-                    <div className="flex items-center gap-3 tabular-nums">
-                      {c.durationHrs > 0 && (
-                        <span className="flex items-center gap-1">
-                          <Clock className="size-3.5" aria-hidden />
-                          {localeNumber(lang, c.durationHrs)} {fa ? "ساعت" : "hrs"}
+                  <div className="space-y-3 pt-4 border-t border-border">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                        <span>
+                          {fa
+                            ? `${localeNumber(lang, c.takenCount)} ثبت‌نام (${localeNumber(lang, c.confirmedCount)} تایید، ${localeNumber(lang, c.pendingCount)} انتظار)`
+                            : `${c.takenCount} enrolled (${c.confirmedCount} confirmed)`}
                         </span>
-                      )}
-                      <span className="flex items-center gap-1">
-                        <Users className="size-3.5" aria-hidden />
-                        {localeNumber(lang, remaining)}/{localeNumber(lang, c.capacity)}
-                      </span>
+                        <span>
+                          {fa
+                            ? `${localeNumber(lang, c.remainingSeats)} صندلی باقیمانده`
+                            : `${c.remainingSeats} left`}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                        <div
+                          className={`h-full transition-all ${
+                            effectiveStatus === "FULL"
+                              ? "bg-amber-500"
+                              : effectiveStatus === "CLOSED"
+                                ? "bg-muted-foreground/40"
+                                : "bg-foreground/75"
+                          }`}
+                          style={{ width: `${c.occupancyPercent}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 text-sm font-medium text-foreground tabular-nums">
-                      <span>
-                        {c.price > 0 ? localePrice(lang, c.price) : fa ? "تماس" : "Contact"}
-                      </span>
-                      <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="flex items-center gap-3 tabular-nums">
+                        {c.durationHrs > 0 && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="size-3.5" aria-hidden />
+                            {localeNumber(lang, c.durationHrs)} {fa ? "ساعت" : "hrs"}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1">
+                          <Users className="size-3.5" aria-hidden />
+                          {localeNumber(lang, c.takenCount)}/{localeNumber(lang, c.capacity)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground tabular-nums">
+                        <span>
+                          {c.price > 0 ? localePrice(lang, c.price) : fa ? "تماس" : "Contact"}
+                        </span>
+                        <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      </div>
                     </div>
                   </div>
                 </div>

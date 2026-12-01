@@ -1,17 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { StudioSessionManager } from "@/components/studio-session-manager";
-import { Loader2, Plus, Trash2, ChevronUp, ChevronDown, Save, X } from "lucide-react";
+import { AiCourseStudioPanel } from "@/components/ai-course-studio-panel";
+import { COURSE_SVG_LIBRARY, type SanitizedAiCourseDraft } from "@/lib/domain/ai-course-schema";
+import type { CourseEnrollmentMetrics } from "@/lib/domain/course-stats";
+import { localeNumber, localePrice, regStatusLabel } from "@/lib/format";
+import {
+  Loader2,
+  Plus,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  Save,
+  X,
+  Users,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Languages,
+} from "lucide-react";
 
 /**
- * ویرایشگر دوره — فرم کامل برای ساخت/ویرایش دوره.
- *
- * فیلدها: عنوان، سطح، دسته، توضیح، درباره، تگ‌ها، خروجی‌ها، پیش‌نیازها،
- * مدت، قیمت، ظرفیت، وضعیت ثبت‌نام، بنر، برجسته، انتشار، sortOrder.
- * + سرفصل‌ها (آکاردئون، چندتایی، ترتیب قابل تغییر).
+ * ویرایشگر کامل دوره — شامل همگام‌سازی خودکار آمار با ثبت‌نام‌ها،
+ * فیلدهای دوزبانه (FA/EN)، زمان‌بندی سانس، سرفصل‌ها و دستیار هوش مصنوعی.
  */
 
 export type Section = {
@@ -23,14 +38,24 @@ export type Section = {
 export type CourseData = {
   id?: string;
   title: string;
+  titleEn: string;
   tier: "BEGINNER" | "INTERMEDIATE" | "PRO";
   category: string;
+  categoryEn: string;
   description: string;
+  descriptionEn: string;
   about: string;
+  aboutEn: string;
   tags: string[];
+  tagsEn: string[];
   outputs: string[];
+  outputsEn: string[];
   prereqs: string;
+  prereqsEn: string;
+  tools: string;
   durationHrs: number;
+  sessionDurationHrs: number;
+  sessionsPerWeek: number;
   price: number;
   capacity: number;
   regStatus: "OPEN" | "FULL" | "CLOSED";
@@ -39,24 +64,35 @@ export type CourseData = {
   bannerUrl: string;
   sortOrder: number;
   sections: Section[];
+  metrics?: CourseEnrollmentMetrics;
 };
 
 const EMPTY_COURSE: CourseData = {
   title: "",
+  titleEn: "",
   tier: "BEGINNER",
   category: "",
+  categoryEn: "",
   description: "",
+  descriptionEn: "",
   about: "",
+  aboutEn: "",
   tags: [],
+  tagsEn: [],
   outputs: [],
+  outputsEn: [],
   prereqs: "",
-  durationHrs: 0,
+  prereqsEn: "",
+  tools: "",
+  durationHrs: 24,
+  sessionDurationHrs: 2,
+  sessionsPerWeek: 2,
   price: 0,
   capacity: 12,
   regStatus: "OPEN",
   featured: false,
   published: true,
-  bannerUrl: "",
+  bannerUrl: "/images/courses/autocad-phase2.svg",
   sortOrder: 0,
   sections: [{ title: "", items: [""] }],
 };
@@ -64,15 +100,69 @@ const EMPTY_COURSE: CourseData = {
 export function CourseEditor({ initial }: { initial?: CourseData }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [data, setData] = useState<CourseData>(initial ?? EMPTY_COURSE);
+  const [data, setData] = useState<CourseData>(
+    initial
+      ? {
+          ...EMPTY_COURSE,
+          ...initial,
+          titleEn: initial.titleEn ?? "",
+          categoryEn: initial.categoryEn ?? "",
+          descriptionEn: initial.descriptionEn ?? "",
+          aboutEn: initial.aboutEn ?? "",
+          tagsEn: initial.tagsEn ?? [],
+          outputsEn: initial.outputsEn ?? [],
+          prereqsEn: initial.prereqsEn ?? "",
+          tools: initial.tools ?? "",
+          sessionDurationHrs: initial.sessionDurationHrs ?? 2,
+          sessionsPerWeek: initial.sessionsPerWeek ?? 2,
+        }
+      : EMPTY_COURSE,
+  );
+  const [undoSnapshot, setUndoSnapshot] = useState<CourseData | null>(null);
   const [busy, setBusy] = useState(false);
   const [tagInput, setTagInput] = useState("");
+  const [tagEnInput, setTagEnInput] = useState("");
   const [openSection, setOpenSection] = useState<number | null>(0);
+  const [showEnglish, setShowEnglish] = useState(false);
 
   const isEdit = !!data.id;
 
   function update<K extends keyof CourseData>(key: K, value: CourseData[K]) {
     setData((d) => ({ ...d, [key]: value }));
+  }
+
+  function applyAiDraft(draft: SanitizedAiCourseDraft) {
+    setUndoSnapshot(data);
+    setData((prev) => ({
+      ...prev,
+      title: draft.title,
+      titleEn: draft.titleEn,
+      tier: draft.tier,
+      category: draft.category,
+      categoryEn: draft.categoryEn,
+      description: draft.description,
+      descriptionEn: draft.descriptionEn,
+      about: draft.about,
+      aboutEn: draft.aboutEn,
+      tags: draft.tags,
+      tagsEn: draft.tagsEn,
+      outputs: draft.outputs,
+      outputsEn: draft.outputsEn,
+      prereqs: draft.prereqs,
+      prereqsEn: draft.prereqsEn,
+      tools: draft.tools,
+      durationHrs: draft.durationHrs,
+      sessionDurationHrs: draft.sessionDurationHrs,
+      sessionsPerWeek: draft.sessionsPerWeek,
+      price: draft.price,
+      capacity: draft.capacity,
+      bannerUrl: draft.bannerUrl || prev.bannerUrl,
+      sections:
+        draft.sections.length > 0
+          ? draft.sections.map((s) => ({ title: s.title, items: s.items }))
+          : prev.sections,
+    }));
+    setOpenSection(0);
   }
 
   // ── Tags ──
@@ -84,6 +174,15 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
   }
   function removeTag(t: string) {
     update("tags", data.tags.filter((x) => x !== t));
+  }
+  function addTagEn() {
+    const t = tagEnInput.trim();
+    if (!t || data.tagsEn.includes(t)) return;
+    update("tagsEn", [...data.tagsEn, t]);
+    setTagEnInput("");
+  }
+  function removeTagEn(t: string) {
+    update("tagsEn", data.tagsEn.filter((x) => x !== t));
   }
 
   // ── Outputs (multiline) ──
@@ -97,6 +196,18 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
   }
   function removeOutput(i: number) {
     update("outputs", data.outputs.filter((_, j) => j !== i));
+  }
+
+  function addOutputEn() {
+    update("outputsEn", [...data.outputsEn, ""]);
+  }
+  function updateOutputEn(i: number, v: string) {
+    const next = [...data.outputsEn];
+    next[i] = v;
+    update("outputsEn", next);
+  }
+  function removeOutputEn(i: number) {
+    update("outputsEn", data.outputsEn.filter((_, j) => j !== i));
   }
 
   // ── Sections ──
@@ -149,9 +260,8 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
     try {
       const payload = {
         ...data,
-        // خروجی‌های خالی را فیلتر کن
         outputs: data.outputs.filter((o) => o.trim()),
-        // سرفصل‌های خالی را حذف کن و آیتم‌های خالی را فیلتر کن
+        outputsEn: data.outputsEn.filter((o) => o.trim()),
         sections: data.sections
           .filter((s) => s.title.trim())
           .map((s) => ({
@@ -174,7 +284,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
         return;
       }
       toast({
-        title: isEdit ? "دوره به‌روزرسانی شد" : "دوره ساخته شد",
+        title: isEdit ? "دوره به‌روزرسانی و همگام‌سازی شد" : "دوره ساخته شد",
         description: data.title,
       });
       router.push("/dashboard/courses");
@@ -188,11 +298,131 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-8">
+      {/* Live synchronized enrollment telemetry card */}
+      {isEdit && data.id && data.metrics && (
+        <section className="rounded-lg border border-border bg-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                همگام‌سازی خودکار با بخش ثبت‌نام‌ها
+              </p>
+              <h2 className="text-sm font-medium mt-1">
+                آمار زنده ظرفیت و وضعیت این دوره: {regStatusLabel("fa", data.metrics.derivedRegStatus)}
+              </h2>
+            </div>
+            <Link
+              href={`/dashboard/registrations?courseId=${data.id}`}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-border px-3.5 text-xs font-medium hover:bg-secondary transition-colors"
+            >
+              <span>مشاهده ثبت‌نام‌های این دوره</span>
+              <ExternalLink className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Users className="size-3.5" aria-hidden />
+                <span>ثبت‌نام فعال</span>
+              </div>
+              <div className="text-lg font-medium tabular-nums mt-1">
+                {localeNumber("fa", data.metrics.activeCount)} / {localeNumber("fa", data.capacity)}
+              </div>
+            </div>
+            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <CheckCircle2 className="size-3.5 text-emerald-600" aria-hidden />
+                <span>تایید شده</span>
+              </div>
+              <div className="text-lg font-medium tabular-nums mt-1">
+                {localeNumber("fa", data.metrics.confirmedCount)}
+              </div>
+            </div>
+            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Clock className="size-3.5 text-amber-600" aria-hidden />
+                <span>در انتظار تایید</span>
+              </div>
+              <div className="text-lg font-medium tabular-nums mt-1">
+                {localeNumber("fa", data.metrics.pendingCount)}
+              </div>
+            </div>
+            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
+              <div className="text-[11px] text-muted-foreground">صندلی باقیمانده</div>
+              <div className="text-lg font-medium tabular-nums mt-1 text-emerald-700 dark:text-emerald-400">
+                {localeNumber("fa", Math.max(0, data.capacity - data.metrics.activeCount))}
+              </div>
+            </div>
+            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
+              <div className="text-[11px] text-muted-foreground">درآمد وصول‌شده</div>
+              <div className="text-base font-medium tabular-nums mt-1">
+                {data.metrics.paidRevenue > 0
+                  ? localePrice("fa", data.metrics.paidRevenue)
+                  : "۰ تومان"}
+              </div>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            با تغییر ظرفیت دوره یا تایید/لغو ثبت‌نام در جدول ثبت‌نام‌ها، وضعیت «ثبت‌نام فعال / تکمیل ظرفیت» و نمایش کارت‌های سایت به‌صورت خودکار به‌روزرسانی می‌شود.
+          </p>
+        </section>
+      )}
+
+      {/* AI Course Architect Panel */}
+      <AiCourseStudioPanel
+        mode={isEdit ? "edit" : "generate"}
+        courseId={data.id}
+        currentDraft={{
+          title: data.title,
+          titleEn: data.titleEn,
+          tier: data.tier,
+          category: data.category,
+          categoryEn: data.categoryEn,
+          description: data.description,
+          descriptionEn: data.descriptionEn,
+          about: data.about,
+          aboutEn: data.aboutEn,
+          tags: data.tags,
+          tagsEn: data.tagsEn,
+          outputs: data.outputs,
+          outputsEn: data.outputsEn,
+          prereqs: data.prereqs,
+          prereqsEn: data.prereqsEn,
+          tools: data.tools,
+          durationHrs: data.durationHrs,
+          sessionDurationHrs: data.sessionDurationHrs,
+          sessionsPerWeek: data.sessionsPerWeek,
+          price: data.price,
+          capacity: data.capacity,
+          bannerUrl: data.bannerUrl,
+          sections: data.sections.map((s) => ({ title: s.title, items: s.items })),
+        }}
+        allowAutoSave={false}
+        onApplyDraft={applyAiDraft}
+        canUndo={Boolean(undoSnapshot)}
+        onUndo={() => {
+          if (undoSnapshot) {
+            setData(undoSnapshot);
+            setUndoSnapshot(null);
+          }
+        }}
+      />
+
       {/* Section: Basic info */}
       <fieldset className="space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          اطلاعات پایه
-        </legend>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            اطلاعات پایه
+          </legend>
+          <button
+            type="button"
+            onClick={() => setShowEnglish((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Languages className="size-3.5" aria-hidden />
+            <span>{showEnglish ? "بستن فیلدهای انگلیسی" : "نمایش/ویرایش نسخه انگلیسی (EN)"}</span>
+          </button>
+        </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="عنوان دوره *">
@@ -212,6 +442,27 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           </Field>
         </div>
 
+        {showEnglish && (
+          <div className="grid gap-5 sm:grid-cols-2 rounded-md border border-dashed border-border p-4 bg-secondary/15">
+            <Field label="English Title">
+              <Input
+                value={data.titleEn}
+                onChange={(v) => update("titleEn", v)}
+                placeholder="e.g. Phase-2 Construction Documentation with AutoCAD"
+                dir="ltr"
+              />
+            </Field>
+            <Field label="English Category">
+              <Input
+                value={data.categoryEn}
+                onChange={(v) => update("categoryEn", v)}
+                placeholder="e.g. Phase-2 CAD"
+                dir="ltr"
+              />
+            </Field>
+          </div>
+        )}
+
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="سطح دوره">
             <Select
@@ -224,14 +475,14 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
               ]}
             />
           </Field>
-          <Field label="وضعیت ثبت‌نام">
+          <Field label="وضعیت ثبت‌نام (OPEN/FULL خودکار با ظرفیت همگام می‌شود)">
             <Select
               value={data.regStatus}
               onChange={(v) => update("regStatus", v as CourseData["regStatus"])}
               options={[
-                { value: "OPEN", label: "ثبت‌نام فعال" },
+                { value: "OPEN", label: "خودکار (فعال تا تکمیل ظرفیت)" },
                 { value: "FULL", label: "تکمیل ظرفیت" },
-                { value: "CLOSED", label: "بسته" },
+                { value: "CLOSED", label: "بستن دستی ثبت‌نام" },
               ]}
             />
           </Field>
@@ -246,6 +497,18 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           />
         </Field>
 
+        {showEnglish && (
+          <Field label="English Short Description">
+            <Textarea
+              value={data.descriptionEn}
+              onChange={(v) => update("descriptionEn", v)}
+              rows={2}
+              placeholder="Concise one-sentence summary for the English card"
+              dir="ltr"
+            />
+          </Field>
+        )}
+
         <Field label="درباره دوره (چالش و راه‌حل)">
           <Textarea
             value={data.about}
@@ -254,6 +517,18 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             placeholder="چرا این دوره مهم است و چه چیزی را حل می‌کند؟"
           />
         </Field>
+
+        {showEnglish && (
+          <Field label="English About Copy">
+            <Textarea
+              value={data.aboutEn}
+              onChange={(v) => update("aboutEn", v)}
+              rows={4}
+              placeholder="Detailed overview and problem/solution narrative in English"
+              dir="ltr"
+            />
+          </Field>
+        )}
 
         {/* Tags */}
         <Field label="برچسب‌ها">
@@ -299,27 +574,95 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             </button>
           </div>
         </Field>
+
+        {showEnglish && (
+          <Field label="English Tags">
+            <div className="flex flex-wrap gap-2 mb-2">
+              {data.tagsEn.map((t) => (
+                <span
+                  key={t}
+                  className="inline-flex items-center gap-1 border border-border px-2 py-1 text-xs"
+                >
+                  {t}
+                  <button
+                    type="button"
+                    onClick={() => removeTagEn(t)}
+                    className="text-muted-foreground hover:text-foreground min-h-[28px] min-w-[28px] flex items-center"
+                    aria-label={`Remove ${t}`}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                dir="ltr"
+                value={tagEnInput}
+                onChange={(e) => setTagEnInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTagEn();
+                  }
+                }}
+                placeholder="e.g. Project-Based, BIM"
+                className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
+              />
+              <button
+                type="button"
+                onClick={addTagEn}
+                className="flex min-h-[44px] items-center gap-1 border border-border px-3 text-xs hover:bg-secondary transition-colors"
+              >
+                <Plus className="size-3" />
+                Add
+              </button>
+            </div>
+          </Field>
+        )}
       </fieldset>
 
       {/* Section: Logistics */}
       <fieldset className="space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6">
         <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          جزئیات دوره
+          جزئیات ظرفیت، زمان‌بندی و نمایش
         </legend>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="مدت (ساعت)">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Field label="مجموع ساعات دوره">
             <NumberInput value={data.durationHrs} onChange={(v) => update("durationHrs", v)} />
+          </Field>
+          <Field label="مدت هر جلسه (ساعت)">
+            <NumberInput
+              value={data.sessionDurationHrs}
+              onChange={(v) => update("sessionDurationHrs", Math.max(1, v))}
+            />
+          </Field>
+          <Field label="تعداد جلسه در هفته">
+            <NumberInput
+              value={data.sessionsPerWeek}
+              onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(6, v)))}
+            />
           </Field>
           <Field label="قیمت (تومان)">
             <NumberInput value={data.price} onChange={(v) => update("price", v)} />
           </Field>
-          <Field label="ظرفیت (نفر)">
-            <NumberInput value={data.capacity} onChange={(v) => update("capacity", v)} />
+          <Field label="ظرفیت کل (نفر)">
+            <NumberInput value={data.capacity} onChange={(v) => update("capacity", Math.max(1, v))} />
           </Field>
           <Field label="ترتیب نمایش">
             <NumberInput value={data.sortOrder} onChange={(v) => update("sortOrder", v)} />
           </Field>
         </div>
+
+        <Field label="نرم‌افزارها و ابزارهای کلیدی">
+          <Input
+            value={data.tools}
+            onChange={(v) => update("tools", v)}
+            placeholder="مثلاً: Autodesk Revit 2025, Navisworks, Enscape"
+            dir="ltr"
+          />
+        </Field>
 
         <Field label="پیش‌نیازها">
           <Textarea
@@ -330,14 +673,47 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           />
         </Field>
 
-        <Field label="آدرس بنر (اختیاری)">
-          <Input
-            value={data.bannerUrl}
-            onChange={(v) => update("bannerUrl", v)}
-            placeholder="/images/courses/autocad-phase2.svg"
-            dir="ltr"
-          />
-        </Field>
+        {showEnglish && (
+          <Field label="English Prerequisites">
+            <Textarea
+              value={data.prereqsEn}
+              onChange={(v) => update("prereqsEn", v)}
+              rows={2}
+              placeholder="e.g. Basic familiarity with CAD drafting"
+              dir="ltr"
+            />
+          </Field>
+        )}
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="آدرس کاور SVG / تصویر">
+            <Input
+              value={data.bannerUrl}
+              onChange={(v) => update("bannerUrl", v)}
+              placeholder="/images/courses/autocad-phase2.svg"
+              dir="ltr"
+            />
+          </Field>
+          <Field label="انتخاب سریع کاور SVG انیمیشن">
+            <Select
+              value={
+                (COURSE_SVG_LIBRARY as readonly string[]).includes(data.bannerUrl)
+                  ? data.bannerUrl
+                  : ""
+              }
+              onChange={(v) => {
+                if (v) update("bannerUrl", v);
+              }}
+              options={[
+                { value: "", label: "انتخاب کاور پیش‌فرض..." },
+                ...COURSE_SVG_LIBRARY.map((svg) => ({
+                  value: svg,
+                  label: svg.replace("/images/courses/", ""),
+                })),
+              ]}
+            />
+          </Field>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle
@@ -386,6 +762,41 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           <Plus className="size-3.5" />
           افزودن خروجی
         </button>
+
+        {showEnglish && (
+          <div className="pt-4 mt-4 border-t border-border space-y-2">
+            <div className="text-xs text-muted-foreground">English Course Outputs</div>
+            {data.outputsEn.map((o, i) => (
+              <div key={i} className="flex gap-2 items-start">
+                <span className="text-xs text-muted-foreground pt-3 tabular-nums">{i + 1}.</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={o}
+                  onChange={(e) => updateOutputEn(i, e.target.value)}
+                  placeholder="English deliverable item"
+                  className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeOutputEn(i)}
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                  aria-label="Remove"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addOutputEn}
+              className="flex min-h-[40px] items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Plus className="size-3.5" />
+              Add English Output
+            </button>
+          </div>
+        )}
       </fieldset>
 
       {/* Section: Sections */}
@@ -489,7 +900,12 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
         </button>
       </fieldset>
 
-      {isEdit && data.id && <StudioSessionManager courseId={data.id} sessionDurationHrs={2} />}
+      {isEdit && data.id && (
+        <StudioSessionManager
+          courseId={data.id}
+          sessionDurationHrs={data.sessionDurationHrs || 2}
+        />
+      )}
 
       {/* Submit */}
       <div className="flex items-center justify-end gap-3 sticky bottom-4 z-10">
@@ -510,7 +926,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           ) : (
             <Save className="size-4" />
           )}
-          {isEdit ? "ذخیره تغییرات" : "ساخت دوره"}
+          {isEdit ? "ذخیره و همگام‌سازی" : "ساخت دوره"}
         </button>
       </div>
     </form>
@@ -561,11 +977,13 @@ function Textarea({
   onChange,
   rows = 3,
   placeholder,
+  dir,
 }: {
   value: string;
   onChange: (v: string) => void;
   rows?: number;
   placeholder?: string;
+  dir?: "ltr" | "rtl";
 }) {
   return (
     <textarea
@@ -573,6 +991,7 @@ function Textarea({
       onChange={(e) => onChange(e.target.value)}
       rows={rows}
       placeholder={placeholder}
+      dir={dir}
       className="w-full bg-transparent border border-border rounded-md p-3 text-sm outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y min-h-[44px]"
     />
   );

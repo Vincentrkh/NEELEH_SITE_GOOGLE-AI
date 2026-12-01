@@ -5,7 +5,9 @@ import { ConsultationSection } from "@/components/home-consultation";
 import { SiteFooter } from "@/components/site-footer";
 import { getMenu } from "@/lib/menu";
 import { getSkin } from "@/lib/skin";
+import { getServerLang } from "@/lib/i18n";
 import { getCurrentUser, getPortalRole } from "@/lib/auth";
+import { listLivePublishedCourses } from "@/lib/public-courses";
 import { TmHome } from "@/components/tm/tm-home";
 
 export const dynamic = "force-dynamic";
@@ -17,15 +19,21 @@ export default async function Home() {
     return <TmHome />;
   }
 
-  const [headerMenu, currentUser] = await Promise.all([
+  const lang = await getServerLang();
+  const [headerMenu, currentUser, liveCourses] = await Promise.all([
     getMenu("header"),
     getCurrentUser().catch(() => null),
+    listLivePublishedCourses(lang),
   ]);
   const initialPortalRole = getPortalRole(currentUser);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <HomeInteractive menu={headerMenu} initialPortalRole={initialPortalRole}>
+      <HomeInteractive
+        menu={headerMenu}
+        initialPortalRole={initialPortalRole}
+        courses={liveCourses}
+      >
         <FeaturedCoursesSection />
         <ConsultationSection />
         <LatestPostsSection />

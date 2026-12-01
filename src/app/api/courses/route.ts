@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 
 /**
- * GET /api/courses — کاتالوگ دوره‌های منتشر شده
+ * GET /api/courses — کاتالوگ دوره‌های منتشر شده همراه با آمار زنده ثبت‌نام
  * فیلتر با query: ?tier=BEGINNER | ?category=... | ?featured=true
  */
 export async function GET(req: NextRequest) {
@@ -23,10 +24,13 @@ export async function GET(req: NextRequest) {
       id: true,
       slug: true,
       title: true,
+      titleEn: true,
       tier: true,
       category: true,
+      categoryEn: true,
       tags: true,
       description: true,
+      descriptionEn: true,
       about: true,
       durationHrs: true,
       price: true,
@@ -35,20 +39,36 @@ export async function GET(req: NextRequest) {
       featured: true,
       bannerUrl: true,
       sortOrder: true,
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
   });
 
   return NextResponse.json({
-    courses: courses.map((c) => ({
-      ...c,
-      tagsArray: c.tags ? c.tags.split(",").filter(Boolean) : [],
-      remainingSeats: Math.max(0, c.capacity - c._count.registrations),
-      _count: undefined,
-    })),
+    courses: courses.map((c) => {
+      const metrics = deriveCourseEnrollmentMetrics({
+        capacity: c.capacity,
+        currentRegStatus: c.regStatus,
+        coursePrice: c.price,
+        registrations: c.registrations,
+      });
+      return {
+        ...c,
+        registrations: undefined,
+        regStatus: metrics.derivedRegStatus,
+        tagsArray: c.tags ? c.tags.split(",").filter(Boolean) : [],
+        takenCount: metrics.activeCount,
+        confirmedCount: metrics.confirmedCount,
+        pendingCount: metrics.pendingCount,
+        remainingSeats: metrics.remainingSeats,
+        occupancyPercent: metrics.occupancyPercent,
+        isFull: metrics.isFull,
+      };
+    }),
   });
 }

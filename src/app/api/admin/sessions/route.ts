@@ -7,6 +7,7 @@ import {
   checkSessionSlotConflict,
   getStudioMasterTimetable,
 } from "@/lib/studio-schedule";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 const ALLOWED_FORMATS = ["IN_PERSON", "HYBRID", "ONLINE_COHORT"];
 const ALLOWED_STATUSES = ["SCHEDULED", "OPEN", "FULL", "COMPLETED", "CANCELLED"];
@@ -168,6 +169,7 @@ export async function POST(req: NextRequest) {
         order: count,
       },
     });
+    await syncCourseStatsAndStatus(tx, course.id);
     return { session } as const;
   });
 

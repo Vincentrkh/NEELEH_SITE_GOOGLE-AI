@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n";
 import { CourseEditor, type CourseData } from "@/components/course-editor";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +25,23 @@ export default async function EditCoursePage({
     where: { id },
     include: {
       sections: { orderBy: { order: "asc" } },
+      registrations: {
+        select: {
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
+        },
+      },
     },
   });
   if (!course) notFound();
+
+  const metrics = deriveCourseEnrollmentMetrics({
+    capacity: course.capacity,
+    currentRegStatus: course.regStatus,
+    coursePrice: course.price,
+    registrations: course.registrations,
+  });
 
   const initial: CourseData = {
     id: course.id,
@@ -45,10 +60,13 @@ export default async function EditCoursePage({
     outputsEn: course.outputsEn ? course.outputsEn.split("\n").filter(Boolean) : [],
     prereqs: course.prereqs,
     prereqsEn: course.prereqsEn,
+    tools: course.tools ?? "",
     durationHrs: course.durationHrs,
+    sessionDurationHrs: course.sessionDurationHrs,
+    sessionsPerWeek: course.sessionsPerWeek,
     price: course.price,
     capacity: course.capacity,
-    regStatus: course.regStatus as "OPEN" | "FULL" | "CLOSED",
+    regStatus: metrics.derivedRegStatus,
     featured: course.featured,
     published: course.published,
     bannerUrl: course.bannerUrl ?? "",
@@ -58,6 +76,7 @@ export default async function EditCoursePage({
       title: s.title,
       items: s.items ? s.items.split("\n").filter(Boolean) : [],
     })),
+    metrics,
   };
 
   return (

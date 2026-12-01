@@ -15,7 +15,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardRegistrationsPage() {
+export default async function DashboardRegistrationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ courseId?: string }>;
+}) {
+  const sp = await searchParams;
+  const initialCourseId = sp?.courseId?.trim() || "";
   const user = await getCurrentUser();
   const lang = await getServerLang();
   const isAdmin = !!user?.roles.includes("ADMIN");
@@ -195,6 +201,7 @@ export default async function DashboardRegistrationsPage() {
       <RegistrationsTable
         initialRegistrations={enrichedRegistrations}
         courses={courses}
+        initialCourseId={initialCourseId}
         initialMessages={initialMessages}
         studioTimetable={studioTimetable}
         capabilities={{

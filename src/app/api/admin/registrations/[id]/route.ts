@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 type Body = {
   status?: "PENDING" | "CONFIRMED" | "CANCELLED";
@@ -28,6 +29,7 @@ export async function PATCH(
   if (body.paymentStatus) data.paymentStatus = body.paymentStatus;
   if (Object.keys(data).length > 0) {
     await db.registration.update({ where: { id }, data });
+    await syncCourseStatsAndStatus(db, reg.courseId);
   }
 
   if (body.attendance?.length) {

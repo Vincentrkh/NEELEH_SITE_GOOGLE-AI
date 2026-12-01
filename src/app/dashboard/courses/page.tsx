@@ -1,18 +1,14 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { localeNumber, localePriceParts, tierLabel, regStatusLabel } from "@/lib/format";
+import { localeNumber, localePrice, localePriceParts, tierLabel } from "@/lib/format";
 import { localizedCourse } from "@/lib/content";
 import { dict, getServerLang } from "@/lib/i18n";
-import { Plus, ExternalLink, Edit3, Eye, EyeOff } from "lucide-react";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
+import { DashboardCoursesToolbar } from "@/components/dashboard-courses-toolbar";
+import { Plus, ExternalLink, Edit3, Eye, EyeOff, Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
-
-const TIER_KEY: Record<string, "coursesTierBeginner" | "coursesTierIntermediate" | "coursesTierPro"> = {
-  BEGINNER: "coursesTierBeginner",
-  INTERMEDIATE: "coursesTierIntermediate",
-  PRO: "coursesTierPro",
-};
 
 const REG_STATUS_KEY: Record<string, "coursesStatusOpen" | "coursesStatusFull" | "coursesStatusClosed"> = {
   OPEN: "coursesStatusOpen",
@@ -23,25 +19,48 @@ const REG_STATUS_KEY: Record<string, "coursesStatusOpen" | "coursesStatusFull" |
 export default async function DashboardCoursesPage() {
   const user = await getCurrentUser();
   const lang = await getServerLang();
+  const fa = lang === "fa";
   const isAdmin = !!user?.roles.includes("ADMIN");
   if (!isAdmin && !user?.permissions.includes("course.view")) {
-    return <div className="p-8 text-center text-muted-foreground">{lang === "fa" ? "دسترسی مجاز نیست" : "Access denied"}</div>;
+    return (
+      <div className="p-8 text-center text-muted-foreground">
+        {fa ? "دسترسی مجاز نیست" : "Access denied"}
+      </div>
+    );
   }
-  const canCreate = isAdmin || user?.permissions.includes("course.create");
-  const canEdit = isAdmin || user?.permissions.includes("course.update");
+  const canCreate = isAdmin || !!user?.permissions.includes("course.create");
+  const canEdit = isAdmin || !!user?.permissions.includes("course.update");
   const t = dict[lang].dashboard;
 
-  const courses = await db.course.findMany({
+  const rawCourses = await db.course.findMany({
     orderBy: [{ tier: "asc" }, { sortOrder: "asc" }],
     include: {
       sections: { select: { id: true } },
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
   });
+
+  const courses = rawCourses.map((c) => {
+    const metrics = deriveCourseEnrollmentMetrics({
+      capacity: c.capacity,
+      currentRegStatus: c.regStatus,
+      coursePrice: c.price,
+      registrations: c.registrations,
+    });
+    return { ...c, metrics };
+  });
+
+  const totalActiveRegs = courses.reduce((sum, c) => sum + c.metrics.activeCount, 0);
+  const totalConfirmedRegs = courses.reduce((sum, c) => sum + c.metrics.confirmedCount, 0);
+  const totalPendingRegs = courses.reduce((sum, c) => sum + c.metrics.pendingCount, 0);
+  const totalFullCourses = courses.filter((c) => c.metrics.derivedRegStatus === "FULL").length;
+  const totalRevenue = courses.reduce((sum, c) => sum + c.metrics.paidRevenue, 0);
 
   const byTier: Record<string, typeof courses> = {
     BEGINNER: courses.filter((c) => c.tier === "BEGINNER"),
@@ -77,6 +96,67 @@ export default async function DashboardCoursesPage() {
         )}
       </div>
 
+      {/* Live Registration-Synced KPI Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground">
+            {fa ? "کل ثبت‌نام‌های فعال" : "Active registrations"}
+          </div>
+          <div className="text-2xl font-medium tabular-nums mt-1">
+            {localeNumber(lang, totalActiveRegs)}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+            {fa
+              ? `${localeNumber(lang, totalConfirmedRegs)} تایید · ${localeNumber(lang, totalPendingRegs)} انتظار`
+              : `${totalConfirmedRegs} confirmed · ${totalPendingRegs} pending`}
+          </div>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground">
+            {fa ? "دوره‌های تکمیل‌ظرفیت" : "Full cohorts"}
+          </div>
+          <div className="text-2xl font-medium tabular-nums mt-1">
+            {localeNumber(lang, totalFullCourses)} / {localeNumber(lang, courses.length)}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-1">
+            {fa ? "تشخیص خودکار از ظرفیت و ثبت‌نام‌ها" : "Auto-derived from registrations"}
+          </div>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground">
+            {fa ? "ظرفیت کل صندلی‌ها" : "Total seat capacity"}
+          </div>
+          <div className="text-2xl font-medium tabular-nums mt-1">
+            {localeNumber(
+              lang,
+              courses.reduce((sum, c) => sum + c.capacity, 0),
+            )}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+            {fa
+              ? `${localeNumber(
+                  lang,
+                  courses.reduce((sum, c) => sum + c.metrics.remainingSeats, 0),
+                )} صندلی باقیمانده`
+              : `${courses.reduce((sum, c) => sum + c.metrics.remainingSeats, 0)} remaining`}
+          </div>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="text-xs text-muted-foreground">
+            {fa ? "درآمد تایید و پرداخت‌شده" : "Paid tuition revenue"}
+          </div>
+          <div className="text-xl font-medium tabular-nums mt-1">
+            {totalRevenue > 0 ? localePrice(lang, totalRevenue) : fa ? "۰ تومان" : "0 Toman"}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-1">
+            {fa ? "محاسبه مستقیم از رکوردهای پرداخت" : "Derived from paid registrations"}
+          </div>
+        </div>
+      </div>
+
+      {/* Sync & AI Course Creation Toolbar */}
+      <DashboardCoursesToolbar canCreate={canCreate} canEdit={canEdit} />
+
       {(["BEGINNER", "INTERMEDIATE", "PRO"] as const).map((tier) => {
         const list = byTier[tier];
         if (list.length === 0) return null;
@@ -101,19 +181,16 @@ export default async function DashboardCoursesPage() {
                     <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 min-w-[200px]">
                       {t.coursesColTitle}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 w-[140px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 w-[130px]">
                       {t.coursesColCategory}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-16">
-                      {t.coursesColCapacity}
-                    </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-20">
-                      {t.coursesColRegs}
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-40">
+                      {fa ? "آمار ثبت‌نام / ظرفیت" : "Enrolled / Cap"}
                     </th>
                     <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-end px-4 py-3 w-[150px]">
                       {t.coursesColPrice}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-[110px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-[120px]">
                       {t.coursesColStatus}
                     </th>
                     <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-24">
@@ -124,7 +201,8 @@ export default async function DashboardCoursesPage() {
                 <tbody className="divide-y divide-border">
                   {list.map((c, i) => {
                     const price = localePriceParts(lang, c.price);
-                    const statusKey = REG_STATUS_KEY[c.regStatus] || "coursesStatusClosed";
+                    const derivedStatus = c.metrics.derivedRegStatus;
+                    const statusKey = REG_STATUS_KEY[derivedStatus] || "coursesStatusClosed";
                     const lc = localizedCourse(lang, c);
                     return (
                       <tr key={c.id} className="hover:bg-secondary/30 transition-colors align-middle">
@@ -141,8 +219,12 @@ export default async function DashboardCoursesPage() {
                               <bdi>{lc.title}</bdi>
                             </span>
                           </Link>
-                          <div className="md:hidden text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                          <div className="md:hidden text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-2">
                             <span className="truncate"><bdi>{lc.category}</bdi></span>
+                            <span>•</span>
+                            <span className="tabular-nums">
+                              {localeNumber(lang, c.metrics.activeCount)}/{localeNumber(lang, c.capacity)}
+                            </span>
                             <span>•</span>
                             <span className="tabular-nums whitespace-nowrap">{price.num} {price.unit}</span>
                           </div>
@@ -152,12 +234,35 @@ export default async function DashboardCoursesPage() {
                             <bdi>{lc.category}</bdi>
                           </span>
                         </td>
-                        <td className="hidden md:table-cell text-sm text-center tabular-nums px-3 py-4 align-middle text-muted-foreground">
-                          {localeNumber(lang, c.capacity)}
-                        </td>
-                        <td className="hidden md:table-cell text-sm text-center tabular-nums px-3 py-4 align-middle">
-                          <span className="font-medium text-foreground">{localeNumber(lang, c._count.registrations)}</span>
-                          <span className="text-muted-foreground">/{localeNumber(lang, c.capacity)}</span>
+                        <td className="hidden md:table-cell px-3 py-3 align-middle">
+                          <Link
+                            href={`/dashboard/registrations?courseId=${c.id}`}
+                            className="block rounded-md px-2 py-1 hover:bg-secondary transition-colors"
+                            title={fa ? "مشاهده لیست ثبت‌نامی‌های این دوره" : "View registrations"}
+                          >
+                            <div className="flex items-center justify-between text-xs tabular-nums">
+                              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                                <Users className="size-3 text-muted-foreground" aria-hidden />
+                                {localeNumber(lang, c.metrics.activeCount)}/{localeNumber(lang, c.capacity)}
+                              </span>
+                              <span className="text-[11px] text-muted-foreground">
+                                {localeNumber(lang, c.metrics.occupancyPercent)}٪
+                              </span>
+                            </div>
+                            <div className="h-1 w-full rounded-full bg-secondary overflow-hidden mt-1">
+                              <div
+                                className={`h-full ${
+                                  derivedStatus === "FULL" ? "bg-amber-500" : "bg-foreground/75"
+                                }`}
+                                style={{ width: `${c.metrics.occupancyPercent}%` }}
+                              />
+                            </div>
+                            <div className="text-[10px] text-muted-foreground mt-1 tabular-nums">
+                              {fa
+                                ? `${localeNumber(lang, c.metrics.confirmedCount)} تایید · ${localeNumber(lang, c.metrics.pendingCount)} انتظار`
+                                : `${c.metrics.confirmedCount} conf · ${c.metrics.pendingCount} pend`}
+                            </div>
+                          </Link>
                         </td>
                         <td className="hidden md:table-cell text-sm text-end px-4 py-4 align-middle">
                           {price.num ? (
@@ -170,7 +275,15 @@ export default async function DashboardCoursesPage() {
                           )}
                         </td>
                         <td className="hidden md:table-cell text-center px-3 py-4 align-middle">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-secondary text-foreground">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                              derivedStatus === "OPEN"
+                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                : derivedStatus === "FULL"
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                  : "bg-secondary text-muted-foreground"
+                            }`}
+                          >
                             {t[statusKey]}
                           </span>
                         </td>

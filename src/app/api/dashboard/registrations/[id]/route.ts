@@ -11,6 +11,7 @@ import {
   checkSessionSlotConflict,
   resolveNextNonConflictingStart,
 } from "@/lib/studio-schedule";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 /**
  * PATCH /api/dashboard/registrations/[id] — تغییر وضعیت ثبت‌نام و تنظیمات برنامه دوره
@@ -192,6 +193,8 @@ export async function PATCH(
     },
   });
 
+  await syncCourseStatsAndStatus(db, existing.courseId);
+
   const lang = await getServerLang();
   const gantt = await syncAndGetRegistrationGantt(updated.id, lang);
 
@@ -212,7 +215,15 @@ export async function DELETE(
   if (!user) return NextResponse.json({ error: await apiMsg("دسترسی مجاز نیست", "Not authorized") }, { status: 403 });
 
   try {
+    const existing = await db.registration.findUnique({
+      where: { id },
+      select: { id: true, courseId: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: await apiMsg("ثبت‌نام یافت نشد", "Registration not found") }, { status: 404 });
+    }
     await db.registration.delete({ where: { id } });
+    await syncCourseStatsAndStatus(db, existing.courseId);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: await apiMsg("ثبت‌نام یافت نشد", "Registration not found") }, { status: 404 });

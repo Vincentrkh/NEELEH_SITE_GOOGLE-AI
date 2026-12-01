@@ -66,6 +66,16 @@ export const DEFAULT_SECTIONS: Array<{
     defaultSystemPrompt:
       "You are a bilingual architectural editor writing crisp, technical prose in Persian and English.",
   },
+  {
+    sectionKey: "course_designer",
+    labelFa: "طراح و ویرایشگر هوشمند دوره‌ها",
+    labelEn: "AI Course Architect & Editor",
+    descriptionFa: "تولید کامل دوره‌های جدید، طراحی سرفصل‌ها، خروجی‌ها و ویرایش/ترجمه دوزبانه دوره‌ها.",
+    descriptionEn: "Generates complete bilingual architecture courses, syllabi, outcomes, and edits existing courses.",
+    requireConsent: false,
+    defaultSystemPrompt:
+      "You are the lead curriculum architect at Neeleh Architecture Academy. Design structured, practical, bilingual (Persian + English) architectural software & BIM courses with clear chapters, measurable outputs, and accurate session pacing.",
+  },
 ];
 
 export async function ensureAiDefaults() {

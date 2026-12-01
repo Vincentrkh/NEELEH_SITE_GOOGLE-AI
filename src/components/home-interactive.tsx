@@ -13,14 +13,17 @@ import { ContactSection } from "@/components/contact-section";
 import { useLenis } from "@/hooks/use-lenis";
 import type { PublicMenuItem } from "@/lib/menu-defaults";
 import type { PortalRole } from "@/lib/auth";
+import type { LiveCourseView } from "@/lib/public-courses";
 
 export function HomeInteractive({
   menu,
   initialPortalRole,
+  courses = [],
   children,
 }: {
   menu?: PublicMenuItem[];
   initialPortalRole?: PortalRole;
+  courses?: LiveCourseView[];
   children?: React.ReactNode;
 }) {
   useLenis();
@@ -34,8 +37,8 @@ export function HomeInteractive({
 
       <main className="flex-1 relative">
         <AcademyParticleHero />
-        <WorkSection />
-        <AwardsSection />
+        <WorkSection courses={courses} />
+        <AwardsSection courses={courses} />
         <StickyNameSection />
         <PhilosophySection />
         {children}

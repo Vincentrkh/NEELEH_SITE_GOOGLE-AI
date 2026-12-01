@@ -17,6 +17,7 @@ import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { safeJsonLd } from "@/lib/security";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 import {
   formatTehranDateHeader,
   formatTehranTimeRange,
@@ -58,9 +59,11 @@ export default async function CoursePage({
         orderBy: { createdAt: "desc" },
         include: { file: { select: { url: true, filename: true } } },
       },
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
@@ -68,8 +71,15 @@ export default async function CoursePage({
 
   if (!course || !course.published) notFound();
 
-  const remaining = Math.max(0, course.capacity - course._count.registrations);
-  const isOpen = course.regStatus === "OPEN" && remaining > 0;
+  const metrics = deriveCourseEnrollmentMetrics({
+    capacity: course.capacity,
+    currentRegStatus: course.regStatus,
+    coursePrice: course.price,
+    registrations: course.registrations,
+  });
+  const remaining = metrics.remainingSeats;
+  const effectiveStatus = metrics.derivedRegStatus;
+  const isOpen = effectiveStatus === "OPEN" && remaining > 0;
   const lc = localizedCourse(lang, course);
 
   const jsonLd = {
@@ -368,10 +378,14 @@ export default async function CoursePage({
                 </span>
                 <span
                   className={`text-xs font-medium ${
-                    isOpen ? "text-emerald-700" : "text-amber-700"
+                    effectiveStatus === "OPEN"
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : effectiveStatus === "FULL"
+                        ? "text-amber-700 dark:text-amber-400"
+                        : "text-muted-foreground"
                   }`}
                 >
-                  {isOpen ? regStatusLabel(lang, "OPEN") : regStatusLabel(lang, "FULL")}
+                  {regStatusLabel(lang, effectiveStatus)}
                 </span>
               </div>
 
@@ -384,22 +398,45 @@ export default async function CoursePage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">
-                    {fa ? "ظرفیت کل" : "Total capacity"}
+              <div className="space-y-3 pt-4 border-t border-border">
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <div className="text-[11px] text-muted-foreground mb-1">
+                      {fa ? "ظرفیت" : "Capacity"}
+                    </div>
+                    <div className="text-base font-medium tabular-nums">
+                      {localeNumber(lang, metrics.capacity)}
+                    </div>
                   </div>
-                  <div className="text-lg font-medium tabular-nums">
-                    {localeNumber(lang, course.capacity)} {fa ? "نفر" : "seats"}
+                  <div>
+                    <div className="text-[11px] text-muted-foreground mb-1">
+                      {fa ? "ثبت‌نامی" : "Enrolled"}
+                    </div>
+                    <div className="text-base font-medium tabular-nums">
+                      {localeNumber(lang, metrics.activeCount)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-muted-foreground mb-1">
+                      {fa ? "باقیمانده" : "Left"}
+                    </div>
+                    <div className="text-base font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
+                      {localeNumber(lang, remaining)}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-muted-foreground mb-1">
-                    {fa ? "باقیمانده" : "Remaining"}
-                  </div>
-                  <div className="text-lg font-medium tabular-nums text-emerald-700">
-                    {localeNumber(lang, remaining)} {fa ? "نفر" : "seats"}
-                  </div>
+                <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                  <div
+                    className={`h-full transition-all ${
+                      effectiveStatus === "FULL" ? "bg-amber-500" : "bg-foreground"
+                    }`}
+                    style={{ width: `${metrics.occupancyPercent}%` }}
+                  />
+                </div>
+                <div className="text-[11px] text-muted-foreground tabular-nums">
+                  {fa
+                    ? `${localeNumber(lang, metrics.confirmedCount)} تاییدشده · ${localeNumber(lang, metrics.pendingCount)} در انتظار تایید`
+                    : `${metrics.confirmedCount} confirmed · ${metrics.pendingCount} pending`}
                 </div>
               </div>
 
@@ -424,7 +461,13 @@ export default async function CoursePage({
                 </Link>
               ) : (
                 <div className="text-center text-xs text-muted-foreground p-4 border border-dashed border-border rounded-md">
-                  {fa ? "ظرفیت این نوبت تکمیل شده است." : "This cohort is currently full."}
+                  {effectiveStatus === "CLOSED"
+                    ? fa
+                      ? "ثبت‌نام این دوره توسط مدیر بسته شده است."
+                      : "Registration for this course is currently closed."
+                    : fa
+                      ? "ظرفیت این نوبت تکمیل شده است."
+                      : "This cohort is currently full."}
                   <br />
                   <Link href="/contact" className="underline underline-offset-4 text-foreground mt-2 inline-block">
                     {fa ? "رزرو لیست انتظار / مشاوره" : "Join waitlist / inquire"}

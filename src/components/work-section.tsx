@@ -2,46 +2,58 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Users } from "lucide-react";
 import { useState } from "react";
 import { SplitText } from "./split-text";
 import { useLang } from "@/components/language-provider";
-import { toFaDigits } from "@/lib/i18n";
-import { COURSE_ID_TO_SLUG } from "@/lib/domain/academy-rules";
+import { localeNumber, localePrice, regStatusLabel, tierLabel } from "@/lib/format";
 import { BlockReveal } from "@/components/block-reveal";
+import type { LiveCourseView } from "@/lib/public-courses";
 import {
   CourseSoftwareArtwork,
   type PointerOffset,
 } from "@/components/course-software-svg";
 
 type Project = {
+  indexCode: string;
   id: string;
   slug: string;
   tier: 1 | 2 | 3;
+  tierKey: string;
   title: string;
   description: string;
   discipline: string;
+  durationHrs: number;
+  price: number;
+  capacity: number;
+  activeCount: number;
+  remainingSeats: number;
+  regStatus: "OPEN" | "FULL" | "CLOSED";
 };
 
-function useProjects(): Project[] {
-  const { t } = useLang();
-  return t.courses.map((c) => ({
-    id: c.id,
-    slug: COURSE_ID_TO_SLUG[c.id] ?? "autocad-phase2",
-    tier: c.tier as 1 | 2 | 3,
-    title: c.title,
-    description: c.description,
-    discipline: c.discipline,
-  }));
-}
-
-export function WorkSection() {
+export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
   const { lang, t, isRTL } = useLang();
   const fa = lang === "fa";
-  const allProjects = useProjects();
+
+  const allProjects: Project[] = courses.map((c, idx) => ({
+    indexCode: String(idx + 1).padStart(2, "0"),
+    id: c.id,
+    slug: c.slug,
+    tier: c.tierNumber,
+    tierKey: c.tier,
+    title: c.title,
+    description: c.description,
+    discipline: c.category,
+    durationHrs: c.durationHrs,
+    price: c.price,
+    capacity: c.capacity,
+    activeCount: c.activeCount,
+    remainingSeats: c.remainingSeats,
+    regStatus: c.regStatus,
+  }));
 
   const [tierFilter, setTierFilter] = useState<0 | 1 | 2 | 3>(0);
-  const [activeId, setActiveId] = useState<string>(allProjects[0]?.id ?? "01");
+  const [activeId, setActiveId] = useState<string>(allProjects[0]?.id ?? "");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pointer, setPointer] = useState<PointerOffset>({ x: 0, y: 0 });
 
@@ -131,6 +143,12 @@ export function WorkSection() {
           <ul className="lg:col-span-7 border-t border-border">
             {projects.map((p) => {
               const isSelected = previewProject?.id === p.id;
+              const statusColor =
+                p.regStatus === "OPEN"
+                  ? "text-emerald-700 dark:text-emerald-400"
+                  : p.regStatus === "FULL"
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-muted-foreground";
               return (
                 <li
                   key={p.id}
@@ -150,10 +168,10 @@ export function WorkSection() {
                   >
                     {/* Index */}
                     <div className="col-span-2 sm:col-span-1 text-xs font-mono text-muted-foreground tabular-nums">
-                      {fa ? toFaDigits(p.id) : p.id}
+                      {localeNumber(lang, p.indexCode)}
                     </div>
 
-                    {/* Title + unboxed clean metadata */}
+                    {/* Title + live registration metadata */}
                     <div className="col-span-10 sm:col-span-8 min-w-0">
                       <h3
                         className={`font-medium transition-colors ${
@@ -162,12 +180,21 @@ export function WorkSection() {
                             : "text-xl sm:text-2xl tracking-tight leading-[1.2]"
                         } ${isSelected ? "text-foreground" : "text-foreground/85 group-hover:text-foreground"}`}
                       >
-                        {p.title}
+                        <bdi>{p.title}</bdi>
                       </h3>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
-                        <span>{t.awards.titles[`tier${p.tier}`]}</span>
+                        <span>{tierLabel(lang, p.tierKey)}</span>
                         <span aria-hidden>·</span>
-                        <span>{t.work.disciplines[p.discipline] ?? p.discipline}</span>
+                        <span><bdi>{p.discipline}</bdi></span>
+                        <span aria-hidden>·</span>
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Users className="size-3" aria-hidden />
+                          {fa
+                            ? `${localeNumber(lang, p.activeCount)}/${localeNumber(lang, p.capacity)} ثبت‌نام`
+                            : `${p.activeCount}/${p.capacity} enrolled`}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span className={statusColor}>{regStatusLabel(lang, p.regStatus)}</span>
                       </div>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-2">
                         {p.description}
@@ -211,10 +238,19 @@ export function WorkSection() {
               <div className="rounded-lg border border-border bg-card overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5 text-xs text-muted-foreground">
                   <span className="font-mono tabular-nums">
-                    {fa ? toFaDigits(previewProject.id) : previewProject.id} /{" "}
-                    {t.work.disciplines[previewProject.discipline] ?? previewProject.discipline}
+                    {localeNumber(lang, previewProject.indexCode)} / <bdi>{previewProject.discipline}</bdi>
                   </span>
-                  <span>{t.awards.titles[`tier${previewProject.tier}`]}</span>
+                  <span
+                    className={
+                      previewProject.regStatus === "OPEN"
+                        ? "text-emerald-700 dark:text-emerald-400 font-medium"
+                        : previewProject.regStatus === "FULL"
+                          ? "text-amber-700 dark:text-amber-400 font-medium"
+                          : "text-muted-foreground font-medium"
+                    }
+                  >
+                    {regStatusLabel(lang, previewProject.regStatus)}
+                  </span>
                 </div>
 
                 {/* Animated Mouse-Reactive Software Line-Art Viewport */}
@@ -239,12 +275,26 @@ export function WorkSection() {
 
                 <div className="p-5 border-t border-border space-y-3">
                   <div className="text-base font-medium leading-snug">
-                    {previewProject.title}
+                    <bdi>{previewProject.title}</bdi>
                   </div>
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {previewProject.description}
                   </p>
-                  <div className="pt-1 flex items-center justify-between">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 tabular-nums">
+                    <span>
+                      {fa
+                        ? `${localeNumber(lang, previewProject.activeCount)} ثبت‌نام از ${localeNumber(lang, previewProject.capacity)} ظرفیت (${localeNumber(lang, previewProject.remainingSeats)} خالی)`
+                        : `${previewProject.activeCount}/${previewProject.capacity} enrolled (${previewProject.remainingSeats} left)`}
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {previewProject.price > 0
+                        ? localePrice(lang, previewProject.price)
+                        : fa
+                          ? "تماس بگیرید"
+                          : "Contact"}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-border flex items-center justify-between">
                     <Link
                       href={`/courses/${previewProject.slug}`}
                       className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-foreground link-underline"

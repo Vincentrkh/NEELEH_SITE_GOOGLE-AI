@@ -4,9 +4,12 @@ import { requirePermission } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { apiMsg } from "@/lib/i18n";
 import { sanitizeSafeMediaUrl } from "@/lib/security";
+import { deriveCourseEnrollmentMetrics, normalizeCourseCapacity } from "@/lib/domain/course-stats";
+import { clampSessionDurationHrs } from "@/lib/domain/schedule-conflict";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 /**
- * GET /api/dashboard/courses — لیست همه دوره‌ها (با sections و آمار ثبت‌نام)
+ * GET /api/dashboard/courses — لیست همه دوره‌ها (با sections و آمار زنده ثبت‌نام)
  * POST /api/dashboard/courses — ساخت دوره جدید
  */
 
@@ -18,22 +21,33 @@ export async function GET() {
     orderBy: [{ tier: "asc" }, { sortOrder: "asc" }],
     include: {
       sections: { orderBy: { order: "asc" } },
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
   });
 
   return NextResponse.json({
-    courses: courses.map((c) => ({
-      ...c,
-      tagsArray: c.tags ? c.tags.split(",").filter(Boolean) : [],
-      outputsArray: c.outputs ? c.outputs.split("\n").filter(Boolean) : [],
-      registrationCount: c._count.registrations,
-      _count: undefined,
-    })),
+    courses: courses.map((c) => {
+      const metrics = deriveCourseEnrollmentMetrics({
+        capacity: c.capacity,
+        currentRegStatus: c.regStatus,
+        coursePrice: c.price,
+        registrations: c.registrations,
+      });
+      return {
+        ...c,
+        registrations: undefined,
+        tagsArray: c.tags ? c.tags.split(",").filter(Boolean) : [],
+        outputsArray: c.outputs ? c.outputs.split("\n").filter(Boolean) : [],
+        registrationCount: metrics.activeCount,
+        metrics,
+      };
+    }),
   });
 }
 
@@ -53,7 +67,10 @@ type CreateBody = {
   outputsEn?: string[];
   prereqs?: string;
   prereqsEn?: string;
+  tools?: string;
   durationHrs?: number;
+  sessionDurationHrs?: number;
+  sessionsPerWeek?: number;
   price?: number;
   capacity?: number;
   regStatus?: "OPEN" | "FULL" | "CLOSED";
@@ -78,11 +95,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: await apiMsg("سطح دوره نامعتبر است", "Invalid course tier") }, { status: 400 });
     }
 
-    // ساخت slug یکتا
-    let slug = slugify(body.title);
+    let slug = slugify(body.titleEn?.trim() || body.title);
     if (!slug) slug = `course-${Date.now()}`;
     const existing = await db.course.findUnique({ where: { slug } });
     if (existing) slug = `${slug}-${Date.now().toString(36)}`;
+
+    const safeCapacity = normalizeCourseCapacity(
+      body.capacity !== undefined ? Number(body.capacity) : 12,
+    );
 
     const course = await db.course.create({
       data: {
@@ -102,12 +122,15 @@ export async function POST(req: NextRequest) {
         outputsEn: (body.outputsEn || []).join("\n"),
         prereqs: body.prereqs?.trim() || "",
         prereqsEn: body.prereqsEn?.trim() || "",
-        durationHrs: Number(body.durationHrs) || 0,
-        price: Number(body.price) || 0,
-        capacity: Number(body.capacity) || 12,
-        regStatus: body.regStatus || "OPEN",
+        tools: body.tools?.trim() || null,
+        durationHrs: Math.max(0, Math.round(Number(body.durationHrs) || 0)),
+        sessionDurationHrs: clampSessionDurationHrs(Number(body.sessionDurationHrs) || 2),
+        sessionsPerWeek: Math.max(1, Math.min(6, Math.round(Number(body.sessionsPerWeek) || 2))),
+        price: Math.max(0, Math.round(Number(body.price) || 0)),
+        capacity: safeCapacity,
+        regStatus: body.regStatus === "CLOSED" ? "CLOSED" : "OPEN",
         featured: Boolean(body.featured),
-        published: body.published !== false, // پیش‌فرض: منتشر شده
+        published: body.published !== false,
         bannerUrl: body.bannerUrl ? sanitizeSafeMediaUrl(body.bannerUrl) || null : null,
         sortOrder: Number(body.sortOrder) || 0,
         sections: body.sections?.length
@@ -123,7 +146,17 @@ export async function POST(req: NextRequest) {
       include: { sections: true },
     });
 
-    return NextResponse.json({ course });
+    const metrics = await syncCourseStatsAndStatus(db, course.id, {
+      forceAutoStatus: body.regStatus !== "CLOSED",
+    });
+
+    return NextResponse.json({
+      course: {
+        ...course,
+        regStatus: metrics?.derivedRegStatus ?? course.regStatus,
+        metrics,
+      },
+    });
   } catch (e) {
     console.error("course create error", e);
     return NextResponse.json({ error: await apiMsg("خطا در ساخت دوره", "Course creation failed") }, { status: 500 });

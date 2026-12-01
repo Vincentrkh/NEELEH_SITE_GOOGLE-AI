@@ -20,6 +20,7 @@ import {
   checkSessionSlotConflict,
   checkStudentEnrollmentOverlap,
 } from "@/lib/studio-schedule";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 type Body = {
   slug?: string;
@@ -451,6 +452,8 @@ export async function POST(req: NextRequest) {
               scheduleStartDate: sessionStart,
             },
           });
+
+      await syncCourseStatsAndStatus(tx, course.id);
 
       return { registration, priceSnapshot } as const;
     });

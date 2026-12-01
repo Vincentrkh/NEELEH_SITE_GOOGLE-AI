@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
+import { localeNumber } from "@/lib/format";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 import { getSkin } from "@/lib/skin";
 import { TmServices } from "@/components/tm/tm-services";
 import { mapTierToOfficeScope } from "@/config/office-services";
@@ -37,9 +39,11 @@ export default async function CoursesPage({
     where: { published: true },
     orderBy: [{ tier: "asc" }, { sortOrder: "asc" }],
     include: {
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
@@ -47,6 +51,12 @@ export default async function CoursesPage({
 
   const catalogItems: CatalogCourseItem[] = courses.map((c) => {
     const lc = localizedCourse(lang, c);
+    const metrics = deriveCourseEnrollmentMetrics({
+      capacity: c.capacity,
+      currentRegStatus: c.regStatus,
+      coursePrice: c.price,
+      registrations: c.registrations,
+    });
     return {
       id: c.id,
       slug: c.slug,
@@ -58,10 +68,14 @@ export default async function CoursesPage({
       tags: lc.tags,
       tools: c.tools,
       durationHrs: c.durationHrs,
-      capacity: c.capacity,
-      takenCount: c._count.registrations,
+      capacity: metrics.capacity,
+      takenCount: metrics.activeCount,
+      confirmedCount: metrics.confirmedCount,
+      pendingCount: metrics.pendingCount,
+      remainingSeats: metrics.remainingSeats,
+      occupancyPercent: metrics.occupancyPercent,
       price: c.price,
-      regStatus: c.regStatus,
+      regStatus: metrics.derivedRegStatus,
       bannerUrl: c.bannerUrl,
     };
   });
@@ -76,12 +90,14 @@ export default async function CoursesPage({
             <span>{fa ? "کاتالوگ دوره‌های تخصصی" : "Academy Catalog"}</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.03em] leading-[1.05] text-balance">
-            {fa ? "نُه دوره تخصصی در سه لایه" : "Nine courses across three tiers"}
+            {fa
+              ? `${localeNumber(lang, catalogItems.length)} دوره تخصصی در سه لایه`
+              : `${catalogItems.length} courses across three tiers`}
           </h1>
           <p className="mt-5 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
             {fa
-              ? "از نقشه‌کشی فاز ۲ و مدلسازی BIM برای ورود به بازار کار، تا طراحی محاسباتی با گرس‌هاپر و معماری مبتنی بر هوش مصنوعی."
-              : "From Phase-2 construction drafting and Revit BIM workflows to computational Grasshopper geometry and AI-augmented studio pipelines."}
+              ? "از نقشه‌کشی فاز ۲ و مدلسازی BIM برای ورود به بازار کار، تا طراحی محاسباتی با گرس‌هاپر و معماری مبتنی بر هوش مصنوعی — با ظرفیت و آمار زنده از سیستم ثبت‌نام."
+              : "From Phase-2 construction drafting and Revit BIM workflows to computational Grasshopper geometry and AI-augmented studio pipelines — with live registration counts."}
           </p>
         </div>
 

@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
+import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 
 /**
- * GET /api/courses/[slug] — جزئیات یک دوره منتشر شده
+ * GET /api/courses/[slug] — جزئیات یک دوره منتشر شده با آمار زنده ثبت‌نام
  */
 export async function GET(
   _req: NextRequest,
@@ -20,9 +21,11 @@ export async function GET(
       resources: {
         orderBy: { createdAt: "desc" },
       },
-      _count: {
+      registrations: {
         select: {
-          registrations: { where: { status: { not: "CANCELLED" } } },
+          status: true,
+          paymentStatus: true,
+          priceSnapshot: true,
         },
       },
     },
@@ -57,9 +60,18 @@ export async function GET(
     ? course.resources
     : course.resources.filter((r) => r.isPublic);
 
+  const metrics = deriveCourseEnrollmentMetrics({
+    capacity: course.capacity,
+    currentRegStatus: course.regStatus,
+    coursePrice: course.price,
+    registrations: course.registrations,
+  });
+
   return NextResponse.json({
     course: {
       ...course,
+      registrations: undefined,
+      regStatus: metrics.derivedRegStatus,
       resources: visibleResources,
       tagsArray: course.tags ? course.tags.split(",").filter(Boolean) : [],
       outputsArray: course.outputs ? course.outputs.split("\n").filter(Boolean) : [],
@@ -67,8 +79,12 @@ export async function GET(
         ...s,
         itemsArray: s.items ? s.items.split("\n").filter(Boolean) : [],
       })),
-      remainingSeats: Math.max(0, course.capacity - course._count.registrations),
-      _count: undefined,
+      takenCount: metrics.activeCount,
+      confirmedCount: metrics.confirmedCount,
+      pendingCount: metrics.pendingCount,
+      remainingSeats: metrics.remainingSeats,
+      occupancyPercent: metrics.occupancyPercent,
+      isFull: metrics.isFull,
     },
   });
 }

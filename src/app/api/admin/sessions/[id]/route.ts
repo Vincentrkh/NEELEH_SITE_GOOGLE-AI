@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
 import { clampSessionDurationHrs, toValidDate } from "@/lib/domain/schedule-conflict";
 import { checkSessionSlotConflict } from "@/lib/studio-schedule";
+import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
 const ALLOWED_FORMATS = ["IN_PERSON", "HYBRID", "ONLINE_COHORT"];
 const ALLOWED_STATUSES = ["SCHEDULED", "OPEN", "FULL", "COMPLETED", "CANCELLED"];
@@ -133,6 +134,7 @@ export async function PATCH(
           : {}),
       },
     });
+    await syncCourseStatsAndStatus(tx, existing.courseId);
     return { session: updated } as const;
   });
 
@@ -160,7 +162,18 @@ export async function DELETE(
 
   const { id } = await params;
   try {
+    const existing = await db.courseSession.findUnique({
+      where: { id },
+      select: { id: true, courseId: true },
+    });
+    if (!existing) {
+      return NextResponse.json(
+        { error: await apiMsg("جلسه یافت نشد", "Session not found") },
+        { status: 404 },
+      );
+    }
     await db.courseSession.delete({ where: { id } });
+    await syncCourseStatsAndStatus(db, existing.courseId);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
