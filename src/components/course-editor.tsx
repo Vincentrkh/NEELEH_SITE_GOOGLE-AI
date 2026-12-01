@@ -334,7 +334,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           <Input
             value={data.bannerUrl}
             onChange={(v) => update("bannerUrl", v)}
-            placeholder="/images/tier-beginner.svg"
+            placeholder="/images/courses/autocad-phase2.svg"
             dir="ltr"
           />
         </Field>

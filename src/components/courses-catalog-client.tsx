@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Clock, Search, Users } from "lucide-react";
-import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import {
   HERO_CATEGORY_KEYWORDS,
   matchesCourseCategoryFilter,
@@ -209,18 +209,13 @@ export function CoursesCatalogClient({
                 href={`/courses/${c.slug}`}
                 className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
               >
-                <div className="h-44 relative border-b border-border bg-secondary/25 overflow-hidden">
-                  {c.bannerUrl ? (
-                    <ThemedSvgImg
-                      src={c.bannerUrl}
-                      alt={c.title}
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 size-full object-cover opacity-15 group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : null}
-                  <div className="relative z-10 h-full w-full p-4">
-                    <CourseSoftwareArtwork slugOrKey={c.slug} className="w-full h-full" />
-                  </div>
+                <div className="h-44 relative border-b border-border bg-secondary/20 overflow-hidden">
+                  <ThemedSvgImg
+                    src={resolveCourseCoverUrl(c)}
+                    alt={c.title}
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
 
                 <div className="flex-1 p-5 flex flex-col justify-between">

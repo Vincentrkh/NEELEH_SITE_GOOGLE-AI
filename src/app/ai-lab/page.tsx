@@ -7,6 +7,8 @@ import { getIntegrationStatuses } from "@/lib/ai/gateway";
 import { PublicShell } from "@/components/public-shell";
 import { getSkin } from "@/lib/skin";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { OFFICE_SERVICES, OFFICE_SERVICE_SCOPES } from "@/config/office-services";
 import { ArrowUpRight, Cpu, Layers3, ShieldCheck } from "lucide-react";
@@ -218,8 +220,13 @@ export default async function AiLabPage() {
                   key={c.id}
                   className="rounded-lg border border-border bg-card overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="h-44 border-b border-border bg-secondary/20 p-4">
-                    <CourseSoftwareArtwork slugOrKey={c.slug} className="w-full h-full" />
+                  <div className="h-44 border-b border-border bg-secondary/20 overflow-hidden">
+                    <ThemedSvgImg
+                      src={resolveCourseCoverUrl(c)}
+                      alt={lc.title}
+                      referrerPolicy="no-referrer"
+                      className="size-full object-cover"
+                    />
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div>

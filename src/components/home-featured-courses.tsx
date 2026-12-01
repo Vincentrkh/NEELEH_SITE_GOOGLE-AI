@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { localeNumber, localePrice, tierLabel } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
-import { CourseSoftwareArtwork } from "@/components/course-software-svg";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { BlockReveal } from "@/components/block-reveal";
 import { ArrowUpRight, Clock, Users } from "lucide-react";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
@@ -67,18 +67,13 @@ export async function FeaturedCoursesSection() {
                   href={`/courses/${c.slug}`}
                   className="group flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
                 >
-                <div className="h-44 relative border-b border-border bg-secondary/25 overflow-hidden">
-                  {c.bannerUrl ? (
-                    <ThemedSvgImg
-                      src={c.bannerUrl}
-                      alt={lc.title}
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 size-full object-cover opacity-20 group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : null}
-                  <div className="relative z-10 h-full w-full p-4">
-                    <CourseSoftwareArtwork slugOrKey={c.slug} className="w-full h-full" />
-                  </div>
+                <div className="h-44 relative border-b border-border bg-secondary/20 overflow-hidden">
+                  <ThemedSvgImg
+                    src={resolveCourseCoverUrl(c)}
+                    alt={lc.title}
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
 
                 <div className="flex-1 p-5 flex flex-col justify-between">

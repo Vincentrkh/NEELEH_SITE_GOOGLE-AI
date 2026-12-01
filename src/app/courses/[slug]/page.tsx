@@ -13,7 +13,7 @@ import { localizedCourse } from "@/lib/content";
 import { PublicShell } from "@/components/public-shell";
 import { getSkin } from "@/lib/skin";
 import { getSectionBrandName } from "@/lib/skin-shared";
-import { CourseSoftwareArtwork } from "@/components/course-software-svg";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { safeJsonLd } from "@/lib/security";
@@ -138,18 +138,13 @@ export default async function CoursePage({
               )}
             </div>
 
-            <div className="rounded-lg border border-border bg-card p-5 aspect-[16/11] relative overflow-hidden">
-              {course.bannerUrl ? (
-                <ThemedSvgImg
-                  src={course.bannerUrl}
-                  alt={lc.title}
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 size-full object-cover opacity-15"
-                />
-              ) : null}
-              <div className="relative z-10 w-full h-full">
-                <CourseSoftwareArtwork slugOrKey={course.slug} className="w-full h-full" />
-              </div>
+            <div className="rounded-lg border border-border bg-card aspect-[16/10] relative overflow-hidden">
+              <ThemedSvgImg
+                src={resolveCourseCoverUrl(course)}
+                alt={lc.title}
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
             </div>
           </div>
         </div>

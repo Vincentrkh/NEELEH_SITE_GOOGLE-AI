@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "@/components/theme-provider";
 
-const ADAPTIVE_SVG_PATH = /^\/images\/(?:posts\/[a-z0-9-]+\.svg|tier-[a-z-]+\.svg)$/;
+const ADAPTIVE_SVG_PATH = /^\/images\/(?:(?:posts|courses)\/[a-z0-9-]+\.svg|tier-[a-z-]+\.svg)$/;
 
 function subscribeHtmlTheme(callback: () => void) {
   if (typeof document === "undefined") return () => {};

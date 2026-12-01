@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+  </style>
+  <defs>
+    <linearGradient id="bg-b2b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="b2b-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--c-ink)" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <path id="pipe-top" d="M 488 212 C 555 212, 575 168, 646 168"/>
+    <path id="pipe-mid" d="M 488 280 C 555 280, 575 280, 646 280"/>
+    <path id="pipe-bot" d="M 488 348 C 555 348, 575 392, 646 392"/>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#bg-b2b)"/>
+  <rect width="1200" height="560" fill="url(#b2b-grid)"/>
+
+  <!-- Left: Interlocking Studio Automation Gears & Dynamo Core -->
+  <g transform="translate(56, 76)">
+    <rect width="432" height="408" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
+    <rect width="432" height="40" rx="8" fill="var(--c-panel2)"/>
+    <rect y="32" width="432" height="8" fill="var(--c-panel2)"/>
+    <circle cx="20" cy="20" r="4.5" fill="var(--c-accent)"/>
+    <text x="34" y="24" fill="var(--c-ink)" font-family="monospace" font-size="11" font-weight="bold">STUDIO AUTOMATION · DYNAMO / PYREVIT</text>
+
+    <!-- Primary Gear -->
+    <g transform="translate(178, 206)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="64" fill="var(--c-cyan)" fill-opacity="0.08" stroke="var(--c-cyan)" stroke-width="2.2" stroke-dasharray="14 8"/>
+        <circle cx="0" cy="0" r="42" fill="none" stroke="var(--c-ink)" stroke-opacity="0.45" stroke-width="1.5"/>
+        <line x1="-64" y1="0" x2="64" y2="0" stroke="var(--c-cyan)" stroke-opacity="0.45" stroke-width="1.5"/>
+        <line x1="0" y1="-64" x2="0" y2="64" stroke="var(--c-cyan)" stroke-opacity="0.45" stroke-width="1.5"/>
+      </g>
+      <circle cx="0" cy="0" r="16" fill="var(--c-panel)" stroke="var(--c-cyan)" stroke-width="2"/>
+      <text x="0" y="4" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="9" font-weight="bold">BIM</text>
+    </g>
+
+    <!-- Secondary Gear -->
+    <g transform="translate(284, 294)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="10s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="46" fill="var(--c-accent)" fill-opacity="0.1" stroke="var(--c-accent)" stroke-width="2" stroke-dasharray="10 6"/>
+        <line x1="-46" y1="0" x2="46" y2="0" stroke="var(--c-accent)" stroke-opacity="0.4" stroke-width="1.3"/>
+        <line x1="0" y1="-46" x2="0" y2="46" stroke="var(--c-accent)" stroke-opacity="0.4" stroke-width="1.3"/>
+      </g>
+      <circle cx="0" cy="0" r="13" fill="var(--c-panel)" stroke="var(--c-accent)" stroke-width="2"/>
+      <text x="0" y="4" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="8" font-weight="bold">API</text>
+    </g>
+
+    <!-- Tertiary Gear -->
+    <g transform="translate(292, 134)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="9s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="36" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-width="2" stroke-dasharray="8 5"/>
+      </g>
+      <circle cx="0" cy="0" r="10" fill="var(--c-panel)" stroke="var(--c-green)" stroke-width="1.8"/>
+    </g>
+
+    <text x="24" y="382" fill="var(--c-muted)" font-family="monospace" font-size="10">BATCH SHEET GEN · QA AUDIT · CDE SYNC</text>
+  </g>
+
+  <!-- Pipeline Connectors -->
+  <g fill="none" stroke-width="1.8">
+    <use href="#pipe-top" stroke="var(--c-cyan)" stroke-opacity="0.7" stroke-dasharray="6 5">
+      <animate attributeName="stroke-dashoffset" values="22;0" dur="1.7s" repeatCount="indefinite"/>
+    </use>
+    <use href="#pipe-mid" stroke="var(--c-green)" stroke-opacity="0.7" stroke-dasharray="6 5">
+      <animate attributeName="stroke-dashoffset" values="22;0" dur="2.0s" repeatCount="indefinite"/>
+    </use>
+    <use href="#pipe-bot" stroke="var(--c-accent)" stroke-opacity="0.7" stroke-dasharray="6 5">
+      <animate attributeName="stroke-dashoffset" values="22;0" dur="2.3s" repeatCount="indefinite"/>
+    </use>
+    <circle r="4.5" fill="var(--c-cyan)"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#pipe-top"/></animateMotion></circle>
+    <circle r="4.5" fill="var(--c-green)"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#pipe-mid"/></animateMotion></circle>
+    <circle r="4.5" fill="var(--c-accent)"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#pipe-bot"/></animateMotion></circle>
+  </g>
+
+  <!-- Right: 3 Automated B2B Studio Deliverable Cards -->
+  <g transform="translate(646, 86)">
+    <!-- Stage 1 -->
+    <g transform="translate(0, 0)">
+      <rect width="498" height="114" rx="8" fill="var(--c-panel)" stroke="var(--c-cyan)" stroke-opacity="0.45" stroke-width="1.4"/>
+      <text x="22" y="34" fill="var(--c-cyan)" font-family="monospace" font-size="12" font-weight="bold">01 · ONE-CLICK SHEET &amp; VIEW NAMING</text>
+      <text x="22" y="58" fill="var(--c-muted)" font-family="monospace" font-size="10.5">Auto-layout 120+ Phase 2 DWG / PDF Packages</text>
+      <rect x="22" y="76" width="330" height="7" rx="3.5" fill="var(--c-track)"/>
+      <rect x="22" y="76" width="210" height="7" rx="3.5" fill="var(--c-cyan)">
+        <animate attributeName="width" values="100;330;100" dur="3.4s" repeatCount="indefinite"/>
+      </rect>
+      <text x="372" y="83" fill="var(--c-cyan)" font-family="monospace" font-size="11" font-weight="bold">94% FASTER</text>
+    </g>
+
+    <!-- Stage 2 -->
+    <g transform="translate(0, 134)">
+      <rect width="498" height="114" rx="8" fill="var(--c-panel)" stroke="var(--c-green)" stroke-opacity="0.45" stroke-width="1.4"/>
+      <text x="22" y="34" fill="var(--c-green)" font-family="monospace" font-size="12" font-weight="bold">02 · ISO-19650 MODEL HEALTH CHECK</text>
+      <text x="22" y="58" fill="var(--c-muted)" font-family="monospace" font-size="10.5">Automated Clash Report &amp; Shared Parameter Sync</text>
+      <rect x="22" y="76" width="330" height="7" rx="3.5" fill="var(--c-track)"/>
+      <rect x="22" y="76" width="260" height="7" rx="3.5" fill="var(--c-green)">
+        <animate attributeName="width" values="140;330;140" dur="4.0s" repeatCount="indefinite"/>
+      </rect>
+      <text x="372" y="83" fill="var(--c-green)" font-family="monospace" font-size="11" font-weight="bold">0 ERRORS</text>
+    </g>
+
+    <!-- Stage 3 -->
+    <g transform="translate(0, 268)">
+      <rect width="498" height="114" rx="8" fill="var(--c-panel)" stroke="var(--c-accent)" stroke-opacity="0.45" stroke-width="1.4"/>
+      <text x="22" y="34" fill="var(--c-accent-text)" font-family="monospace" font-size="12" font-weight="bold">03 · OFFICE SOP &amp; TEAM TRAINING</text>
+      <text x="22" y="58" fill="var(--c-muted)" font-family="monospace" font-size="10.5">Custom Revit Templates, Libraries &amp; CDE Pipeline</text>
+      <rect x="22" y="76" width="330" height="7" rx="3.5" fill="var(--c-track)"/>
+      <rect x="22" y="76" width="170" height="7" rx="3.5" fill="var(--c-accent)">
+        <animate attributeName="width" values="110;330;110" dur="4.4s" repeatCount="indefinite"/>
+      </rect>
+      <text x="372" y="83" fill="var(--c-accent-text)" font-family="monospace" font-size="11" font-weight="bold">STUDIO READY</text>
+    </g>
+  </g>
+</svg>

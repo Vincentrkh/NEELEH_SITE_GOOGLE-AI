@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 
-const ALLOWED_SVG_PATH = /^\/images\/(?:posts\/[a-z0-9-]+\.svg|tier-[a-z-]+\.svg)$/;
+const ALLOWED_SVG_PATH = /^\/images\/(?:(?:posts|courses)\/[a-z0-9-]+\.svg|tier-[a-z-]+\.svg)$/;
 const PUBLIC_IMAGES_DIR = path.resolve(process.cwd(), "public", "images");
 
 export async function GET(req: NextRequest) {

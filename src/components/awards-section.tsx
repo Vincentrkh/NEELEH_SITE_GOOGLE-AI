@@ -8,7 +8,8 @@ import { SplitText } from "./split-text";
 import { useLang } from "./language-provider";
 import { toFaDigits } from "@/lib/i18n";
 import { COURSE_ID_TO_SLUG } from "@/lib/domain/academy-rules";
-import { CourseSoftwareArtwork } from "./course-software-svg";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
+import { ThemedSvgImg } from "./themed-svg-img";
 import { useSafeReducedMotion } from "@/hooks/use-safe-reduced-motion";
 
 type CourseRow = {
@@ -171,8 +172,13 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
 
         {/* Artwork + Title */}
         <div className="col-span-10 md:col-span-5 flex items-center gap-3.5 min-w-0">
-          <div className="hidden sm:block w-16 h-11 shrink-0 rounded border border-border/70 bg-secondary/20 p-1">
-            <CourseSoftwareArtwork slugOrKey={course.slug} compact className="w-full h-full" />
+          <div className="hidden sm:block w-20 h-11 shrink-0 overflow-hidden rounded border border-border/70 bg-secondary/20">
+            <ThemedSvgImg
+              src={resolveCourseCoverUrl({ slug: course.slug, title: course.title })}
+              alt={course.title}
+              referrerPolicy="no-referrer"
+              className="size-full object-cover"
+            />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-base sm:text-lg font-medium tracking-tight leading-snug text-foreground">
@@ -211,8 +217,13 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
         <div className="pb-6 pt-1 md:grid md:grid-cols-12 md:gap-4">
           <div className="hidden md:block md:col-span-1" />
           <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-lg border border-border/80 bg-secondary/20 p-4 sm:p-5">
-            <div className="w-full max-w-[220px] aspect-[16/11] rounded border border-border bg-card p-2">
-              <CourseSoftwareArtwork slugOrKey={course.slug} className="w-full h-full" />
+            <div className="w-full max-w-[220px] aspect-[16/10] overflow-hidden rounded border border-border bg-card">
+              <ThemedSvgImg
+                src={resolveCourseCoverUrl({ slug: course.slug, title: course.title })}
+                alt={course.title}
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
             </div>
             <div>
               <p className="text-sm leading-relaxed text-foreground/85 max-w-2xl mb-4">

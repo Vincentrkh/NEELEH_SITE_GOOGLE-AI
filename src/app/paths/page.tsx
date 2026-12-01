@@ -5,7 +5,8 @@ import { getServerLang } from "@/lib/i18n";
 import { pickString } from "@/lib/content";
 import { Reveal } from "@/lib/motion-effects";
 import { OfficePageShell, PublicShell } from "@/components/public-shell";
-import { CourseSoftwareArtwork } from "@/components/course-software-svg";
+import { ThemedSvgImg } from "@/components/themed-svg-img";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { getSkin } from "@/lib/skin";
 import { TmPaths } from "@/components/tm/tm-paths";
 
@@ -21,7 +22,7 @@ export default async function PathsPage() {
     select: {
       id: true, slug: true, title: true, titleEn: true, tier: true,
       category: true, description: true, descriptionEn: true,
-      durationHrs: true, price: true,
+      durationHrs: true, price: true, bannerUrl: true,
     },
   });
 
@@ -422,8 +423,13 @@ export default async function PathsPage() {
                       href={`/courses/${c.slug}`}
                       className="group flex items-center gap-4 p-5 hover:bg-foreground/[0.02] transition-colors"
                     >
-                      <div className="hidden sm:block w-20 h-14 flex-shrink-0 border border-border/60 bg-foreground/[0.02] p-1">
-                        <CourseSoftwareArtwork slugOrKey={c.slug} compact className="w-full h-full" />
+                      <div className="hidden sm:block w-24 h-14 flex-shrink-0 overflow-hidden rounded border border-border/60 bg-secondary/20">
+                        <ThemedSvgImg
+                          src={resolveCourseCoverUrl(c)}
+                          alt={c.title}
+                          referrerPolicy="no-referrer"
+                          className="size-full object-cover"
+                        />
                       </div>
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <span className="text-xs font-mono text-muted-foreground/50 tabular-nums">
