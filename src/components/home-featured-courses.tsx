@@ -19,7 +19,7 @@ export async function FeaturedCoursesSection() {
   if (courses.length === 0) return null;
 
   return (
-    <section className="border-t border-border bg-secondary/20">
+    <section id="featured" data-sphere-chapter="featured" className="border-t border-border/60 bg-transparent">
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
         <BlockReveal className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
@@ -57,7 +57,7 @@ export async function FeaturedCoursesSection() {
               <BlockReveal key={c.id} delay={idx * 0.08}>
                 <Link
                   href={`/courses/${c.slug}`}
-                  className="group flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
+                  className="group flex h-full flex-col rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden hover:border-foreground/35 transition-colors"
                 >
                   <div className="h-44 relative border-b border-border bg-secondary/20 overflow-hidden">
                     <ThemedSvgImg

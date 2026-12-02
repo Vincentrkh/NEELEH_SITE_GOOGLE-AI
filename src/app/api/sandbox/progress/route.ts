@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
-import { requireSandboxStudent } from "@/lib/sandbox-auth";
+import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
+  requireSandboxStudent,
+} from "@/lib/sandbox-auth";
 import {
   ensureSandboxProgressRows,
   summarizeSandboxProgress,
@@ -23,8 +27,29 @@ export async function GET(req: NextRequest) {
   }
 
   const url = new URL(req.url);
+  const requestedAccountId = url.searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پیشرفت دوره", "course progress"),
+      { status: 403 },
+    );
+  }
+
   const enrollmentId = url.searchParams.get("enrollmentId")?.trim();
   const courseSlug = url.searchParams.get("courseSlug")?.trim();
+
+  if (enrollmentId) {
+    const ownerCheck = await db.sandboxEnrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { accountId: true },
+    });
+    if (ownerCheck && ownerCheck.accountId !== student.id) {
+      return NextResponse.json(
+        buildCrossAccountForbiddenPayload("پیشرفت دوره", "course progress"),
+        { status: 403 },
+      );
+    }
+  }
 
   const enrollments = await db.sandboxEnrollment.findMany({
     where: {
@@ -71,6 +96,7 @@ export async function GET(req: NextRequest) {
 }
 
 type UpdateProgressBody = {
+  accountId?: string;
   enrollmentId?: string;
   courseSlug?: string;
   moduleKey?: string;
@@ -96,10 +122,32 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const requestedAccountId =
+    typeof body.accountId === "string" ? body.accountId.trim() : "";
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پیشرفت دوره", "course progress"),
+      { status: 403 },
+    );
+  }
+
   const enrollmentId = String(body.enrollmentId ?? "").trim();
   const courseSlug = String(body.courseSlug ?? "").trim();
   const moduleKey = String(body.moduleKey ?? "").trim();
   const completed = body.completed !== false;
+
+  if (enrollmentId) {
+    const ownerCheck = await db.sandboxEnrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { accountId: true },
+    });
+    if (ownerCheck && ownerCheck.accountId !== student.id) {
+      return NextResponse.json(
+        buildCrossAccountForbiddenPayload("پیشرفت دوره", "course progress"),
+        { status: 403 },
+      );
+    }
+  }
 
   const enrollment = await db.sandboxEnrollment.findFirst({
     where: {

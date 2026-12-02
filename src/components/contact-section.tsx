@@ -85,7 +85,8 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-[#B91C1C] text-white border-t border-black/20"
+      data-sphere-chapter="contact"
+      className="relative z-20 overflow-hidden bg-[#B91C1C] text-white border-t border-black/20"
     >
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
         {/* Top intro & interactive rotary switchboard */}

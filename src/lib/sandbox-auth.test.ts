@@ -1,12 +1,18 @@
 import { describe, expect, it } from "bun:test";
 import type { NextRequest } from "next/server";
 import {
+  buildCrossAccountForbiddenPayload,
   extractSandboxBearerToken,
   hashSandboxToken,
+  isOwnSandboxAccount,
   SANDBOX_ROLE,
   SANDBOX_STUDENT_PERMISSIONS,
   toSafeSandboxAccount,
 } from "./sandbox-auth";
+import {
+  readSandboxAssetBuffer,
+  resolveSafeSandboxAssetPath,
+} from "./sandbox-content";
 import { summarizeSandboxProgress } from "./sandbox-service";
 
 function mockRequest(headers: Record<string, string>) {
@@ -68,7 +74,37 @@ describe("Sandbox isolation & security helpers", () => {
     expect(safe.isAdmin).toBe(false);
     expect(safe.environment).toBe("SANDBOX");
     expect(safe.permissions).toEqual(SANDBOX_STUDENT_PERMISSIONS);
+    expect(safe.permissions).toContain("sandbox:content.read");
+    expect(safe.permissions.some((p) => p.includes("admin"))).toBe(false);
     expect((safe as Record<string, unknown>).password).toBeUndefined();
+  });
+
+  it("enforces two-student ownership checks cleanly", () => {
+    expect(isOwnSandboxAccount("student_A", undefined)).toBe(true);
+    expect(isOwnSandboxAccount("student_A", "")).toBe(true);
+    expect(isOwnSandboxAccount("student_A", "student_A")).toBe(true);
+    expect(isOwnSandboxAccount("student_A", "student_B")).toBe(false);
+
+    const payload = buildCrossAccountForbiddenPayload("پروفایل", "profile");
+    expect(payload.ok).toBe(false);
+    expect(payload.code).toBe("CROSS_ACCOUNT_FORBIDDEN");
+  });
+
+  it("resolves and reads confined real PDF & MP4 sample assets outside public directory", async () => {
+    const pdfPath = resolveSafeSandboxAssetPath("pdf");
+    const videoPath = resolveSafeSandboxAssetPath("video");
+
+    expect(pdfPath.filePath).toContain("sandbox-media");
+    expect(pdfPath.filePath).not.toContain(`${process.cwd()}/public`);
+    expect(videoPath.filePath).toContain("sandbox-media");
+
+    const pdf = await readSandboxAssetBuffer("pdf");
+    expect(pdf.mimeType).toBe("application/pdf");
+    expect(pdf.buffer.subarray(0, 8).toString("utf8")).toContain("%PDF-1.4");
+
+    const video = await readSandboxAssetBuffer("video");
+    expect(video.mimeType).toBe("video/mp4");
+    expect(video.buffer.subarray(4, 8).toString("ascii")).toBe("ftyp");
   });
 
   it("computes course progress percentage and 70% exam eligibility", () => {

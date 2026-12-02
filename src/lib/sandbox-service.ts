@@ -136,11 +136,13 @@ export async function seedSandboxStarterActivity(accountId: string) {
 }
 
 export async function provisionSandboxDemoStudent(options: {
+  slot?: "A" | "B";
   phone?: string;
   password?: string;
   name?: string;
   alsoCreateLimitedPortalStudent?: boolean;
 }): Promise<{
+  slot: "A" | "B";
   account: SandboxStudentContext;
   sandboxToken: string;
   expiresAt: string;
@@ -149,16 +151,30 @@ export async function provisionSandboxDemoStudent(options: {
   portalStudentStatus: "SKIPPED" | "CREATED" | "EXISTING_PROTECTED";
   starterCourseSlug: string | null;
 }> {
-  const envPhone = normalizePhone(process.env.SANDBOX_DEMO_PHONE ?? "");
+  const slot: "A" | "B" = options.slot === "B" ? "B" : "A";
+  const defaultPhoneForSlot = slot === "B" ? "09120002233" : "09120001122";
+  const defaultNameForSlot =
+    slot === "B"
+      ? "دانشجوی آزمایشی دوم (حساب B)"
+      : "دانشجوی آزمایشی اول (حساب A)";
+  const defaultNameEnForSlot =
+    slot === "B" ? "Neeleh Sandbox Student B" : "Neeleh Sandbox Student A";
+  const defaultEmailForSlot =
+    slot === "B"
+      ? "sandbox-student-b@neeleh.academy"
+      : "sandbox-student-a@neeleh.academy";
+
+  const envPhone =
+    slot === "A" ? normalizePhone(process.env.SANDBOX_DEMO_PHONE ?? "") : "";
   const requestedPhone = normalizePhone(options.phone ?? "");
   const phone = isValidPhone(requestedPhone)
     ? requestedPhone
     : isValidPhone(envPhone)
       ? envPhone
-      : "09120001122";
+      : defaultPhoneForSlot;
 
   const cleanName = (options.name ?? "").trim();
-  const name = cleanName.length >= 3 ? cleanName.slice(0, 80) : "دانشجوی آزمایشی نیله";
+  const name = cleanName.length >= 3 ? cleanName.slice(0, 80) : defaultNameForSlot;
 
   const requestedPassword = String(options.password ?? "");
   const envPassword = (process.env.SANDBOX_DEMO_PASSWORD ?? "").trim();
@@ -168,7 +184,7 @@ export async function provisionSandboxDemoStudent(options: {
 
   if (requestedPassword.length >= 6 && requestedPassword.length <= 128) {
     passwordToUse = requestedPassword;
-  } else if (envPassword.length >= 6 && envPassword.length <= 128) {
+  } else if (slot === "A" && envPassword.length >= 6 && envPassword.length <= 128) {
     passwordToUse = envPassword;
   } else {
     passwordToUse = `Sbx#${randomBytes(6).toString("base64url")}`;
@@ -191,6 +207,8 @@ export async function provisionSandboxDemoStudent(options: {
         where: { id: existingSandbox.id },
         data: {
           name,
+          nameEn: defaultNameEnForSlot,
+          email: defaultEmailForSlot,
           password: hashed,
           isDemo: true,
         },
@@ -199,13 +217,13 @@ export async function provisionSandboxDemoStudent(options: {
         data: {
           phone,
           name,
-          nameEn: "Neeleh Sandbox Student",
-          email: "sandbox-student@neeleh.academy",
+          nameEn: defaultNameEnForSlot,
+          email: defaultEmailForSlot,
           password: hashed,
           field: "معماری و طراحی محاسباتی",
           education: "کارشناسی معماری (محیط تست)",
-          bio: "حساب دانشجوی آزمایشی با دسترسی محدود برای تست API آکادمی",
-          telegram: "@neeleh_sandbox_student",
+          bio: `حساب دانشجوی آزمایشی ${slot} با دسترسی محدود برای تست ایزوله‌سازی API آکادمی`,
+          telegram: slot === "B" ? "@neeleh_sandbox_b" : "@neeleh_sandbox_a",
           role: "SANDBOX_STUDENT",
           isDemo: true,
         },
@@ -237,11 +255,11 @@ export async function provisionSandboxDemoStudent(options: {
         data: {
           phone,
           name,
-          nameEn: "Neeleh Sandbox Student",
+          nameEn: defaultNameEnForSlot,
           password: hashed,
-          email: "sandbox-student@neeleh.academy",
+          email: defaultEmailForSlot,
           field: "معماری (حساب آزمایشی)",
-          telegram: "@neeleh_sandbox_student",
+          telegram: slot === "B" ? "@neeleh_sandbox_b" : "@neeleh_sandbox_a",
           userRoles: studentRole
             ? { create: [{ roleId: studentRole.id }] }
             : undefined,
@@ -254,6 +272,7 @@ export async function provisionSandboxDemoStudent(options: {
   const { sandboxToken, expiresAt } = await createSandboxSession(account.id);
 
   return {
+    slot,
     account: toSafeSandboxAccount(account),
     sandboxToken,
     expiresAt: expiresAt.toISOString(),

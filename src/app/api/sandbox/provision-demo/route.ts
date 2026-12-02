@@ -4,6 +4,7 @@ import { checkSlidingRateLimit, extractClientIp } from "@/lib/security";
 import { provisionSandboxDemoStudent } from "@/lib/sandbox-service";
 
 type Body = {
+  slot?: "A" | "B";
   phone?: string;
   password?: string;
   name?: string;
@@ -13,10 +14,11 @@ type Body = {
 /**
  * POST /api/sandbox/provision-demo/
  * ساخت یا بازنشانی حساب دانشجوی آزمایشی با دسترسی محدود (کاملاً ایزوله از ادمین و تنظیمات حساس).
+ * پشتیبانی از دو حساب هم‌زمان با slot: "A" | "B" برای تست ایزوله‌سازی بین دو دانشجو.
  */
 export async function POST(req: NextRequest) {
   const ip = extractClientIp(req.headers);
-  const rl = checkSlidingRateLimit("sandbox-provision-ip", ip, 12, 10 * 60 * 1000);
+  const rl = checkSlidingRateLimit("sandbox-provision-ip", ip, 40, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       {
@@ -40,6 +42,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  let slot: "A" | "B" = "A";
+  if (body.slot !== undefined) {
+    const normalizedSlot = String(body.slot).trim().toUpperCase();
+    if (normalizedSlot !== "A" && normalizedSlot !== "B") {
+      return NextResponse.json(
+        {
+          error: await apiMsg(
+            "مقدار slot فقط می‌تواند A یا B باشد.",
+            "slot must be either 'A' or 'B'.",
+          ),
+        },
+        { status: 400 },
+      );
+    }
+    slot = normalizedSlot;
+  }
+
   if (
     body.password !== undefined &&
     (typeof body.password !== "string" ||
@@ -59,6 +78,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await provisionSandboxDemoStudent({
+      slot,
       phone: typeof body.phone === "string" ? body.phone : undefined,
       password:
         typeof body.password === "string" && body.password.length >= 6

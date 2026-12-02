@@ -23,8 +23,9 @@ export function PhilosophySection() {
   return (
     <section
       id="philosophy"
+      data-sphere-chapter="philosophy"
       ref={ref}
-      className="relative py-24 sm:py-36 overflow-hidden border-t border-border"
+      className="relative py-24 sm:py-36 overflow-hidden border-t border-border/60 bg-transparent"
     >
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 relative z-10">
         {/* Clean editorial section label */}

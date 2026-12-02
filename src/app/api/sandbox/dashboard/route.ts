@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
-import { requireSandboxStudent } from "@/lib/sandbox-auth";
+import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
+  requireSandboxStudent,
+} from "@/lib/sandbox-auth";
 import { summarizeSandboxProgress } from "@/lib/sandbox-service";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +20,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       { error: await apiMsg("احراز هویت سندباکس انجام نشده است", "Sandbox authentication required") },
       { status: 401 },
+    );
+  }
+
+  const requestedAccountId = new URL(req.url).searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پنل دانشجو", "dashboard"),
+      { status: 403 },
     );
   }
 

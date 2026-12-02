@@ -33,7 +33,11 @@ export async function ConsultationSection() {
       ];
 
   return (
-    <section id="consult" className="border-t border-border bg-background scroll-mt-20">
+    <section
+      id="consult"
+      data-sphere-chapter="consult"
+      className="border-t border-border/60 bg-transparent scroll-mt-20"
+    >
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16 items-start">
           <BlockReveal>

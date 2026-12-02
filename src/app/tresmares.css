@@ -854,6 +854,9 @@ html.lenis body {
   z-index: 0;
   pointer-events: auto;
 }
+.tm-hero-scene--persistent {
+  pointer-events: none;
+}
 .tm-hero-backdrop {
   opacity: var(--tm-backdrop-opacity, 1);
   will-change: opacity;

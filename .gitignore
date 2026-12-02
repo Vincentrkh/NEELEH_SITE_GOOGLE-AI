@@ -15,6 +15,14 @@ db/.supervisor.json
 db/.reload-trigger
 db/.active-dist
 db/backups/
+db/*.db
+db/*.db-wal
+db/*.db-shm
+
+# AI Studio & build caches
+.aistudio/
+public/assets/aistudio/
+tsconfig.tsbuildinfo
 
 # Generated backups & logs
 backups/

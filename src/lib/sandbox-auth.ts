@@ -16,6 +16,7 @@ export const SANDBOX_STUDENT_PERMISSIONS = [
   "sandbox:messages.write",
   "sandbox:progress.read",
   "sandbox:progress.write",
+  "sandbox:content.read",
 ] as const;
 
 export const SANDBOX_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -167,4 +168,22 @@ export async function requireSandboxStudent(
   }
 
   return toSafeSandboxAccount(session.account);
+}
+
+export function isOwnSandboxAccount(
+  authenticatedStudentId: string,
+  requestedAccountId?: string | null,
+): boolean {
+  const reqId = (requestedAccountId ?? "").trim();
+  return !reqId || reqId === authenticatedStudentId;
+}
+
+export function buildCrossAccountForbiddenPayload(resourceLabelFa = "منبع درخواستی", resourceLabelEn = "requested resource") {
+  return {
+    ok: false,
+    environment: "SANDBOX" as const,
+    code: "CROSS_ACCOUNT_FORBIDDEN" as const,
+    error: `دسترسی متقاطع رد شد (403): شما فقط مجاز به دسترسی به ${resourceLabelFa} حساب خودتان هستید.`,
+    errorEn: `Cross-account access forbidden (403): You can only access your own ${resourceLabelEn}.`,
+  };
 }

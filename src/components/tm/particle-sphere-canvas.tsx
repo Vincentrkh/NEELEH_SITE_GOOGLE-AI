@@ -17,10 +17,31 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export type SphereSettings = Record<string, string | number | boolean>;
 
+export type SphereScrollPose = {
+  spx: number;
+  spy: number;
+  spz: number;
+  sz: number;
+  rotY: number;
+  rotX: number;
+  camY: number;
+  sceneIndex: number;
+  accentHex?: string;
+  bg1Hex?: string;
+  bg2Hex?: string;
+  stageOpacity?: number;
+  scrollVelocity?: number;
+  glassPatternA?: number;
+  glassPatternB?: number;
+  glassPatternMix?: number;
+  scrollProgress?: number;
+};
+
 export type ParticleSphereHandle = {
   stepScene: (dir: number) => void;
   goScene: (index: number) => void;
   getSceneCount: () => number;
+  setScrollPose: (pose: SphereScrollPose) => void;
 };
 
 type Props = {
@@ -29,8 +50,10 @@ type Props = {
   interactiveScrollScenes?: boolean;
   scrollDrivenScenes?: boolean;
   heroZoomLayer?: boolean;
+  globalClickShockwave?: boolean;
   onScenesCountChange?: (count: number) => void;
   onActiveSceneChange?: (index: number, label: string) => void;
+  onBaseSettingsChange?: (settings: SphereSettings) => void;
   className?: string;
 };
 
@@ -219,8 +242,10 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       interactiveScrollScenes = false,
       scrollDrivenScenes = false,
       heroZoomLayer = false,
+      globalClickShockwave = false,
       onScenesCountChange,
       onActiveSceneChange,
+      onBaseSettingsChange,
       className = "",
     },
     ref
@@ -237,12 +262,15 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
     onScenesCountChangeRef.current = onScenesCountChange;
     const onActiveSceneChangeRef = React.useRef(onActiveSceneChange);
     onActiveSceneChangeRef.current = onActiveSceneChange;
+    const onBaseSettingsChangeRef = React.useRef(onBaseSettingsChange);
+    onBaseSettingsChangeRef.current = onBaseSettingsChange;
 
     const apiRef = React.useRef<{
       applyExternal: (cfg: SphereSettings, isLive: boolean) => void;
       step: (dir: number) => void;
       go: (idx: number, fast?: number) => void;
       getCount: () => number;
+      setScrollPose: (pose: SphereScrollPose) => void;
     } | null>(null);
 
     const initialSettingsRef = React.useRef(settings);
@@ -254,6 +282,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         stepScene: (dir: number) => apiRef.current?.step(dir),
         goScene: (index: number) => apiRef.current?.go(index),
         getSceneCount: () => apiRef.current?.getCount() ?? 4,
+        setScrollPose: (pose: SphereScrollPose) => apiRef.current?.setScrollPose(pose),
       }),
       []
     );
@@ -398,6 +427,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           ob2Ref.current.style.filter = `blur(${obl * 1.4}px)`;
         }
         updateOrbSizes();
+        glassMat.uniforms.uIsDark.value = isDark ? 1 : 0;
+        logoLinesMat.uniforms.uIsDark.value = isDark ? 1 : 0;
       };
 
       // 2D Canvas fallback only if WebGL completely fails
@@ -488,6 +519,12 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           uEnv: { value: studioHdri },
           uHdri: { value: 1.15 },
           uHdriRot: { value: THREE.MathUtils.degToRad(25) },
+          uTexA: { value: 0 },
+          uTexB: { value: 0 },
+          uTexMix: { value: 0 },
+          uTime: { value: 0 },
+          uScrollPhase: { value: 0 },
+          uIsDark: { value: 0 },
         },
         vertexShader: `
           varying vec3 vNormalView, vViewDir, vWorldNormal, vWorldPos, vLocalPos;
@@ -507,6 +544,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           uniform vec3 uC, uR, uL;
           uniform vec4 uW;
           uniform float uA, uP, uK2, uSp, uSh, uIn, uFr, uHdri, uHdriRot;
+          uniform float uTexA, uTexB, uTexMix, uTime, uScrollPhase, uIsDark;
           uniform sampler2D uEnv;
           varying vec3 vNormalView, vViewDir, vWorldNormal, vWorldPos, vLocalPos;
 
@@ -519,6 +557,115 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           vec3 rotY(vec3 d, float ang) {
             float c = cos(ang), s = sin(ang);
             return vec3(d.x * c - d.z * s, d.y, d.x * s + d.z * c);
+          }
+
+          float hexCellDist(vec2 uv) {
+            vec2 r = vec2(1.0, 1.7320508);
+            vec2 h = r * 0.5;
+            vec2 a = mod(uv, r) - h;
+            vec2 b = mod(uv - h, r) - h;
+            vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+            return max(abs(gv.x), dot(abs(gv), vec2(0.5, 0.8660254)));
+          }
+
+          float triplanarHex(vec3 p, vec3 w, float freq) {
+            return hexCellDist(p.yz * freq) * w.x
+                 + hexCellDist(p.xz * freq) * w.y
+                 + hexCellDist(p.xy * freq) * w.z;
+          }
+
+          void samplePattern(
+            float patId,
+            vec3 p,
+            float phase,
+            out vec2 nOff,
+            out vec3 tintMod,
+            out float frostAdd,
+            out float reflAdd,
+            out float edgeGlow
+          ) {
+            nOff = vec2(0.0);
+            tintMod = vec3(1.0);
+            frostAdd = 0.0;
+            reflAdd = 0.0;
+            edgeGlow = 0.0;
+
+            vec3 pr = rotY(p, phase * 0.18 + uTime * 0.04);
+
+            if (patId < 0.5) {
+              // 0: Smooth optical liquid caustics
+              float w1 = sin(pr.x * 5.2 + pr.z * 3.8 + phase * 0.85 + uTime * 0.3);
+              float w2 = cos(pr.y * 5.6 - pr.x * 3.4 - phase * 0.65 + uTime * 0.24);
+              nOff = vec2(w1, w2) * 0.032;
+              edgeGlow = 0.07 * smoothstep(0.35, 0.96, w1 * w2);
+              reflAdd = 0.04;
+            } else if (patId < 1.5) {
+              // 1: Flowing curvilinear streamline ribbon tracks
+              vec3 wp = pr + 0.36 * vec3(
+                sin(pr.y * 3.4 + phase * 0.45),
+                sin(pr.z * 3.1 - phase * 0.35),
+                cos(pr.x * 3.2 + phase * 0.25)
+              );
+              float sc = wp.y * 2.15 + wp.x * 0.95 + sin(wp.z * 4.1 + wp.x * 2.7) * 0.52;
+              float env = smoothstep(0.18, 0.78, sin(sc * 2.3 + wp.z * 1.85) * 0.5 + 0.5);
+              float bandWave = sin(sc * 25.0 + uTime * 0.35);
+              float ridge = smoothstep(0.70, 0.95, abs(bandWave)) * env;
+              float dSlope = cos(sc * 25.0 + uTime * 0.35) * env;
+              nOff = vec2(dSlope * 0.24, ridge * 0.16);
+              frostAdd = ridge * 0.32;
+              reflAdd = ridge * 0.28;
+              edgeGlow = ridge * 0.42;
+              tintMod = mix(vec3(1.0), vec3(0.86, 0.90, 1.0), ridge);
+            } else if (patId < 2.5) {
+              // 2: Seamless triplanar hexagonal honeycomb lattice
+              vec3 w = pow(abs(pr), vec3(6.0));
+              w /= (w.x + w.y + w.z + 1e-4);
+              float freq = 7.4;
+              float d = triplanarHex(pr, w, freq);
+              float dx = triplanarHex(normalize(pr + vec3(0.015, 0.0, 0.0)), w, freq);
+              float dy = triplanarHex(normalize(pr + vec3(0.0, 0.015, 0.0)), w, freq);
+              float wall = smoothstep(0.405, 0.492, d);
+              float innerRim = smoothstep(0.32, 0.43, d) * (1.0 - wall);
+              nOff = vec2(dx - d, dy - d) * 14.0 * (0.35 + wall);
+              frostAdd = wall * 0.32 + 0.06;
+              reflAdd = wall * 0.35 + innerRim * 0.14;
+              edgeGlow = wall * 0.58 + innerRim * 0.16;
+              tintMod = mix(vec3(0.88, 0.98, 1.0), vec3(0.62, 0.95, 1.0), wall);
+            } else if (patId < 3.5) {
+              // 3: Crystalline shard membrane & constellation refraction
+              float s1 = abs(sin((pr.x * 6.8 + pr.y * 5.2) * 1.45 + phase * 0.25));
+              float s2 = abs(cos((pr.y * 6.4 - pr.z * 5.8) * 1.45 - phase * 0.2));
+              float s3 = abs(sin((pr.z * 7.2 - pr.x * 4.6) * 1.35 + phase * 0.18));
+              float ridge = smoothstep(0.84, 0.985, max(max(s1, s2), s3));
+              float cellFrost = smoothstep(0.75, 0.98, s1 * s2 + s3 * 0.25);
+              nOff = vec2(s1 - s2, s3 - s1) * 0.22;
+              frostAdd = 0.12 + ridge * 0.24;
+              reflAdd = ridge * 0.32 + cellFrost * 0.16;
+              edgeGlow = ridge * 0.38 + cellFrost * 0.18;
+              tintMod = mix(vec3(0.95, 0.92, 1.0), vec3(0.82, 0.88, 1.0), ridge);
+            } else {
+              // 4: Spherical mirror mosaic / architectural disco facets
+              float lat = asin(clamp(pr.y, -0.999, 0.999));
+              float lon = atan(pr.z, pr.x);
+              float rows = 18.0;
+              float rowIdx = floor((lat / PI + 0.5) * rows);
+              float rowLat = ((rowIdx + 0.5) / rows - 0.5) * PI;
+              float cols = max(6.0, floor(rows * 2.0 * cos(rowLat) + 0.5));
+              vec2 tCoord = vec2((lon / (2.0 * PI) + 0.5) * cols, (lat / PI + 0.5) * rows);
+              vec2 tId = floor(tCoord);
+              vec2 tUv = fract(tCoord) - 0.5;
+              float tileFace = 1.0 - smoothstep(0.39, 0.48, max(abs(tUv.x), abs(tUv.y)));
+              float h1 = hash21(tId + vec2(11.3, 5.7)) - 0.5;
+              float h2 = hash21(tId + vec2(37.9, 19.1)) - 0.5;
+              float h3 = hash21(tId + vec2(71.1, 43.3));
+              vec2 bevelTilt = tUv * (1.0 - tileFace) * 1.6;
+              nOff = vec2(h1, h2) * 0.52 * tileFace + bevelTilt;
+              frostAdd = (1.0 - tileFace) * 0.28 + 0.04;
+              reflAdd = tileFace * 0.62;
+              edgeGlow = tileFace * 0.34 + (1.0 - tileFace) * 0.12;
+              vec3 irid = 0.74 + 0.26 * cos(6.2831 * (h3 + vec3(0.0, 0.22, 0.48) + phase * 0.06));
+              tintMod = mix(vec3(0.82), irid, tileFace);
+            }
           }
 
           vec3 sampleStudio(vec3 dir) {
@@ -535,11 +682,32 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             vec3 Vv = normalize(vViewDir);
             vec3 Nw = normalize(vWorldNormal);
             vec3 Vw = normalize(cameraPosition - vWorldPos);
+            vec3 localDir = normalize(vLocalPos);
 
-            // Micro-roughness normal perturbation when frost > 0
+            vec2 nOffA, nOffB;
+            vec3 tintA, tintB;
+            float frostA, frostB, reflA, reflB, glowA, glowB;
+            samplePattern(uTexA, localDir, uScrollPhase, nOffA, tintA, frostA, reflA, glowA);
+            samplePattern(uTexB, localDir, uScrollPhase, nOffB, tintB, frostB, reflB, glowB);
+
+            float pmix = clamp(uTexMix, 0.0, 1.0);
+            vec2 nOff = mix(nOffA, nOffB, pmix);
+            vec3 patTint = mix(tintA, tintB, pmix);
+            float patFrost = mix(frostA, frostB, pmix);
+            float patRefl = mix(reflA, reflB, pmix);
+            float patGlow = mix(glowA, glowB, pmix);
+
+            // Micro-roughness normal perturbation when frost > 0 + pattern relief perturbation
             float grain = hash21(floor(gl_FragCoord.xy * 0.75)) - 0.5;
-            vec3 Np = normalize(Nv + vec3(grain, -grain, grain * 0.4) * uFr * 0.24);
-            vec3 Nwp = normalize(Nw + vec3(grain, -grain, grain * 0.4) * uFr * 0.24);
+            float effFrost = clamp(uFr + patFrost * 0.45, 0.0, 1.0);
+
+            vec3 rightW = normalize(cross(vec3(0.0, 1.0, 0.001), Nw));
+            vec3 upW = normalize(cross(Nw, rightW));
+            vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.001), Nv));
+            vec3 upV = normalize(cross(Nv, rightV));
+
+            vec3 Np = normalize(Nv + rightV * nOff.x + upV * nOff.y + vec3(grain, -grain, grain * 0.4) * effFrost * 0.22);
+            vec3 Nwp = normalize(Nw + rightW * nOff.x + upW * nOff.y + vec3(grain, -grain, grain * 0.4) * effFrost * 0.22);
 
             float ndv = clamp(abs(dot(Np, Vv)), 0.0, 1.0);
             float f = pow(1.0 - ndv, max(0.35, uP));
@@ -556,7 +724,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
               sampleStudio(Rdir + vec3(-0.055, -0.038, 0.0)) +
               sampleStudio(Rdir + vec3(0.0, 0.048, 0.048))
             ) / 3.0;
-            vec3 envCol = mix(envSharp, envSoft, clamp(uFr * 0.95 + 0.04, 0.0, 1.0));
+            vec3 envCol = mix(envSharp, envSoft, clamp(uFr * 0.95 + patFrost * 0.28 + 0.04, 0.0, 1.0));
             envCol = mix(envCol, envRefract, (1.0 - ndv) * 0.28);
 
             // Chromatic grazing dispersion on curved glass rim
@@ -566,32 +734,39 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
               envCol.g,
               sampleStudio(Rdir - vec3(disp, 0.0, 0.0)).b
             );
-            envCol = mix(envCol, envChromatic, 0.62) * uHdri;
+            envCol = mix(envCol, envChromatic, 0.62) * (uHdri + patRefl * 0.68);
 
             // Directional studio key & rim glints
-            float shin = mix(max(8.0, uSh * 1.15), 12.0, uFr * 0.85);
-            float s = pow(max(dot(reflect(-normalize(uL), Np), Vv), 0.0), shin) * uSp;
-            float s2 = pow(max(dot(reflect(-normalize(vec3(0.62, -0.42, 0.55)), Np), Vv), 0.0), shin * 0.55) * uSp * 0.34;
+            float shin = mix(max(8.0, uSh * 1.15), 14.0, effFrost * 0.85);
+            float s = pow(max(dot(reflect(-normalize(uL), Np), Vv), 0.0), shin) * (uSp + patRefl * 0.45);
+            float s2 = pow(max(dot(reflect(-normalize(vec3(0.62, -0.42, 0.55)), Np), Vv), 0.0), shin * 0.55) * (uSp + patRefl * 0.35) * 0.34;
 
-            // Internal glass volume tint & grazing depth
+            // Internal glass volume tint & grazing depth modulated by scroll texture tint
             float h = smoothstep(-0.2, 1.0, Np.y * 0.5 - Np.x * 0.3 + 0.5);
-            vec3 body = uC * (1.0 - 0.22 * uIn + 0.34 * uIn * h);
-            body = mix(body, mix(uC, vec3(0.96), 0.42), uFr * (0.4 + 0.35 * (1.0 - ndv)));
+            vec3 body = (uC * patTint) * (1.0 - 0.22 * uIn + 0.34 * uIn * h);
+            body = mix(body, mix(uC, vec3(0.96), 0.42), effFrost * (0.35 + 0.32 * (1.0 - ndv)));
 
             // Shockwave ring centered on local sphere coordinates
             float q = (length(vLocalPos.xy - uW.xy) - uW.z * 7.0) * 3.0;
             float rg = exp(-q * q) * max(0.0, 1.0 - uW.z * 1.1) * uW.w;
 
-            // Keep center crystal-clear optical glass while HDRI softboxes, refraction & Fresnel rim pop cleanly
-            vec3 glassTint = mix(body, uR, f);
+            // Keep center crystal-clear optical glass while etched ribbons, hex lattice & mosaic facets shimmer
+            vec3 glassTint = mix(body, uR * patTint, f);
             float envLuma = dot(envCol, vec3(0.299, 0.587, 0.114));
-            float reflWeight = 0.22 + schlick * 0.98;
-            vec3 finalRgb = glassTint * (0.55 + 0.45 * f) + envCol * reflWeight + vec3(s * 0.78 + s2) + uR * rg * 0.55;
+            float reflWeight = 0.22 + schlick * 0.98 + patRefl * 0.48;
+            vec3 grooveHighlight = mix(uR, vec3(1.0), 0.45) * patTint * patGlow * (uIsDark > 0.5 ? 0.88 : 0.64);
+            vec3 finalRgb =
+              glassTint * (0.55 + 0.45 * f) +
+              envCol * reflWeight +
+              grooveHighlight +
+              vec3(s * 0.78 + s2) +
+              uR * rg * 0.55;
 
-            float centerAlpha = uA * (0.045 + uFr * 0.42);
+            float centerAlpha = uA * (0.045 + effFrost * 0.36);
             float reflAlpha = schlick * (0.28 + envLuma * 0.38 * uHdri) + envLuma * (0.14 + 0.22 * uA);
             float rimAlpha = f * max(0.18, uK2) * 0.88;
-            float alpha = clamp(centerAlpha + reflAlpha + rimAlpha + (s + s2) * 0.56 + rg * 0.45, 0.0, 0.96);
+            float texAlpha = patGlow * (0.22 + 0.16 * (1.0 - ndv)) + patRefl * 0.22;
+            float alpha = clamp(centerAlpha + reflAlpha + rimAlpha + texAlpha + (s + s2) * 0.56 + rg * 0.45, 0.0, 0.96);
 
             gl_FragColor = vec4(finalRgb, alpha);
           }
@@ -843,6 +1018,188 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       halo.frustumCulled = false;
       sphereGroup.add(halo);
 
+      // Luminous outer constellation network that gently weaves outer points together at the logo stage
+      const outerCount = isSoftwareGl ? 88 : 156;
+      const outerPts: THREE.Vector3[] = [];
+      const outerOrders = new Float32Array(outerCount);
+      const outerSeeds = new Float32Array(outerCount);
+      for (let i = 0; i < outerCount; i++) {
+        const yUnit = 1 - (2 * (i + 0.5)) / outerCount;
+        const rSlice = Math.sqrt(Math.max(0, 1 - yUnit * yUnit));
+        const theta = i * 2.39996323;
+        const jitterRad = R * (0.88 + 0.095 * ((Math.sin(i * 17.13) * 0.5 + 0.5)));
+        outerPts.push(
+          new THREE.Vector3(
+            Math.cos(theta) * rSlice * jitterRad,
+            yUnit * jitterRad,
+            Math.sin(theta) * rSlice * jitterRad,
+          ),
+        );
+        outerOrders[i] = 0.04 + 0.74 * (i / outerCount);
+        outerSeeds[i] = (Math.sin(i * 43.7) * 0.5 + 0.5);
+      }
+
+      const segPairs: [number, number][] = [];
+      const edgeSeen = new Set<string>();
+      for (let i = 0; i < outerCount; i++) {
+        const candidates: { idx: number; d: number }[] = [];
+        for (let j = 0; j < outerCount; j++) {
+          if (i === j) continue;
+          const d = outerPts[i].distanceTo(outerPts[j]);
+          if (d >= R * 0.24 && d <= R * 0.82) {
+            candidates.push({ idx: j, d });
+          }
+        }
+        candidates.sort((a, b) => a.d - b.d);
+        const take = Math.min(3, candidates.length);
+        for (let k = 0; k < take; k++) {
+          const j = candidates[k].idx;
+          const a = Math.min(i, j);
+          const b = Math.max(i, j);
+          const key = `${a}_${b}`;
+          if (!edgeSeen.has(key)) {
+            edgeSeen.add(key);
+            segPairs.push([i, j]);
+          }
+        }
+      }
+
+      const segPos = new Float32Array(segPairs.length * 6);
+      const segSeed = new Float32Array(segPairs.length * 2);
+      const segOrder = new Float32Array(segPairs.length * 2);
+      const segT = new Float32Array(segPairs.length * 2);
+      segPairs.forEach(([ia, ib], sIdx) => {
+        const va = outerPts[ia];
+        const vb = outerPts[ib];
+        const oBase = Math.min(0.82, ((ia + ib) / (2 * outerCount)) * 0.72 + ((sIdx % 7) * 0.018));
+        segPos.set([va.x, va.y, va.z, vb.x, vb.y, vb.z], sIdx * 6);
+        segSeed[sIdx * 2] = outerSeeds[ia];
+        segSeed[sIdx * 2 + 1] = outerSeeds[ib];
+        segOrder[sIdx * 2] = oBase;
+        segOrder[sIdx * 2 + 1] = oBase;
+        segT[sIdx * 2] = 0;
+        segT[sIdx * 2 + 1] = 1;
+      });
+
+      const logoLinesGeo = new THREE.BufferGeometry();
+      logoLinesGeo.setAttribute("position", new THREE.BufferAttribute(segPos, 3));
+      logoLinesGeo.setAttribute("aSeed", new THREE.BufferAttribute(segSeed, 1));
+      logoLinesGeo.setAttribute("aOrder", new THREE.BufferAttribute(segOrder, 1));
+      logoLinesGeo.setAttribute("aEdgeT", new THREE.BufferAttribute(segT, 1));
+
+      const logoLinesMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uT: U.uT,
+          uAlpha: { value: 0 },
+          uAccent: { value: new THREE.Color(String(o.ac || "#6946e6")) },
+          uIsDark: { value: 0 },
+          uMl: { value: new THREE.Vector3() },
+          uMe: { value: 0 },
+        },
+        vertexShader: `
+          attribute float aSeed, aOrder, aEdgeT;
+          uniform float uT, uMe;
+          uniform vec3 uMl;
+          varying float vOrder, vEdgeT, vDepthFade;
+          void main() {
+            vec3 p = position;
+            p += normalize(p) * sin(uT * 0.85 + aSeed * 18.0) * 0.042;
+            vec2 q = p.xy - uMl.xy;
+            p.xy += normalize(q + 1e-4) * smoothstep(1.6, 0.0, length(q)) * uMe * 0.24;
+            vOrder = aOrder;
+            vEdgeT = aEdgeT;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vDepthFade = clamp(smoothstep(-16.0, -3.5, mv.z), 0.38, 1.0);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uT, uAlpha, uIsDark;
+          uniform vec3 uAccent;
+          varying float vOrder, vEdgeT, vDepthFade;
+          void main() {
+            if (uAlpha <= 0.004) discard;
+            float stage = smoothstep(vOrder, vOrder + 0.22, uAlpha * 1.04);
+            float trace = 1.0 - smoothstep(max(0.0, stage - 0.16), stage + 0.02, vEdgeT);
+            float pulse = 0.72 + 0.28 * sin(vEdgeT * 6.2831 - uT * 2.1 + vOrder * 14.0);
+            float endBoost = 1.0 - 0.28 * sin(vEdgeT * 3.14159);
+            vec3 glowCore = mix(uAccent * 1.15 + 0.32, vec3(1.0), 0.72 * pulse);
+            if (uIsDark < 0.5) {
+              glowCore = mix(uAccent * 0.92 + 0.24, vec3(1.0), 0.62 * pulse);
+            }
+            float a = stage * trace * endBoost * vDepthFade * (0.58 + 0.34 * pulse) * min(1.0, uAlpha * 1.25);
+            if (a <= 0.005) discard;
+            gl_FragColor = vec4(glowCore, a);
+          }
+        `,
+      });
+
+      const logoLines = new THREE.LineSegments(logoLinesGeo, logoLinesMat);
+      logoLines.frustumCulled = false;
+      logoLines.renderOrder = 3;
+      logoLines.visible = false;
+      innerGroup.add(logoLines);
+
+      const nodePos = new Float32Array(outerCount * 3);
+      outerPts.forEach((pt, idx) => {
+        nodePos.set([pt.x, pt.y, pt.z], idx * 3);
+      });
+      const logoNodesGeo = new THREE.BufferGeometry();
+      logoNodesGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
+      logoNodesGeo.setAttribute("aSeed", new THREE.BufferAttribute(outerSeeds, 1));
+      logoNodesGeo.setAttribute("aOrder", new THREE.BufferAttribute(outerOrders, 1));
+
+      const logoNodesMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uT: U.uT,
+          uK: U.uK,
+          uAlpha: { value: 0 },
+          uAccent: { value: new THREE.Color(String(o.ac || "#6946e6")) },
+          uMl: { value: new THREE.Vector3() },
+          uMe: { value: 0 },
+        },
+        vertexShader: `
+          attribute float aSeed, aOrder;
+          uniform float uT, uK, uAlpha, uMe;
+          uniform vec3 uMl;
+          varying float vVis, vPulse;
+          void main() {
+            vec3 p = position;
+            p += normalize(p) * sin(uT * 0.85 + aSeed * 18.0) * 0.042;
+            vec2 q = p.xy - uMl.xy;
+            p.xy += normalize(q + 1e-4) * smoothstep(1.6, 0.0, length(q)) * uMe * 0.24;
+            vVis = smoothstep(aOrder * 0.72, aOrder * 0.72 + 0.18, uAlpha);
+            vPulse = 0.65 + 0.35 * sin(uT * (2.2 + aSeed * 2.4) + aSeed * 31.0);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = uK * (1.25 + aSeed * 0.9) * (0.6 + 0.4 * vVis) * 26.0 / max(1.0, -mv.z);
+          }
+        `,
+        fragmentShader: `
+          uniform float uAlpha;
+          uniform vec3 uAccent;
+          varying float vVis, vPulse;
+          void main() {
+            if (uAlpha <= 0.004 || vVis <= 0.005) discard;
+            float r = length(gl_PointCoord - 0.5);
+            if (r > 0.5) discard;
+            float glow = exp(-r * r * 14.0) * (1.0 - smoothstep(0.36, 0.5, r));
+            vec3 col = mix(uAccent + 0.3, vec3(1.0), 0.75 * vPulse);
+            gl_FragColor = vec4(col, glow * vVis * vPulse * min(1.0, uAlpha * 1.2));
+          }
+        `,
+      });
+
+      const logoNodes = new THREE.Points(logoNodesGeo, logoNodesMat);
+      logoNodes.frustumCulled = false;
+      logoNodes.renderOrder = 3;
+      logoNodes.visible = false;
+      innerGroup.add(logoNodes);
+
       const paint = () => {
         const gv = [0.08, 0.28, 1, 0.52];
         const k = glass.material.uniforms;
@@ -1062,6 +1419,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       let nt = 0;
       let at = 0;
       let bst = 0;
+      let logoLinesAlpha = 0;
+      let standalonePattern = 0;
 
       const notifyActiveScene = () => {
         if (!scenes.length || cur < 0) return;
@@ -1185,11 +1544,126 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
       };
 
+      const scrollDrive = {
+        enabled: false,
+        initialized: false,
+        targetSpx: toNum(o.spx, 0),
+        targetSpy: toNum(o.spy, -2.45),
+        targetSpz: toNum(o.spz, 0),
+        targetSz: Math.max(0.5, toNum(o.sz, 5)),
+        targetRotY: 0,
+        targetRotX: 0,
+        targetCamY: 0,
+        targetOpacity: 1,
+        curSpx: toNum(o.spx, 0),
+        curSpy: toNum(o.spy, -2.45),
+        curSpz: toNum(o.spz, 0),
+        curSz: Math.max(0.5, toNum(o.sz, 5)),
+        curRotY: 0,
+        curRotX: 0,
+        curCamY: 0,
+        curOpacity: 1,
+        velocitySpin: 0,
+        targetBg1: "",
+        targetBg2: "",
+        lastBgKey: "",
+        lastAccentPaintAt: 0,
+        lastAccentHex: String(o.ac || "#4c8694"),
+        texA: 0,
+        texB: 0,
+        texMix: 0,
+        targetTexMix: 0,
+        scrollProgress: 0,
+        targetScrollProgress: 0,
+      };
+
+      const paintParticlesAccent = (hex: string) => {
+        const gv = [0.08, 0.28, 1, 0.52];
+        const sat = toNum(o.sat, 1);
+        const tc = new THREE.Color(hex);
+        for (let i = 0; i < N; i++) {
+          const v = gv[cl[i]];
+          const q = cl[i] === 2 ? 0 : sat;
+          const t = 0.35 + 0.65 * v;
+          const j = i * 3;
+          col[j] = v * (1 - q) + q * tc.r * t;
+          col[j + 1] = v * (1 - q) + q * tc.g * t;
+          col[j + 2] = v * (1 - q) + q * tc.b * t;
+        }
+        g.attributes.col.needsUpdate = true;
+        iaC.needsUpdate = true;
+      };
+
+      const setScrollPose = (pose: SphereScrollPose) => {
+        scrollDrive.enabled = true;
+        scrollDrive.targetSpx = pose.spx;
+        scrollDrive.targetSpy = pose.spy;
+        scrollDrive.targetSpz = pose.spz;
+        scrollDrive.targetSz = Math.max(0.5, pose.sz);
+        scrollDrive.targetRotY = pose.rotY;
+        scrollDrive.targetRotX = pose.rotX;
+        scrollDrive.targetCamY = pose.camY;
+        scrollDrive.targetOpacity =
+          pose.stageOpacity === undefined ? 1 : Math.max(0, Math.min(1, pose.stageOpacity));
+
+        if (typeof pose.glassPatternA === "number" && typeof pose.glassPatternB === "number") {
+          scrollDrive.texA = pose.glassPatternA;
+          scrollDrive.texB = pose.glassPatternB;
+          scrollDrive.targetTexMix = pose.glassPatternMix ?? 0;
+        }
+        if (typeof pose.scrollProgress === "number") {
+          scrollDrive.targetScrollProgress = pose.scrollProgress;
+        }
+
+        if (!scrollDrive.initialized) {
+          scrollDrive.initialized = true;
+          scrollDrive.curSpx = scrollDrive.targetSpx;
+          scrollDrive.curSpy = scrollDrive.targetSpy;
+          scrollDrive.curSpz = scrollDrive.targetSpz;
+          scrollDrive.curSz = scrollDrive.targetSz;
+          scrollDrive.curRotY = scrollDrive.targetRotY;
+          scrollDrive.curRotX = scrollDrive.targetRotX;
+          scrollDrive.curCamY = scrollDrive.targetCamY;
+          scrollDrive.curOpacity = scrollDrive.targetOpacity;
+          scrollDrive.texMix = scrollDrive.targetTexMix;
+          scrollDrive.scrollProgress = scrollDrive.targetScrollProgress;
+        }
+
+        if (pose.bg1Hex && pose.bg2Hex) {
+          scrollDrive.targetBg1 = pose.bg1Hex;
+          scrollDrive.targetBg2 = pose.bg2Hex;
+        }
+
+        if (pose.accentHex && pose.accentHex !== scrollDrive.lastAccentHex) {
+          const now = performance.now();
+          if (now - scrollDrive.lastAccentPaintAt > 110) {
+            scrollDrive.lastAccentPaintAt = now;
+            scrollDrive.lastAccentHex = pose.accentHex;
+            paintParticlesAccent(pose.accentHex);
+          }
+        }
+
+        const vel = pose.scrollVelocity ?? 0;
+        if (Math.abs(vel) > 1) {
+          scrollDrive.velocitySpin = Math.max(-1.8, Math.min(1.8, vel * 0.00075));
+          sw = Math.min(1.5, sw + Math.min(0.32, Math.abs(vel) * 0.00035));
+        }
+
+        if (scenes.length > 0 && Number.isFinite(pose.sceneIndex)) {
+          const wrappedIdx =
+            ((Math.round(pose.sceneIndex) % scenes.length) + scenes.length) % scenes.length;
+          if (wrappedIdx !== cur) {
+            go(wrappedIdx);
+          }
+        }
+      };
+
       apiRef.current = {
         applyExternal,
         step,
         go,
         getCount: () => scenes.length,
+        setScrollPose,
       };
 
       const resize = () => {
@@ -1286,6 +1760,18 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         if (Math.abs(dy) > 40) step(dy > 0 ? 1 : -1);
       };
 
+      const onWindowPointerDown = (e: PointerEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (
+          target?.closest(
+            'a, button, input, textarea, select, label, [role="button"], [data-live-inspector-ui], [data-chapter-nav]',
+          )
+        ) {
+          return;
+        }
+        onPointerDown(e);
+      };
+
       if (interactiveScrollScenes) {
         container.addEventListener("pointermove", onPointerMove, { passive: true });
         container.addEventListener("pointerdown", onPointerDown);
@@ -1294,7 +1780,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         container.addEventListener("touchend", onTouchEnd, { passive: true });
       } else {
         window.addEventListener("pointermove", onPointerMove, { passive: true });
-        container.addEventListener("pointerdown", onPointerDown);
+        if (globalClickShockwave) {
+          window.addEventListener("pointerdown", onWindowPointerDown, { passive: true });
+        } else {
+          container.addEventListener("pointerdown", onPointerDown);
+        }
       }
 
       let disposed = false;
@@ -1316,10 +1806,34 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const stepPhysics = (dt: number, uploadAttrs: boolean) => {
         clock += dt;
 
-        const sz = Math.max(0.5, toNum(o.sz, 3));
-        const spx = toNum(o.spx, 0);
-        const spy = toNum(o.spy, 0);
-        const spz = toNum(o.spz, 0);
+        if (scrollDrive.enabled) {
+          scrollDrive.curSpx = THREE.MathUtils.damp(scrollDrive.curSpx, scrollDrive.targetSpx, 7.2, dt);
+          scrollDrive.curSpy = THREE.MathUtils.damp(scrollDrive.curSpy, scrollDrive.targetSpy, 7.2, dt);
+          scrollDrive.curSpz = THREE.MathUtils.damp(scrollDrive.curSpz, scrollDrive.targetSpz, 7.2, dt);
+          scrollDrive.curSz = THREE.MathUtils.damp(scrollDrive.curSz, scrollDrive.targetSz, 7.2, dt);
+          scrollDrive.curRotY = THREE.MathUtils.damp(scrollDrive.curRotY, scrollDrive.targetRotY, 6.2, dt);
+          scrollDrive.curRotX = THREE.MathUtils.damp(scrollDrive.curRotX, scrollDrive.targetRotX, 6.2, dt);
+          scrollDrive.curCamY = THREE.MathUtils.damp(scrollDrive.curCamY, scrollDrive.targetCamY, 6.5, dt);
+          scrollDrive.curOpacity = THREE.MathUtils.damp(
+            scrollDrive.curOpacity,
+            scrollDrive.targetOpacity,
+            9.5,
+            dt,
+          );
+          scrollDrive.texMix = scrollDrive.targetTexMix;
+          scrollDrive.scrollProgress = THREE.MathUtils.damp(
+            scrollDrive.scrollProgress,
+            scrollDrive.targetScrollProgress,
+            7.2,
+            dt,
+          );
+          scrollDrive.velocitySpin *= Math.exp(-3.4 * dt);
+        }
+
+        const sz = scrollDrive.enabled ? scrollDrive.curSz : Math.max(0.5, toNum(o.sz, 3));
+        const spx = scrollDrive.enabled ? scrollDrive.curSpx : toNum(o.spx, 0);
+        const spy = scrollDrive.enabled ? scrollDrive.curSpy : toNum(o.spy, 0);
+        const spz = scrollDrive.enabled ? scrollDrive.curSpz : toNum(o.spz, 0);
         // Safe interior wall inside the glass sphere so low-poly particles never poke through the outer shell
         const Ri = sz * 0.94;
         const fitFactor = Math.min(1, Ri / 2.75);
@@ -1327,6 +1841,13 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         sphereGroup.position.set(spx, spy, spz);
         glass.scale.setScalar(sz / R);
         halo.scale.setScalar(sz / R);
+        logoLines.scale.setScalar(sz / R);
+        logoNodes.scale.setScalar(sz / R);
+        if (scrollDrive.enabled) {
+          cam.position.x = spx * 0.14;
+          cam.position.y = scrollDrive.curCamY;
+          cam.lookAt(spx * 0.08, spy * 0.04, 0);
+        }
 
         const pmd = Math.round(toNum(o.pm, 2));
         pts.visible = pmd === 0;
@@ -1336,8 +1857,20 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           if (bm.geometry !== targetGeo) bm.geometry = targetGeo;
         }
 
-        // Update interactive background orbs & gradient parallax
+        // Update interactive background orbs, chapter backdrop gradient & parallax
         if (uploadAttrs) {
+          if (scrollDrive.enabled) {
+            const nextKey = `${scrollDrive.targetBg1}|${scrollDrive.targetBg2}`;
+            if (scrollDrive.targetBg1 && scrollDrive.targetBg2 && nextKey !== scrollDrive.lastBgKey) {
+              scrollDrive.lastBgKey = nextKey;
+              const ba = toNum(o.ba, 165);
+              container.style.backgroundImage = `linear-gradient(${ba}deg, ${scrollDrive.targetBg1}, ${scrollDrive.targetBg2})`;
+            }
+            const nextOp = scrollDrive.curOpacity.toFixed(3);
+            if (container.style.opacity !== nextOp) {
+              container.style.opacity = nextOp;
+            }
+          }
           const cw = Math.max(container.clientWidth, 1);
           const ch = Math.max(container.clientHeight, 1);
           const k5 = 1 - Math.exp(-4 * dt);
@@ -1374,16 +1907,43 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
 
         const isM = Boolean(scenes[cur] && scenes[cur].m);
+        logoLinesAlpha = THREE.MathUtils.damp(
+          logoLinesAlpha,
+          isM ? 1 : 0,
+          isM ? 1.45 : 3.2,
+          dt,
+        );
+        const showLogoConstellation = logoLinesAlpha > 0.004;
+        logoLines.visible = showLogoConstellation;
+        logoNodes.visible = showLogoConstellation;
+        if (showLogoConstellation) {
+          const activeAccHex = scrollDrive.lastAccentHex || String(o.ac || "#6946e6");
+          logoLinesMat.uniforms.uAlpha.value = logoLinesAlpha;
+          logoLinesMat.uniforms.uAccent.value.set(activeAccHex);
+          logoLinesMat.uniforms.uMe.value = mE;
+          logoNodesMat.uniforms.uAlpha.value = logoLinesAlpha;
+          logoNodesMat.uniforms.uAccent.value.set(activeAccHex);
+          logoNodesMat.uniforms.uMe.value = mE;
+        }
+
         spin +=
           ((isM ? spin + dt * 0.3 : Math.round(spin / 6.2832) * 6.2832) - spin) *
           (isM ? 1 : 1 - Math.exp(-3 * dt));
         const k4 = 1 - Math.exp(-4 * dt);
-        innerGroup.rotation.y += (mn.x * 0.3 + spin - innerGroup.rotation.y) * k4;
-        innerGroup.rotation.x += (-mn.y * 0.2 - innerGroup.rotation.x) * k4;
+        const scrollRotY = scrollDrive.enabled ? scrollDrive.curRotY * 0.42 + scrollDrive.velocitySpin : 0;
+        const scrollRotX = scrollDrive.enabled ? scrollDrive.curRotX : 0;
+        innerGroup.rotation.y += (mn.x * 0.32 + spin + scrollRotY - innerGroup.rotation.y) * k4;
+        innerGroup.rotation.x += (-mn.y * 0.22 + scrollRotX - innerGroup.rotation.x) * k4;
+        if (scrollDrive.enabled) {
+          glass.material.uniforms.uHdriRot.value =
+            THREE.MathUtils.degToRad(toNum(o.ghr, 25)) + scrollDrive.curRotY * 0.35;
+        }
 
         sphereGroup.updateMatrixWorld();
         ml.copy(mw);
         innerGroup.worldToLocal(ml);
+        logoLinesMat.uniforms.uMl.value.copy(ml);
+        logoNodesMat.uniforms.uMl.value.copy(ml);
 
         U.uT.value = clock;
         hm.uniforms.uE.value = mE;
@@ -1396,6 +1956,21 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         U.uDf.value = toNum(o.df, 0);
 
         const gu = glass.material.uniforms;
+        gu.uTime.value = clock;
+        if (scrollDrive.enabled) {
+          gu.uTexA.value = scrollDrive.texA;
+          gu.uTexB.value = scrollDrive.texB;
+          gu.uTexMix.value = scrollDrive.texMix;
+          gu.uScrollPhase.value = scrollDrive.scrollProgress * 7.5 + scrollDrive.curRotY * 0.45;
+        } else {
+          const targetPat = cur >= 0 ? cur % 5 : 0;
+          standalonePattern = THREE.MathUtils.damp(standalonePattern, targetPat, 3.2, dt);
+          const patA = Math.floor(standalonePattern);
+          gu.uTexA.value = patA;
+          gu.uTexB.value = Math.min(4, patA + 1);
+          gu.uTexMix.value = standalonePattern - patA;
+          gu.uScrollPhase.value = clock * 0.22;
+        }
         const wv = gu.uW.value;
         if (wv.w) {
           wv.z += dt;
@@ -1621,6 +2196,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           .then((data) => {
             if (!disposed && data?.settings && !hasLiveOverrideRef.current) {
               applyExternal(data.settings as SphereSettings, false);
+              onBaseSettingsChangeRef.current?.(data.settings as SphereSettings);
             }
           })
           .catch(() => {});
@@ -1631,10 +2207,16 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         if (!disposed && detail && typeof detail === "object") {
           hasLiveOverrideRef.current = true;
           applyExternal(detail, false);
+          onBaseSettingsChangeRef.current?.(detail);
         }
       };
       window.addEventListener("neeleh-globe-updated", onGlobeUpdated);
-      const darkObserver = new MutationObserver(() => applyVisualLayers());
+      const darkObserver = new MutationObserver(() => {
+        applyVisualLayers();
+        if (scrollDrive.enabled && scrollDrive.targetBg1 && scrollDrive.targetBg2) {
+          scrollDrive.lastBgKey = "";
+        }
+      });
       darkObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["class"],
@@ -1655,6 +2237,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           container.removeEventListener("touchend", onTouchEnd);
         } else {
           window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerdown", onWindowPointerDown);
           container.removeEventListener("pointerdown", onPointerDown);
         }
         glassGeo.dispose();
@@ -1667,10 +2250,14 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         bmMat.dispose();
         hg.dispose();
         hm.dispose();
+        logoLinesGeo.dispose();
+        logoLinesMat.dispose();
+        logoNodesGeo.dispose();
+        logoNodesMat.dispose();
         rd?.dispose();
         apiRef.current = null;
       };
-    }, [fetchConfig, interactiveScrollScenes, scrollDrivenScenes]);
+    }, [fetchConfig, globalClickShockwave, interactiveScrollScenes, scrollDrivenScenes]);
 
     // Sync live settings updates in admin preview without recreating WebGL context
     React.useEffect(() => {

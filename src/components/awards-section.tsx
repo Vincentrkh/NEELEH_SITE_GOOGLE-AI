@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown, Users } from "lucide-react";
 import { SplitText } from "./split-text";
@@ -50,16 +50,19 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
         : c.outputs.slice(0, 4),
   }));
 
+  const [openId, setOpenId] = useState<string | null>(courses[0]?.id ?? null);
+
   return (
     <section
       id="awards"
-      className="relative py-20 sm:py-32 border-t border-border overflow-hidden"
+      data-sphere-chapter="awards"
+      className="relative py-20 sm:py-32 border-t border-border/60 bg-transparent overflow-hidden"
     >
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12">
         {/* Heading */}
-        <div className="grid grid-cols-12 gap-6 mb-12 sm:mb-16 items-end">
+        <div className="grid grid-cols-12 gap-6 mb-10 sm:mb-14 items-end">
           <div className="col-span-12 md:col-span-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-black/[0.07] dark:border-white/[0.1] bg-white/55 dark:bg-zinc-900/55 backdrop-blur-md px-3 py-1.5 text-xs text-foreground/80">
               <span className="font-mono tabular-nums">
                 {lang === "fa" ? "۰۲" : "02"}
               </span>
@@ -67,7 +70,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
               <span>{t.awards.label}</span>
             </div>
           </div>
-          <div className="col-span-12 md:col-span-9">
+          <div className="col-span-12 md:col-span-9 rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-white/50 dark:bg-zinc-900/48 backdrop-blur-lg px-5 py-5 sm:px-7 sm:py-6 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.4)]">
             <div className="flex flex-wrap items-end gap-x-3 sm:gap-x-6 gap-y-2">
               {t.awards.heading.map((word, i) => (
                 <HeadingWord
@@ -78,24 +81,32 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
                 />
               ))}
             </div>
-            <p className="mt-5 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
+            <p className="mt-4 text-base sm:text-lg leading-relaxed text-foreground/75 max-w-2xl">
               {t.awards.sub}
             </p>
           </div>
         </div>
 
         {/* Table header row (md+) */}
-        <div className="hidden md:grid grid-cols-12 gap-4 border-b border-border pb-3 text-xs text-muted-foreground">
+        <div className="hidden md:grid grid-cols-12 gap-4 rounded-xl border border-black/[0.07] dark:border-white/[0.09] bg-white/55 dark:bg-zinc-900/50 backdrop-blur-lg px-5 py-3 mb-3 text-xs font-medium text-foreground/75">
           <div className="col-span-1">{isRTL ? "کد" : "Code"}</div>
           <div className="col-span-5">{isRTL ? "دوره و ابزار" : "Course & Software"}</div>
           <div className="col-span-2">{isRTL ? "سطح و ظرفیت" : "Tier & Seats"}</div>
           <div className="col-span-4">{t.awards.syllabusLabel}</div>
         </div>
 
-        {/* Course rows */}
-        <div className="border-t md:border-t-0 border-border divide-y divide-border">
+        {/* Course rows — frosted glass cards with coordinated single-open transitions */}
+        <div className="space-y-2.5">
           {rows.map((c, i) => (
-            <CourseRowCard key={c.id} course={c} index={i} />
+            <CourseRowCard
+              key={c.id}
+              course={c}
+              index={i}
+              open={openId === c.id}
+              onToggle={() =>
+                setOpenId((prev) => (prev === c.id ? null : c.id))
+              }
+            />
           ))}
         </div>
       </div>
@@ -103,7 +114,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
       {/* Running ticker / تابلوی روان */}
       <div
         dir="ltr"
-        className="mt-16 sm:mt-24 overflow-hidden border-y border-border py-4 sm:py-6 bg-foreground/[0.03] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className="mt-16 sm:mt-24 overflow-hidden border-y border-black/[0.08] dark:border-white/[0.1] py-4 sm:py-6 bg-white/62 dark:bg-zinc-900/60 backdrop-blur-xl [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
       >
         <Marquee isRTL={isRTL}>
           {t.awards.marquee.map((item, i) => (
@@ -153,9 +164,18 @@ function HeadingWord({
   );
 }
 
-function CourseRowCard({ course, index }: { course: CourseRow; index: number }) {
+function CourseRowCard({
+  course,
+  index,
+  open,
+  onToggle,
+}: {
+  course: CourseRow;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const { lang, isRTL } = useLang();
-  const [open, setOpen] = useState(index === 0);
   const reduced = useSafeReducedMotion();
   const fa = lang === "fa";
 
@@ -176,16 +196,20 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
         delay: Math.min(index * 0.03, 0.2),
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group"
+      className={`group rounded-2xl border transition-all duration-300 backdrop-blur-xl backdrop-saturate-150 ${
+        open
+          ? "border-black/[0.16] dark:border-white/[0.22] bg-white/82 dark:bg-zinc-900/78 shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.55)]"
+          : "border-black/[0.08] dark:border-white/[0.11] bg-white/62 dark:bg-zinc-900/56 hover:bg-white/76 dark:hover:bg-zinc-900/70 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.34)]"
+      }`}
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
         aria-expanded={open}
-        className="w-full grid grid-cols-12 gap-4 items-center py-4 sm:py-5 hover:bg-foreground/[0.02] transition-colors text-start min-h-[68px]"
+        className="w-full grid grid-cols-12 gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 text-start min-h-[68px] cursor-pointer"
       >
         {/* Index */}
-        <div className="col-span-2 md:col-span-1 text-sm font-mono text-muted-foreground tabular-nums">
+        <div className="col-span-2 md:col-span-1 text-sm font-mono text-foreground/65 tabular-nums">
           {localeNumber(lang, course.indexCode)}
         </div>
 
@@ -203,7 +227,7 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
             <div className="text-base sm:text-lg font-medium tracking-tight leading-snug text-foreground">
               <bdi>{course.title}</bdi>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-foreground/70 md:hidden">
               <span>{tierLabel(lang, course.tierKey)}</span>
               <span aria-hidden>·</span>
               <span className="tabular-nums">
@@ -216,7 +240,7 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
         </div>
 
         {/* Tier & live capacity */}
-        <div className="hidden md:flex md:col-span-2 flex-col justify-center text-xs text-muted-foreground">
+        <div className="hidden md:flex md:col-span-2 flex-col justify-center text-xs text-foreground/70">
           <span>{tierLabel(lang, course.tierKey)}</span>
           <span className={`tabular-nums mt-0.5 ${statusTone}`}>
             {fa
@@ -227,13 +251,13 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
 
         {/* Syllabus summary + toggle chevron */}
         <div className="hidden md:flex md:col-span-4 items-center justify-between gap-4">
-          <span className="text-xs text-muted-foreground truncate">
+          <span className="text-xs text-foreground/70 truncate">
             {course.syllabus[0] ?? course.discipline}
             {course.syllabus.length > 1 &&
               ` (+${localeMoreCount(lang, course.syllabus.length - 1)})`}
           </span>
           <ChevronDown
-            className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
+            className={`size-4 shrink-0 text-foreground/65 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               open ? "rotate-180 text-foreground" : ""
             }`}
             aria-hidden
@@ -241,54 +265,87 @@ function CourseRowCard({ course, index }: { course: CourseRow; index: number }) 
         </div>
       </button>
 
-      {open && (
-        <div className="pb-6 pt-1 md:grid md:grid-cols-12 md:gap-4">
-          <div className="hidden md:block md:col-span-1" />
-          <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-lg border border-border/80 bg-secondary/20 p-4 sm:p-5">
-            <div className="w-full max-w-[220px] aspect-[16/10] overflow-hidden rounded border border-border bg-card">
-              <ThemedSvgImg
-                src={course.bannerUrl}
-                alt={course.title}
-                referrerPolicy="no-referrer"
-                className="size-full object-cover"
-              />
-            </div>
-            <div>
-              <p className="text-sm leading-relaxed text-foreground/85 max-w-2xl mb-4">
-                {course.description}
-              </p>
-              {course.syllabus.length > 0 && (
-                <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground mb-5">
-                  {course.syllabus.map((s, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-2 size-1 rounded-full bg-foreground/50 shrink-0" aria-hidden />
-                      <span>{s}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-border/70">
-                <Link
-                  href={`/courses/${course.slug}`}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
-                >
-                  <span>{isRTL ? "مشاهده صفحه دوره و ثبت‌نام" : "View course & syllabus"}</span>
-                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-                </Link>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-                  <Users className="size-3.5" aria-hidden />
-                  {fa
-                    ? `${localeNumber(lang, course.activeCount)} ثبت‌نام از ${localeNumber(lang, course.capacity)} نفر (${localeNumber(lang, course.remainingSeats)} صندلی باقیمانده)`
-                    : `${course.activeCount}/${course.capacity} enrolled (${course.remainingSeats} left)`}
-                </span>
-                <span className={`text-xs font-medium ${statusTone}`}>
-                  {regStatusLabel(lang, course.regStatus)}
-                </span>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="panel"
+            initial={
+              reduced
+                ? { opacity: 1 }
+                : { height: 0, opacity: 0, y: -8, scale: 0.985 }
+            }
+            animate={
+              reduced
+                ? { opacity: 1 }
+                : { height: "auto", opacity: 1, y: 0, scale: 1 }
+            }
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : { height: 0, opacity: 0, y: -8, scale: 0.985 }
+            }
+            transition={{
+              height: { duration: 0.38, ease: [0.16, 1, 0.3, 1] },
+              opacity: { duration: 0.24, ease: "easeOut" },
+              y: { duration: 0.34, ease: [0.16, 1, 0.3, 1] },
+              scale: { duration: 0.34, ease: [0.16, 1, 0.3, 1] },
+            }}
+            className="overflow-hidden origin-top"
+          >
+            <div className="px-4 sm:px-5 pb-5 pt-1 md:grid md:grid-cols-12 md:gap-4">
+              <div className="hidden md:block md:col-span-1" />
+              <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md shadow-xs p-4 sm:p-5">
+                <div className="w-full max-w-[220px] aspect-[16/10] overflow-hidden rounded border border-border bg-card">
+                  <ThemedSvgImg
+                    src={course.bannerUrl}
+                    alt={course.title}
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm leading-relaxed text-foreground/90 max-w-2xl mb-4">
+                    {course.description}
+                  </p>
+                  {course.syllabus.length > 0 && (
+                    <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm leading-relaxed text-foreground/75 mb-5">
+                      {course.syllabus.map((s, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span
+                            className="mt-2 size-1 rounded-full bg-foreground/55 shrink-0"
+                            aria-hidden
+                          />
+                          <span>{s}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-border/70">
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+                    >
+                      <span>
+                        {isRTL ? "مشاهده صفحه دوره و ثبت‌نام" : "View course & syllabus"}
+                      </span>
+                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                    </Link>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-foreground/75 tabular-nums">
+                      <Users className="size-3.5" aria-hidden />
+                      {fa
+                        ? `${localeNumber(lang, course.activeCount)} ثبت‌نام از ${localeNumber(lang, course.capacity)} نفر (${localeNumber(lang, course.remainingSeats)} صندلی باقیمانده)`
+                        : `${course.activeCount}/${course.capacity} enrolled (${course.remainingSeats} left)`}
+                    </span>
+                    <span className={`text-xs font-medium ${statusTone}`}>
+                      {regStatusLabel(lang, course.regStatus)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

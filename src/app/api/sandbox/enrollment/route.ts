@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
 import { generateTrackingCode } from "@/lib/domain/academy-rules";
-import { requireSandboxStudent } from "@/lib/sandbox-auth";
+import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
+  requireSandboxStudent,
+} from "@/lib/sandbox-auth";
 import {
   ensureSandboxProgressRows,
   summarizeSandboxProgress,
@@ -24,8 +28,29 @@ export async function GET(req: NextRequest) {
   }
 
   const url = new URL(req.url);
+  const requestedAccountId = url.searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("ثبت‌نام‌ها", "enrollments"),
+      { status: 403 },
+    );
+  }
+
   const enrollmentId = url.searchParams.get("enrollmentId")?.trim();
   const courseSlug = url.searchParams.get("courseSlug")?.trim();
+
+  if (enrollmentId) {
+    const ownerCheck = await db.sandboxEnrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { accountId: true },
+    });
+    if (ownerCheck && ownerCheck.accountId !== student.id) {
+      return NextResponse.json(
+        buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+        { status: 403 },
+      );
+    }
+  }
 
   const where: {
     accountId: string;
@@ -84,6 +109,7 @@ export async function GET(req: NextRequest) {
 }
 
 type EnrollBody = {
+  accountId?: string;
   courseSlug?: string;
   note?: string;
 };
@@ -104,6 +130,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: await apiMsg("بدنه JSON نامعتبر است", "Invalid JSON body") },
       { status: 400 },
+    );
+  }
+
+  if (!isOwnSandboxAccount(student.id, typeof body.accountId === "string" ? body.accountId : "")) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+      { status: 403 },
     );
   }
 
@@ -213,14 +246,23 @@ export async function DELETE(req: NextRequest) {
 
   const url = new URL(req.url);
   let enrollmentId = url.searchParams.get("enrollmentId")?.trim() ?? "";
+  let requestedAccountId = url.searchParams.get("accountId")?.trim() ?? "";
 
-  if (!enrollmentId) {
+  if (!enrollmentId || !requestedAccountId) {
     try {
-      const body = (await req.json()) as { enrollmentId?: string };
-      enrollmentId = String(body.enrollmentId ?? "").trim();
+      const body = (await req.json()) as { enrollmentId?: string; accountId?: string };
+      if (!enrollmentId) enrollmentId = String(body.enrollmentId ?? "").trim();
+      if (!requestedAccountId) requestedAccountId = String(body.accountId ?? "").trim();
     } catch {
       // ignore empty body
     }
+  }
+
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+      { status: 403 },
+    );
   }
 
   if (!enrollmentId) {
@@ -230,13 +272,19 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const existing = await db.sandboxEnrollment.findFirst({
-    where: { id: enrollmentId, accountId: student.id },
+  const existing = await db.sandboxEnrollment.findUnique({
+    where: { id: enrollmentId },
   });
   if (!existing) {
     return NextResponse.json(
       { error: await apiMsg("ثبت‌نام آزمایشی یافت نشد", "Sandbox enrollment not found") },
       { status: 404 },
+    );
+  }
+  if (existing.accountId !== student.id) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+      { status: 403 },
     );
   }
 

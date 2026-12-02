@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
-import { requireSandboxStudent } from "@/lib/sandbox-auth";
+import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
+  requireSandboxStudent,
+} from "@/lib/sandbox-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +19,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       { error: await apiMsg("احراز هویت سندباکس انجام نشده است", "Sandbox authentication required") },
       { status: 401 },
+    );
+  }
+
+  const requestedAccountId = new URL(req.url).searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پیام‌ها", "messages"),
+      { status: 403 },
     );
   }
 
@@ -52,13 +64,22 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  let body: { messageId?: string; markAllRead?: boolean };
+  let body: { accountId?: string; messageId?: string; markAllRead?: boolean };
   try {
     body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json(
       { error: await apiMsg("بدنه JSON نامعتبر است", "Invalid JSON body") },
       { status: 400 },
+    );
+  }
+
+  const requestedAccountId =
+    typeof body.accountId === "string" ? body.accountId.trim() : "";
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پیام‌ها", "messages"),
+      { status: 403 },
     );
   }
 
@@ -81,6 +102,23 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json(
       { error: await apiMsg("شناسه پیام یا markAllRead الزامی است", "messageId or markAllRead is required") },
       { status: 400 },
+    );
+  }
+
+  const existingMessage = await db.sandboxMessage.findUnique({
+    where: { id: messageId },
+    select: { id: true, accountId: true },
+  });
+  if (!existingMessage) {
+    return NextResponse.json(
+      { error: await apiMsg("پیام موردنظر یافت نشد", "Message not found") },
+      { status: 404 },
+    );
+  }
+  if (existingMessage.accountId !== student.id) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پیام", "message"),
+      { status: 403 },
     );
   }
 

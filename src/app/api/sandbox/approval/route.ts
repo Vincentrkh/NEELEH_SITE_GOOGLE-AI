@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
-import { requireSandboxStudent } from "@/lib/sandbox-auth";
+import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
+  requireSandboxStudent,
+} from "@/lib/sandbox-auth";
 import { ensureSandboxProgressRows } from "@/lib/sandbox-service";
 
 type ApprovalBody = {
+  accountId?: string;
   enrollmentId?: string;
   courseSlug?: string;
   decision?: "CONFIRMED" | "CANCELLED" | "PENDING";
@@ -42,6 +47,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const requestedAccountId =
+    typeof body.accountId === "string" ? body.accountId.trim() : "";
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+      { status: 403 },
+    );
+  }
+
   const enrollmentId = String(body.enrollmentId ?? "").trim();
   const courseSlug = String(body.courseSlug ?? "").trim();
   const decision = body.decision ?? "CONFIRMED";
@@ -51,6 +65,19 @@ export async function POST(req: NextRequest) {
       { error: await apiMsg("وضعیت درخواستی معتبر نیست", "Invalid approval decision") },
       { status: 400 },
     );
+  }
+
+  if (enrollmentId) {
+    const targetById = await db.sandboxEnrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { accountId: true },
+    });
+    if (targetById && targetById.accountId !== student.id) {
+      return NextResponse.json(
+        buildCrossAccountForbiddenPayload("ثبت‌نام", "enrollment"),
+        { status: 403 },
+      );
+    }
   }
 
   const enrollment = await db.sandboxEnrollment.findFirst({

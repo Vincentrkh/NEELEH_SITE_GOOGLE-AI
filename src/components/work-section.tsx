@@ -77,8 +77,9 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
   return (
     <section
       id="work"
+      data-sphere-chapter="work"
       onMouseMove={handleSectionMouseMove}
-      className="relative py-20 sm:py-28 border-t border-border"
+      className="relative py-20 sm:py-28 border-t border-border/60 bg-transparent"
     >
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12">
         {/* Clean editorial heading */}
@@ -163,7 +164,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                     href={`/courses/${p.slug}`}
                     onFocus={() => setActiveId(p.id)}
                     className={`group grid grid-cols-12 gap-3 sm:gap-4 items-center py-5 sm:py-6 transition-colors ${
-                      isSelected ? "bg-secondary/45 px-3 -mx-3 rounded-md" : ""
+                      isSelected ? "bg-card/90 px-3 -mx-3 rounded-md shadow-xs" : ""
                     }`}
                   >
                     {/* Index */}
@@ -235,7 +236,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
           {/* Desktop sticky creative hover reveal stage */}
           {previewProject && (
             <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24">
-              <div className="rounded-lg border border-border bg-card overflow-hidden">
+              <div className="rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5 text-xs text-muted-foreground">
                   <span className="font-mono tabular-nums">
                     {localeNumber(lang, previewProject.indexCode)} / <bdi>{previewProject.discipline}</bdi>

@@ -42,7 +42,7 @@ export async function LatestPostsSection() {
   if (posts.length === 0) return null;
 
   return (
-    <section className="border-t border-border bg-secondary/15">
+    <section id="journal" data-sphere-chapter="journal" className="border-t border-border/60 bg-transparent">
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
         <BlockReveal className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
@@ -73,7 +73,7 @@ export async function LatestPostsSection() {
               <BlockReveal key={p.id} delay={idx * 0.08}>
                 <Link
                   href={`/blog/${p.slug}`}
-                  className="group flex h-full flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
+                  className="group flex h-full flex-col rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden hover:border-foreground/35 transition-colors"
                 >
                 <div className="h-44 overflow-hidden bg-secondary/35 flex items-center justify-center relative border-b border-border">
                   <ThemedSvgImg

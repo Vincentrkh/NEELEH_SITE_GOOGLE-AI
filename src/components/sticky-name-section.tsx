@@ -26,8 +26,10 @@ export function StickyNameSection() {
 
   return (
     <section
+      id="sticky-name"
+      data-sphere-chapter="sticky-name"
       ref={ref}
-      className="relative h-[135vh] border-t border-border"
+      className="relative h-[135vh] border-t border-border/60 bg-transparent"
       aria-label={t.a11y.stickyName}
     >
       <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-4">

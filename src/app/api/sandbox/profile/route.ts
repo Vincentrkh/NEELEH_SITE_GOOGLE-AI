@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { apiMsg } from "@/lib/i18n";
 import { normalizeSocialsInput } from "@/lib/socials";
 import {
+  buildCrossAccountForbiddenPayload,
+  isOwnSandboxAccount,
   requireSandboxStudent,
   toSafeSandboxAccount,
 } from "@/lib/sandbox-auth";
@@ -25,6 +27,14 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const requestedAccountId = new URL(req.url).searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پروفایل", "profile"),
+      { status: 403 },
+    );
+  }
+
   return NextResponse.json({
     ok: true,
     environment: "SANDBOX",
@@ -33,6 +43,7 @@ export async function GET(req: NextRequest) {
 }
 
 type UpdateProfileBody = {
+  accountId?: string;
   name?: string;
   nameEn?: string | null;
   email?: string | null;
@@ -63,6 +74,16 @@ async function handleProfileUpdate(req: NextRequest) {
     return NextResponse.json(
       { error: await apiMsg("بدنه JSON نامعتبر است", "Invalid JSON body") },
       { status: 400 },
+    );
+  }
+
+  const requestedAccountId =
+    (typeof body.accountId === "string" ? body.accountId.trim() : "") ||
+    new URL(req.url).searchParams.get("accountId")?.trim();
+  if (!isOwnSandboxAccount(student.id, requestedAccountId)) {
+    return NextResponse.json(
+      buildCrossAccountForbiddenPayload("پروفایل", "profile"),
+      { status: 403 },
     );
   }
 
