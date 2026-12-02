@@ -162,8 +162,9 @@ model Course {
   sessions      CourseSession[]
   registrations Registration[]
   messages      StudentMessage[]
-  exam          CourseExam?
-  certificates  CourseCertificate[]
+  exam               CourseExam?
+  certificates       CourseCertificate[]
+  sandboxEnrollments SandboxEnrollment[]
 
   @@index([tier])
   @@index([featured])
@@ -877,4 +878,99 @@ model CourseCertificate {
   @@index([courseId])
 }
 
+// ─────────────────────── محیط آزمایشی و API تست آکادمی (Sandbox) ───────────────────────
+// داده‌های تست کاملاً ایزوله از کاربران واقعی، ثبت‌نام‌های اصلی و دسترسی‌های ادمین
 
+model SandboxAccount {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  nameEn    String?
+  email     String?
+  password  String   // هش scrypt ("salt:hash")
+  field     String?
+  education String?
+  bio       String?
+  telegram  String?
+  whatsapp  String?
+  eitaa     String?
+  bale      String?
+  instagram String?
+  linkedin  String?
+  role      String   @default("SANDBOX_STUDENT") // همیشه SANDBOX_STUDENT — دسترسی محدود
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions    SandboxSession[]
+  enrollments SandboxEnrollment[]
+  messages    SandboxMessage[]
+}
+
+model SandboxSession {
+  id        String   @id @default(cuid())
+  accountId String
+  tokenHash String   @unique // SHA-256 hex digest of bearer token
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  account SandboxAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+}
+
+model SandboxEnrollment {
+  id            String    @id @default(cuid())
+  accountId     String
+  courseId      String
+  trackingCode  String
+  status        String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED
+  paymentStatus String    @default("UNPAID") // UNPAID | PAID
+  priceSnapshot Int       @default(0)
+  note          String?
+  approvedVia   String?
+  confirmedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  account  SandboxAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress SandboxProgress[]
+
+  @@unique([accountId, courseId])
+  @@index([accountId])
+  @@index([courseId])
+  @@index([status])
+}
+
+model SandboxMessage {
+  id        String    @id @default(cuid())
+  accountId String
+  courseId  String?
+  title     String
+  body      String
+  category  String    @default("SYSTEM") // SYSTEM | ENROLLMENT | PROGRESS | INSTRUCTOR
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  account SandboxAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, readAt])
+}
+
+model SandboxProgress {
+  id           String    @id @default(cuid())
+  enrollmentId String
+  moduleKey    String
+  moduleTitle  String
+  order        Int       @default(0)
+  completed    Boolean   @default(false)
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  enrollment SandboxEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, moduleKey])
+  @@index([enrollmentId, order])
+}
