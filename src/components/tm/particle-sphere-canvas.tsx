@@ -495,9 +495,13 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const sphereGroup = new THREE.Group();
       sc.add(sphereGroup);
 
-      // Inner rotating group holds BOTH flat points (pts) and 3D instanced low-poly balls (bm)
+      // Inner camera-parallel group holds BOTH flat points (pts) and 3D instanced low-poly balls (bm)
       const innerGroup = new THREE.Group();
       sphereGroup.add(innerGroup);
+
+      // Outer rotating constellation group moves/spins with the glass shell on scroll
+      const constellationGroup = new THREE.Group();
+      sphereGroup.add(constellationGroup);
 
       // Realistic optical glass sphere with procedural studio HDRI reflections (zero background skybox leak)
       const glassGeo = new THREE.SphereGeometry(R, 72, 54);
@@ -1140,7 +1144,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       logoLines.frustumCulled = false;
       logoLines.renderOrder = 3;
       logoLines.visible = false;
-      innerGroup.add(logoLines);
+      constellationGroup.add(logoLines);
 
       const nodePos = new Float32Array(outerCount * 3);
       outerPts.forEach((pt, idx) => {
@@ -1198,7 +1202,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       logoNodes.frustumCulled = false;
       logoNodes.renderOrder = 3;
       logoNodes.visible = false;
-      innerGroup.add(logoNodes);
+      constellationGroup.add(logoNodes);
 
       const paint = () => {
         const gv = [0.08, 0.28, 1, 0.52];
@@ -1690,6 +1694,10 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const LT = new THREE.Vector3();
       const _vHalo = new THREE.Vector3();
       const _vShock = new THREE.Vector3();
+      const _vLineMl = new THREE.Vector3();
+      const _textQuat = new THREE.Quaternion();
+      const _quatOffset = new THREE.Quaternion();
+      const _eulerOffset = new THREE.Euler();
       const mw = new THREE.Vector3();
       const ml = new THREE.Vector3();
       const ray = new THREE.Vector3();
@@ -1927,13 +1935,25 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
 
         spin +=
-          ((isM ? spin + dt * 0.3 : Math.round(spin / 6.2832) * 6.2832) - spin) *
+          ((isM ? spin + dt * 0.25 : Math.round(spin / 6.2832) * 6.2832) - spin) *
           (isM ? 1 : 1 - Math.exp(-3 * dt));
         const k4 = 1 - Math.exp(-4 * dt);
-        const scrollRotY = scrollDrive.enabled ? scrollDrive.curRotY * 0.42 + scrollDrive.velocitySpin : 0;
+        const scrollRotY = scrollDrive.enabled ? scrollDrive.curRotY * 0.65 + scrollDrive.velocitySpin : 0;
         const scrollRotX = scrollDrive.enabled ? scrollDrive.curRotX : 0;
-        innerGroup.rotation.y += (mn.x * 0.32 + spin + scrollRotY - innerGroup.rotation.y) * k4;
-        innerGroup.rotation.x += (-mn.y * 0.22 + scrollRotX - innerGroup.rotation.x) * k4;
+        const shellTargetY = mn.x * 0.28 + spin + (scrollDrive.enabled ? scrollRotY : clock * 0.12);
+        const shellTargetX = -mn.y * 0.2 + scrollRotX;
+        glass.rotation.y += (shellTargetY - glass.rotation.y) * k4;
+        glass.rotation.x += (shellTargetX - glass.rotation.x) * k4;
+        constellationGroup.rotation.copy(glass.rotation);
+
+        // Keep writings/logo facing the camera & parallel to the screen regardless of sphere travel/spin
+        const textYawBias = isM ? Math.sin(clock * 0.55) * 0.14 + mn.x * 0.1 : mn.x * 0.06;
+        const textPitchBias = isM ? -mn.y * 0.07 : -mn.y * 0.045;
+        _eulerOffset.set(textPitchBias, textYawBias, 0);
+        _quatOffset.setFromEuler(_eulerOffset);
+        _textQuat.copy(cam.quaternion).multiply(_quatOffset);
+        innerGroup.quaternion.slerp(_textQuat, 1 - Math.exp(-10 * dt));
+
         if (scrollDrive.enabled) {
           glass.material.uniforms.uHdriRot.value =
             THREE.MathUtils.degToRad(toNum(o.ghr, 25)) + scrollDrive.curRotY * 0.35;
@@ -1942,8 +1962,10 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         sphereGroup.updateMatrixWorld();
         ml.copy(mw);
         innerGroup.worldToLocal(ml);
-        logoLinesMat.uniforms.uMl.value.copy(ml);
-        logoNodesMat.uniforms.uMl.value.copy(ml);
+        _vLineMl.copy(mw);
+        constellationGroup.worldToLocal(_vLineMl);
+        logoLinesMat.uniforms.uMl.value.copy(_vLineMl);
+        logoNodesMat.uniforms.uMl.value.copy(_vLineMl);
 
         U.uT.value = clock;
         hm.uniforms.uE.value = mE;
