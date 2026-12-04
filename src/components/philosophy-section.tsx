@@ -104,11 +104,18 @@ function getTehranClockParts(now: Date): { h: number; m: number; s: number; ms: 
 }
 
 function AnalogTehranClock({ reduced }: { reduced: boolean }) {
-  const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
+  const svgRef = useRef<SVGSVGElement>(null);
+  const hourRef = useRef<SVGLineElement>(null);
+  const minuteRef = useRef<SVGLineElement>(null);
+  const secondRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+
     let rafId = 0;
     let intervalId: ReturnType<typeof setInterval> | null = null;
+    let visible = true;
 
     const update = () => {
       const { h, m, s, ms } = getTehranClockParts(new Date());
@@ -116,29 +123,68 @@ function AnalogTehranClock({ reduced }: { reduced: boolean }) {
       const minute = (m + smoothSec / 60) * 6;
       const hour = ((h % 12) + m / 60 + s / 3600) * 30;
       const second = smoothSec * 6;
-      setAngles({ hour, minute, second });
+      hourRef.current?.setAttribute("transform", `rotate(${hour.toFixed(2)} 40 55)`);
+      minuteRef.current?.setAttribute("transform", `rotate(${minute.toFixed(2)} 40 55)`);
+      secondRef.current?.setAttribute("transform", `rotate(${second.toFixed(2)} 40 55)`);
     };
 
-    update();
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
 
-    if (reduced) {
-      intervalId = setInterval(update, 1000);
-    } else {
-      const loop = () => {
-        update();
+    const startLoop = () => {
+      stopLoop();
+      update();
+      if (!visible || document.hidden) return;
+      if (reduced) {
+        intervalId = setInterval(update, 1000);
+      } else {
+        const loop = () => {
+          if (!visible || document.hidden) {
+            rafId = 0;
+            return;
+          }
+          update();
+          rafId = requestAnimationFrame(loop);
+        };
         rafId = requestAnimationFrame(loop);
-      };
-      rafId = requestAnimationFrame(loop);
-    }
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = Boolean(entries[0]?.isIntersecting);
+        if (visible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(svgEl);
+
+    const onVis = () => {
+      if (!document.hidden && visible) startLoop();
+      else stopLoop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    startLoop();
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      if (intervalId) clearInterval(intervalId);
+      stopLoop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [reduced]);
 
   return (
-    <svg viewBox="0 0 80 110" className="w-full h-full">
+    <svg ref={svgRef} viewBox="0 0 80 110" className="w-full h-full">
       {/* Architectural coordinate hairlines */}
       <g stroke="currentColor" strokeOpacity="0.18" strokeWidth="0.7">
         <line x1="40" y1="6" x2="40" y2="104" />
@@ -193,6 +239,7 @@ function AnalogTehranClock({ reduced }: { reduced: boolean }) {
 
       {/* Hour hand */}
       <line
+        ref={hourRef}
         x1="40"
         y1="57"
         x2="40"
@@ -200,11 +247,11 @@ function AnalogTehranClock({ reduced }: { reduced: boolean }) {
         stroke="currentColor"
         strokeWidth="2.3"
         strokeLinecap="round"
-        transform={`rotate(${angles.hour.toFixed(2)} 40 55)`}
       />
 
       {/* Minute hand */}
       <line
+        ref={minuteRef}
         x1="40"
         y1="58"
         x2="40"
@@ -212,11 +259,10 @@ function AnalogTehranClock({ reduced }: { reduced: boolean }) {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
-        transform={`rotate(${angles.minute.toFixed(2)} 40 55)`}
       />
 
       {/* Live Second hand (ثانیه‌شمار) */}
-      <g transform={`rotate(${angles.second.toFixed(2)} 40 55)`}>
+      <g ref={secondRef}>
         <line
           x1="40"
           y1="63"

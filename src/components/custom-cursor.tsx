@@ -78,18 +78,21 @@ export function CustomCursor() {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
 
-  // Cursor position in viewport coords (CSS pixels).
-  const [pos, setPos] = useState<{ x: number; y: number }>({ x: -100, y: -100 });
+  // Cursor position tracked via ref + GPU transform to avoid React re-renders on mousemove.
+  const cursorWrapRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef<{ x: number; y: number }>({ x: -100, y: -100 });
+  const [chatAnchor, setChatAnchor] = useState<{ x: number; y: number }>({ x: -100, y: -100 });
 
   useEffect(() => {
     if (!enabled) return;
     document.documentElement.classList.add("has-custom-cursor");
 
-    // Constants matching the reference site.
-    const CHAT_MAX_CHARS = 60;
-
     const onMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
+      posRef.current.x = e.clientX;
+      posRef.current.y = e.clientY;
+      if (cursorWrapRef.current) {
+        cursorWrapRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      }
     };
     const onKey = (e: KeyboardEvent) => {
       const tag = (document.activeElement?.tagName || "").toLowerCase();
@@ -107,6 +110,7 @@ export function CustomCursor() {
         !e.altKey
       ) {
         e.preventDefault();
+        setChatAnchor({ x: posRef.current.x, y: posRef.current.y });
         setChatOpen(true);
         requestAnimationFrame(() => inputRef.current?.focus());
       } else if (
@@ -128,7 +132,7 @@ export function CustomCursor() {
       }
     };
 
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onMouseDown, true);
     return () => {
@@ -173,13 +177,16 @@ export function CustomCursor() {
         pointerEvents: "none",
       }}
     >
-      {/* The cursor SVG — arrow tip sits at (pos.x, pos.y) */}
+      {/* The cursor SVG — arrow tip sits at (x, y) via compositor translate3d */}
       <div
+        ref={cursorWrapRef}
         dangerouslySetInnerHTML={{ __html: CURSOR_SVG_MARKUP }}
         style={{
           position: "absolute",
-          left: pos.x,
-          top: pos.y,
+          left: 0,
+          top: 0,
+          transform: "translate3d(-100px, -100px, 0)",
+          willChange: "transform",
           width: "1.25em",
           height: "1.25em",
           pointerEvents: "none",
@@ -192,8 +199,8 @@ export function CustomCursor() {
           data-cursor-chat-input
           style={{
             position: "absolute",
-            left: pos.x + 14,
-            top: pos.y + 14,
+            left: chatAnchor.x + 14,
+            top: chatAnchor.y + 14,
             pointerEvents: "auto",
             zIndex: 99999,
           }}

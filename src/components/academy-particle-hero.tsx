@@ -46,15 +46,31 @@ export function AcademyParticleHero({
     }
 
     let rafId = 0;
+    let heroH = Math.max(1, heroEl.offsetHeight);
+    let lastOpacity = "";
+    let lastTransform = "";
+
+    const measure = () => {
+      heroH = Math.max(1, heroEl.offsetHeight);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(heroEl);
+
     const updateParallax = () => {
       rafId = 0;
       const rect = heroEl.getBoundingClientRect();
-      const h = Math.max(1, heroEl.offsetHeight);
-      const p = Math.min(1, Math.max(0, -rect.top / (h * 0.75)));
-      const opacity = 1 - p * 0.78;
-      const y = -p * 42;
-      copyEl.style.opacity = opacity.toFixed(3);
-      copyEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      if (rect.bottom < -40) return;
+      const p = Math.min(1, Math.max(0, -rect.top / (heroH * 0.75)));
+      const opacityStr = (1 - p * 0.78).toFixed(3);
+      const transformStr = `translate3d(0, ${(-p * 42).toFixed(1)}px, 0)`;
+      if (lastOpacity !== opacityStr) {
+        lastOpacity = opacityStr;
+        copyEl.style.opacity = opacityStr;
+      }
+      if (lastTransform !== transformStr) {
+        lastTransform = transformStr;
+        copyEl.style.transform = transformStr;
+      }
     };
 
     const onScroll = () => {
@@ -63,11 +79,10 @@ export function AcademyParticleHero({
 
     updateParallax();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
   }, []);
 

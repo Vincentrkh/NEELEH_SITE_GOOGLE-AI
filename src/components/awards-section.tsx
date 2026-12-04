@@ -70,7 +70,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
               <span>{t.awards.label}</span>
             </div>
           </div>
-          <div className="col-span-12 md:col-span-9 rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-white/50 dark:bg-zinc-900/48 backdrop-blur-lg px-5 py-5 sm:px-7 sm:py-6 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.4)]">
+          <div className="col-span-12 md:col-span-9 rounded-2xl border border-black/[0.07] dark:border-white/[0.09] bg-white/62 dark:bg-zinc-900/54 backdrop-blur-md px-5 py-5 sm:px-7 sm:py-6 shadow-[0_8px_32px_-12px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_36px_-12px_rgba(0,0,0,0.4)]">
             <div className="flex flex-wrap items-end gap-x-3 sm:gap-x-6 gap-y-2">
               {t.awards.heading.map((word, i) => (
                 <HeadingWord
@@ -88,7 +88,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
         </div>
 
         {/* Table header row (md+) */}
-        <div className="hidden md:grid grid-cols-12 gap-4 rounded-xl border border-black/[0.07] dark:border-white/[0.09] bg-white/55 dark:bg-zinc-900/50 backdrop-blur-lg px-5 py-3 mb-3 text-xs font-medium text-foreground/75">
+        <div className="hidden md:grid grid-cols-12 gap-4 rounded-xl border border-black/[0.07] dark:border-white/[0.09] bg-white/66 dark:bg-zinc-900/58 backdrop-blur-md px-5 py-3 mb-3 text-xs font-medium text-foreground/75">
           <div className="col-span-1">{isRTL ? "کد" : "Code"}</div>
           <div className="col-span-5">{isRTL ? "دوره و ابزار" : "Course & Software"}</div>
           <div className="col-span-2">{isRTL ? "سطح و ظرفیت" : "Tier & Seats"}</div>
@@ -114,7 +114,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
       {/* Running ticker / تابلوی روان */}
       <div
         dir="ltr"
-        className="mt-16 sm:mt-24 overflow-hidden border-y border-black/[0.08] dark:border-white/[0.1] py-4 sm:py-6 bg-white/62 dark:bg-zinc-900/60 backdrop-blur-xl [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className="mt-16 sm:mt-24 overflow-hidden border-y border-black/[0.08] dark:border-white/[0.1] py-4 sm:py-6 bg-white/70 dark:bg-zinc-900/66 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
       >
         <Marquee isRTL={isRTL}>
           {t.awards.marquee.map((item, i) => (
@@ -196,10 +196,10 @@ function CourseRowCard({
         delay: Math.min(index * 0.03, 0.2),
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={`group rounded-2xl border transition-all duration-300 backdrop-blur-xl backdrop-saturate-150 ${
+      className={`group rounded-2xl border transition-all duration-300 backdrop-blur-md ${
         open
-          ? "border-black/[0.16] dark:border-white/[0.22] bg-white/82 dark:bg-zinc-900/78 shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.55)]"
-          : "border-black/[0.08] dark:border-white/[0.11] bg-white/62 dark:bg-zinc-900/56 hover:bg-white/76 dark:hover:bg-zinc-900/70 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.34)]"
+          ? "border-black/[0.16] dark:border-white/[0.22] bg-white/86 dark:bg-zinc-900/80 shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.55)]"
+          : "border-black/[0.08] dark:border-white/[0.11] bg-white/70 dark:bg-zinc-900/62 hover:bg-white/82 dark:hover:bg-zinc-900/74 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.34)]"
       }`}
     >
       <button
@@ -294,7 +294,7 @@ function CourseRowCard({
           >
             <div className="px-4 sm:px-5 pb-5 pt-1 md:grid md:grid-cols-12 md:gap-4">
               <div className="hidden md:block md:col-span-1" />
-              <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md shadow-xs p-4 sm:p-5">
+              <div className="md:col-span-11 grid lg:grid-cols-[200px_1fr] gap-6 items-start rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/68 dark:bg-white/[0.05] shadow-xs p-4 sm:p-5">
                 <div className="w-full max-w-[220px] aspect-[16/10] overflow-hidden rounded border border-border bg-card">
                   <ThemedSvgImg
                     src={course.bannerUrl}

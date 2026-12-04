@@ -64,7 +64,12 @@ type CompiledModel = {
   nt: number;
 };
 
-type SceneItem = { t?: string; m?: CompiledModel };
+type SceneItem = {
+  t?: string;
+  m?: CompiledModel;
+  pts?: Float32Array;
+  ptsDp?: number;
+};
 
 const DEFAULT_SETTINGS = {
   texts: "CAD\nBIM\nAI",
@@ -134,8 +139,32 @@ const DEFAULT_SETTINGS = {
 
 const R = 3;
 
-const NOISE_SVG_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+let cachedGrainUri: string | null = null;
+function getStaticGrainDataUri(): string {
+  if (cachedGrainUri !== null) return cachedGrainUri;
+  if (typeof document === "undefined") return "";
+  try {
+    const c = document.createElement("canvas");
+    c.width = 96;
+    c.height = 96;
+    const ctx = c.getContext("2d");
+    if (!ctx) return "";
+    const img = ctx.createImageData(96, 96);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    cachedGrainUri = `url("${c.toDataURL("image/png")}")`;
+  } catch {
+    cachedGrainUri = "";
+  }
+  return cachedGrainUri;
+}
 
 /**
  * Generates an equirectangular procedural Studio HDRI texture in memory
@@ -297,7 +326,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const isCoarse =
         typeof window !== "undefined" &&
         window.matchMedia("(pointer:coarse)").matches;
-      const N = isCoarse ? 14000 : 24000;
 
       const o = {
         ...DEFAULT_SETTINGS,
@@ -361,10 +389,15 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
       }
 
+      // Sized cleanly so RAM and per-frame physics drop >55% with matched optical density
+      const N = isSoftwareGl ? 3200 : isCoarse ? 5800 : 10500;
+      const pointScaleGain = isSoftwareGl ? 1.28 : isCoarse ? 1.2 : 1.15;
+
+      let cachedW = Math.max(container.clientWidth, 1);
+      let cachedH = Math.max(container.clientHeight, 1);
+
       const updateOrbSizes = () => {
-        const w = Math.max(container.clientWidth, 1);
-        const h = Math.max(container.clientHeight, 1);
-        const r = (toNum(o.os, 24) * Math.min(w, h)) / 200;
+        const r = (toNum(o.os, 24) * Math.min(cachedW, cachedH)) / 200;
         if (ob1Ref.current) {
           ob1Ref.current.style.width = `${2 * r}px`;
           ob1Ref.current.style.height = `${2 * r}px`;
@@ -378,7 +411,13 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       const applyVisualLayers = () => {
         if (vigRef.current) vigRef.current.style.opacity = String(toNum(o.vg, 0.73));
-        if (grainRef.current) grainRef.current.style.opacity = String(toNum(o.gr, 0.41));
+        if (grainRef.current) {
+          grainRef.current.style.opacity = String(toNum(o.gr, 0.41));
+          const tile = getStaticGrainDataUri();
+          if (tile && grainRef.current.style.backgroundImage !== tile) {
+            grainRef.current.style.backgroundImage = tile;
+          }
+        }
 
         const isDark =
           typeof document !== "undefined" &&
@@ -415,16 +454,14 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           fadeRef.current.style.background = `linear-gradient(to top, ${fc}, transparent)`;
         }
 
+        // Smooth multi-stop radial gradients reproduce Gaussian softboxes without CSS filter:blur compositing overhead
         const oc1 = String(o.oc1 || "#ffffff");
         const oc2 = String(o.oc2 || "#9db4ff");
-        const obl = toNum(o.obl, 40);
         if (ob1Ref.current) {
-          ob1Ref.current.style.background = `radial-gradient(circle, ${oc1} 0%, transparent 68%)`;
-          ob1Ref.current.style.filter = `blur(${obl}px)`;
+          ob1Ref.current.style.background = `radial-gradient(circle, ${oc1} 0%, color-mix(in srgb, ${oc1} 50%, transparent) 24%, color-mix(in srgb, ${oc1} 14%, transparent) 48%, transparent 72%)`;
         }
         if (ob2Ref.current) {
-          ob2Ref.current.style.background = `radial-gradient(circle, ${oc2} 0%, transparent 68%)`;
-          ob2Ref.current.style.filter = `blur(${obl * 1.4}px)`;
+          ob2Ref.current.style.background = `radial-gradient(circle, ${oc2} 0%, color-mix(in srgb, ${oc2} 44%, transparent) 26%, color-mix(in srgb, ${oc2} 12%, transparent) 50%, transparent 72%)`;
         }
         updateOrbSizes();
         glassMat.uniforms.uIsDark.value = isDark ? 1 : 0;
@@ -433,7 +470,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       // 2D Canvas fallback only if WebGL completely fails
       if (!rd) {
-        applyVisualLayers();
         const ctx = canvas.getContext("2d");
         let rafId = 0;
         const drawFallback = (ts: number) => {
@@ -479,7 +515,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
       const U = {
-        uS: { value: toNum(o.ps, 0.35) },
+        uS: { value: toNum(o.ps, 0.35) * pointScaleGain },
         uK: { value: 1 },
         uT: { value: 0 },
         uGl: { value: toNum(o.gl, 0.46) },
@@ -504,7 +540,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       sphereGroup.add(constellationGroup);
 
       // Realistic optical glass sphere with procedural studio HDRI reflections (zero background skybox leak)
-      const glassGeo = new THREE.SphereGeometry(R, 72, 54);
+      const glassGeo = new THREE.SphereGeometry(R, 56, 40);
       const glassMat = new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -688,22 +724,30 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             vec3 Vw = normalize(cameraPosition - vWorldPos);
             vec3 localDir = normalize(vLocalPos);
 
-            vec2 nOffA, nOffB;
-            vec3 tintA, tintB;
-            float frostA, frostB, reflA, reflB, glowA, glowB;
-            samplePattern(uTexA, localDir, uScrollPhase, nOffA, tintA, frostA, reflA, glowA);
-            samplePattern(uTexB, localDir, uScrollPhase, nOffB, tintB, frostB, reflB, glowB);
-
             float pmix = clamp(uTexMix, 0.0, 1.0);
-            vec2 nOff = mix(nOffA, nOffB, pmix);
-            vec3 patTint = mix(tintA, tintB, pmix);
-            float patFrost = mix(frostA, frostB, pmix);
-            float patRefl = mix(reflA, reflB, pmix);
-            float patGlow = mix(glowA, glowB, pmix);
+            vec2 nOff;
+            vec3 patTint;
+            float patFrost, patRefl, patGlow;
+            if (pmix <= 0.004) {
+              samplePattern(uTexA, localDir, uScrollPhase, nOff, patTint, patFrost, patRefl, patGlow);
+            } else if (pmix >= 0.996) {
+              samplePattern(uTexB, localDir, uScrollPhase, nOff, patTint, patFrost, patRefl, patGlow);
+            } else {
+              vec2 nOffA, nOffB;
+              vec3 tintA, tintB;
+              float frostA, frostB, reflA, reflB, glowA, glowB;
+              samplePattern(uTexA, localDir, uScrollPhase, nOffA, tintA, frostA, reflA, glowA);
+              samplePattern(uTexB, localDir, uScrollPhase, nOffB, tintB, frostB, reflB, glowB);
+              nOff = mix(nOffA, nOffB, pmix);
+              patTint = mix(tintA, tintB, pmix);
+              patFrost = mix(frostA, frostB, pmix);
+              patRefl = mix(reflA, reflB, pmix);
+              patGlow = mix(glowA, glowB, pmix);
+            }
 
             // Micro-roughness normal perturbation when frost > 0 + pattern relief perturbation
-            float grain = hash21(floor(gl_FragCoord.xy * 0.75)) - 0.5;
             float effFrost = clamp(uFr + patFrost * 0.45, 0.0, 1.0);
+            float grain = effFrost > 0.01 ? (hash21(floor(gl_FragCoord.xy * 0.75)) - 0.5) : 0.0;
 
             vec3 rightW = normalize(cross(vec3(0.0, 1.0, 0.001), Nw));
             vec3 upW = normalize(cross(Nw, rightW));
@@ -723,22 +767,28 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             vec3 Tdir = refract(-Vw, -Nwp, 0.92);
             vec3 envSharp = sampleStudio(Rdir);
             vec3 envRefract = sampleStudio(Tdir);
-            vec3 envSoft = (
-              sampleStudio(Rdir + vec3(0.055, 0.038, 0.0)) +
-              sampleStudio(Rdir + vec3(-0.055, -0.038, 0.0)) +
-              sampleStudio(Rdir + vec3(0.0, 0.048, 0.048))
-            ) / 3.0;
-            vec3 envCol = mix(envSharp, envSoft, clamp(uFr * 0.95 + patFrost * 0.28 + 0.04, 0.0, 1.0));
+            float softWeight = clamp(uFr * 0.95 + patFrost * 0.28 + 0.04, 0.0, 1.0);
+            vec3 envCol = envSharp;
+            if (softWeight > 0.08) {
+              vec3 envSoft = (
+                sampleStudio(Rdir + vec3(0.055, 0.038, 0.0)) +
+                sampleStudio(Rdir + vec3(-0.055, -0.038, 0.04))
+              ) * 0.5;
+              envCol = mix(envSharp, envSoft, softWeight);
+            }
             envCol = mix(envCol, envRefract, (1.0 - ndv) * 0.28);
 
-            // Chromatic grazing dispersion on curved glass rim
-            float disp = (1.0 - ndv) * 0.028;
-            vec3 envChromatic = vec3(
-              sampleStudio(Rdir + vec3(disp, 0.0, 0.0)).r,
-              envCol.g,
-              sampleStudio(Rdir - vec3(disp, 0.0, 0.0)).b
-            );
-            envCol = mix(envCol, envChromatic, 0.62) * (uHdri + patRefl * 0.68);
+            // Chromatic grazing dispersion on curved glass rim (skipped near center facing camera)
+            if (1.0 - ndv > 0.08) {
+              float disp = (1.0 - ndv) * 0.028;
+              vec3 envChromatic = vec3(
+                sampleStudio(Rdir + vec3(disp, 0.0, 0.0)).r,
+                envCol.g,
+                sampleStudio(Rdir - vec3(disp, 0.0, 0.0)).b
+              );
+              envCol = mix(envCol, envChromatic, 0.62);
+            }
+            envCol *= (uHdri + patRefl * 0.68);
 
             // Directional studio key & rim glints
             float shin = mix(max(8.0, uSh * 1.15), 14.0, effFrost * 0.85);
@@ -949,18 +999,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       bm.frustumCulled = false;
       bm.renderOrder = 1;
 
-      if (isSoftwareGl) {
-        const swCount = Math.min(N, 3200);
-        g.setDrawRange(0, swCount);
-        gI.instanceCount = swCount;
-        gO.instanceCount = swCount;
-      }
-
       // Both particle representations share innerGroup rotation + sphereGroup (spx, spy, spz)
       innerGroup.add(pts, bm);
 
       // Halo sparkles outside sphere rim
-      const M = 4200;
+      const M = isSoftwareGl ? 900 : isCoarse ? 1350 : 2100;
       const H = new Float32Array(M * 3);
       const hs = new Float32Array(M);
       const tf: [number, number][] = [];
@@ -1005,7 +1048,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             a = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uT * (2.0 + sd * 5.0) + sd * 90.0), 2.0);
             vec4 m = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * m;
-            gl_PointSize = uK * (0.5 + sd * sd * 1.1) * 14.0 / -m.z;
+            gl_PointSize = uK * (0.56 + sd * sd * 1.2) * 14.0 / -m.z;
           }
         `,
         fragmentShader: `
@@ -1023,7 +1066,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       sphereGroup.add(halo);
 
       // Luminous outer constellation network that gently weaves outer points together at the logo stage
-      const outerCount = isSoftwareGl ? 88 : 156;
+      const outerCount = isSoftwareGl ? 72 : isCoarse ? 92 : 120;
       const outerPts: THREE.Vector3[] = [];
       const outerOrders = new Float32Array(outerCount);
       const outerSeeds = new Float32Array(outerCount);
@@ -1204,22 +1247,33 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       logoNodes.visible = false;
       constellationGroup.add(logoNodes);
 
+      let colDirtyPts = true;
+      let colDirtyBm = true;
+      const _tmpAccent = new THREE.Color();
+
       const paint = () => {
         const gv = [0.08, 0.28, 1, 0.52];
         const k = glass.material.uniforms;
         const sat = toNum(o.sat, 1);
-        const tc = new THREE.Color(String(o.ac || "#3d6eff"));
+        _tmpAccent.set(String(o.ac || "#3d6eff"));
         for (let i = 0; i < N; i++) {
           const v = gv[cl[i]];
           const q = cl[i] === 2 ? 0 : sat;
           const t = 0.35 + 0.65 * v;
           const j = i * 3;
-          col[j] = v * (1 - q) + q * tc.r * t;
-          col[j + 1] = v * (1 - q) + q * tc.g * t;
-          col[j + 2] = v * (1 - q) + q * tc.b * t;
+          col[j] = v * (1 - q) + q * _tmpAccent.r * t;
+          col[j + 1] = v * (1 - q) + q * _tmpAccent.g * t;
+          col[j + 2] = v * (1 - q) + q * _tmpAccent.b * t;
         }
-        g.attributes.col.needsUpdate = true;
-        iaC.needsUpdate = true;
+        colDirtyPts = true;
+        colDirtyBm = true;
+        if (pts.visible) {
+          g.attributes.col.needsUpdate = true;
+          colDirtyPts = false;
+        } else {
+          iaC.needsUpdate = true;
+          colDirtyBm = false;
+        }
 
         const ga = toNum(o.ga, 1);
         if (toBoolNum(o.gcm)) {
@@ -1266,18 +1320,24 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       paint();
       setAxes();
 
+      // Shared offscreen canvas for fast text rasterization without DOM allocations per chapter
+      let sharedTextCanvas: HTMLCanvasElement | null = null;
       const tText = (s: string, d: number) => {
-        const W = 1400;
-        const H = 420;
-        const c = document.createElement("canvas");
-        c.width = W;
-        c.height = H;
-        const x = c.getContext("2d", { willReadFrequently: true });
+        const W = 1120;
+        const H = 336;
+        if (!sharedTextCanvas) {
+          sharedTextCanvas = document.createElement("canvas");
+          sharedTextCanvas.width = W;
+          sharedTextCanvas.height = H;
+        }
+        const x = sharedTextCanvas.getContext("2d", { willReadFrequently: true });
         if (!x) return new Float32Array(N * 3);
-        const F = '800 300px Tahoma,"Segoe UI",system-ui,sans-serif';
+        x.clearRect(0, 0, W, H);
+        const F = '800 240px Tahoma,"Segoe UI",system-ui,sans-serif';
         x.font = F;
-        const fs = 300 * Math.min(1, (W - 90) / Math.max(1, x.measureText(s).width));
-        x.font = F.replace("300", fs.toFixed(0));
+        const fs = 240 * Math.min(1, (W - 72) / Math.max(1, x.measureText(s).width));
+        x.font = F.replace("240", fs.toFixed(0));
+        x.fillStyle = "#000000";
         x.textAlign = "center";
         x.textBaseline = "middle";
         x.fillText(s, W / 2, H / 2);
@@ -1439,7 +1499,12 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         cur = clamped;
         const S = scenes[cur];
         nt = S.t != null ? 0 : 1;
-        T2.set(S.t != null ? tText(S.t, toNum(o.dp, 0.25)) : tModel(S.m!));
+        const dpVal = toNum(o.dp, 0.25);
+        if (!S.pts || (S.t != null && S.ptsDp !== dpVal)) {
+          S.pts = S.t != null ? tText(S.t, dpVal) : tModel(S.m!);
+          S.ptsDp = dpVal;
+        }
+        T2.set(S.pts);
         for (let k = 0; k < N; k++) {
           pd[k] = 1;
           dl[k] =
@@ -1536,7 +1601,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           }
         }
 
-        U.uS.value = toNum(o.ps, 0.35);
+        U.uS.value = toNum(o.ps, 0.35) * pointScaleGain;
         paint();
         if (toNum(o.rm, 1) !== prevRm) setAxes();
         applyVisualLayers();
@@ -1571,6 +1636,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         targetBg1: "",
         targetBg2: "",
         lastBgKey: "",
+        lastBgPos: "",
+        lastOpacityStr: "",
         lastAccentPaintAt: 0,
         lastAccentHex: String(o.ac || "#4c8694"),
         texA: 0,
@@ -1584,19 +1651,28 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const paintParticlesAccent = (hex: string) => {
         const gv = [0.08, 0.28, 1, 0.52];
         const sat = toNum(o.sat, 1);
-        const tc = new THREE.Color(hex);
+        _tmpAccent.set(hex);
         for (let i = 0; i < N; i++) {
           const v = gv[cl[i]];
           const q = cl[i] === 2 ? 0 : sat;
           const t = 0.35 + 0.65 * v;
           const j = i * 3;
-          col[j] = v * (1 - q) + q * tc.r * t;
-          col[j + 1] = v * (1 - q) + q * tc.g * t;
-          col[j + 2] = v * (1 - q) + q * tc.b * t;
+          col[j] = v * (1 - q) + q * _tmpAccent.r * t;
+          col[j + 1] = v * (1 - q) + q * _tmpAccent.g * t;
+          col[j + 2] = v * (1 - q) + q * _tmpAccent.b * t;
         }
-        g.attributes.col.needsUpdate = true;
-        iaC.needsUpdate = true;
+        colDirtyPts = true;
+        colDirtyBm = true;
+        if (pts.visible) {
+          g.attributes.col.needsUpdate = true;
+          colDirtyPts = false;
+        } else {
+          iaC.needsUpdate = true;
+          colDirtyBm = false;
+        }
       };
+
+      let wakeLoopFn: (() => void) | null = null;
 
       const setScrollPose = (pose: SphereScrollPose) => {
         scrollDrive.enabled = true;
@@ -1640,7 +1716,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
         if (pose.accentHex && pose.accentHex !== scrollDrive.lastAccentHex) {
           const now = performance.now();
-          if (now - scrollDrive.lastAccentPaintAt > 110) {
+          if (now - scrollDrive.lastAccentPaintAt > 140) {
             scrollDrive.lastAccentPaintAt = now;
             scrollDrive.lastAccentHex = pose.accentHex;
             paintParticlesAccent(pose.accentHex);
@@ -1660,6 +1736,10 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             go(wrappedIdx);
           }
         }
+
+        if (scrollDrive.targetOpacity > 0.004 || scrollDrive.curOpacity > 0.004) {
+          wakeLoopFn?.();
+        }
       };
 
       apiRef.current = {
@@ -1670,11 +1750,19 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         setScrollPose,
       };
 
+      let cachedLeft = 0;
+      let cachedTop = 0;
+
       const resize = () => {
         if (!rd) return;
-        const w = Math.max(container.clientWidth, 1);
-        const h = Math.max(container.clientHeight, 1);
-        const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        const rect = container.getBoundingClientRect();
+        const w = Math.max(container.clientWidth || Math.round(rect.width), 1);
+        const h = Math.max(container.clientHeight || Math.round(rect.height), 1);
+        cachedLeft = rect.left;
+        cachedTop = rect.top;
+        cachedW = w;
+        cachedH = h;
+        const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         rd.setPixelRatio(pr);
         rd.setSize(w, h, false);
         cam.aspect = w / h;
@@ -1704,23 +1792,22 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const mn = { x: 0, y: 0 };
       const lm = { s: 0, x: 0, y: 0 };
       const ob1State = {
-        x: Math.max(container.clientWidth, 1) * 0.6,
-        y: Math.max(container.clientHeight, 1) * 0.5,
+        x: Math.max(cachedW, 1) * 0.6,
+        y: Math.max(cachedH, 1) * 0.5,
         v: 0,
       };
       const ob2State = {
-        x: Math.max(container.clientWidth, 1) * 0.6,
-        y: Math.max(container.clientHeight, 1) * 0.5,
+        x: Math.max(cachedW, 1) * 0.6,
+        y: Math.max(cachedH, 1) * 0.5,
       };
       let bpx = 0;
       let bpy = 0;
 
       const updatePointer = (clientX: number, clientY: number) => {
-        const rect = container.getBoundingClientRect();
-        const w = Math.max(rect.width, 1);
-        const h = Math.max(rect.height, 1);
-        const lx = clientX - rect.left;
-        const ly = clientY - rect.top;
+        const w = cachedW;
+        const h = cachedH;
+        const lx = clientX - cachedLeft;
+        const ly = clientY - cachedTop;
         const nx = (lx / w) * 2 - 1;
         const ny = 1 - (ly / h) * 2;
         if (lm.s) mE = Math.min(1, mE + Math.hypot(lx - lm.x, ly - lm.y) / 70);
@@ -1802,14 +1889,32 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       const scheduleNext = () => {
         if (disposed) return;
+        const offStage =
+          scrollDrive.enabled &&
+          scrollDrive.curOpacity <= 0.004 &&
+          scrollDrive.targetOpacity <= 0.004;
+        if (document.hidden || offStage) {
+          rafId = 0;
+          last = 0;
+          return;
+        }
         if (isSoftwareGl) {
           timerId = setTimeout(() => {
             if (!disposed) rafId = requestAnimationFrame(tick);
-          }, 40);
+          }, 32);
         } else {
           rafId = requestAnimationFrame(tick);
         }
       };
+
+      const wakeLoop = () => {
+        if (disposed || !rd || document.hidden) return;
+        if (!rafId && !timerId) {
+          last = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+      wakeLoopFn = wakeLoop;
 
       const stepPhysics = (dt: number, uploadAttrs: boolean) => {
         clock += dt;
@@ -1865,7 +1970,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           if (bm.geometry !== targetGeo) bm.geometry = targetGeo;
         }
 
-        // Update interactive background orbs, chapter backdrop gradient & parallax
+        // Update interactive background orbs, chapter backdrop gradient & parallax without layout thrashing
         if (uploadAttrs) {
           if (scrollDrive.enabled) {
             const nextKey = `${scrollDrive.targetBg1}|${scrollDrive.targetBg2}`;
@@ -1874,44 +1979,54 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
               const ba = toNum(o.ba, 165);
               container.style.backgroundImage = `linear-gradient(${ba}deg, ${scrollDrive.targetBg1}, ${scrollDrive.targetBg2})`;
             }
-            const nextOp = scrollDrive.curOpacity.toFixed(3);
-            if (container.style.opacity !== nextOp) {
+            const nextOp = scrollDrive.curOpacity.toFixed(2);
+            if (scrollDrive.lastOpacityStr !== nextOp) {
+              scrollDrive.lastOpacityStr = nextOp;
               container.style.opacity = nextOp;
             }
           }
-          const cw = Math.max(container.clientWidth, 1);
-          const ch = Math.max(container.clientHeight, 1);
-          const k5 = 1 - Math.exp(-4 * dt);
-          const tx = lm.s ? lm.x : cw * 0.6;
-          const tz = lm.s ? lm.y : ch * 0.5;
-          const olg = toNum(o.olg, 2.2);
-          const a1 = 1 - Math.exp(-dt * olg);
-          const a2 = 1 - Math.exp(-dt * olg * 0.45);
-          const px = ob1State.x;
-          const py = ob1State.y;
-          ob1State.x += (tx - ob1State.x) * a1;
-          ob1State.y += (tz - ob1State.y) * a1;
-          ob2State.x += (tx - ob2State.x) * a2;
-          ob2State.y += (tz - ob2State.y) * a2;
-          const vxOrb = (ob1State.x - px) / dt;
-          const vyOrb = (ob1State.y - py) / dt;
-          const spOrb = Math.hypot(vxOrb, vyOrb);
-          const rOrb = (toNum(o.os, 24) * Math.min(cw, ch)) / 200;
-          const stOrb = Math.min(0.9, spOrb / 900);
-          ob1State.v += (Math.min(1, spOrb / 500) - ob1State.v) * (1 - Math.exp(-dt * 3));
           const obAlpha = toNum(o.ob, 0.7);
-          if (ob1Ref.current) {
-            ob1Ref.current.style.transform = `translate(${ob1State.x - rOrb}px, ${ob1State.y - rOrb}px) rotate(${Math.atan2(vyOrb, vxOrb)}rad) scale(${1 + stOrb}, ${1 - stOrb * 0.35})`;
-            ob1Ref.current.style.opacity = String(obAlpha * (0.3 + 0.7 * ob1State.v));
+          if (obAlpha > 0.01 && scrollDrive.curOpacity > 0.02) {
+            const cw = cachedW;
+            const ch = cachedH;
+            const k5 = 1 - Math.exp(-4 * dt);
+            const tx = lm.s ? lm.x : cw * 0.6;
+            const tz = lm.s ? lm.y : ch * 0.5;
+            const olg = toNum(o.olg, 2.2);
+            const a1 = 1 - Math.exp(-dt * olg);
+            const a2 = 1 - Math.exp(-dt * olg * 0.45);
+            const px = ob1State.x;
+            const py = ob1State.y;
+            ob1State.x += (tx - ob1State.x) * a1;
+            ob1State.y += (tz - ob1State.y) * a1;
+            ob2State.x += (tx - ob2State.x) * a2;
+            ob2State.y += (tz - ob2State.y) * a2;
+            const vxOrb = (ob1State.x - px) / dt;
+            const vyOrb = (ob1State.y - py) / dt;
+            const spOrb = Math.hypot(vxOrb, vyOrb);
+            const rOrb = (toNum(o.os, 24) * Math.min(cw, ch)) / 200;
+            const stOrb = Math.min(0.9, spOrb / 900);
+            ob1State.v += (Math.min(1, spOrb / 500) - ob1State.v) * (1 - Math.exp(-dt * 3));
+            if (ob1Ref.current) {
+              ob1Ref.current.style.transform = `translate3d(${(ob1State.x - rOrb).toFixed(1)}px, ${(ob1State.y - rOrb).toFixed(1)}px, 0) rotate(${Math.atan2(vyOrb, vxOrb).toFixed(3)}rad) scale(${(1 + stOrb).toFixed(3)}, ${(1 - stOrb * 0.35).toFixed(3)})`;
+              ob1Ref.current.style.opacity = (obAlpha * (0.3 + 0.7 * ob1State.v)).toFixed(2);
+            }
+            if (ob2Ref.current) {
+              ob2Ref.current.style.transform = `translate3d(${(ob2State.x - 1.7 * rOrb).toFixed(1)}px, ${(ob2State.y - 1.7 * rOrb).toFixed(1)}px, 0)`;
+              ob2Ref.current.style.opacity = (obAlpha * 0.55 * (0.5 + 0.5 * ob1State.v)).toFixed(2);
+            }
           }
-          if (ob2Ref.current) {
-            ob2Ref.current.style.transform = `translate(${ob2State.x - 1.7 * rOrb}px, ${ob2State.y - 1.7 * rOrb}px)`;
-            ob2Ref.current.style.opacity = String(obAlpha * 0.55 * (0.5 + 0.5 * ob1State.v));
-          }
-          bpx += (mn.x - bpx) * k5;
-          bpy += (mn.y - bpy) * k5;
           const bp = toNum(o.bp, 0.5);
-          container.style.backgroundPosition = `${50 + bpx * bp * 8}% ${50 - bpy * bp * 8}%`;
+          if (bp > 0.01) {
+            const k5 = 1 - Math.exp(-4 * dt);
+            bpx += (mn.x - bpx) * k5;
+            bpy += (mn.y - bpy) * k5;
+            const nextBgPos = `${(50 + bpx * bp * 8).toFixed(1)}% ${(50 - bpy * bp * 8).toFixed(1)}%`;
+            if (scrollDrive.lastBgPos !== nextBgPos) {
+              scrollDrive.lastBgPos = nextBgPos;
+              container.style.backgroundPosition = nextBgPos;
+            }
+          }
         }
 
         const isM = Boolean(scenes[cur] && scenes[cur].m);
@@ -2019,6 +2134,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         const dm = Math.exp(-gm * dt);
         const cc0 = rm ? toNum(o.sp, 1.5) * 0.36 * 2.6 * Math.sqrt(kk) : 0;
         const amp = toNum(o.al, 0) * 0.22;
+        const hasAmp = amp > 1e-4;
+        const a4 = amp * 0.25;
+        const c055 = clock * 0.55;
+        const c047 = clock * 0.47 + 1.3;
+        const c050 = clock * 0.5 + 2.1;
         const sr = toNum(o.sr, 1.55);
         const ss = toNum(o.ss, 5.2);
         const r2 = sr * sr;
@@ -2028,7 +2148,10 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         const maxTargetR = Ri * 0.91;
         const maxTargetQ = maxTargetR * maxTargetR;
         const rb = sr * 2.4;
+        const rb2 = rb * rb;
         const bi = bst * ss * dt * 165;
+        const hasPointerForce = mE > 0.02;
+        const hasBurstForce = bst > 0.02;
 
         sw *= Math.exp(-1.1 * dt);
         mE *= Math.exp(-3.5 * dt);
@@ -2043,6 +2166,9 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           toNum(o.mpy, 0),
           toNum(o.mpz, 0),
         ]);
+
+        const kkDt = kk * dt;
+        const ccDt = cc0 * dt;
 
         for (let i = 0, j = 0; i < N; i++, j += 3) {
           if (pd[i] && clock >= dl[i]) {
@@ -2060,29 +2186,22 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           let vy = V[j + 1];
           let vz = V[j + 2];
 
-          const e = clock * (0.6 + sd[i] * 1.2);
-          const a4 = amp * 0.25;
           const tq = tg[i];
           const sl = SCa[tq] * fitFactor;
           const ox = OFa[tq * 3];
           const oy = OFa[tq * 3 + 1];
           const oz = OFa[tq * 3 + 2];
 
-          let txP =
-            T[j] * sl +
-            ox +
-            Math.sin(T[j + 1] * 1.9 + clock * 0.55) * amp +
-            Math.sin(e + ph[j]) * a4;
-          let tyP =
-            T[j + 1] * sl +
-            oy +
-            Math.sin(T[j + 2] * 1.7 + clock * 0.47 + 1.3) * amp +
-            Math.sin(e * 1.3 + ph[j + 1]) * a4;
-          let tzP =
-            T[j + 2] * sl +
-            oz +
-            Math.sin(T[j] * 1.5 + clock * 0.5 + 2.1) * amp +
-            Math.sin(e * 0.8 + ph[j + 2]) * a4;
+          let txP = T[j] * sl + ox;
+          let tyP = T[j + 1] * sl + oy;
+          let tzP = T[j + 2] * sl + oz;
+
+          if (hasAmp) {
+            const e = clock * (0.6 + sd[i] * 1.2);
+            txP += Math.sin(T[j + 1] * 1.9 + c055) * amp + Math.sin(e + ph[j]) * a4;
+            tyP += Math.sin(T[j + 2] * 1.7 + c047) * amp + Math.sin(e * 1.3 + ph[j + 1]) * a4;
+            tzP += Math.sin(T[j] * 1.5 + c050) * amp + Math.sin(e * 0.8 + ph[j + 2]) * a4;
+          }
 
           // Keep target point strictly inside the glass sphere even with large fs/ms/tpx/mpx
           const tq2 = txP * txP + tyP * tyP + tzP * tzP;
@@ -2097,23 +2216,23 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           const ey = tyP - y;
           const ez = tzP - z;
 
-          vx += ex * kk * dt - z * sk;
-          vy += ey * kk * dt;
-          vz += ez * kk * dt + x * sk;
+          vx += ex * kkDt - z * sk;
+          vy += ey * kkDt;
+          vz += ez * kkDt + x * sk;
 
           if (cc0) {
-            let cc = cc0;
+            let ccDtLocal = ccDt;
             if (rm === 2) {
-              cc *= 0.45 + 0.55 / (1 + Math.sqrt(ex * ex + ey * ey + ez * ez) * 0.5);
+              ccDtLocal *= 0.45 + 0.55 / (1 + Math.sqrt(ex * ex + ey * ey + ez * ez) * 0.5);
             }
             const ax = AX[j];
             const ay = AX[j + 1];
             const az = AX[j + 2];
-            vx += (ay * ez - az * ey) * cc * dt;
-            vy += (az * ex - ax * ez) * cc * dt;
-            vz += (ax * ey - ay * ex) * cc * dt;
+            vx += (ay * ez - az * ey) * ccDtLocal;
+            vy += (az * ex - ax * ez) * ccDtLocal;
+            vz += (ax * ey - ay * ex) * ccDtLocal;
           }
-          if (mE > 0.02) {
+          if (hasPointerForce) {
             const dx = x - ml.x;
             const dy = y - ml.y;
             const d2 = dx * dx + dy * dy;
@@ -2126,11 +2245,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
               vz += (ph[j + 2] - 3.14) * 0.32 * f;
             }
           }
-          if (bst > 0.02) {
+          if (hasBurstForce) {
             const dx = x - ml.x;
             const dy = y - ml.y;
             const d2 = dx * dx + dy * dy;
-            if (d2 < rb * rb) {
+            if (d2 < rb2) {
               const d = Math.sqrt(d2) + 1e-4;
               const w = 1 - d / rb;
               const f = w * w * bi * (0.5 + sd[i]);
@@ -2174,43 +2293,87 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
 
         if (uploadAttrs) {
-          g.attributes.position.needsUpdate = true;
-          g.attributes.vl.needsUpdate = true;
-          iaO.needsUpdate = true;
-          iaV.needsUpdate = true;
+          if (pts.visible) {
+            g.attributes.position.needsUpdate = true;
+            g.attributes.vl.needsUpdate = true;
+            if (colDirtyPts) {
+              g.attributes.col.needsUpdate = true;
+              colDirtyPts = false;
+            }
+          } else {
+            iaO.needsUpdate = true;
+            iaV.needsUpdate = true;
+            if (colDirtyBm) {
+              iaC.needsUpdate = true;
+              colDirtyBm = false;
+            }
+          }
         }
       };
 
       const tick = (ts: number) => {
+        if (timerId) timerId = null;
+        rafId = 0;
         if (disposed || !rd) return;
+        const offStage =
+          scrollDrive.enabled &&
+          scrollDrive.curOpacity <= 0.004 &&
+          scrollDrive.targetOpacity <= 0.004;
+        if (document.hidden || offStage) {
+          last = 0;
+          return;
+        }
         const rawDt = last ? Math.max(0.001, (ts - last) / 1000) : 0.016;
         last = ts;
-        if (rawDt > 0.034) {
-          const steps = Math.min(10, Math.ceil(rawDt / 0.025));
-          const subDt = Math.min(0.033, rawDt / steps);
-          for (let s = 0; s < steps; s++) {
-            stepPhysics(subDt, s === steps - 1);
-          }
+        if (rawDt > 0.036) {
+          const subDt = Math.min(0.022, rawDt * 0.5);
+          stepPhysics(subDt, false);
+          stepPhysics(subDt, true);
         } else {
-          stepPhysics(Math.min(0.033, rawDt), true);
+          stepPhysics(Math.min(0.032, rawDt), true);
         }
         rd.render(sc, cam);
         scheduleNext();
       };
 
-      // Boot immediately without blocking on network fetch
+      // Boot immediately without blocking on network or CPU pre-roll loop
       applyVisualLayers();
       resize();
       build();
       if (o.modelDataUri) {
         void loadModelFromUri(String(o.modelDataUri));
       }
-      // Pre-roll so CAD letters spiral into crisp focus inside the sphere on frame 1
-      for (let warm = 0; warm < 320; warm++) {
-        stepPhysics(0.028, warm === 319);
+      // Instant settled initial state around scene 0 with brief natural swirl (eliminates 320-step startup stall)
+      const initRScale = (Math.max(0.5, toNum(o.sz, 3)) * 0.94);
+      const initFit = Math.min(1, initRScale / 2.75);
+      const fs0 = (nt === 1 ? toNum(o.ms, 1) : toNum(o.fs, 1)) * initFit;
+      const opx0 = nt === 1 ? toNum(o.mpx, 0) : toNum(o.tpx, 0);
+      const opy0 = nt === 1 ? toNum(o.mpy, 0) : toNum(o.tpy, 0);
+      const opz0 = nt === 1 ? toNum(o.mpz, 0) : toNum(o.tpz, 0);
+      for (let i = 0, j = 0; i < N; i++, j += 3) {
+        pd[i] = 0;
+        tg[i] = nt;
+        ac[i] = 2;
+        T[j] = T2[j];
+        T[j + 1] = T2[j + 1];
+        T[j + 2] = T2[j + 2];
+        P[j] = T2[j] * fs0 + opx0 + (Math.random() - 0.5) * 0.04;
+        P[j + 1] = T2[j + 1] * fs0 + opy0 + (Math.random() - 0.5) * 0.04;
+        P[j + 2] = T2[j + 2] * fs0 + opz0 + (Math.random() - 0.5) * 0.04;
+        V[j] = 0;
+        V[j + 1] = 0;
+        V[j + 2] = 0;
+      }
+      for (let warm = 0; warm < 14; warm++) {
+        stepPhysics(0.024, warm === 13);
       }
       rd.render(sc, cam);
       rafId = requestAnimationFrame(tick);
+
+      const onVisibilityChange = () => {
+        if (!document.hidden) wakeLoop();
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
 
       if (fetchConfig) {
         fetch("/api/tm/globe-config/", { cache: "no-store" })
@@ -2246,9 +2409,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       return () => {
         disposed = true;
+        wakeLoopFn = null;
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         darkObserver.disconnect();
         window.removeEventListener("neeleh-globe-updated", onGlobeUpdated);
-        cancelAnimationFrame(rafId);
+        if (rafId) cancelAnimationFrame(rafId);
         if (timerId) clearTimeout(timerId);
         ro.disconnect();
         if (interactiveScrollScenes) {
@@ -2291,7 +2456,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
     return (
       <div
         ref={containerRef}
-        className={`relative overflow-hidden select-none ${
+        className={`relative overflow-hidden select-none [contain:layout_style_paint] ${
           heroZoomLayer ? "tm-hero-backdrop" : ""
         } ${className}`}
         style={{ background: "linear-gradient(165deg, #c6c6c6, #7a7a7a)" }}
@@ -2299,11 +2464,11 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         {/* Interactive background glow orbs behind WebGL canvas */}
         <div
           ref={ob1Ref}
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full will-change-transform"
         />
         <div
           ref={ob2Ref}
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full will-change-transform"
         />
         <div className={heroZoomLayer ? "tm-hero-sphere-layer" : "relative z-[1] h-full w-full"}>
           <div className={heroZoomLayer ? "tm-hero-scene__enter" : "h-full w-full"}>
@@ -2329,9 +2494,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           ref={grainRef}
           className="pointer-events-none absolute inset-0 z-[2]"
           style={{
-            opacity: 0.41,
-            mixBlendMode: "overlay",
-            backgroundImage: NOISE_SVG_URI,
+            opacity: 0.08,
           }}
         />
       </div>

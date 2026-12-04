@@ -60,9 +60,19 @@ export function useLenis() {
 
     let rafId = 0;
     function raf(time: number) {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
+    const onVisibility = () => {
+      if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     rafId = requestAnimationFrame(raf);
 
     const onClick = (e: MouseEvent) => {
@@ -81,6 +91,7 @@ export function useLenis() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("click", onClick);
       if (activeLenis === lenis) activeLenis = null;
       lenis.destroy();

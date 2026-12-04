@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SplitText } from "./split-text";
 import { useLang } from "@/components/language-provider";
 import { localeNumber, localePrice, regStatusLabel, tierLabel } from "@/lib/format";
@@ -57,6 +57,16 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pointer, setPointer] = useState<PointerOffset>({ x: 0, y: 0 });
 
+  const pointerRafRef = useRef(0);
+  const pendingPointerRef = useRef<PointerOffset>({ x: 0, y: 0 });
+  const sectionRectRef = useRef<DOMRect | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+    };
+  }, []);
+
   const projects =
     tierFilter === 0
       ? allProjects
@@ -67,17 +77,30 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
     projects[0] ??
     allProjects[0];
 
-  function handleSectionMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
+  function handleSectionMouseEnter(e: MouseEvent<HTMLElement>) {
+    sectionRectRef.current = e.currentTarget.getBoundingClientRect();
+  }
+
+  function handleSectionMouseMove(e: MouseEvent<HTMLElement>) {
+    const rect =
+      sectionRectRef.current ??
+      (sectionRectRef.current = e.currentTarget.getBoundingClientRect());
     const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
     const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
-    setPointer({ x: nx, y: ny });
+    pendingPointerRef.current = { x: nx, y: ny };
+    if (!pointerRafRef.current) {
+      pointerRafRef.current = requestAnimationFrame(() => {
+        pointerRafRef.current = 0;
+        setPointer(pendingPointerRef.current);
+      });
+    }
   }
 
   return (
     <section
       id="work"
       data-sphere-chapter="work"
+      onMouseEnter={handleSectionMouseEnter}
       onMouseMove={handleSectionMouseMove}
       className="relative py-20 sm:py-28 border-t border-border/60 bg-transparent"
     >
@@ -105,7 +128,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
           </div>
 
           {/* Interactive tier filter controls */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-secondary/70 rounded-lg border border-border w-fit">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/70 dark:bg-zinc-900/65 backdrop-blur-md rounded-lg border border-black/[0.08] dark:border-white/[0.12] w-fit shadow-xs">
             {[
               { val: 0 as const, label: fa ? "همه دوره‌ها" : "All Courses" },
               { val: 1 as const, label: t.awards.titles.tier1 },
@@ -128,7 +151,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-foreground/70 hover:text-foreground"
                   }`}
                 >
                   {tab.label}
@@ -140,8 +163,8 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
 
         {/* Two-column layout: Scannable course rows + Sticky Creative Software SVG Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Course title rows */}
-          <ul className="lg:col-span-7 border-t border-border">
+          {/* Course title rows — crisp white frosted glass in normal state for effortless legibility */}
+          <ul className="lg:col-span-7 space-y-2.5">
             {projects.map((p) => {
               const isSelected = previewProject?.id === p.id;
               const statusColor =
@@ -149,7 +172,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                   ? "text-emerald-700 dark:text-emerald-400"
                   : p.regStatus === "FULL"
                     ? "text-amber-700 dark:text-amber-400"
-                    : "text-muted-foreground";
+                    : "text-foreground/65";
               return (
                 <li
                   key={p.id}
@@ -158,17 +181,18 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                     setActiveId(p.id);
                   }}
                   onMouseLeave={() => setHoveredId(null)}
-                  className="border-b border-border transition-colors"
                 >
                   <Link
                     href={`/courses/${p.slug}`}
                     onFocus={() => setActiveId(p.id)}
-                    className={`group grid grid-cols-12 gap-3 sm:gap-4 items-center py-5 sm:py-6 transition-colors ${
-                      isSelected ? "bg-card/90 px-3 -mx-3 rounded-md shadow-xs" : ""
+                    className={`group grid grid-cols-12 gap-3 sm:gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 rounded-2xl border backdrop-blur-md transition-all duration-200 ${
+                      isSelected
+                        ? "border-white/90 dark:border-white/[0.22] bg-white/88 dark:bg-zinc-900/78 shadow-[0_12px_34px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_14px_38px_-10px_rgba(0,0,0,0.5)]"
+                        : "border-white/75 dark:border-white/[0.11] bg-white/68 dark:bg-zinc-900/56 hover:bg-white/82 dark:hover:bg-zinc-900/72 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.07)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.34)]"
                     }`}
                   >
                     {/* Index */}
-                    <div className="col-span-2 sm:col-span-1 text-xs font-mono text-muted-foreground tabular-nums">
+                    <div className="col-span-2 sm:col-span-1 text-xs font-mono text-foreground/65 tabular-nums">
                       {localeNumber(lang, p.indexCode)}
                     </div>
 
@@ -179,11 +203,11 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                           fa
                             ? "text-lg sm:text-xl leading-[1.45]"
                             : "text-xl sm:text-2xl tracking-tight leading-[1.2]"
-                        } ${isSelected ? "text-foreground" : "text-foreground/85 group-hover:text-foreground"}`}
+                        } ${isSelected ? "text-foreground" : "text-foreground/90 group-hover:text-foreground"}`}
                       >
                         <bdi>{p.title}</bdi>
                       </h3>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-foreground/72">
                         <span>{tierLabel(lang, p.tierKey)}</span>
                         <span aria-hidden>·</span>
                         <span><bdi>{p.discipline}</bdi></span>
@@ -197,13 +221,13 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                         <span aria-hidden>·</span>
                         <span className={statusColor}>{regStatusLabel(lang, p.regStatus)}</span>
                       </div>
-                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-2">
+                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-foreground/75 line-clamp-2">
                         {p.description}
                       </p>
 
                       {/* Mobile inline software preview on active selection */}
                       {isSelected && (
-                        <div className="mt-4 lg:hidden rounded-md border border-border bg-card p-3">
+                        <div className="mt-4 lg:hidden rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/75 dark:bg-zinc-900/65 p-3">
                           <div className="h-36 w-full">
                             <CourseSoftwareArtwork
                               slugOrKey={p.slug}
@@ -216,7 +240,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                     </div>
 
                     {/* Direct course link arrow */}
-                    <div className="hidden sm:flex sm:col-span-3 items-center justify-end gap-2 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                    <div className="hidden sm:flex sm:col-span-3 items-center justify-end gap-2 text-xs font-medium text-foreground/70 group-hover:text-foreground">
                       <span className="whitespace-nowrap">
                         {fa ? "مشاهده دوره" : "View course"}
                       </span>
@@ -236,7 +260,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
           {/* Desktop sticky creative hover reveal stage */}
           {previewProject && (
             <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24">
-              <div className="rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden">
+              <div className="rounded-2xl border border-white/80 dark:border-white/[0.14] bg-white/82 dark:bg-zinc-900/74 backdrop-blur-md shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.48)] overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5 text-xs text-muted-foreground">
                   <span className="font-mono tabular-nums">
                     {localeNumber(lang, previewProject.indexCode)} / <bdi>{previewProject.discipline}</bdi>
