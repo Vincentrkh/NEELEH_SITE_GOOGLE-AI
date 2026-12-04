@@ -139,32 +139,8 @@ const DEFAULT_SETTINGS = {
 
 const R = 3;
 
-let cachedGrainUri: string | null = null;
-function getStaticGrainDataUri(): string {
-  if (cachedGrainUri !== null) return cachedGrainUri;
-  if (typeof document === "undefined") return "";
-  try {
-    const c = document.createElement("canvas");
-    c.width = 96;
-    c.height = 96;
-    const ctx = c.getContext("2d");
-    if (!ctx) return "";
-    const img = ctx.createImageData(96, 96);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const v = (Math.random() * 255) | 0;
-      d[i] = v;
-      d[i + 1] = v;
-      d[i + 2] = v;
-      d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    cachedGrainUri = `url("${c.toDataURL("image/png")}")`;
-  } catch {
-    cachedGrainUri = "";
-  }
-  return cachedGrainUri;
-}
+const NOISE_SVG_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 /**
  * Generates an equirectangular procedural Studio HDRI texture in memory
@@ -389,9 +365,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         }
       }
 
-      // Sized cleanly so RAM and per-frame physics drop >55% with matched optical density
-      const N = isSoftwareGl ? 3200 : isCoarse ? 5800 : 10500;
-      const pointScaleGain = isSoftwareGl ? 1.28 : isCoarse ? 1.2 : 1.15;
+      // Reduced particle buffer allocation to lower RAM without altering dot size or shaders
+      const N = isSoftwareGl ? 3200 : isCoarse ? 10000 : 16000;
 
       let cachedW = Math.max(container.clientWidth, 1);
       let cachedH = Math.max(container.clientHeight, 1);
@@ -411,13 +386,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       const applyVisualLayers = () => {
         if (vigRef.current) vigRef.current.style.opacity = String(toNum(o.vg, 0.73));
-        if (grainRef.current) {
-          grainRef.current.style.opacity = String(toNum(o.gr, 0.41));
-          const tile = getStaticGrainDataUri();
-          if (tile && grainRef.current.style.backgroundImage !== tile) {
-            grainRef.current.style.backgroundImage = tile;
-          }
-        }
+        if (grainRef.current) grainRef.current.style.opacity = String(toNum(o.gr, 0.41));
 
         const isDark =
           typeof document !== "undefined" &&
@@ -454,14 +423,16 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           fadeRef.current.style.background = `linear-gradient(to top, ${fc}, transparent)`;
         }
 
-        // Smooth multi-stop radial gradients reproduce Gaussian softboxes without CSS filter:blur compositing overhead
         const oc1 = String(o.oc1 || "#ffffff");
         const oc2 = String(o.oc2 || "#9db4ff");
+        const obl = toNum(o.obl, 40);
         if (ob1Ref.current) {
-          ob1Ref.current.style.background = `radial-gradient(circle, ${oc1} 0%, color-mix(in srgb, ${oc1} 50%, transparent) 24%, color-mix(in srgb, ${oc1} 14%, transparent) 48%, transparent 72%)`;
+          ob1Ref.current.style.background = `radial-gradient(circle, ${oc1} 0%, transparent 68%)`;
+          ob1Ref.current.style.filter = obl > 0 ? `blur(${obl}px)` : "none";
         }
         if (ob2Ref.current) {
-          ob2Ref.current.style.background = `radial-gradient(circle, ${oc2} 0%, color-mix(in srgb, ${oc2} 44%, transparent) 26%, color-mix(in srgb, ${oc2} 12%, transparent) 50%, transparent 72%)`;
+          ob2Ref.current.style.background = `radial-gradient(circle, ${oc2} 0%, transparent 68%)`;
+          ob2Ref.current.style.filter = obl > 0 ? `blur(${obl * 1.4}px)` : "none";
         }
         updateOrbSizes();
         glassMat.uniforms.uIsDark.value = isDark ? 1 : 0;
@@ -515,7 +486,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
 
       const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
       const U = {
-        uS: { value: toNum(o.ps, 0.35) * pointScaleGain },
+        uS: { value: toNum(o.ps, 0.35) },
         uK: { value: 1 },
         uT: { value: 0 },
         uGl: { value: toNum(o.gl, 0.46) },
@@ -540,7 +511,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       sphereGroup.add(constellationGroup);
 
       // Realistic optical glass sphere with procedural studio HDRI reflections (zero background skybox leak)
-      const glassGeo = new THREE.SphereGeometry(R, 56, 40);
+      const glassGeo = new THREE.SphereGeometry(R, 72, 54);
       const glassMat = new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -728,9 +699,9 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             vec2 nOff;
             vec3 patTint;
             float patFrost, patRefl, patGlow;
-            if (pmix <= 0.004) {
+            if (pmix <= 0.0001) {
               samplePattern(uTexA, localDir, uScrollPhase, nOff, patTint, patFrost, patRefl, patGlow);
-            } else if (pmix >= 0.996) {
+            } else if (pmix >= 0.9999) {
               samplePattern(uTexB, localDir, uScrollPhase, nOff, patTint, patFrost, patRefl, patGlow);
             } else {
               vec2 nOffA, nOffB;
@@ -746,8 +717,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             }
 
             // Micro-roughness normal perturbation when frost > 0 + pattern relief perturbation
+            float grain = hash21(floor(gl_FragCoord.xy * 0.75)) - 0.5;
             float effFrost = clamp(uFr + patFrost * 0.45, 0.0, 1.0);
-            float grain = effFrost > 0.01 ? (hash21(floor(gl_FragCoord.xy * 0.75)) - 0.5) : 0.0;
 
             vec3 rightW = normalize(cross(vec3(0.0, 1.0, 0.001), Nw));
             vec3 upW = normalize(cross(Nw, rightW));
@@ -767,28 +738,22 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             vec3 Tdir = refract(-Vw, -Nwp, 0.92);
             vec3 envSharp = sampleStudio(Rdir);
             vec3 envRefract = sampleStudio(Tdir);
-            float softWeight = clamp(uFr * 0.95 + patFrost * 0.28 + 0.04, 0.0, 1.0);
-            vec3 envCol = envSharp;
-            if (softWeight > 0.08) {
-              vec3 envSoft = (
-                sampleStudio(Rdir + vec3(0.055, 0.038, 0.0)) +
-                sampleStudio(Rdir + vec3(-0.055, -0.038, 0.04))
-              ) * 0.5;
-              envCol = mix(envSharp, envSoft, softWeight);
-            }
+            vec3 envSoft = (
+              sampleStudio(Rdir + vec3(0.055, 0.038, 0.0)) +
+              sampleStudio(Rdir + vec3(-0.055, -0.038, 0.0)) +
+              sampleStudio(Rdir + vec3(0.0, 0.048, 0.048))
+            ) / 3.0;
+            vec3 envCol = mix(envSharp, envSoft, clamp(uFr * 0.95 + patFrost * 0.28 + 0.04, 0.0, 1.0));
             envCol = mix(envCol, envRefract, (1.0 - ndv) * 0.28);
 
-            // Chromatic grazing dispersion on curved glass rim (skipped near center facing camera)
-            if (1.0 - ndv > 0.08) {
-              float disp = (1.0 - ndv) * 0.028;
-              vec3 envChromatic = vec3(
-                sampleStudio(Rdir + vec3(disp, 0.0, 0.0)).r,
-                envCol.g,
-                sampleStudio(Rdir - vec3(disp, 0.0, 0.0)).b
-              );
-              envCol = mix(envCol, envChromatic, 0.62);
-            }
-            envCol *= (uHdri + patRefl * 0.68);
+            // Chromatic grazing dispersion on curved glass rim
+            float disp = (1.0 - ndv) * 0.028;
+            vec3 envChromatic = vec3(
+              sampleStudio(Rdir + vec3(disp, 0.0, 0.0)).r,
+              envCol.g,
+              sampleStudio(Rdir - vec3(disp, 0.0, 0.0)).b
+            );
+            envCol = mix(envCol, envChromatic, 0.62) * (uHdri + patRefl * 0.68);
 
             // Directional studio key & rim glints
             float shin = mix(max(8.0, uSh * 1.15), 14.0, effFrost * 0.85);
@@ -842,7 +807,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       const cl = new Uint8Array(N);
       const dl = new Float32Array(N);
       const pd = new Uint8Array(N);
-      const ac = new Uint8Array(N);
       const VL = new Float32Array(N);
       const AX = new Float32Array(N * 3);
       const tg = new Uint8Array(N);
@@ -870,7 +834,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
         const vz = w * x;
         P.set([x, y * cs - z * sn, y * sn + z * cs], i * 3);
         V.set([vx, -vz * sn, vz * cs], i * 3);
-        ac[i] = 2; // immediately trapped inside sphere
       }
 
       const g = new THREE.BufferGeometry();
@@ -1002,8 +965,8 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       // Both particle representations share innerGroup rotation + sphereGroup (spx, spy, spz)
       innerGroup.add(pts, bm);
 
-      // Halo sparkles outside sphere rim
-      const M = isSoftwareGl ? 900 : isCoarse ? 1350 : 2100;
+      // Halo sparkles outside sphere rim (exact original look, lighter count only on coarse/software GL)
+      const M = isSoftwareGl ? 1800 : isCoarse ? 2600 : 4200;
       const H = new Float32Array(M * 3);
       const hs = new Float32Array(M);
       const tf: [number, number][] = [];
@@ -1048,7 +1011,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             a = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uT * (2.0 + sd * 5.0) + sd * 90.0), 2.0);
             vec4 m = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * m;
-            gl_PointSize = uK * (0.56 + sd * sd * 1.2) * 14.0 / -m.z;
+            gl_PointSize = uK * (0.5 + sd * sd * 1.1) * 14.0 / -m.z;
           }
         `,
         fragmentShader: `
@@ -1066,7 +1029,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       sphereGroup.add(halo);
 
       // Luminous outer constellation network that gently weaves outer points together at the logo stage
-      const outerCount = isSoftwareGl ? 72 : isCoarse ? 92 : 120;
+      const outerCount = isSoftwareGl ? 88 : 156;
       const outerPts: THREE.Vector3[] = [];
       const outerOrders = new Float32Array(outerCount);
       const outerSeeds = new Float32Array(outerCount);
@@ -1320,36 +1283,31 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       paint();
       setAxes();
 
-      // Shared offscreen canvas for fast text rasterization without DOM allocations per chapter
-      let sharedTextCanvas: HTMLCanvasElement | null = null;
+      // Use a temporary offscreen canvas packed into a flat Uint32Array and immediately free its backing store
       const tText = (s: string, d: number) => {
-        const W = 1120;
-        const H = 336;
-        if (!sharedTextCanvas) {
-          sharedTextCanvas = document.createElement("canvas");
-          sharedTextCanvas.width = W;
-          sharedTextCanvas.height = H;
-        }
-        const x = sharedTextCanvas.getContext("2d", { willReadFrequently: true });
+        const W = 1400;
+        const H = 420;
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const x = c.getContext("2d", { willReadFrequently: true });
         if (!x) return new Float32Array(N * 3);
-        x.clearRect(0, 0, W, H);
-        const F = '800 240px Tahoma,"Segoe UI",system-ui,sans-serif';
+        const F = '800 300px Tahoma,"Segoe UI",system-ui,sans-serif';
         x.font = F;
-        const fs = 240 * Math.min(1, (W - 72) / Math.max(1, x.measureText(s).width));
-        x.font = F.replace("240", fs.toFixed(0));
-        x.fillStyle = "#000000";
+        const fs = 300 * Math.min(1, (W - 90) / Math.max(1, x.measureText(s).width));
+        x.font = F.replace("300", fs.toFixed(0));
         x.textAlign = "center";
         x.textBaseline = "middle";
         x.fillText(s, W / 2, H / 2);
         const D = x.getImageData(0, 0, W, H).data;
-        const a: number[] = [];
+        let hitCount = 0;
         let x0 = W;
         let x1 = 0;
         let y0 = H;
         let y1 = 0;
         for (let p = 0; p < W * H; p++) {
           if (D[p * 4 + 3] > 128) {
-            a.push(p);
+            hitCount++;
             const px = p % W;
             const py = (p / W) | 0;
             if (px < x0) x0 = px;
@@ -1358,17 +1316,28 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
             if (py > y1) y1 = py;
           }
         }
-        if (!a.length) {
-          a.push(0);
+        const a = new Uint32Array(Math.max(1, hitCount));
+        if (hitCount > 0) {
+          let wIdx = 0;
+          for (let p = 0; p < W * H; p++) {
+            if (D[p * 4 + 3] > 128) a[wIdx++] = p;
+          }
+        } else {
+          a[0] = 0;
           x1 = 1;
           y1 = 1;
         }
+        // Release 2.35MB 2D canvas buffer immediately
+        c.width = 0;
+        c.height = 0;
+
         const u = Math.min((R * 1.48) / (x1 - x0 + 1), (R * 0.78) / (y1 - y0 + 1));
         const cx = (x0 + x1) / 2;
         const cy = (y0 + y1) / 2;
         const r = new Float32Array(N * 3);
+        const aLen = a.length;
         for (let i = 0; i < N; i++) {
-          const p = a[(Math.random() * a.length) | 0];
+          const p = a[(Math.random() * aLen) | 0];
           r[i * 3] = (p % W - cx + Math.random() - 0.5) * u;
           r[i * 3 + 1] = -(((p / W) | 0) - cy + Math.random() - 0.5) * u;
           r[i * 3 + 2] =
@@ -1601,7 +1570,7 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           }
         }
 
-        U.uS.value = toNum(o.ps, 0.35) * pointScaleGain;
+        U.uS.value = toNum(o.ps, 0.35);
         paint();
         if (toNum(o.rm, 1) !== prevRm) setAxes();
         applyVisualLayers();
@@ -1804,10 +1773,19 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       let bpy = 0;
 
       const updatePointer = (clientX: number, clientY: number) => {
-        const w = cachedW;
-        const h = cachedH;
-        const lx = clientX - cachedLeft;
-        const ly = clientY - cachedTop;
+        let left = cachedLeft;
+        let top = cachedTop;
+        let w = cachedW;
+        let h = cachedH;
+        if (!scrollDrivenScenes) {
+          const rect = container.getBoundingClientRect();
+          left = rect.left;
+          top = rect.top;
+          w = Math.max(rect.width, 1);
+          h = Math.max(rect.height, 1);
+        }
+        const lx = clientX - left;
+        const ly = clientY - top;
         const nx = (lx / w) * 2 - 1;
         const ny = 1 - (ly / h) * 2;
         if (lm.s) mE = Math.min(1, mE + Math.hypot(lx - lm.x, ly - lm.y) / 70);
@@ -1989,7 +1967,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           if (obAlpha > 0.01 && scrollDrive.curOpacity > 0.02) {
             const cw = cachedW;
             const ch = cachedH;
-            const k5 = 1 - Math.exp(-4 * dt);
             const tx = lm.s ? lm.x : cw * 0.6;
             const tz = lm.s ? lm.y : ch * 0.5;
             const olg = toNum(o.olg, 2.2);
@@ -2174,7 +2151,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           if (pd[i] && clock >= dl[i]) {
             pd[i] = 0;
             tg[i] = nt;
-            ac[i] = 2;
             T[j] = T2[j];
             T[j + 1] = T2[j + 1];
             T[j + 2] = T2[j + 2];
@@ -2353,7 +2329,6 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
       for (let i = 0, j = 0; i < N; i++, j += 3) {
         pd[i] = 0;
         tg[i] = nt;
-        ac[i] = 2;
         T[j] = T2[j];
         T[j + 1] = T2[j + 1];
         T[j + 2] = T2[j + 2];
@@ -2494,7 +2469,9 @@ export const ParticleSphereCanvas = React.forwardRef<ParticleSphereHandle, Props
           ref={grainRef}
           className="pointer-events-none absolute inset-0 z-[2]"
           style={{
-            opacity: 0.08,
+            opacity: 0.41,
+            mixBlendMode: "overlay",
+            backgroundImage: NOISE_SVG_URI,
           }}
         />
       </div>
