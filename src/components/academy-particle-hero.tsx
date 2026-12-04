@@ -15,6 +15,7 @@ type AcademyParticleHeroProps = {
   sceneCount?: number;
   activeScene?: number;
   onSelectScene?: (idx: number) => void;
+  courseCount?: number;
 };
 
 /**
@@ -26,9 +27,12 @@ export function AcademyParticleHero({
   sceneCount = 4,
   activeScene = 0,
   onSelectScene,
+  courseCount = 21,
 }: AcademyParticleHeroProps) {
   const { lang, t, isRTL } = useLang();
   const fa = lang === "fa";
+  const countNum = Math.max(1, courseCount);
+  const countStr = String(countNum).padStart(2, "0");
 
   const heroRef = React.useRef<HTMLElement>(null);
   const copyRef = React.useRef<HTMLDivElement>(null);
@@ -118,7 +122,9 @@ export function AcademyParticleHero({
                 {t.hero.roleA} {t.hero.roleB}
               </div>
               <div>
-                {fa ? "دوره‌های تخصصی ۹‌گانه · ۳ سطح" : "9 Specialized Courses · 3 Tiers"}
+                {fa
+                  ? `دوره‌های تخصصی ${toFaDigits(String(countNum))}‌گانه · ۳ سطح`
+                  : `${countNum} Specialized Courses · 3 Tiers`}
               </div>
             </div>
           </div>
@@ -244,7 +250,7 @@ export function AcademyParticleHero({
               className="inline-flex items-center gap-2 text-xs font-medium text-foreground/80 hover:text-foreground transition-colors whitespace-nowrap shrink-0"
             >
               <span className="tabular-nums">
-                {fa ? `${toFaDigits("09")} دوره تخصصی` : "09 courses"}
+                {fa ? `${toFaDigits(countStr)} دوره تخصصی` : `${countStr} courses`}
               </span>
               <ArrowDown className="size-3.5" aria-hidden />
             </button>

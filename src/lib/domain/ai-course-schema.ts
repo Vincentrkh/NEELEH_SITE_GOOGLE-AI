@@ -69,12 +69,12 @@ export function pickSafeCourseSvgCover(
 
   const hay = `${title} ${tools} ${category}`.toLowerCase();
   if (/grasshopper|parametric|پارامتریک|گرس/.test(hay)) return "/images/courses/grasshopper-parametric.svg";
-  if (/b2b|automation|اتوماسیون|workflow/.test(hay)) return "/images/courses/b2b-automation.svg";
+  if (/dynamo|b2b|automation|اتوماسیون|workflow/.test(hay)) return "/images/courses/b2b-automation.svg";
   if (/\bai\b|artificial|هوش مصنوعی|llm|agent/.test(hay)) return "/images/courses/ai-architecture.svg";
-  if (/revit|bim|رویت/.test(hay)) return "/images/courses/revit-bim.svg";
+  if (/revit|archicad|navisworks|bim|رویت/.test(hay)) return "/images/courses/revit-bim.svg";
   if (/rhino|nurbs|راینو/.test(hay)) return "/images/courses/rhino-nurbs.svg";
-  if (/enscape|vray|v-ray|lumion|render|رندر/.test(hay)) return "/images/courses/enscape-vray.svg";
-  if (/sketchup|اسکچاپ|حجم/.test(hay)) return "/images/courses/sketchup-modeling.svg";
+  if (/enscape|d5|vray|v-ray|corona|lumion|twinmotion|photoshop|render|رندر/.test(hay)) return "/images/courses/enscape-vray.svg";
+  if (/sketchup|3dsmax|3ds max|interior|طراحی داخلی|اسکچاپ|حجم/.test(hay)) return "/images/courses/sketchup-modeling.svg";
   if (/excel|takeoff|boq|متره|اکسل|برآورد/.test(hay)) return "/images/courses/excel-smart-takeoff.svg";
   return "/images/courses/autocad-phase2.svg";
 }

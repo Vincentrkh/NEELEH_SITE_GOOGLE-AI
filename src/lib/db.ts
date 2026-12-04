@@ -8,9 +8,49 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+function resolveDatasourceUrl(): string | undefined {
+  if (typeof window !== "undefined") return undefined;
+  const raw = process.env.DATABASE_URL?.trim();
+  if (!raw || !raw.startsWith("file:")) return undefined;
+
+  const filePart = raw.slice("file:".length).split("?")[0];
+  if (!filePart || filePart === ":memory:") return undefined;
+
+  const getBuiltin = (
+    process as unknown as {
+      getBuiltinModule?: <T = unknown>(id: string) => T | undefined;
+    }
+  ).getBuiltinModule;
+  const pathMod = getBuiltin?.<typeof import("path")>("path");
+  const fsMod = getBuiltin?.<typeof import("fs")>("fs");
+  if (!pathMod) return undefined;
+
+  const appRoot = process.env.NEELEH_APP_ROOT || process.cwd();
+  const absPath = pathMod.isAbsolute(filePart)
+    ? filePart
+    : pathMod.resolve(appRoot, "prisma", filePart);
+
+  try {
+    if (fsMod) {
+      const dir = pathMod.dirname(absPath);
+      if (!fsMod.existsSync(dir)) {
+        fsMod.mkdirSync(dir, { recursive: true });
+      }
+    }
+  } catch {
+    // ignore read-only environments
+  }
+
+  const queryIdx = raw.indexOf("?");
+  const query = queryIdx >= 0 ? raw.slice(queryIdx) : "";
+  return `file:${absPath}${query}`;
+}
+
 function createPrismaClient(): PrismaClient {
   try {
+    const resolvedUrl = resolveDatasourceUrl();
     return new PrismaClient({
+      ...(resolvedUrl ? { datasources: { db: { url: resolvedUrl } } } : {}),
       log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
     });
   } catch {

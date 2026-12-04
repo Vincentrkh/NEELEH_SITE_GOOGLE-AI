@@ -408,7 +408,7 @@ export async function runSeed(config: InstallConfig, databaseUrl: string): Promi
       { key: "contact.address", value: "دامغان — محل برگزاری کلاس‌های حضوری آکادمی نیله", label: "آدرس" },
       { key: "contact.hours", value: "شنبه تا چهارشنبه، ۹ تا ۱۸", label: "ساعات کاری" },
       { key: "stats.years", value: "۲۶+", label: "سال تجربه" },
-      { key: "stats.courses", value: "۹", label: "تعداد دوره" },
+      { key: "stats.courses", value: "۲۱", label: "تعداد دوره" },
       { key: "stats.graduates", value: "۳۰۰+", label: "فارغ‌التحصیلان" },
     ];
     for (const s of settings) {

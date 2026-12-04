@@ -295,6 +295,7 @@ export function HomeInteractive({
           sceneCount={sceneCount}
           activeScene={activeScene}
           onSelectScene={handleHeroSelectScene}
+          courseCount={courses.length || 21}
         />
         <WorkSection courses={courses} />
         <AwardsSection courses={courses} />

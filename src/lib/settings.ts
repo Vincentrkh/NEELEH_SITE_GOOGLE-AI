@@ -20,7 +20,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
   "contact.address": "دامغان — محل برگزاری کلاس‌های حضوری آکادمی نیله (همراه با دوره‌های آنلاین)",
   "contact.hours": "شنبه تا چهارشنبه، ۹ تا ۱۸",
   "stats.years": "۲۶+",
-  "stats.courses": "۹",
+  "stats.courses": "۲۱",
   "stats.graduates": "۳۰۰+",
   "stats.instructors": "۱",
   "social.instagram": "https://instagram.com",

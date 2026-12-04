@@ -724,7 +724,7 @@ function StepSite({
           onChange={(e) => update("seedCourses", e.target.checked)}
           className="size-4 accent-foreground"
         />
-        <span className="text-sm">بارگذاری ۹ دوره پیش‌فرض آکادمی نیله</span>
+        <span className="text-sm">بارگذاری ۲۱ دوره پیش‌فرض آکادمی نیله</span>
       </label>
     </div>
   );

@@ -44,7 +44,7 @@ export function HeroSection() {
             <MaskIcon />
             <div className="text-xs leading-relaxed text-muted-foreground">
               <div className="font-medium text-foreground">{t.hero.roleA} {t.hero.roleB}</div>
-              <div>{fa ? "دوره‌های تخصصی ۹‌گانه · ۳ سطح" : "9 Specialized Courses · 3 Tiers"}</div>
+              <div>{fa ? "دوره‌های تخصصی ۲۱‌گانه · ۳ سطح" : "21 Specialized Courses · 3 Tiers"}</div>
             </div>
           </div>
 
@@ -127,7 +127,7 @@ export function HeroSection() {
             className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap shrink-0"
           >
             <span className="tabular-nums">
-              {fa ? `${toFaDigits("09")} دوره تخصصی` : "09 courses"}
+              {fa ? `${toFaDigits("21")} دوره تخصصی` : "21 courses"}
             </span>
             <ArrowDown className="size-3.5" aria-hidden />
           </a>

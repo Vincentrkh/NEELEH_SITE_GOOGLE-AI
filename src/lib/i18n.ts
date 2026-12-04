@@ -49,9 +49,9 @@ const en = {
   },
   preloader: { percent: "%" },
   work: {
-    years: ["09", "AI"],
+    years: ["21", "AI"],
     word: "Courses",
-    selectedWork: "Course Catalog · 9 courses in 3 tiers",
+    selectedWork: "Course Catalog · 21 courses in 3 tiers",
     allWorks: "All courses →",
     disciplines: {
       "Phase 2": "Phase 2",
@@ -70,7 +70,7 @@ const en = {
     label: "Curriculum",
     /** Heading words rendered side by side */
     heading: ["Three", "tiers,", "three", "paths"],
-    sub: "Nine courses arranged in three levels — from market-entry drafting to AI-augmented architecture. Pick your tier; the next one is always mapped.",
+    sub: "Twenty-one specialized courses arranged in three career tiers — from Phase-2 drafting and BIM to rendering, computational design, and AI-augmented architecture.",
     titles: {
       tier1: "Tier 1 · Foundation",
       tier2: "Tier 2 · Intermediate",
@@ -762,9 +762,9 @@ const fa: typeof en = {
   },
   preloader: { percent: "٪" },
   work: {
-    years: ["۰۹", "AI"],
+    years: ["۲۱", "AI"],
     word: "دوره‌ها",
-    selectedWork: "کاتالوگ دوره‌ها · ۹ دوره در ۳ سطح",
+    selectedWork: "کاتالوگ دوره‌ها · ۲۱ دوره در ۳ سطح",
     allWorks: "همه دوره‌ها ←",
     disciplines: {
       "Phase 2": "فاز ۲",
@@ -782,7 +782,7 @@ const fa: typeof en = {
     index: "[ ۰۲ ]",
     label: "سرفصل‌ها",
     heading: ["سه", "لایه،", "سه", "مسیر"],
-    sub: "نُه دوره در سه سطح — از نقشه‌کشی فاز ۲ برای ورود به بازار کار تا معماری در عصر هوش مصنوعی. سطح خود را انتخاب کنید؛ مسیر بعدی همیشه روشن است.",
+    sub: "۲۱ دوره تخصصی در سه سطح — از نقشه‌کشی فاز ۲، BIM و رندرینگ تا طراحی محاسباتی و معماری در عصر هوش مصنوعی. سطح خود را انتخاب کنید؛ مسیر بعدی همیشه روشن است.",
     titles: {
       tier1: "لایه ۱ · پایه",
       tier2: "لایه ۲ · متوسط",

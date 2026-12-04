@@ -109,32 +109,54 @@ export function generateTrackingCode(prefix: "NL" | "REQ" | "PRJ", slugOrTopic: 
  */
 export function getCourseArtworkKey(slugOrIdOrTitle: string): CourseArtworkKey {
   const key = normalizeSearchText(slugOrIdOrTitle);
-  if (key === "01" || key.includes("autocad") || key.includes("gstarcad") || key.includes("phase-2") || key.includes("phase2")) {
-    return "autocad";
-  }
-  if (key === "02" || key.includes("sketchup")) {
-    return "sketchup";
-  }
-  if (key === "03" || key.includes("revit")) {
-    return "revit";
-  }
-  if (key === "04" || key.includes("rhino") && !key.includes("ai")) {
-    return "rhino";
-  }
-  if (key === "05" || key.includes("enscape") || key.includes("lumion") || key.includes("v-ray") || key.includes("vray") || key.includes("render")) {
-    return "render";
-  }
-  if (key === "06" || key.includes("excel") || key.includes("takeoff")) {
-    return "excel";
-  }
-  if (key === "07" || key.includes("grasshopper") || key.includes("parametric")) {
-    return "grasshopper";
-  }
-  if (key === "08" || key.includes("automation") || key.includes("b2b") || key.includes("اتوماسیون")) {
+  if (key === "08" || key.includes("dynamo") || key.includes("automation") || key.includes("b2b") || key.includes("اتوماسیون")) {
     return "automation";
   }
-  if (key === "09" || key.includes("ai-architecture") || key.includes("ai") || key.includes("هوش مصنوعی")) {
+  if (key === "07" || key.includes("grasshopper") || key.includes("parametric") || key.includes("پارامتریک")) {
+    return "grasshopper";
+  }
+  if (key === "09" || key.includes("ai-architecture") || key.includes("ai for architects") || key === "ai" || key.includes(" ai ") || key.startsWith("ai-") || key.includes("هوش مصنوعی")) {
     return "ai-bim";
+  }
+  if (
+    key === "01" ||
+    key.includes("autocad") ||
+    key.includes("gstarcad") ||
+    key.includes("phase-2") ||
+    key.includes("phase2") ||
+    key.includes("working-drawings") ||
+    key.includes("فاز دو") ||
+    key.includes("فاز 2")
+  ) {
+    return "autocad";
+  }
+  if (
+    key === "05" ||
+    key.includes("enscape") ||
+    key.includes("d5") ||
+    key.includes("lumion") ||
+    key.includes("v-ray") ||
+    key.includes("vray") ||
+    key.includes("corona") ||
+    key.includes("twinmotion") ||
+    key.includes("photoshop") ||
+    key.includes("render") ||
+    key.includes("رندر") ||
+    key.includes("فتوشاپ")
+  ) {
+    return "render";
+  }
+  if (key === "03" || key.includes("revit") || key.includes("archicad") || key.includes("navisworks") || key.includes("bim") || key.includes("رویت")) {
+    return "revit";
+  }
+  if (key === "02" || key.includes("sketchup") || key.includes("3dsmax") || key.includes("3ds max") || key.includes("interior") || key.includes("طراحی داخلی")) {
+    return "sketchup";
+  }
+  if (key === "04" || (key.includes("rhino") && !key.includes("ai"))) {
+    return "rhino";
+  }
+  if (key === "06" || key.includes("excel") || key.includes("takeoff") || key.includes("متره")) {
+    return "excel";
   }
   return "autocad";
 }
@@ -196,33 +218,33 @@ export type HeroCategoryKeyword = {
 export const HERO_CATEGORY_KEYWORDS: HeroCategoryKeyword[] = [
   {
     key: "phase-2",
-    labelFa: "نقشه‌کشی فاز ۲",
+    labelFa: "نقشه‌کشی و فاز ۲",
     labelEn: "Phase-2 CAD",
-    terms: ["phase-2", "phase 2", "phase2", "autocad", "gstarcad", "فاز دو", "فاز ۲", "نقشه کشی", "نقشه‌کشی"],
+    terms: ["phase-2", "phase 2", "phase2", "working-drawings", "autocad", "gstarcad", "فاز دو", "فاز 2", "نقشه کشی", "مستندسازی"],
   },
   {
     key: "bim",
-    labelFa: "BIM و رویت",
-    labelEn: "Revit BIM",
-    terms: ["bim", "revit", "سیستم های bim", "سیستم‌های bim", "رویت"],
+    labelFa: "BIM و هماهنگی",
+    labelEn: "BIM Systems",
+    terms: ["bim", "revit", "archicad", "navisworks", "coordination", "رویت", "هماهنگی"],
   },
   {
     key: "3d-modeling",
-    labelFa: "مدلسازی ۳ بعدی",
-    labelEn: "3D Modeling",
-    terms: ["3d-modeling", "3d modeling", "sketchup", "مدلسازی ۳ بعدی", "مدلسازی سه بعدی"],
+    labelFa: "مدلسازی و طراحی داخلی",
+    labelEn: "3D & Interior",
+    terms: ["3d-modeling", "3d modeling", "sketchup", "3dsmax", "3ds max", "interior", "طراحی داخلی", "مدلسازی 3 بعدی", "مدل سازی و ارائه", "مدل سازی و تجسم"],
   },
   {
     key: "advanced-modeling",
     labelFa: "مدلسازی راینو",
     labelEn: "Rhino NURBS",
-    terms: ["advanced-modeling", "advanced modeling", "rhino", "nurbs", "مدلسازی پیشرفته", "راینو"],
+    terms: ["advanced-modeling", "advanced modeling", "rhino", "nurbs", "visualarq", "subd", "راینو"],
   },
   {
     key: "rendering",
-    labelFa: "رندرینگ رئال",
-    labelEn: "Rendering",
-    terms: ["rendering", "render", "enscape", "vray", "v-ray", "lumion", "رندرینگ"],
+    labelFa: "رندرینگ و گرافیک",
+    labelEn: "Rendering & Post",
+    terms: ["rendering", "render", "enscape", "d5", "vray", "v-ray", "corona", "lumion", "twinmotion", "photoshop", "رندرینگ", "گرافیک"],
   },
   {
     key: "computational",
@@ -232,15 +254,15 @@ export const HERO_CATEGORY_KEYWORDS: HeroCategoryKeyword[] = [
   },
   {
     key: "automation",
-    labelFa: "اتوماسیون دفاتر",
-    labelEn: "Automation",
+    labelFa: "اتوماسیون و متره",
+    labelEn: "Automation & BOQ",
     terms: ["automation", "b2b", "excel", "takeoff", "dynamo", "اتوماسیون", "متره"],
   },
   {
     key: "ai",
     labelFa: "هوش مصنوعی در معماری",
     labelEn: "AI in Arch",
-    terms: ["ai", "ai-architecture", "ai in architecture", "هوش مصنوعی"],
+    terms: ["ai", "ai-architecture", "ai for architects", "ai in architecture", "هوش مصنوعی"],
   },
 ];
 

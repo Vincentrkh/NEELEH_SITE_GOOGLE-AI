@@ -18,15 +18,15 @@ type CourseSoftwareArtworkProps = {
 };
 
 const SOFTWARE_LABELS: Record<CourseArtworkKey, string> = {
-  autocad: "AutoCAD / GstarCAD",
-  sketchup: "SketchUp",
-  revit: "Revit BIM",
-  rhino: "Rhino NURBS",
-  render: "Enscape / Lumion / V-Ray",
-  excel: "Excel BOQ",
-  grasshopper: "Grasshopper",
-  automation: "Dynamo / Python",
-  "ai-bim": "AI + Rhino + Revit",
+  autocad: "AutoCAD / GstarCAD / Phase 2",
+  sketchup: "SketchUp / 3ds Max / Interior",
+  revit: "Revit / Archicad / Navisworks BIM",
+  rhino: "Rhino NURBS & VisualARQ",
+  render: "V-Ray / Corona / Enscape / D5 / Lumion",
+  excel: "Excel BOQ & Estimation",
+  grasshopper: "Grasshopper Parametric",
+  automation: "Dynamo / Python / Office Pipeline",
+  "ai-bim": "AI + Rhino + BIM",
 };
 
 export function CourseSoftwareArtwork({

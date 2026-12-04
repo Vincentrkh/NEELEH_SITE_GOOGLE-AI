@@ -99,6 +99,17 @@ test("getCourseArtworkKey maps all 9 courses to unique software keys", () => {
     "ai-bim",
   ]);
   assert.equal(getCourseArtworkKey("07"), "grasshopper");
+  assert.equal(getCourseArtworkKey("dynamo-revit"), "automation");
+  assert.equal(getCourseArtworkKey("corona-renderer"), "render");
+  assert.equal(getCourseArtworkKey("vray-rendering"), "render");
+  assert.equal(getCourseArtworkKey("twinmotion-rendering"), "render");
+  assert.equal(getCourseArtworkKey("photoshop-architecture"), "render");
+  assert.equal(getCourseArtworkKey("navisworks-coordination"), "revit");
+  assert.equal(getCourseArtworkKey("revit-structure"), "revit");
+  assert.equal(getCourseArtworkKey("archicad-bim"), "revit");
+  assert.equal(getCourseArtworkKey("phase2-working-drawings"), "autocad");
+  assert.equal(getCourseArtworkKey("3dsmax-architecture"), "sketchup");
+  assert.equal(getCourseArtworkKey("interior-design"), "sketchup");
 });
 
 test("dialDigitPhysics scales pull angle and return time proportionally with digit", () => {

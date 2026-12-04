@@ -59,10 +59,10 @@ export default async function WhyNeelehPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-medium mb-3">{lang === "fa" ? "۹ دوره، ۳ مسیر شغلی" : "9 courses, 3 career paths"}</h2>
+            <h2 className="text-xl font-medium mb-3">{lang === "fa" ? "۲۱ دوره تخصصی، ۳ مسیر شغلی" : "21 specialized courses, 3 career paths"}</h2>
             <p>{lang === "fa"
-              ? "ما ۹ دوره داریم نه ۵۰ دوره‌ی پراکنده. هر دوره برای یک هدف شغلی خاص طراحی شده و هر سه مسیر (ورود به بازار کار، توسعه‌ی مهارت، تخصص پیشرفته) خروجی روشنی دارد."
-              : "We offer 9 courses, not 50 scattered ones. Each course is designed for a specific career goal, and all three paths (job entry, skill development, advanced specialization) lead to a clear outcome."}</p>
+              ? "ما ۲۱ دوره ساختاریافته در ۳ سطح داریم، نه دوره‌های پراکنده. هر دوره دارای برنامه سه‌سطحی مبتدی تا حرفه‌ای است و هر سه مسیر (ورود به بازار کار، توسعه‌ی مهارت و رندرینگ، تخصص محاسباتی و AI) خروجی روشنی دارد."
+              : "We offer 21 structured courses across 3 tiers — not scattered tutorials. Each track progresses from beginner to professional with measurable deliverables across career entry, BIM/visualization, and computational/AI specialization."}</p>
             <p className="mt-2"><Link href="/paths" className="underline underline-offset-4 hover:opacity-70 transition-opacity">{lang === "fa" ? "مشاهده‌ی مسیرهای یادگیری ←" : "View learning paths ←"}</Link></p>
           </section>
 
