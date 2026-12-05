@@ -115,7 +115,17 @@ export function getCourseArtworkKey(slugOrIdOrTitle: string): CourseArtworkKey {
   if (key === "07" || key.includes("grasshopper") || key.includes("parametric") || key.includes("پارامتریک")) {
     return "grasshopper";
   }
-  if (key === "09" || key.includes("ai-architecture") || key.includes("ai for architects") || key === "ai" || key.includes(" ai ") || key.startsWith("ai-") || key.includes("هوش مصنوعی")) {
+  if (
+    key === "09" ||
+    key.includes("ai-architecture") ||
+    key.includes("ai for architects") ||
+    key.includes("ai-concept") ||
+    key.includes("ai-architectural-cinema") ||
+    key === "ai" ||
+    key.includes(" ai ") ||
+    key.startsWith("ai-") ||
+    key.includes("هوش مصنوعی")
+  ) {
     return "ai-bim";
   }
   if (
@@ -125,13 +135,17 @@ export function getCourseArtworkKey(slugOrIdOrTitle: string): CourseArtworkKey {
     key.includes("phase-2") ||
     key.includes("phase2") ||
     key.includes("working-drawings") ||
+    key.includes("architecture-for-life") ||
     key.includes("فاز دو") ||
-    key.includes("فاز 2")
+    key.includes("فاز 2") ||
+    key.includes("زندگی")
   ) {
     return "autocad";
   }
   if (
     key === "05" ||
+    key.includes("blender") ||
+    key.includes("max-vray") ||
     key.includes("enscape") ||
     key.includes("d5") ||
     key.includes("lumion") ||
@@ -142,20 +156,53 @@ export function getCourseArtworkKey(slugOrIdOrTitle: string): CourseArtworkKey {
     key.includes("photoshop") ||
     key.includes("render") ||
     key.includes("رندر") ||
+    key.includes("بلندر") ||
     key.includes("فتوشاپ")
   ) {
     return "render";
   }
-  if (key === "03" || key.includes("revit") || key.includes("archicad") || key.includes("navisworks") || key.includes("bim") || key.includes("رویت")) {
+  if (
+    key === "03" ||
+    key.includes("revit") ||
+    key.includes("archicad") ||
+    key.includes("navisworks") ||
+    key.includes("openbim") ||
+    key.includes("bim") ||
+    key.includes("رویت") ||
+    key.includes("مرمت") ||
+    key.includes("heritage")
+  ) {
     return "revit";
   }
-  if (key === "02" || key.includes("sketchup") || key.includes("3dsmax") || key.includes("3ds max") || key.includes("interior") || key.includes("طراحی داخلی")) {
+  if (
+    key === "02" ||
+    key.includes("sketchup") ||
+    key.includes("3dsmax") ||
+    key.includes("3ds max") ||
+    key.includes("interior") ||
+    key.includes("landscape") ||
+    key.includes("urban") ||
+    key.includes("طراحی داخلی") ||
+    key.includes("منظر") ||
+    key.includes("شهری")
+  ) {
     return "sketchup";
   }
   if (key === "04" || (key.includes("rhino") && !key.includes("ai"))) {
     return "rhino";
   }
-  if (key === "06" || key.includes("excel") || key.includes("takeoff") || key.includes("متره")) {
+  if (
+    key === "06" ||
+    key.includes("excel") ||
+    key.includes("takeoff") ||
+    key.includes("management") ||
+    key.includes("performance") ||
+    key.includes("climate") ||
+    key.includes("متره") ||
+    key.includes("اقلیم") ||
+    key.includes("عملکرد") ||
+    key.includes("مدیریت")
+  ) {
     return "excel";
   }
   return "autocad";
@@ -166,7 +213,7 @@ export const COURSE_ID_TO_SLUG: Record<string, string> = {
   "02": "sketchup-modeling",
   "03": "revit-bim",
   "04": "rhino-nurbs",
-  "05": "enscape-vray",
+  "05": "blender-architecture",
   "06": "excel-smart-takeoff",
   "07": "grasshopper-parametric",
   "08": "b2b-automation",
@@ -217,6 +264,12 @@ export type HeroCategoryKeyword = {
 
 export const HERO_CATEGORY_KEYWORDS: HeroCategoryKeyword[] = [
   {
+    key: "life-context",
+    labelFa: "معماری، اقلیم و بستر",
+    labelEn: "Life, Climate & Context",
+    terms: ["زندگی", "بستر", "طراحی داخلی", "اقلیم", "منظر", "شهری", "مرمت", "عملکرد", "life", "climate", "landscape", "urban", "heritage", "interior", "performance", "sustainable"],
+  },
+  {
     key: "phase-2",
     labelFa: "نقشه‌کشی و فاز ۲",
     labelEn: "Phase-2 CAD",
@@ -224,45 +277,33 @@ export const HERO_CATEGORY_KEYWORDS: HeroCategoryKeyword[] = [
   },
   {
     key: "bim",
-    labelFa: "BIM و هماهنگی",
-    labelEn: "BIM Systems",
-    terms: ["bim", "revit", "archicad", "navisworks", "coordination", "رویت", "هماهنگی"],
+    labelFa: "BIM و OpenBIM",
+    labelEn: "BIM & OpenBIM",
+    terms: ["bim", "openbim", "ifc", "ids", "bcf", "revit", "archicad", "dynamo", "رویت", "هماهنگی", "کیفیت"],
   },
   {
-    key: "3d-modeling",
-    labelFa: "مدلسازی و طراحی داخلی",
-    labelEn: "3D & Interior",
-    terms: ["3d-modeling", "3d modeling", "sketchup", "3dsmax", "3ds max", "interior", "طراحی داخلی", "مدلسازی 3 بعدی", "مدل سازی و ارائه", "مدل سازی و تجسم"],
-  },
-  {
-    key: "advanced-modeling",
-    labelFa: "مدلسازی راینو",
-    labelEn: "Rhino NURBS",
-    terms: ["advanced-modeling", "advanced modeling", "rhino", "nurbs", "visualarq", "subd", "راینو"],
-  },
-  {
-    key: "rendering",
-    labelFa: "رندرینگ و گرافیک",
-    labelEn: "Rendering & Post",
-    terms: ["rendering", "render", "enscape", "d5", "vray", "v-ray", "corona", "lumion", "twinmotion", "photoshop", "رندرینگ", "گرافیک"],
+    key: "blender-vis",
+    labelFa: "Blender، تجسم و روایت",
+    labelEn: "Blender & Visualization",
+    terms: ["blender", "sketchup", "lumion", "photoshop", "cinema", "v-ray", "3ds max", "cycles", "تجسم", "روایت", "گرافیک", "بلندر", "اسکچاپ", "فتوشاپ"],
   },
   {
     key: "computational",
-    labelFa: "طراحی محاسباتی",
-    labelEn: "Computational",
-    terms: ["computational", "parametric", "grasshopper", "محاسباتی", "پارامتریک", "الگوریتمیک"],
+    labelFa: "راینو و گرس‌هاپر",
+    labelEn: "Rhino & Grasshopper",
+    terms: ["computational", "parametric", "rhino", "nurbs", "visualarq", "subd", "grasshopper", "راینو", "گرس", "محاسباتی", "پارامتریک", "الگوریتمیک"],
   },
   {
     key: "automation",
-    labelFa: "اتوماسیون و متره",
-    labelEn: "Automation & BOQ",
-    terms: ["automation", "b2b", "excel", "takeoff", "dynamo", "اتوماسیون", "متره"],
+    labelFa: "دفتر، متره و اتوماسیون",
+    labelEn: "Practice, BOQ & Automation",
+    terms: ["automation", "b2b", "excel", "takeoff", "dynamo", "management", "office", "practice", "اتوماسیون", "متره", "دفتر", "مدیریت"],
   },
   {
     key: "ai",
     labelFa: "هوش مصنوعی در معماری",
     labelEn: "AI in Arch",
-    terms: ["ai", "ai-architecture", "ai for architects", "ai in architecture", "هوش مصنوعی"],
+    terms: ["ai", "ai-architecture", "ai-concept", "comfyui", "agent", "هوش مصنوعی"],
   },
 ];
 

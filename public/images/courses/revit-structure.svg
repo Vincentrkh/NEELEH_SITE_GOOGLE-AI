@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-revit-structure" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-revit-structure" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-revit-structure)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-revit-structure)"/>
+  
+    <g transform="translate(65, 58)">
+      <!-- Structural Isometric Bay & Rebar Detail -->
+      <rect width="545" height="390" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="32" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">STRUCTURAL FRAMING &amp; REBAR SHOP SECTION</text>
+      <!-- RC Beam Cross Section with Rebar -->
+      <rect x="65" y="74" width="180" height="250" rx="6" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="2.2"/>
+      <rect x="82" y="92" width="146" height="214" rx="10" fill="none" stroke="var(--c-green)" stroke-width="3.2"/>
+      <!-- Longitudinal Rebar Circles -->
+      <g fill="var(--c-accent)">
+        <circle cx="94" cy="104" r="7"/><circle cx="155" cy="104" r="7"/><circle cx="216" cy="104" r="7"/>
+        <circle cx="94" cy="294" r="8"/><circle cx="134" cy="294" r="8"/><circle cx="176" cy="294" r="8"/><circle cx="216" cy="294" r="8"/>
+      </g>
+      <!-- Animated Bending Moment Diagram next to it -->
+      <g transform="translate(278, 86)">
+        <line x1="0" y1="70" x2="230" y2="70" stroke="var(--c-ink)" stroke-width="2"/>
+        <rect x="0" y="70" width="16" height="165" fill="var(--c-cyan)" fill-opacity="0.2" stroke="var(--c-cyan)"/>
+        <rect x="214" y="70" width="16" height="165" fill="var(--c-cyan)" fill-opacity="0.2" stroke="var(--c-cyan)"/>
+        <path d="M 8 70 Q 115 210 222 70" fill="var(--c-accent)" fill-opacity="0.16" stroke="var(--c-accent)" stroke-width="2.4">
+          <animate attributeName="d" values="M 8 70 Q 115 200 222 70; M 8 70 Q 115 225 222 70; M 8 70 Q 115 200 222 70" dur="3.6s" repeatCount="indefinite"/>
+        </path>
+        <text x="58" y="185" fill="var(--c-accent-text)" font-family="monospace" font-size="10.5" font-weight="bold">Mmax · AS = 4Ø20</text>
+      </g>
+    </g>
+    <g transform="translate(650, 74)">
+      <rect width="485" height="374" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">REBAR &amp; STRUCTURAL SCHEDULE</text>
+      <g transform="translate(24, 62)" font-family="monospace" font-size="11">
+        <rect width="436" height="52" rx="6" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-opacity="0.4"/>
+        <text x="16" y="31" fill="var(--c-green)" font-weight="bold">C-01 · 500x500 · 12Ø22 + Ø10@150</text>
+        <rect y="66" width="436" height="52" rx="6" fill="var(--c-cyan)" fill-opacity="0.1" stroke="var(--c-cyan)" stroke-opacity="0.4"/>
+        <text x="16" y="97" fill="var(--c-cyan)" font-weight="bold">B-14 · 400x600 · T/B Rebar Sets</text>
+        <rect y="132" width="436" height="52" rx="6" fill="var(--c-accent)" fill-opacity="0.1" stroke="var(--c-accent)" stroke-opacity="0.4"/>
+        <text x="16" y="163" fill="var(--c-accent-text)" font-weight="bold">COPY/MONITOR ARCH GRIDS · 0 DRIFT</text>
+        <rect y="198" width="436" height="52" rx="6" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="229" fill="var(--c-ink)">SHOP DRAWINGS &amp; BAR BENDING PDF</text>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="266" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0F766E" fill-opacity="0.14" stroke="#0F766E" stroke-width="1.8"/>
+      <path d="M13 35 L13 13 L23 13 C27 13 29.5 15.2 29.5 18.8 C29.5 21.8 27.5 23.8 24.4 24.4 L30 35 L25 35 L20 25 L17.4 25 L17.4 35 Z" fill="#0F766E"/>
+      <path d="M31 15 L37 15 M34 15 L34 33 M31 33 L37 33" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit Struct</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0EA5E9" fill-opacity="0.14" stroke="#0EA5E9" stroke-width="1.8"/>
+      <polygon points="24,10 35,16 35,28 24,34 13,28 13,16" fill="none" stroke="#0EA5E9" stroke-width="1.9"/>
+      <line x1="24" y1="22" x2="24" y2="34" stroke="#0EA5E9" stroke-width="1.8"/>
+      <line x1="13" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <line x1="35" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <text x="24" y="42" text-anchor="middle" font-size="7" font-family="monospace" font-weight="bold" fill="#0EA5E9">IFC</text>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">IFC / OpenBIM</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

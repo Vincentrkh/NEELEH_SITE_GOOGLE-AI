@@ -1,16 +1,99 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { db } from "@/lib/db";
 import { localeNumber, localeDate } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedPost, pickName } from "@/lib/content";
-import { Clock, ArrowLeft, Calendar } from "lucide-react";
+import { Clock, ArrowLeft, ArrowUpRight, Calendar, GraduationCap } from "lucide-react";
 import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
 import { resolvePostCoverUrl } from "@/lib/post-cover";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 
 export const dynamic = "force-dynamic";
+
+function isSafeHref(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    if (match[1] !== undefined && match[2] !== undefined) {
+      const label = match[1];
+      const href = match[2];
+      if (isSafeHref(href)) {
+        const isExternal = href.startsWith("http://") || href.startsWith("https://");
+        if (isExternal) {
+          nodes.push(
+            <a
+              key={`lnk-${keyIdx++}`}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline underline-offset-4 decoration-foreground/35 hover:decoration-foreground transition-colors"
+            >
+              {label}
+            </a>,
+          );
+        } else {
+          nodes.push(
+            <Link
+              key={`lnk-${keyIdx++}`}
+              href={href}
+              className="font-medium text-foreground underline underline-offset-4 decoration-foreground/35 hover:decoration-foreground transition-colors"
+            >
+              {label}
+            </Link>,
+          );
+        }
+      } else {
+        nodes.push(label);
+      }
+    } else if (match[3] !== undefined) {
+      nodes.push(
+        <strong key={`b-${keyIdx++}`} className="font-semibold text-foreground">
+          {match[3]}
+        </strong>,
+      );
+    } else if (match[4] !== undefined) {
+      nodes.push(
+        <code
+          key={`c-${keyIdx++}`}
+          className="rounded bg-secondary px-1.5 py-0.5 text-[0.88em] font-mono text-foreground"
+        >
+          {match[4]}
+        </code>,
+      );
+    }
+
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+}
 
 export default async function BlogPostPage({
   params,
@@ -30,13 +113,39 @@ export default async function BlogPostPage({
 
   if (!post || post.status !== "PUBLISHED") notFound();
 
-  const [lang, skin] = await Promise.all([getServerLang(), getSkin()]);
+  const [lang, skin, relatedCourse] = await Promise.all([
+    getServerLang(),
+    getSkin(),
+    db.course.findFirst({
+      where: { blogPostSlug: post.slug, published: true },
+      select: {
+        slug: true,
+        title: true,
+        titleEn: true,
+        category: true,
+        categoryEn: true,
+        durationHrs: true,
+      },
+    }),
+  ]);
+  const fa = lang === "fa";
   const isOffice = skin === "tresmares";
   const lp = localizedPost(lang, post);
   const coverSrc = resolvePostCoverUrl(post);
 
   const categories = post.categories.map((pc) => pc.category);
   const tags = post.tags.map((pt) => pt.tag);
+
+  const relatedCourseTitle = relatedCourse
+    ? fa
+      ? relatedCourse.title
+      : relatedCourse.titleEn || relatedCourse.title
+    : null;
+  const relatedCourseCategory = relatedCourse
+    ? fa
+      ? relatedCourse.category
+      : relatedCourse.categoryEn || relatedCourse.category
+    : null;
 
   return (
     <PublicShell>
@@ -49,10 +158,10 @@ export default async function BlogPostPage({
             <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />
             <span>
               {isOffice
-                ? lang === "fa"
+                ? fa
                   ? "بازگشت به یادداشت‌های دفتر"
                   : "Back to Office Journal"
-                : lang === "fa"
+                : fa
                   ? "بازگشت به همه مقالات"
                   : "Back to all posts"}
             </span>
@@ -92,9 +201,9 @@ export default async function BlogPostPage({
           </h1>
 
           {/* Meta */}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b border-border">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b border-border">
             <span>
-              {lang === "fa"
+              {fa
                 ? <>نوشته: <bdi>{post.author?.name ?? ""}</bdi></>
                 : <>By <bdi>{post.author?.nameEn || post.author?.name || ""}</bdi></>}
             </span>
@@ -107,7 +216,7 @@ export default async function BlogPostPage({
             {post.readingMins > 0 && (
               <span className="flex items-center gap-1">
                 <Clock className="size-3" />
-                {localeNumber(lang, post.readingMins)} {lang === "fa" ? "دقیقه مطالعه" : "min read"}
+                {localeNumber(lang, post.readingMins)} {fa ? "دقیقه مطالعه" : "min read"}
               </span>
             )}
           </div>
@@ -119,53 +228,126 @@ export default async function BlogPostPage({
             </p>
           )}
 
-          {/* Content — simple Markdown-like rendering (paragraphs) */}
+          {/* Content — structured Markdown parser without dangerouslySetInnerHTML */}
           <div className="prose prose-sm sm:prose-base max-w-none">
-            {lp.content.split("\n\n").map((paragraph, i) => {
-              const trimmed = paragraph.trim();
+            {lp.content.split("\n\n").map((block, i) => {
+              const trimmed = block.trim();
               if (!trimmed) return null;
 
-              // heading
               if (trimmed.startsWith("### ")) {
-                return <h3 key={i} className="text-xl font-medium mt-8 mb-3">{trimmed.slice(4)}</h3>;
+                return (
+                  <h3 key={i} className="text-xl font-medium mt-8 mb-3">
+                    {renderInlineMarkdown(trimmed.slice(4))}
+                  </h3>
+                );
               }
               if (trimmed.startsWith("## ")) {
-                return <h2 key={i} className="text-2xl font-medium mt-10 mb-4">{trimmed.slice(3)}</h2>;
+                return (
+                  <h2 key={i} className="text-2xl font-medium mt-10 mb-4">
+                    {renderInlineMarkdown(trimmed.slice(3))}
+                  </h2>
+                );
               }
               if (trimmed.startsWith("# ")) {
-                return <h2 key={i} className="text-3xl font-medium mt-10 mb-4">{trimmed.slice(2)}</h2>;
+                return (
+                  <h2 key={i} className="text-3xl font-medium mt-10 mb-4">
+                    {renderInlineMarkdown(trimmed.slice(2))}
+                  </h2>
+                );
               }
 
-              // list
-              if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-                const items = trimmed.split("\n").filter((l) => l.startsWith("- ") || l.startsWith("* "));
+              const lines = trimmed
+                .split("\n")
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+              if (lines.length > 0 && lines.every((l) => l.startsWith("- ") || l.startsWith("* "))) {
                 return (
-                  <ul key={i} className="my-4 space-y-2 ps-5 list-disc">
-                    {items.map((it, j) => (
-                      <li key={j} className="text-base leading-9">{it.slice(2)}</li>
+                  <ul key={i} className="my-4 space-y-2.5 ps-5 list-disc">
+                    {lines.map((it, j) => (
+                      <li key={j} className="text-base leading-8 text-foreground/90">
+                        {renderInlineMarkdown(it.slice(2))}
+                      </li>
                     ))}
                   </ul>
                 );
               }
 
-              // quote
-              if (trimmed.startsWith("> ")) {
+              if (lines.length > 0 && lines.every((l) => /^\d+\.\s+/.test(l))) {
                 return (
-                  <blockquote key={i} className="my-6 border-e-4 border-foreground/30 ps-4 py-2 italic text-muted-foreground">
-                    {trimmed.slice(2)}
+                  <ol key={i} className="my-4 space-y-2.5 ps-5 list-decimal">
+                    {lines.map((it, j) => (
+                      <li key={j} className="text-base leading-8 text-foreground/90">
+                        {renderInlineMarkdown(it.replace(/^\d+\.\s+/, ""))}
+                      </li>
+                    ))}
+                  </ol>
+                );
+              }
+
+              if (trimmed.startsWith("> ")) {
+                const quoteText = lines
+                  .map((l) => (l.startsWith("> ") ? l.slice(2) : l))
+                  .join(" ");
+                return (
+                  <blockquote
+                    key={i}
+                    className="my-6 border-e-4 border-foreground/30 ps-4 py-2 italic text-muted-foreground"
+                  >
+                    {renderInlineMarkdown(quoteText)}
                   </blockquote>
                 );
               }
 
-              return <p key={i} className="text-base leading-9 mb-4">{trimmed}</p>;
+              return (
+                <p key={i} className="text-base leading-9 mb-4 text-foreground/90">
+                  {renderInlineMarkdown(trimmed)}
+                </p>
+              );
             })}
           </div>
+
+          {/* Related Course CTA */}
+          {relatedCourse && relatedCourseTitle && (
+            <div className="mt-12 rounded-lg border border-border bg-secondary/25 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground mb-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <GraduationCap className="size-4 text-muted-foreground" aria-hidden />
+                  <span>
+                    {fa ? "دوره آموزشی مرتبط در آکادمی نیله" : "Related Neeleh Academy Course"}
+                  </span>
+                </span>
+                {relatedCourseCategory && (
+                  <span>
+                    <bdi>{relatedCourseCategory}</bdi>
+                    {relatedCourse.durationHrs > 0
+                      ? ` · ${localeNumber(lang, relatedCourse.durationHrs)} ${fa ? "ساعت" : "hrs"}`
+                      : ""}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-lg sm:text-xl font-medium text-foreground">
+                <bdi>{relatedCourseTitle}</bdi>
+              </h3>
+              <div className="mt-4">
+                <Link
+                  href={`/courses/${relatedCourse.slug}`}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-foreground bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 transition-opacity"
+                >
+                  <span>
+                    {fa ? "مشاهده سرفصل‌ها و ثبت‌نام دوره" : "View course syllabus & enrollment"}
+                  </span>
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          )}
 
           {/* Tags */}
           {tags.length > 0 && (
             <div className="mt-10 pt-8 border-t border-border flex flex-wrap gap-2">
               <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground me-2">
-                {lang === "fa" ? "برچسب‌ها:" : "Tags:"}
+                {fa ? "برچسب‌ها:" : "Tags:"}
               </span>
               {tags.map((t) => (
                 <Link
@@ -188,7 +370,7 @@ export default async function BlogPostPage({
                 </div>
                 <div>
                   <h3 className="font-medium"><bdi>{lang === "en" ? (post.author.nameEn || post.author.name) : post.author.name}</bdi></h3>
-                  <div className="text-xs text-muted-foreground">{lang === "fa" ? "نویسنده" : "Author"}</div>
+                  <div className="text-xs text-muted-foreground">{fa ? "نویسنده" : "Author"}</div>
                 </div>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">

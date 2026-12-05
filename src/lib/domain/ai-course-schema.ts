@@ -8,15 +8,33 @@ export const VALID_COURSE_TIERS = ["BEGINNER", "INTERMEDIATE", "PRO"] as const;
 export type ValidCourseTier = (typeof VALID_COURSE_TIERS)[number];
 
 export const COURSE_SVG_LIBRARY = [
+  "/images/courses/architecture-for-life-studio.svg",
   "/images/courses/autocad-phase2.svg",
-  "/images/courses/sketchup-modeling.svg",
+  "/images/courses/phase2-working-drawings.svg",
   "/images/courses/revit-bim.svg",
+  "/images/courses/openbim-qa-control.svg",
+  "/images/courses/revit-structure.svg",
+  "/images/courses/dynamo-revit.svg",
+  "/images/courses/archicad-bim.svg",
+  "/images/courses/interior-design.svg",
+  "/images/courses/climate-comfort-sustainable-design.svg",
+  "/images/courses/landscape-outdoor-design.svg",
+  "/images/courses/urban-design-public-spaces.svg",
+  "/images/courses/heritage-adaptive-reuse.svg",
+  "/images/courses/sketchup-modeling.svg",
+  "/images/courses/blender-architecture.svg",
+  "/images/courses/max-vray-to-blender-workshop.svg",
+  "/images/courses/building-performance-simulation.svg",
+  "/images/courses/ai-concept-studio.svg",
+  "/images/courses/lumion-rendering.svg",
+  "/images/courses/ai-architectural-cinema.svg",
+  "/images/courses/photoshop-architecture.svg",
   "/images/courses/rhino-nurbs.svg",
-  "/images/courses/enscape-vray.svg",
-  "/images/courses/excel-smart-takeoff.svg",
   "/images/courses/grasshopper-parametric.svg",
-  "/images/courses/b2b-automation.svg",
   "/images/courses/ai-architecture.svg",
+  "/images/courses/architecture-office-management.svg",
+  "/images/courses/excel-smart-takeoff.svg",
+  "/images/courses/b2b-automation.svg",
 ] as const;
 
 export type AiCourseSectionDraft = {
@@ -68,13 +86,28 @@ export function pickSafeCourseSvgCover(
   }
 
   const hay = `${title} ${tools} ${category}`.toLowerCase();
+  if (/3ds max|v-ray|انتقال/.test(hay)) return "/images/courses/max-vray-to-blender-workshop.svg";
+  if (/blender|بلندر/.test(hay)) return "/images/courses/blender-architecture.svg";
+  if (/openbim|ids|bcf|ifc/.test(hay)) return "/images/courses/openbim-qa-control.svg";
+  if (/dynamo|داینامو/.test(hay)) return "/images/courses/dynamo-revit.svg";
   if (/grasshopper|parametric|پارامتریک|گرس/.test(hay)) return "/images/courses/grasshopper-parametric.svg";
-  if (/dynamo|b2b|automation|اتوماسیون|workflow/.test(hay)) return "/images/courses/b2b-automation.svg";
+  if (/b2b|automation|اتوماسیون|workflow/.test(hay)) return "/images/courses/b2b-automation.svg";
+  if (/cinema|video|ویدئو|سینمایی/.test(hay)) return "/images/courses/ai-architectural-cinema.svg";
+  if (/concept|کانسپت/.test(hay)) return "/images/courses/ai-concept-studio.svg";
   if (/\bai\b|artificial|هوش مصنوعی|llm|agent/.test(hay)) return "/images/courses/ai-architecture.svg";
-  if (/revit|archicad|navisworks|bim|رویت/.test(hay)) return "/images/courses/revit-bim.svg";
+  if (/archicad|آرشیکد/.test(hay)) return "/images/courses/archicad-bim.svg";
+  if (/revit.*struct|سازه/.test(hay)) return "/images/courses/revit-structure.svg";
+  if (/revit|bim|رویت/.test(hay)) return "/images/courses/revit-bim.svg";
   if (/rhino|nurbs|راینو/.test(hay)) return "/images/courses/rhino-nurbs.svg";
-  if (/enscape|d5|vray|v-ray|corona|lumion|twinmotion|photoshop|render|رندر/.test(hay)) return "/images/courses/enscape-vray.svg";
-  if (/sketchup|3dsmax|3ds max|interior|طراحی داخلی|اسکچاپ|حجم/.test(hay)) return "/images/courses/sketchup-modeling.svg";
+  if (/lumion|لومیون/.test(hay)) return "/images/courses/lumion-rendering.svg";
+  if (/photoshop|فتوشاپ/.test(hay)) return "/images/courses/photoshop-architecture.svg";
+  if (/sketchup|اسکچاپ/.test(hay)) return "/images/courses/sketchup-modeling.svg";
+  if (/interior|طراحی داخلی/.test(hay)) return "/images/courses/interior-design.svg";
+  if (/performance|ladybug|honeybee|عملکرد/.test(hay)) return "/images/courses/building-performance-simulation.svg";
+  if (/climate|comfort|اقلیم|آسایش/.test(hay)) return "/images/courses/climate-comfort-sustainable-design.svg";
+  if (/landscape|منظر/.test(hay)) return "/images/courses/landscape-outdoor-design.svg";
+  if (/urban|شهری/.test(hay)) return "/images/courses/urban-design-public-spaces.svg";
+  if (/heritage|مرمت/.test(hay)) return "/images/courses/heritage-adaptive-reuse.svg";
   if (/excel|takeoff|boq|متره|اکسل|برآورد/.test(hay)) return "/images/courses/excel-smart-takeoff.svg";
   return "/images/courses/autocad-phase2.svg";
 }

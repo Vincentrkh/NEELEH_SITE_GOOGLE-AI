@@ -1,21 +1,491 @@
 /**
- * Seed دوره‌های آکادمی نیله — ۲۱ دوره در ۳ سطح (به‌روزشده و تکمیل‌شده بر اساس برنامه سه‌سطحی نیله)
+ * Seed دوره‌های آکادمی نیله — ۲۷ دوره منتشرشده (کاتالوگ AI-Ready و Blender-first نیله C-01..C-25 + ۲ دوره تخصصی مکمل)
+ * جایگزینی دوره‌های ابزارمحور قدیمی طبق برگه ۱۱ برنامه درسی
  * اجرا: bun scripts/seed-courses.ts   (idempotent — بر اساس slug آپسرت می‌کند)
  */
+import fs from "node:fs";
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
 
-type SectionSeed = { title: string; items: string[] };
-type CourseSeed = {
+type CatalogRow = {
+  code: string;
+  pathFa: string;
+  pathCode: string;
+  title: string;
+  role: string;
+  audience: string;
+  goal: string;
+  principle: string;
+  prereq: string;
+  project: string;
+  pack: string;
+  priority: string;
+  reason: string;
+};
+
+type ModuleRow = {
+  code: string;
+  level: string;
+  levelDesc: string;
+  order: string;
+  title: string;
+  topics: string;
+  focus: string;
+  outcome: string;
+  context: string;
+  exercise: string;
+};
+
+type TriTierRow = {
+  course: string;
+  area: string;
+  level: string;
+  order: string;
+  title: string;
+  topics: string;
+  outcome: string;
+  prereq: string;
+  capstone: string;
+};
+
+type CurriculumJson = {
+  catalog: CatalogRow[];
+  modules: Record<string, ModuleRow[]>;
+  tritier: Record<string, TriTierRow[]>;
+};
+
+const rawCurriculum = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "scripts/data/curriculum-seed.json"), "utf8"),
+) as CurriculumJson;
+
+type CourseMeta = {
   slug: string;
+  blogPostSlug: string;
+  tier: "BEGINNER" | "INTERMEDIATE" | "PRO";
+  tools: string;
+  durationHrs: number;
+  sessionDurationHrs: number;
+  sessionsPerWeek: number;
+  price: number;
+  capacity: number;
+  featured: boolean;
+  sortOrder: number;
+  tags: string[];
+};
+
+const CODE_TO_META: Record<string, CourseMeta> = {
+  "C-01": {
+    slug: "architecture-for-life-studio",
+    blogPostSlug: "architecture-for-life-workflow",
+    tier: "BEGINNER",
+    tools: "تحلیل سایت و آفتاب · دیاگرام برنامه فضایی · مقیاس انسانی و تجربه زیسته",
+    durationHrs: 32,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 5500000,
+    capacity: 14,
+    featured: true,
+    sortOrder: 1,
+    tags: ["هویت نیله", "معماری برای زندگی", "P1", "سه سطحی"],
+  },
+  "C-02": {
+    slug: "autocad-phase2",
+    blogPostSlug: "executive-drafting-mistakes",
+    tier: "BEGINNER",
+    tools: "AutoCAD / GstarCAD · Dynamic Blocks · Xref · Sheet Set · CTB/STB · Script",
+    durationHrs: 48,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 6500000,
+    capacity: 12,
+    featured: true,
+    sortOrder: 2,
+    tags: ["سه سطحی", "فاز دو", "P1", "AutoCAD"],
+  },
+  "C-03": {
+    slug: "phase2-working-drawings",
+    blogPostSlug: "phase2-detailing-construction-qa",
+    tier: "INTERMEDIATE",
+    tools: "استاندارد ترسیم اجرایی · دیتیل پوسته و عایق · جداول نازک‌کاری و هماهنگی",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 7800000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 3,
+    tags: ["سه سطحی", "فاز دو", "دیتیل اجرایی", "P2"],
+  },
+  "C-04": {
+    slug: "revit-bim",
+    blogPostSlug: "bim-revit-primer",
+    tier: "BEGINNER",
+    tools: "Autodesk Revit Architecture · Family Editor · View Templates · Worksharing · IFC",
+    durationHrs: 56,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 8500000,
+    capacity: 10,
+    featured: true,
+    sortOrder: 4,
+    tags: ["سه سطحی", "BIM", "P1", "محصول محوری"],
+  },
+  "C-05": {
+    slug: "openbim-qa-control",
+    blogPostSlug: "openbim-ifc-ids-bcf-workflow",
+    tier: "PRO",
+    tools: "IFC 4.3 · buildingSMART IDS 1.0 · BCF · openCDE · Bonsai / IfcOpenShell · Revit",
+    durationHrs: 40,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 11200000,
+    capacity: 10,
+    featured: true,
+    sortOrder: 5,
+    tags: ["OpenBIM", "IFC & IDS", "BCF", "P2"],
+  },
+  "C-06": {
+    slug: "revit-structure",
+    blogPostSlug: "revit-structure-rebar-coordination",
+    tier: "PRO",
+    tools: "Autodesk Revit Structure · Rebar Sets · Shop Drawings · Copy/Monitor · IFC",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 8800000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 6,
+    tags: ["سه سطحی", "BIM سازه", "شاپ‌دراوینگ", "P3"],
+  },
+  "C-07": {
+    slug: "dynamo-revit",
+    blogPostSlug: "dynamo-revit-office-automation",
+    tier: "PRO",
+    tools: "Dynamo for Revit · Python Node · Revit API · Excel/CSV Sync · Custom Packages",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 9800000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 7,
+    tags: ["سه سطحی", "اتوماسیون BIM", "Dynamo", "P3"],
+  },
+  "C-08": {
+    slug: "archicad-bim",
+    blogPostSlug: "archicad-complex-profiles-teamwork",
+    tier: "INTERMEDIATE",
+    tools: "Graphisoft Archicad · Complex Profiles · Interactive Schedules · BIMcloud Teamwork · IFC",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 8200000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 8,
+    tags: ["سه سطحی", "Archicad", "BIM", "P3"],
+  },
+  "C-09": {
+    slug: "interior-design",
+    blogPostSlug: "interior-architecture-ergonomics-millwork",
+    tier: "BEGINNER",
+    tools: "Moodboard & سبک‌شناسی · ارگونومی و زون‌بندی · دیتیل نجاری و سقف · متره داخلی",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 7800000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 9,
+    tags: ["سه سطحی", "طراحی داخلی", "P1", "پروژه‌محور"],
+  },
+  "C-10": {
+    slug: "climate-comfort-sustainable-design",
+    blogPostSlug: "bioclimatic-passive-comfort-architecture",
+    tier: "INTERMEDIATE",
+    tools: "نمودار سایکرومتریک · تحلیل مسیر خورشید و سایه · تهویه طبیعی و مصالح کم‌کربن",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 6800000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 10,
+    tags: ["طراحی پایدار", "اقلیم و آسایش", "P2", "تمایز نیله"],
+  },
+  "C-11": {
+    slug: "landscape-outdoor-design",
+    blogPostSlug: "landscape-green-infrastructure-microclimate",
+    tier: "INTERMEDIATE",
+    tools: "طراحی کاشت و آب‌خیز · مدیریت آب باران و سایه · پلان منظر و جزئیات کفسازی",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 6800000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 11,
+    tags: ["طراحی منظر", "میکرواقلیم", "P2", "سه سطحی"],
+  },
+  "C-12": {
+    slug: "urban-design-public-spaces",
+    blogPostSlug: "human-scale-urban-public-spaces",
+    tier: "INTERMEDIATE",
+    tools: "برداشت رفتار شهری · دسترس‌پذیری فراگیر · مقطع خیابان و طراحی فضای عمومی",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 7200000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 12,
+    tags: ["طراحی شهری", "فضای عمومی", "P2", "هویت استودیو"],
+  },
+  "C-13": {
+    slug: "heritage-adaptive-reuse",
+    blogPostSlug: "heritage-adaptive-reuse-conservation",
+    tier: "PRO",
+    tools: "ارزش‌گذاری میراث · آسیب‌شناسی رطوبت و سازه · طراحی مداخله برگشت‌پذیر",
+    durationHrs: 40,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 8400000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 13,
+    tags: ["مرمت", "بازآفرینی تطبیقی", "P2", "تخصص متمایز"],
+  },
+  "C-14": {
+    slug: "sketchup-modeling",
+    blogPostSlug: "sketchup-fast-workflow",
+    tier: "BEGINNER",
+    tools: "SketchUp Pro · Outliner & Components · Sandbox · LayOut · Proxy",
+    durationHrs: 32,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 4500000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 14,
+    tags: ["سه سطحی", "مدل‌سازی سه‌بعدی", "P1", "SketchUp"],
+  },
+  "C-15": {
+    slug: "blender-architecture",
+    blogPostSlug: "blender-open-source-architecture-pipeline",
+    tier: "BEGINNER",
+    tools: "Blender 5.2 LTS / 5.3 · Cycles & EEVEE · Geometry Nodes · Compositor · Bonsai (IFC) · Python (bpy) · ComfyUI Bridge",
+    durationHrs: 64,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 9200000,
+    capacity: 12,
+    featured: true,
+    sortOrder: 15,
+    tags: ["محصول محوری", "Blender-first", "۱۲ ماژول", "P1"],
+  },
+  "C-16": {
+    slug: "max-vray-to-blender-workshop",
+    blogPostSlug: "migrating-3dsmax-vray-to-blender-cycles",
+    tier: "INTERMEDIATE",
+    tools: "3ds Max → FBX/USD/glTF · V-Ray to Blender Cycles / EEVEE · Principled BSDF",
+    durationHrs: 12,
+    sessionDurationHrs: 3,
+    sessionsPerWeek: 1,
+    price: 3400000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 16,
+    tags: ["کارگاه تکمیلی", "مهاجرت به Blender", "Cycles", "P3"],
+  },
+  "C-17": {
+    slug: "building-performance-simulation",
+    blogPostSlug: "ladybug-honeybee-building-performance",
+    tier: "PRO",
+    tools: "Ladybug Tools · Honeybee (Radiance / OpenStudio / EnergyPlus) · Grasshopper · EPW Weather · Carbon Metrics",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 10800000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 17,
+    tags: ["تحلیل عملکرد", "Ladybug & Honeybee", "P2", "انرژی و نور روز"],
+  },
+  "C-18": {
+    slug: "ai-concept-studio",
+    blogPostSlug: "ai-concept-studio-comfyui-control",
+    tier: "INTERMEDIATE",
+    tools: "ComfyUI ControlNet · Sketch/Depth Workflows · Enscape (Optional Review) · Blender/Revit/SketchUp Round-Trip",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 8900000,
+    capacity: 12,
+    featured: true,
+    sortOrder: 18,
+    tags: ["کانسپت معماری", "AI Workflow", "ComfyUI", "P2"],
+  },
+  "C-19": {
+    slug: "lumion-rendering",
+    blogPostSlug: "lumion-landscape-lighting-storytelling",
+    tier: "INTERMEDIATE",
+    tools: "Lumion · LiveSync (SketchUp / Revit / Rhino) · Real Skies · Camera Paths · 360 VR",
+    durationHrs: 28,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 6200000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 19,
+    tags: ["سه سطحی", "Lumion", "رندر محوطه", "P2"],
+  },
+  "C-20": {
+    slug: "ai-architectural-cinema",
+    blogPostSlug: "ai-architectural-cinema-continuity",
+    tier: "PRO",
+    tools: "Storyboard & Shot List · Blender VSE · ComfyUI Image-to-Video Keyframes · Consistency QA",
+    durationHrs: 32,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 9400000,
+    capacity: 10,
+    featured: false,
+    sortOrder: 20,
+    tags: ["روایت سینمایی", "ویدئوی AI", "Blender VSE", "P3"],
+  },
+  "C-21": {
+    slug: "photoshop-architecture",
+    blogPostSlug: "photoshop-architectural-postproduction-boards",
+    tier: "BEGINNER",
+    tools: "Adobe Photoshop · Adjustment Layers · Smart Objects · Color Grading · Sheet Boards",
+    durationHrs: 24,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 4200000,
+    capacity: 14,
+    featured: false,
+    sortOrder: 21,
+    tags: ["سه سطحی", "پست‌پروداکشن", "گرافیک شیت", "P2"],
+  },
+  "C-22": {
+    slug: "rhino-nurbs",
+    blogPostSlug: "rhino-nurbs-visualarq-fabrication",
+    tier: "INTERMEDIATE",
+    tools: "McNeel Rhino 3D · NURBS & SubD · Make2D · VisualARQ BIM/IFC · Unroll & Nesting",
+    durationHrs: 44,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 8200000,
+    capacity: 12,
+    featured: true,
+    sortOrder: 22,
+    tags: ["سه سطحی", "NURBS", "VisualARQ", "P2"],
+  },
+  "C-23": {
+    slug: "grasshopper-parametric",
+    blogPostSlug: "grasshopper-facade-patterns",
+    tier: "PRO",
+    tools: "Grasshopper · Data Trees · Attractors · WeaverBird & Nesting · Clusters · Galapagos",
+    durationHrs: 52,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 11500000,
+    capacity: 10,
+    featured: true,
+    sortOrder: 23,
+    tags: ["سه سطحی", "طراحی پارامتریک", "۱۱ ماژول", "P2"],
+  },
+  "C-24": {
+    slug: "ai-architecture",
+    blogPostSlug: "ai-in-architecture-office",
+    tier: "PRO",
+    tools: "Structured Prompting · ComfyUI Workflows · Python API / MCP · Bounded Agents · Human QA",
+    durationHrs: 40,
+    sessionDurationHrs: 2.5,
+    sessionsPerWeek: 2,
+    price: 14500000,
+    capacity: 10,
+    featured: true,
+    sortOrder: 24,
+    tags: ["AI Workflow", "سواد هوش مصنوعی", "Agent محدود", "P2"],
+  },
+  "C-25": {
+    slug: "architecture-office-management",
+    blogPostSlug: "architecture-studio-scope-risk-delivery",
+    tier: "PRO",
+    tools: "ساختار WBS و زمان‌بندی · مدیریت دامنه و تغییرات (Change Order) · قرارداد و تحویل",
+    durationHrs: 36,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 9600000,
+    capacity: 12,
+    featured: false,
+    sortOrder: 25,
+    tags: ["مدیریت دفتر", "کسب‌وکار معماری", "P2", "تحویل پروژه"],
+  },
+};
+
+function groupModulesIntoSections(
+  modules: ModuleRow[],
+  triRows: TriTierRow[] | undefined,
+  fallbackProject: string,
+): { title: string; items: string[] }[] {
+  const orderedLevels: string[] = [];
+  const byLevel = new Map<string, ModuleRow[]>();
+  for (const m of modules) {
+    const lvl = m.level || "عمومی";
+    if (!byLevel.has(lvl)) {
+      orderedLevels.push(lvl);
+      byLevel.set(lvl, []);
+    }
+    byLevel.get(lvl)!.push(m);
+  }
+
+  return orderedLevels.map((lvl) => {
+    const list = byLevel.get(lvl)!;
+    const capMatch = triRows?.find((r) => r.level === lvl && r.capstone)?.capstone;
+    const headerSuffix = capMatch
+      ? ` — پروژه: ${capMatch}`
+      : list[0]?.levelDesc
+        ? ` — ${list[0].levelDesc}`
+        : "";
+    const title = `سطح ${lvl}${headerSuffix}`;
+    const items = list.map((m) => {
+      const topics = m.topics ? `${m.topics}` : "";
+      const out = m.outcome ? ` — خروجی: ${m.outcome}` : "";
+      return `ماژول ${m.order} · ${m.title}: ${topics}${out}`;
+    });
+    if (capMatch) {
+      items.push(`پروژه نهایی سطح ${lvl}: ${capMatch}`);
+    } else if (lvl === orderedLevels[orderedLevels.length - 1] && fallbackProject) {
+      items.push(`پروژه یکپارچه دوره: ${fallbackProject}`);
+    }
+    return { title, items };
+  });
+}
+
+const DEPRECATED_SLUGS = [
+  "3dsmax-architecture",
+  "vray-rendering",
+  "corona-renderer",
+  "enscape-vray",
+  "twinmotion-rendering",
+  "navisworks-coordination",
+];
+
+type CourseRecord = {
+  slug: string;
+  blogPostSlug: string;
   title: string;
   tier: "BEGINNER" | "INTERMEDIATE" | "PRO";
   category: string;
-  tags: string[];
+  tags: string;
   description: string;
   about: string;
-  outputs: string[];
+  outputs: string;
   prereqs: string;
   tools: string;
   audience: string;
@@ -31,1484 +501,263 @@ type CourseSeed = {
   capacity: number;
   regStatus: "OPEN" | "FULL" | "CLOSED";
   featured: boolean;
+  published: boolean;
   bannerUrl: string;
   sortOrder: number;
-  sections: SectionSeed[];
+  sections: { title: string; items: string[] }[];
 };
 
-const COURSES: CourseSeed[] = [
+const COMPLEMENTARY_COURSES: CourseRecord[] = [
   {
-    "slug": "autocad-phase2",
-    "title": "AutoCAD معماری و مستندسازی اجرایی (از پایه تا فاز دو)",
-    "tier": "BEGINNER",
-    "category": "ترسیم و مستندسازی",
-    "tags": [
-      "سه سطحی",
-      "فاز دو",
-      "P1",
-      "پروژه‌محور"
-    ],
-    "description": "مسیر سه‌سطحی AutoCAD / GstarCAD از ترسیم دقیق پلان و بلوک داینامیک تا فاز دو، دیتیل اجرایی، Sheet Set و بسته تحویل دفتر فنی.",
-    "about": "این دوره جامع بر اساس نقشه راه سه‌سطحی آکادمی نیله (رتبه ۲ اولویت تقاضا، P1) طراحی شده است. در سطح مبتدی محیط و ترسیم اصولی، لایه‌بندی و چاپ PDF را روی پلان مسکونی می‌آموزید؛ در سطح متوسط به Dynamic Block، Attribute، Xref و شیت‌بندی با Annotative Scale و CTB/STB می‌رسید؛ و در سطح حرفه‌ای دیتیل‌های اجرایی فاز دو، اتوماسیون با Script/Action Macro و استانداردسازی کامل بسته تحویل دفتر فنی را اجرا می‌کنید.",
-    "outputs": [
-      "پروژه سطح مبتدی: پلان اندازه‌گذاری‌شده یک واحد مسکونی در DWG و PDF",
-      "پروژه سطح متوسط: پکیج فاز یک یک واحد مسکونی شامل پلان، نما، مقطع و شیت",
-      "پروژه سطح حرفه‌ای: مجموعه کامل نقشه‌های اجرایی یک پروژه مسکونی",
-      "فایل DWG را با واحد، مقیاس و محیط کاری درست ایجاد و ذخیره کند.",
-      "پلان ساده یک فضای مسکونی را با دقت ترسیم و اصلاح کند.",
-      "پلان اندازه‌گذاری و هاشورگذاری‌شده را با تنظیمات چاپ مناسب تحویل دهد."
-    ],
-    "prereqs": "مبتدی: آشنایی با نقشه معماری و کار با رایانه\nمتوسط: تسلط بر ترسیم و ویرایش پایه AutoCAD\nحرفه‌ای: تسلط بر AutoCAD متوسط و شناخت اصول فاز دو",
-    "tools": "AutoCAD / GstarCAD · Dynamic Blocks · Xref · Sheet Set · CTB/STB · Script & Action Macro",
-    "audience": "دانشجو، فارغ‌التحصیل معماری و کارشناسان دفتر معماری",
-    "learningOutcomes": "فایل DWG را با واحد، مقیاس و محیط کاری درست ایجاد و ذخیره کند.\nپلان ساده یک فضای مسکونی را با دقت ترسیم و اصلاح کند.\nپلان اندازه‌گذاری و هاشورگذاری‌شده را با تنظیمات چاپ مناسب تحویل دهد.\nپلان خام را به نقشه معماری خوانا تبدیل کند.\nبلوک‌های استاندارد و قابل‌ویرایش برای اجزای تکرارشونده بسازد.\nمجموعه پلان، نما، مقطع و شیت را با مقیاس درست تحویل دهد.\nدیتیل‌های اجرایی هماهنگ و خوانا برای اجزای اصلی تهیه کند.\nقالب سازمانی و بلوک‌های داینامیک برای دفتر معماری بسازد.\nپکیج اجرایی قابل تحویل به دفتر فنی تهیه کند.",
-    "skills": "محیط و تنظیمات · ترسیم و ویرایش پایه · لایه، متن و چاپ · ترسیم نقشه معماری · بلوک و مرجع خارجی · مقطع، نما و شیت · فاز دو و دیتیل اجرایی · اتوماسیون و استاندارد دفتر · کنترل کیفیت و تحویل",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 48,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 6500000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/autocad-phase2.svg",
-    "sortOrder": 1,
-    "sections": [
+    slug: "excel-smart-takeoff",
+    blogPostSlug: "smart-quantity-takeoff-excel",
+    title: "اکسل کاربردی، متره هوشمند و یکپارچه‌سازی با جداول BIM",
+    tier: "INTERMEDIATE",
+    category: "مدیریت پروژه و تحویل حرفه‌ای",
+    tags: ["مکمل BIM", "متره و برآورد", "اکسل", "کاربردی"].join(","),
+    description:
+      "همسو با جداول Revit و Archicad و خروجی Excel در Dynamo، متره فاز دو و برآورد طراحی داخلی برای تولید BOQ داینامیک و داشبورد مالی دفتر.",
+    about:
+      "این دوره بر پایه نیازهای برآورد و کنترل هزینه در مسیرهای Revit، Archicad، Dynamo و طراحی داخلی نیله به‌روزرسانی شده است. به‌جای جداول دستی پرخطا، ساختار سه‌لایه متره (داده خام، فرمول و خروجی)، فرمول‌های SUMIFS/XLOOKUP، همگام‌سازی مستقیم با Scheduleهای BIM و AutoCAD Data Extraction، برآورد متریال فاز دو و طراحی داخلی و داشبورد کنترل هزینه دفتر را پیاده‌سازی می‌کنید.",
+    outputs: [
+      "فایل جامع متره و برآورد با لایه‌های جدا و فرمول‌های خودکار (BOQ داینامیک)",
+      "اتصال خروجی Scheduleهای Revit/Archicad و Dynamo به ساختار Excel بدون خطای انسانی",
+      "الگوی برآورد متریال و دستمزد برای نقشه‌های اجرایی فاز دو و دکوراسیون داخلی",
+      "داشبورد مدیریتی پیشرفت پروژه، صورت‌وضعیت و برآورد حق‌الزحمه طراحی",
+    ].join("\n"),
+    prereqs: "آشنایی پایه با Excel و درک عمومی نقشه یا جدول مقادیر معماری",
+    tools: "Microsoft Excel · Power Query · SUMIFS & XLOOKUP · Revit/Archicad Schedule Sync · Pivot Dashboards",
+    audience: "مهندسان دفتر فنی، برآوردگران، طراحان داخلی و مدیران پروژه معماری",
+    learningOutcomes: [
+      "ساخت فایل متره سه‌لایه بدون Hard-coded Values",
+      "اتصال جداول Schedule نرم‌افزارهای BIM به برگه محاسبه مالی",
+      "تولید صورت‌وضعیت، تحلیل انحراف هزینه و داشبورد مدیریتی پروژه",
+    ].join("\n"),
+    skills: "معماری داده BOQ · فرمول‌نویسی پویا · متره فاز دو و داخلی · همگام‌سازی BIM-Excel · داشبورد مالی",
+    formats: "IN_PERSON,ONLINE_COHORT",
+    assessmentMethod: "ارزیابی تمرین‌های کاربردی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
+    aiPolicy:
+      "استفاده از هوش مصنوعی در پژوهش و ساختاردهی فرمول‌ها مجاز است؛ صحت ریاضی، فهرست بها و برآورد نهایی باید با کنترل مهندسی هنرجو تایید شود.",
+    durationHrs: 24,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 5200000,
+    capacity: 14,
+    regStatus: "OPEN",
+    featured: false,
+    published: true,
+    bannerUrl: "/images/courses/excel-smart-takeoff.svg",
+    sortOrder: 26,
+    sections: [
       {
-        "title": "سطح اول — مبتدی — پروژه: پلان اندازه‌گذاری‌شده یک واحد مسکونی در DWG و PDF",
-        "items": [
-          "ماژول ۱ · محیط و تنظیمات: رابط کاربری؛ Workspace؛ واحدها؛ مقیاس؛ مدیریت فایل؛ ذخیره و بازیابی — خروجی: فایل DWG را با واحد، مقیاس و محیط کاری درست ایجاد و ذخیره کند.",
-          "ماژول ۲ · ترسیم و ویرایش پایه: Line؛ Polyline؛ Circle؛ Arc؛ Rectangle؛ Object Snap؛ Ortho؛ Polar؛ Move؛ Copy؛ Offset؛ Trim؛ Extend — خروجی: پلان ساده یک فضای مسکونی را با دقت ترسیم و اصلاح کند.",
-          "ماژول ۳ · لایه، متن و چاپ: Layer؛ رنگ و ضخامت خط؛ Hatch؛ Text/MText؛ Dimension؛ Leader؛ Block مقدماتی؛ چاپ PDF — خروجی: پلان اندازه‌گذاری و هاشورگذاری‌شده را با تنظیمات چاپ مناسب تحویل دهد.",
-          "پروژه پایانی سطح مبتدی: پلان اندازه‌گذاری‌شده یک واحد مسکونی در DWG و PDF"
-        ]
+        title: "بخش اول — ساختار سه‌لایه متره و برآورد بدون خطای دستی",
+        items: [
+          "ماژول ۱ · معماری فایل متره: تفکیک برگه ورودی داده، برگه محاسبات و برگه خروجی صورت‌وضعیت",
+          "ماژول ۲ · فرمول‌نویسی استاندارد برای ابعاد، دهانه‌ها، پرت مصالح و ضرایب اجرا",
+          "ماژول ۳ · فرمول‌های SUMIFS، COUNTIF و XLOOKUP برای اتصال خودکار فهرست بها",
+        ],
       },
       {
-        "title": "سطح دوم — متوسط — پروژه: پکیج فاز یک یک واحد مسکونی شامل پلان، نما، مقطع و شیت",
-        "items": [
-          "ماژول ۱ · ترسیم نقشه معماری: پلان معماری؛ مبلمان؛ بازشوها؛ پله؛ دیوارچینی؛ کد ارتفاعی؛ هاشور مصالح — خروجی: پلان خام را به نقشه معماری خوانا تبدیل کند.",
-          "ماژول ۲ · بلوک و مرجع خارجی: Block؛ WBlock؛ Dynamic Block؛ Attribute؛ Tool Palettes؛ Xref؛ Data Extraction — خروجی: بلوک‌های استاندارد و قابل‌ویرایش برای اجزای تکرارشونده بسازد.",
-          "ماژول ۳ · مقطع، نما و شیت: استخراج مقطع از پلان؛ نماهای اصلی؛ ترازها؛ Layout؛ Viewport؛ Annotation Scale؛ CTB/STB؛ PDF — خروجی: مجموعه پلان، نما، مقطع و شیت را با مقیاس درست تحویل دهد.",
-          "پروژه پایانی سطح متوسط: پکیج فاز یک یک واحد مسکونی شامل پلان، نما، مقطع و شیت"
-        ]
+        title: "بخش دوم — اتصال داده‌های AutoCAD، Revit و Dynamo به Excel",
+        items: [
+          "ماژول ۱ · استانداردسازی و پاک‌سازی Data Extraction و Scheduleهای Revit/Archicad در Power Query",
+          "ماژول ۲ · طراحی شیت CSV/Excel سازگار با ورود و خروج دوطرفه در Dynamo",
+          "ماژول ۳ · متره تخصصی اقلام نازک‌کاری فاز دو و نجاری طراحی داخلی",
+        ],
       },
       {
-        "title": "سطح سوم — حرفه‌ای — پروژه: مجموعه کامل نقشه‌های اجرایی یک پروژه مسکونی",
-        "items": [
-          "ماژول ۱ · فاز دو و دیتیل اجرایی: دیتیل دیوار و کف؛ عایق؛ سقف کاذب؛ سرویس‌ها؛ پله؛ در و پنجره؛ دیتیل نما؛ جداول نازک‌کاری — خروجی: دیتیل‌های اجرایی هماهنگ و خوانا برای اجزای اصلی تهیه کند.",
-          "ماژول ۲ · اتوماسیون و استاندارد دفتر: Dynamic Block پیشرفته؛ Attribute؛ Fields؛ Sheet Set؛ Script؛ Action Macro؛ استاندارد لایه — خروجی: قالب سازمانی و بلوک‌های داینامیک برای دفتر معماری بسازد.",
-          "ماژول ۳ · کنترل کیفیت و تحویل: پاکسازی DWG؛ مدیریت واحد و Xref؛ کنترل چاپ؛ نسخه‌بندی؛ دفترچه نقشه؛ جداول در و پنجره و مصالح — خروجی: پکیج اجرایی قابل تحویل به دفتر فنی تهیه کند.",
-          "پروژه پایانی سطح حرفه‌ای: مجموعه کامل نقشه‌های اجرایی یک پروژه مسکونی"
-        ]
-      }
-    ]
+        title: "بخش سوم — گزارش‌دهی مالی، صورت‌وضعیت و داشبورد مدیریت پروژه",
+        items: [
+          "ماژول ۱ · ساخت صورت‌وضعیت کارگاهی و برآورد حق‌الزحمه طراحی دفتر",
+          "ماژول ۲ · PivotTable و کنترل بودجه بر اساس سناریوهای طراحی",
+          "پروژه نهایی: فایل کامل متره هوشمند متصل به Schedule واقعی پروژه",
+        ],
+      },
+    ],
   },
   {
-    "slug": "revit-bim",
-    "title": "Revit Architecture و مدل‌سازی اطلاعات ساختمان (BIM)",
-    "tier": "BEGINNER",
-    "category": "BIM و مدل‌سازی اطلاعات ساختمان",
-    "tags": [
-      "سه سطحی",
-      "BIM",
-      "P1",
-      "محصول محوری"
-    ],
-    "description": "محصول محوری BIM آکادمی نیله: از مفاهیم BIM و مدل‌سازی المان‌های معماری تا فمیلی‌پارامتریک، View Template، Worksharing و تحویل IFC.",
-    "about": "دوره Revit Architecture به‌عنوان مسیر محوری BIM آکادمی نیله (رتبه ۱ اولویت تولید، P1) هنرجو را در سه گام از مبانی تا مدیریت مدل اطلاعاتی هدایت می‌کند. پس از تسلط بر Template، Levels/Grids و عناصر معماری در سطح مبتدی، در سطح متوسط فمیلی‌سازی پارامتریک با فرمول‌های شرطی، View Templates و Schedules را اجرا می‌کنید و در سطح حرفه‌ای استانداردسازی Template دفتر، Shared Parameters، همکاری چندرشته‌ای Worksharing و تحویل مدل As-Built و IFC را پیاده‌سازی می‌کنید.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل BIM اولیه ساختمان دوطبقه با پلان و مقطع",
-      "پروژه سطح متوسط: پروژه معماری سه‌طبقه با Family اختصاصی و مدارک کامل",
-      "پروژه سطح حرفه‌ای: پروژه BIM کامل شامل Template، مدل هماهنگ، مدارک و خروجی IFC",
-      "پروژه Revit را با Template، واحدها، Levelها و Gridهای درست ایجاد کند.",
-      "مدل سه‌بعدی اولیه یک ساختمان کوچک را بسازد.",
-      "پلان، نما، مقطع و شیت پایه از مدل تولید کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با نقشه معماری و مبانی ترسیم فنی\nمتوسط: تسلط بر مدل‌سازی پایه و تولید مدارک اولیه Revit\nحرفه‌ای: تسلط بر Revit متوسط و تجربه تولید مدارک پروژه",
-    "tools": "Autodesk Revit Architecture · Family Editor · View Templates · Worksharing · Schedules · IFC",
-    "audience": "دانشجو، مهندس معمار و تیم‌های دفتر فنی",
-    "learningOutcomes": "پروژه Revit را با Template، واحدها، Levelها و Gridهای درست ایجاد کند.\nمدل سه‌بعدی اولیه یک ساختمان کوچک را بسازد.\nپلان، نما، مقطع و شیت پایه از مدل تولید کند.\nFamily پارامتریک در و پنجره با چند Type ایجاد کند.\nمجموعه نقشه‌های معماری هماهنگ و استاندارد تولید کند.\nمدل معماری پیچیده و مدارک آن را سازماندهی و تحویل دهد.\nTemplate استاندارد قابل استفاده در پروژه‌های دفتر ایجاد کند.\nمدل معماری را در محیط همکاری چندرشته‌ای هماهنگ کند.\nمدل اطلاعاتی و مدارک تحویل را مطابق الزامات پروژه آماده کند.",
-    "skills": "مبانی BIM و محیط Revit · مدل‌سازی عناصر معماری · ویرایش و مدارک پایه · فمیلی‌سازی کاربردی · مستندسازی معماری · مدل‌سازی و مدیریت داده · استانداردسازی و Template · BIM Collaboration · کنترل کیفیت و تحویل مدل",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 56,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 8500000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/revit-bim.svg",
-    "sortOrder": 2,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل BIM اولیه ساختمان دوطبقه با پلان و مقطع",
-        "items": [
-          "ماژول ۱ · مبانی BIM و محیط Revit: مفهوم BIM؛ تفاوت CAD و BIM؛ Template؛ رابط کاربری؛ Project Browser؛ Properties؛ Units؛ Levels و Grids — خروجی: پروژه Revit را با Template، واحدها، Levelها و Gridهای درست ایجاد کند.",
-          "ماژول ۲ · مدل‌سازی عناصر معماری: Wall؛ Floor؛ Roof؛ Door؛ Window؛ Curtain Wall؛ Ceiling؛ Stairs؛ Ramp؛ Railing — خروجی: مدل سه‌بعدی اولیه یک ساختمان کوچک را بسازد.",
-          "ماژول ۳ · ویرایش و مدارک پایه: Modify؛ Align؛ Offset؛ Join؛ Attach؛ Copy؛ Mirror؛ Plan؛ Elevation؛ Section؛ Dimension؛ Tag؛ Sheet — خروجی: پلان، نما، مقطع و شیت پایه از مدل تولید کند.",
-          "پروژه پایانی سطح مبتدی: مدل BIM اولیه ساختمان دوطبقه با پلان و مقطع"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: پروژه معماری سه‌طبقه با Family اختصاصی و مدارک کامل",
-        "items": [
-          "ماژول ۱ · فمیلی‌سازی کاربردی: Family Editor؛ Category؛ Types؛ Parameters؛ Reference Planes؛ Formula؛ Conditional Formula؛ Line Based Family — خروجی: Family پارامتریک در و پنجره با چند Type ایجاد کند.",
-          "ماژول ۲ · مستندسازی معماری: View Templates؛ Annotation؛ Detail Components؛ Callouts؛ Sections؛ Elevations؛ Legends؛ Schedules — خروجی: مجموعه نقشه‌های معماری هماهنگ و استاندارد تولید کند.",
-          "ماژول ۳ · مدل‌سازی و مدیریت داده: Curtain Wall؛ سقف و پله پیچیده؛ Railing؛ Mass؛ Topography؛ Project Browser؛ Revision؛ Export — خروجی: مدل معماری پیچیده و مدارک آن را سازماندهی و تحویل دهد.",
-          "پروژه پایانی سطح متوسط: پروژه معماری سه‌طبقه با Family اختصاصی و مدارک کامل"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پروژه BIM کامل شامل Template، مدل هماهنگ، مدارک و خروجی IFC",
-        "items": [
-          "ماژول ۱ · استانداردسازی و Template: Template دفتر؛ View Template؛ Browser Organization؛ Shared Parameters؛ Naming Convention؛ استاندارد گرافیک — خروجی: Template استاندارد قابل استفاده در پروژه‌های دفتر ایجاد کند.",
-          "ماژول ۲ · BIM Collaboration: Worksharing؛ Central/Local؛ Worksets؛ Links؛ Coordinates؛ Copy/Monitor؛ مدل چندرشته‌ای — خروجی: مدل معماری را در محیط همکاری چندرشته‌ای هماهنگ کند.",
-          "ماژول ۳ · کنترل کیفیت و تحویل مدل: Phasing؛ Design Options؛ Warning Audit؛ Interference Check؛ IFC؛ DWG؛ PDF؛ As-built؛ مستندات تحویل — خروجی: مدل اطلاعاتی و مدارک تحویل را مطابق الزامات پروژه آماده کند.",
-          "پروژه پایانی سطح حرفه‌ای: پروژه BIM کامل شامل Template، مدل هماهنگ، مدارک و خروجی IFC"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "sketchup-modeling",
-    "title": "SketchUp معماری و ارائه سه‌بعدی (از حجم‌پردازی تا LayOut)",
-    "tier": "BEGINNER",
-    "category": "مدل‌سازی و ارائه سه‌بعدی",
-    "tags": [
-      "سه سطحی",
-      "مدل‌سازی سه‌بعدی",
-      "P1",
-      "پروژه‌محور"
-    ],
-    "description": "مسیر کامل SketchUp از تبدیل پلان DWG به حجم تمیز با Group/Component تا توپوگرافی Sandbox، پلاگین‌های تخصصی و خروجی شیت در LayOut.",
-    "about": "SketchUp سریع‌ترین ابزار ورود به مدل‌سازی سه‌بعدی معماری است (رتبه ۴ اولویت تولید، P1). در این دوره سه سطح را یکپارچه می‌گذرانید: از Outliner، Tags و تبدیل تمیز DWG در سطح مبتدی، تا مدل‌سازی دقیق معماری، Sandbox و Solid Tools و مستندسازی در LayOut در سطح متوسط، و در نهایت بهینه‌سازی Polycount/Proxy و گردش‌کار پلاگین‌های تخصصی برای تحویل کامل از نقشه مصوب تا شیت اجرایی.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل سه‌بعدی یک واحد مسکونی بر اساس پلان DWG",
-      "پروژه سطح متوسط: مدل ویلای کوچک با محوطه، متریال و شیت‌های ارائه",
-      "پروژه سطح حرفه‌ای: پروژه معماری کامل از نقشه مصوب تا مدل و مدارک ارائه",
-      "محیط مدل‌سازی را تنظیم و در مدل حرکت کند.",
-      "حجم اولیه ساختمان را از روی پلان ایجاد کند.",
-      "پلان DWG را به مدل سه‌بعدی ساده تبدیل و خروجی تصویری بگیرد."
-    ],
-    "prereqs": "مبتدی: آشنایی با پلان و نقشه معماری\nمتوسط: تسلط بر ترسیم و مدل‌سازی پایه SketchUp\nحرفه‌ای: تسلط بر SketchUp متوسط و آشنایی با LayOut",
-    "tools": "SketchUp Pro · LayOut · Sandbox · Solid Tools · Extension Warehouse · Proxy",
-    "audience": "دانشجو، طراح داخلی و معماران کانسپت و فاز یک",
-    "learningOutcomes": "محیط مدل‌سازی را تنظیم و در مدل حرکت کند.\nحجم اولیه ساختمان را از روی پلان ایجاد کند.\nپلان DWG را به مدل سه‌بعدی ساده تبدیل و خروجی تصویری بگیرد.\nمدل معماری کامل و منظم تولید کند.\nتوپوگرافی و احجام پیچیده سایت را مدل کند.\nمدل را به مدارک و صفحات ارائه تبدیل کند.\nمدل سنگین را بهینه و قابل استفاده در رندر نگه دارد.\nگردش‌کار تکرارپذیر برای مدل‌سازی تخصصی بسازد.\nاز نقشه اولیه تا ارائه و مدارک تکمیلی پروژه را تولید کند.",
-    "skills": "محیط و ناوبری · ترسیم و مدل‌سازی پایه · گروه، کامپوننت و Import · مدل‌سازی معماری دقیق · Terrain و ابزارهای Solid · متریال، پلاگین و LayOut · مدل‌سازی پیچیده و بهینه‌سازی · گردش‌کار تخصصی پلاگین · از نقشه تا تحویل پروژه",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 32,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 4500000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/sketchup-modeling.svg",
-    "sortOrder": 3,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل سه‌بعدی یک واحد مسکونی بر اساس پلان DWG",
-        "items": [
-          "ماژول ۱ · محیط و ناوبری: رابط کاربری؛ Orbit؛ Pan؛ Zoom؛ Units؛ Templates؛ Axes؛ Inference — خروجی: محیط مدل‌سازی را تنظیم و در مدل حرکت کند.",
-          "ماژول ۲ · ترسیم و مدل‌سازی پایه: Line؛ Rectangle؛ Circle؛ Arc؛ Push/Pull؛ Move؛ Rotate؛ Scale؛ Follow Me؛ Offset — خروجی: حجم اولیه ساختمان را از روی پلان ایجاد کند.",
-          "ماژول ۳ · گروه، کامپوننت و Import: Group؛ Component؛ Outliner؛ Tags؛ Scenes؛ Import DWG؛ مقیاس؛ پاکسازی خطوط؛ Export Image — خروجی: پلان DWG را به مدل سه‌بعدی ساده تبدیل و خروجی تصویری بگیرد.",
-          "پروژه پایانی سطح مبتدی: مدل سه‌بعدی یک واحد مسکونی بر اساس پلان DWG"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: مدل ویلای کوچک با محوطه، متریال و شیت‌های ارائه",
-        "items": [
-          "ماژول ۱ · مدل‌سازی معماری دقیق: دیوار و بازشو؛ سقف؛ پله؛ پوسته؛ اجزای داخلی؛ کنترل هندسه — خروجی: مدل معماری کامل و منظم تولید کند.",
-          "ماژول ۲ · Terrain و ابزارهای Solid: Sandbox؛ Contours؛ Solid Tools؛ Intersect؛ Trim؛ توپوگرافی — خروجی: توپوگرافی و احجام پیچیده سایت را مدل کند.",
-          "ماژول ۳ · متریال، پلاگین و LayOut: Materials؛ Texture Position؛ Component Library؛ Extension Warehouse؛ پلاگین منتخب؛ LayOut؛ پلان، نما و مقطع — خروجی: مدل را به مدارک و صفحات ارائه تبدیل کند.",
-          "پروژه پایانی سطح متوسط: مدل ویلای کوچک با محوطه، متریال و شیت‌های ارائه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پروژه معماری کامل از نقشه مصوب تا مدل و مدارک ارائه",
-        "items": [
-          "ماژول ۱ · مدل‌سازی پیچیده و بهینه‌سازی: Componentهای هوشمند؛ Proxy؛ مدیریت Polycount؛ پاکسازی و سازماندهی صحنه — خروجی: مدل سنگین را بهینه و قابل استفاده در رندر نگه دارد.",
-          "ماژول ۲ · گردش‌کار تخصصی پلاگین: پلاگین‌های مدل‌سازی؛ پنل‌بندی؛ مبلمان؛ کابینت؛ جزئیات نما؛ الگوهای تکرارشونده — خروجی: گردش‌کار تکرارپذیر برای مدل‌سازی تخصصی بسازد.",
-          "ماژول ۳ · از نقشه تا تحویل پروژه: پلان مصوب؛ مدل سه‌بعدی؛ دیتیل؛ مقطع؛ نما؛ LayOut؛ شیت اجرایی — خروجی: از نقشه اولیه تا ارائه و مدارک تکمیلی پروژه را تولید کند.",
-          "پروژه پایانی سطح حرفه‌ای: پروژه معماری کامل از نقشه مصوب تا مدل و مدارک ارائه"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "3dsmax-architecture",
-    "title": "3ds Max معماری (Editable Poly، Modifier Stack و Unwrap UVW)",
-    "tier": "BEGINNER",
-    "category": "مدل‌سازی و تجسم معماری",
-    "tags": [
-      "سه سطحی",
-      "مدل‌سازی",
-      "P2",
-      "بازار کار"
-    ],
-    "description": "تسلط بر مدل‌سازی دقیق معماری و داخلی در 3ds Max: از Editable Poly و مدیریت صحنه تا Modifier Stack، توپولوژی بهینه و Unwrap UVW.",
-    "about": "دوره تخصصی 3ds Max معماری (رتبه ۶ اولویت تولید، P2) ستون فقرات مدل‌سازی برای موتورهای رندر حرفه‌ای مثل V-Ray و Corona است. از تنظیم واحد، Snap و Editable Poly در سطح مبتدی آغاز می‌شود، با مدل‌سازی کامل اجزای ساختمان، مبلمان و تسلط بر Modifier Stack در سطح متوسط ادامه می‌یابد و در سطح حرفه‌ای به توپولوژی بهینه، Instancing/Proxy، Unwrap UVW و ساخت Asset Library سازگار با V-Ray/Corona می‌رسد.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل ساده اتاق و عناصر معماری",
-      "پروژه سطح متوسط: مدل کامل یک فضای داخلی یا نمای ساختمان",
-      "پروژه سطح حرفه‌ای: صحنه معماری کامل با UV، متریال و فایل‌های آماده رندر",
-      "محیط را تنظیم و اجسام پایه را با دقت ایجاد کند.",
-      "حجم ساده معماری را با Editable Poly مدل کند.",
-      "صحنه را ساختارمند و قابل ویرایش نگه دارد."
-    ],
-    "prereqs": "مبتدی: آشنایی با هندسه سه‌بعدی و نقشه معماری\nمتوسط: تسلط بر ابزارهای پایه و Editable Poly\nحرفه‌ای: تسلط بر مدل‌سازی متوسط و آشنایی با رندرینگ",
-    "tools": "Autodesk 3ds Max · Editable Poly · Modifier Stack · Unwrap UVW · Proxy · Asset Library",
-    "audience": "طراح سه‌بعدی، هنرجویان رندرینگ و دفاتر معماری",
-    "learningOutcomes": "محیط را تنظیم و اجسام پایه را با دقت ایجاد کند.\nحجم ساده معماری را با Editable Poly مدل کند.\nصحنه را ساختارمند و قابل ویرایش نگه دارد.\nیک ساختمان با اجزای معماری قابل ویرایش مدل کند.\nفرم‌های پیچیده را با Modifierهای مناسب کنترل کند.\nمجموعه‌ای از آبجکت‌های معماری بسازد.\nمدل پیچیده را با ساختار قابل مدیریت و بهینه بسازد.\nمدل را برای متریال‌سازی دقیق و رندر آماده کند.\nکتابخانه منظم آبجکت و گردش‌کار تحویل ایجاد کند.",
-    "skills": "محیط و ابزارها · مدل‌سازی پایه · مدیریت صحنه · مدل‌سازی معماری · Modifier Stack · مدل‌سازی مبلمان و جزئیات · مدل‌سازی پیشرفته و بهینه · UV و آماده‌سازی متریال · کتابخانه و گردش‌کار",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 48,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 7500000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/sketchup-modeling.svg",
-    "sortOrder": 4,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل ساده اتاق و عناصر معماری",
-        "items": [
-          "ماژول ۱ · محیط و ابزارها: رابط کاربری؛ Viewport؛ Navigation؛ Units؛ Snap؛ Selection؛ Transform — خروجی: محیط را تنظیم و اجسام پایه را با دقت ایجاد کند.",
-          "ماژول ۲ · مدل‌سازی پایه: Primitive؛ Editable Poly؛ Vertex؛ Edge؛ Border؛ Polygon؛ Element؛ Extrude؛ Bevel — خروجی: حجم ساده معماری را با Editable Poly مدل کند.",
-          "ماژول ۳ · مدیریت صحنه: Hierarchy؛ Pivot؛ Group؛ Layer؛ Naming؛ Freeze/Hide؛ Backface Cull؛ Wireframe — خروجی: صحنه را ساختارمند و قابل ویرایش نگه دارد.",
-          "پروژه پایانی سطح مبتدی: مدل ساده اتاق و عناصر معماری"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: مدل کامل یک فضای داخلی یا نمای ساختمان",
-        "items": [
-          "ماژول ۱ · مدل‌سازی معماری: دیوار؛ پنجره؛ در؛ پله؛ سقف؛ آجرکاری؛ گچبری؛ نرده و جزئیات — خروجی: یک ساختمان با اجزای معماری قابل ویرایش مدل کند.",
-          "ماژول ۲ · Modifier Stack: Edit Poly؛ Symmetry؛ Shell؛ TurboSmooth؛ Bend؛ Chamfer؛ Array و ترتیب Modifier — خروجی: فرم‌های پیچیده را با Modifierهای مناسب کنترل کند.",
-          "ماژول ۳ · مدل‌سازی مبلمان و جزئیات: مدل‌سازی آبجکت داخلی؛ کابینت؛ مبلمان؛ تزئینات؛ اجزای تکرارشونده — خروجی: مجموعه‌ای از آبجکت‌های معماری بسازد.",
-          "پروژه پایانی سطح متوسط: مدل کامل یک فضای داخلی یا نمای ساختمان"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: صحنه معماری کامل با UV، متریال و فایل‌های آماده رندر",
-        "items": [
-          "ماژول ۱ · مدل‌سازی پیشرفته و بهینه: مدیریت توپولوژی؛ Instancing؛ Proxy؛ بهینه‌سازی صحنه؛ کنترل جزئیات — خروجی: مدل پیچیده را با ساختار قابل مدیریت و بهینه بسازد.",
-          "ماژول ۲ · UV و آماده‌سازی متریال: UVW Map؛ Unwrap UVW؛ Seams؛ UV Islands؛ Tiling؛ UDIM؛ Map Checker — خروجی: مدل را برای متریال‌سازی دقیق و رندر آماده کند.",
-          "ماژول ۳ · کتابخانه و گردش‌کار: مدیریت Asset؛ نام‌گذاری؛ نسخه‌بندی؛ Export؛ همکاری با V-Ray/Corona — خروجی: کتابخانه منظم آبجکت و گردش‌کار تحویل ایجاد کند.",
-          "پروژه پایانی سطح حرفه‌ای: صحنه معماری کامل با UV، متریال و فایل‌های آماده رندر"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "photoshop-architecture",
-    "title": "Photoshop برای معماری (پست‌پروداکشن رندر، گرافیک شیت و پرزانته)",
-    "tier": "BEGINNER",
-    "category": "گرافیک و ارائه معماری",
-    "tags": [
-      "سه سطحی",
-      "پست‌پروداکشن",
-      "P2",
-      "مکمل رندر"
-    ],
-    "description": "مکمل ضروری تمام دوره‌های رندر و ارائه: اصلاح غیرمخرب نور و رنگ، پست‌پروداکشن رندر داخلی و نما، گرافیک پلان/مقطع و قالب برند دفتر.",
-    "about": "خروجی رندر و نقشه‌های معماری بدون گرافیک منسجم و پست‌پروداکشن حرفه‌ای قدرت ارائه کامل ندارند. این دوره (رتبه ۸ اولویت، P2) از لایه‌ها، Mask و Adjustment Layers در سطح مبتدی شروع شده، در سطح متوسط به ترکیب عناصر محیطی، Day-to-Night و گرافیک رنگی پلان و مقطع و شیت پرزنت می‌رسد و در سطح حرفه‌ای روایت بصری چندصفحه‌ای، تولید محتوای معرفی پروژه و ساخت Template با Smart Object و Action را پوشش می‌دهد.",
-    "outputs": [
-      "پروژه سطح مبتدی: اصلاح رنگ و نور یک رندر ساده",
-      "پروژه سطح متوسط: شیت پرزنت معماری همراه با پلان، مقطع و رندر",
-      "پروژه سطح حرفه‌ای: پکیج ارائه و بازاریابی یک پروژه معماری",
-      "فایل تصویری را با اندازه و مد رنگی مناسب آماده کند.",
-      "عناصر تصویر را جدا و غیرمخرب ویرایش کند.",
-      "نور و رنگ تصویر را با لایه‌های تنظیم اصلاح کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با فایل‌های تصویری و خروجی رندر\nمتوسط: تسلط بر لایه‌ها، انتخاب و اصلاح رنگ\nحرفه‌ای: تسلط بر پست‌پروداکشن و گرافیک معماری",
-    "tools": "Adobe Photoshop · Adjustment Layers · Blend Modes · Smart Objects · Artboards · Actions",
-    "audience": "دانشجو، طراح و تیم‌های ارائه و بازاریابی دفاتر معماری",
-    "learningOutcomes": "فایل تصویری را با اندازه و مد رنگی مناسب آماده کند.\nعناصر تصویر را جدا و غیرمخرب ویرایش کند.\nنور و رنگ تصویر را با لایه‌های تنظیم اصلاح کند.\nعناصر محیطی را در رندر معماری طبیعی ترکیب کند.\nدو رندر معماری را برای ارائه اصلاح کند.\nیک شیت معماری با گرافیک منسجم تولید کند.\nروایت بصری یک پروژه را در چند صفحه طراحی کند.\nمجموعه محتوای معرفی پروژه تولید کند.\nقالب استاندارد ارائه برای دفتر معماری بسازد.",
-    "skills": "محیط و مدیریت فایل · لایه و انتخاب · اصلاح رنگ و نور · ترکیب تصویر و متریال · پست‌پروداکشن داخلی و خارجی · گرافیک نقشه و شیت · روایت بصری و گرافیک پیشرفته · تولید اقلام بازاریابی · قالب و کتابخانه برند",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 24,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 4200000,
-    "capacity": 14,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 5,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: اصلاح رنگ و نور یک رندر ساده",
-        "items": [
-          "ماژول ۱ · محیط و مدیریت فایل: Workspace؛ Zoom؛ Toolbar؛ بازکردن و ذخیره؛ Resolution؛ Color Mode — خروجی: فایل تصویری را با اندازه و مد رنگی مناسب آماده کند.",
-          "ماژول ۲ · لایه و انتخاب: Layers؛ Lasso؛ Quick Selection؛ Transform؛ Mask؛ Brush — خروجی: عناصر تصویر را جدا و غیرمخرب ویرایش کند.",
-          "ماژول ۳ · اصلاح رنگ و نور: Adjustment Layers؛ Levels؛ Curves؛ Hue/Saturation؛ Color Balance — خروجی: نور و رنگ تصویر را با لایه‌های تنظیم اصلاح کند.",
-          "پروژه پایانی سطح مبتدی: اصلاح رنگ و نور یک رندر ساده"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: شیت پرزنت معماری همراه با پلان، مقطع و رندر",
-        "items": [
-          "ماژول ۱ · ترکیب تصویر و متریال: Blend Modes؛ Layer Style؛ سایه؛ Texture؛ Perspective؛ Filters — خروجی: عناصر محیطی را در رندر معماری طبیعی ترکیب کند.",
-          "ماژول ۲ · پست‌پروداکشن داخلی و خارجی: اصلاح رندر داخلی؛ اصلاح رندر نما؛ Day-to-Night؛ اصلاح آسمان و گیاه — خروجی: دو رندر معماری را برای ارائه اصلاح کند.",
-          "ماژول ۳ · گرافیک نقشه و شیت: گرافیک پلان؛ مقطع؛ نما؛ هاشور؛ کد رنگ؛ دیاگرام و لیبل — خروجی: یک شیت معماری با گرافیک منسجم تولید کند.",
-          "پروژه پایانی سطح متوسط: شیت پرزنت معماری همراه با پلان، مقطع و رندر"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پکیج ارائه و بازاریابی یک پروژه معماری",
-        "items": [
-          "ماژول ۱ · روایت بصری و گرافیک پیشرفته: Hierarchy؛ Composition؛ Color Grading؛ Typography؛ Artboards — خروجی: روایت بصری یک پروژه را در چند صفحه طراحی کند.",
-          "ماژول ۲ · تولید اقلام بازاریابی: کاور؛ پست؛ استوری؛ بروشور؛ کارت؛ موشن ساده — خروجی: مجموعه محتوای معرفی پروژه تولید کند.",
-          "ماژول ۳ · قالب و کتابخانه برند: Template؛ Smart Object؛ Action؛ Export Preset؛ مدیریت فایل — خروجی: قالب استاندارد ارائه برای دفتر معماری بسازد.",
-          "پروژه پایانی سطح حرفه‌ای: پکیج ارائه و بازاریابی یک پروژه معماری"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "interior-design",
-    "title": "طراحی داخلی معماری (از مبانی و سبک‌شناسی تا دیتیل اجرایی و برآورد)",
-    "tier": "BEGINNER",
-    "category": "طراحی معماری و داخلی",
-    "tags": [
-      "سه سطحی",
-      "طراحی داخلی",
-      "P2",
-      "پروژه‌محور"
-    ],
-    "description": "مسیر جامع طراحی داخلی از اصول ترکیب‌بندی، سبک‌شناسی و پالت رنگ/نور تا زون‌بندی، ارگونومی، دیتیل کابینت و سقف کاذب و برآورد مصالح.",
-    "about": "دوره طراحی داخلی (رتبه ۷ اولویت، P2) یک برنامه چندرشته‌ای از بریف تا اجرای کارگاهی است. سطح مبتدی بر زبان طراحی، ۱۲ سبک شاخص (از مینیمال و اسکاندیناوی تا کلاسیک و ایرانی) و سناریوهای رنگ و نور تمرکز دارد؛ سطح متوسط برنامه‌ریزی فضا، مثلث کار آشپزخانه، بافت و ارگونومی مبلمان و Moodboard را آموزش می‌دهد؛ و سطح حرفه‌ای مستقیماً وارد دیتیل‌های اجرایی سقف کاذب، کابینت و مبلمان سفارشی، هماهنگی برق و تأسیسات، متره و مدیریت تحویل پروژه می‌شود.",
-    "outputs": [
-      "پروژه سطح مبتدی: Moodboard و کانسپت یک فضای مسکونی",
-      "پروژه سطح متوسط: طراحی کامل فضای مسکونی با پلان، متریال و رندر",
-      "پروژه سطح حرفه‌ای: پکیج اجرایی کامل یک واحد با جداول و برآورد",
-      "اصول ترکیب‌بندی را در تحلیل یک فضای داخلی تشخیص دهد.",
-      "سبک مناسب یک بریف را با شواهد تصویری انتخاب کند.",
-      "پالت رنگ و سناریوی نور یک فضای کوچک را تدوین کند."
-    ],
-    "prereqs": "مبتدی: آشنایی عمومی با فضا و اجزای ساختمان\nمتوسط: تسلط بر اصول، سبک‌شناسی و رنگ\nحرفه‌ای: تسلط بر طراحی متوسط و نقشه‌خوانی اجرایی",
-    "tools": "Moodboard & Color Theory · Space Planning & Ergonomics · Interior Millwork Detailing · Lighting & BOQ",
-    "audience": "طراح داخلی، دانشجوی معماری و مجریان پروژه‌های دکوراسیون",
-    "learningOutcomes": "اصول ترکیب‌بندی را در تحلیل یک فضای داخلی تشخیص دهد.\nسبک مناسب یک بریف را با شواهد تصویری انتخاب کند.\nپالت رنگ و سناریوی نور یک فضای کوچک را تدوین کند.\nپلان مبلمان و گردش یک واحد مسکونی را طراحی کند.\nجدول متریال و ترکیب سطوح یک فضا را ارائه کند.\nپلان مبلمان با ابعاد و مسیرهای حرکتی مناسب تهیه کند.\nپکیج ارائه طراحی داخلی برای یک فضا بسازد.\nدیتیل‌های اجرایی و نقشه‌های سفارش ساخت را تدوین کند.\nبسته هماهنگی فنی و برآورد اولیه پروژه تهیه کند.\nپروژه داخلی را از بریف تا تحویل مستند مدیریت کند.",
-    "skills": "مبانی و زبان طراحی · سبک‌شناسی · رنگ و نور · برنامه‌ریزی فضا · متریال و بافت · مبلمان و ارگونومی · ارائه طراحی · طراحی اجرایی و دیتیل · هماهنگی فنی و برآورد · مدیریت پروژه و ارائه",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 44,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 7800000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/sketchup-modeling.svg",
-    "sortOrder": 6,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: Moodboard و کانسپت یک فضای مسکونی",
-        "items": [
-          "ماژول ۱ · مبانی و زبان طراحی: نقش طراح؛ اصول طراحی؛ تعادل؛ نقطه کانونی؛ تأکید؛ کنتراست؛ تناسب و مقیاس؛ ریتم و هارمونی — خروجی: اصول ترکیب‌بندی را در تحلیل یک فضای داخلی تشخیص دهد.",
-          "ماژول ۲ · سبک‌شناسی: Art Deco؛ Mid-century؛ Contemporary؛ Scandinavian؛ Rustic؛ Minimal؛ Industrial؛ Boho؛ Classic؛ Neo-classic؛ Modern؛ ایرانی — خروجی: سبک مناسب یک بریف را با شواهد تصویری انتخاب کند.",
-          "ماژول ۳ · رنگ و نور: چرخه رنگ؛ پالت؛ رنگ خنثی؛ نور طبیعی و مصنوعی؛ نور عمومی، وظیفه‌ای و تأکیدی — خروجی: پالت رنگ و سناریوی نور یک فضای کوچک را تدوین کند.",
-          "پروژه پایانی سطح مبتدی: Moodboard و کانسپت یک فضای مسکونی"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: طراحی کامل فضای مسکونی با پلان، متریال و رندر",
-        "items": [
-          "ماژول ۱ · برنامه‌ریزی فضا: گردش؛ زون‌بندی؛ نشیمن؛ غذاخوری؛ آشپزخانه؛ مثلث کار؛ اتاق خواب؛ حمام — خروجی: پلان مبلمان و گردش یک واحد مسکونی را طراحی کند.",
-          "ماژول ۲ · متریال و بافت: بافت و نور؛ کنتراست؛ دیوار؛ کف؛ در و پنجره؛ فلز و یراق؛ ترکیب بافت — خروجی: جدول متریال و ترکیب سطوح یک فضا را ارائه کند.",
-          "ماژول ۳ · مبلمان و ارگونومی: ابعاد مبلمان؛ فاصله‌های حرکتی؛ جانمایی؛ اکسسوری و آثار هنری — خروجی: پلان مبلمان با ابعاد و مسیرهای حرکتی مناسب تهیه کند.",
-          "ماژول ۴ · ارائه طراحی: Moodboard؛ پلان رنگی؛ نماهای داخلی؛ دیتیل مقدماتی؛ رندر و شیت — خروجی: پکیج ارائه طراحی داخلی برای یک فضا بسازد.",
-          "پروژه پایانی سطح متوسط: طراحی کامل فضای مسکونی با پلان، متریال و رندر"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پکیج اجرایی کامل یک واحد با جداول و برآورد",
-        "items": [
-          "ماژول ۱ · طراحی اجرایی و دیتیل: دیتیل سقف کاذب؛ دیوارپوش؛ کف‌سازی؛ نور مخفی؛ کابینت؛ مبلمان سفارشی؛ یراق — خروجی: دیتیل‌های اجرایی و نقشه‌های سفارش ساخت را تدوین کند.",
-          "ماژول ۲ · هماهنگی فنی و برآورد: هماهنگی تأسیسات؛ برق و روشنایی؛ متره؛ لیست مصالح؛ برآورد اولیه؛ زمان‌بندی — خروجی: بسته هماهنگی فنی و برآورد اولیه پروژه تهیه کند.",
-          "ماژول ۳ · مدیریت پروژه و ارائه: بریف؛ بودجه؛ گزینه‌سازی؛ ارائه؛ بازبینی؛ مستندسازی و تحویل — خروجی: پروژه داخلی را از بریف تا تحویل مستند مدیریت کند.",
-          "پروژه پایانی سطح حرفه‌ای: پکیج اجرایی کامل یک واحد با جداول و برآورد"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "archicad-bim",
-    "title": "Archicad BIM (مدل‌سازی اطلاعات ساختمان، Teamwork و خروجی IFC)",
-    "tier": "BEGINNER",
-    "category": "BIM و مدل‌سازی اطلاعات ساختمان",
-    "tags": [
-      "سه سطحی",
-      "BIM",
-      "Archicad",
-      "P3"
-    ],
-    "description": "مسیر جایگزین و منعطف BIM با Archicad: از Stories و المان‌های پایه تا Complex Profile، Interactive Schedules، BIMcloud Teamwork و تبادل IFC/BCF.",
-    "about": "Archicad یکی از کارآمدترین پلتفرم‌های BIM برای دفاتر طراحی معماری است (اولویت P3 توسعه‌ای). در سطح مبتدی ساختار Navigator، Stories و استخراج مدارک پایه را می‌آموزید؛ در سطح متوسط Complex Profile، Morph، Curtain Wall، Interactive Schedules و Publisher Sets را کار می‌کنید؛ و در سطح حرفه‌ای مدیریت تیمی در BIMcloud، Hotlink، استانداردسازی Template دفتر و تبادل دوطرفه IFC/BCF با Revit را اجرا می‌نمایید.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل دوطبقه با پلان، نما و مقطع",
-      "پروژه سطح متوسط: پروژه معماری با جدول در و پنجره و دفترچه نقشه",
-      "پروژه سطح حرفه‌ای: Template سازمانی و پروژه هماهنگ چندرشته‌ای",
-      "پروژه جدید با تنظیمات و طبقات استاندارد ایجاد کند.",
-      "مدل اولیه ساختمان را در Archicad بسازد.",
-      "مدارک پایه پروژه را از مدل استخراج کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با نقشه معماری و مفاهیم BIM\nمتوسط: تسلط بر مدل‌سازی پایه Archicad\nحرفه‌ای: تسلط بر Archicad متوسط و آشنایی با فرایند BIM",
-    "tools": "Graphisoft Archicad · Complex Profile · Morph · Interactive Schedules · BIMcloud · IFC/BCF",
-    "audience": "معماران و دفاتر طراحی متمرکز بر گردش‌کار BIM معماری",
-    "learningOutcomes": "پروژه جدید با تنظیمات و طبقات استاندارد ایجاد کند.\nمدل اولیه ساختمان را در Archicad بسازد.\nمدارک پایه پروژه را از مدل استخراج کند.\nعناصر معماری پیچیده را مدل کند.\nجداول اطلاعاتی و برنامه فضاها را استخراج کند.\nمجموعه نقشه حرفه‌ای را سازماندهی و منتشر کند.\nمدل تیمی را با کنترل دسترسی و هماهنگی مدیریت کند.\nمدل تبادلی را با تنظیمات صحیح صادر و کنترل کند.\nقالب استاندارد دفتر و روند انتشار نقشه ایجاد کند.",
-    "skills": "محیط و پروژه · عناصر پایه ساختمان · مدارک و نماها · ابزارهای پیشرفته مدل‌سازی · مدیریت اطلاعات · مستندسازی و Layout · Teamwork و همکاری · تبادل و تحویل BIM · استانداردسازی دفتر",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 48,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 8000000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/revit-bim.svg",
-    "sortOrder": 7,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل دوطبقه با پلان، نما و مقطع",
-        "items": [
-          "ماژول ۱ · محیط و پروژه: Interface؛ Navigator؛ Stories؛ Grids؛ Units؛ Project Settings؛ Templates — خروجی: پروژه جدید با تنظیمات و طبقات استاندارد ایجاد کند.",
-          "ماژول ۲ · عناصر پایه ساختمان: Wall؛ Slab؛ Column؛ Beam؛ Door؛ Window؛ Roof؛ Stair — خروجی: مدل اولیه ساختمان را در Archicad بسازد.",
-          "ماژول ۳ · مدارک و نماها: Floor Plan؛ Section؛ Elevation؛ 3D View؛ Dimension؛ Label — خروجی: مدارک پایه پروژه را از مدل استخراج کند.",
-          "پروژه پایانی سطح مبتدی: مدل دوطبقه با پلان، نما و مقطع"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: پروژه معماری با جدول در و پنجره و دفترچه نقشه",
-        "items": [
-          "ماژول ۱ · ابزارهای پیشرفته مدل‌سازی: Complex Profile؛ Curtain Wall؛ Morph؛ Stair؛ Railing؛ Shell — خروجی: عناصر معماری پیچیده را مدل کند.",
-          "ماژول ۲ · مدیریت اطلاعات: Properties؛ Classification؛ Schedules؛ Interactive Schedules؛ Zones — خروجی: جداول اطلاعاتی و برنامه فضاها را استخراج کند.",
-          "ماژول ۳ · مستندسازی و Layout: Master Layout؛ View Map؛ Publisher؛ Graphic Overrides؛ Renovation Filter — خروجی: مجموعه نقشه حرفه‌ای را سازماندهی و منتشر کند.",
-          "پروژه پایانی سطح متوسط: پروژه معماری با جدول در و پنجره و دفترچه نقشه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: Template سازمانی و پروژه هماهنگ چندرشته‌ای",
-        "items": [
-          "ماژول ۱ · Teamwork و همکاری: BIMcloud؛ Teamwork؛ Hotlink؛ مدیریت تغییر و دسترسی — خروجی: مدل تیمی را با کنترل دسترسی و هماهنگی مدیریت کند.",
-          "ماژول ۲ · تبادل و تحویل BIM: IFC؛ Translator؛ BCF؛ DWG؛ ارتباط با Revit و نرم‌افزارهای دیگر — خروجی: مدل تبادلی را با تنظیمات صحیح صادر و کنترل کند.",
-          "ماژول ۳ · استانداردسازی دفتر: Template؛ Attribute؛ Favorite؛ Graphic Override؛ Publisher Sets — خروجی: قالب استاندارد دفتر و روند انتشار نقشه ایجاد کند.",
-          "پروژه پایانی سطح حرفه‌ای: Template سازمانی و پروژه هماهنگ چندرشته‌ای"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "vray-rendering",
-    "title": "رندرینگ تخصصی با V-Ray (نورپردازی فیزیکی، متریال PBR و Post)",
-    "tier": "INTERMEDIATE",
-    "category": "رندرینگ و تجسم معماری",
-    "tags": [
-      "سه سطحی",
-      "رندرینگ",
-      "P1",
-      "محصول پرفروش"
-    ],
-    "description": "دوره پرفروش V-Ray از مبانی Frame Buffer و نور/دوربین تا Brute Force/Light Cache، کتابخانه متریال PBR، بهینه‌سازی Adaptive و Render Elements.",
-    "about": "دوره V-Ray (رتبه ۳ اولویت تولید، P1) برای تبدیل مدل‌های SketchUp یا 3ds Max به رندرهای معماری رئال طراحی شده است. در سطح مبتدی موتور رندر، دوربین فیزیکی، Sun/Sky/HDRI و متریال‌های پایه را یاد می‌گیرید؛ در سطح متوسط موتورهای GI، نورپردازی چندلایه داخلی و کتابخانه متریال‌های واقعی چوب، سنگ، پارچه و فلز را می‌سازید؛ و در سطح حرفه‌ای رندر خارجی روز و شب، بهینه‌سازی زمان با Proxy/Denoising و ترکیب Render Elements برای پست‌پروداکشن را مسلط می‌شوید.",
-    "outputs": [
-      "پروژه سطح مبتدی: رندر یک فضای داخلی ساده",
-      "پروژه سطح متوسط: رندر داخلی با چند سناریوی نور و متریال",
-      "پروژه سطح حرفه‌ای: پروژه کامل داخلی و خارجی با فایل صحنه و خروجی نهایی",
-      "یک صحنه آماده را با تنظیمات پایه رندر کند.",
-      "برای یک صحنه داخلی یا خارجی نور و دوربین پایه تنظیم کند.",
-      "متریال‌های پایه را بسازد و خروجی باکیفیت اولیه بگیرد."
-    ],
-    "prereqs": "مبتدی: تسلط بر نرم‌افزار مدل‌سازی میزبان مانند SketchUp یا 3ds Max\nمتوسط: تسلط بر رندر پایه، دوربین و متریال\nحرفه‌ای: تسلط بر V-Ray متوسط و نرم‌افزار میزبان",
-    "tools": "V-Ray · VFB · Brute Force & Light Cache · PBR Materials · Adaptive Sampling · Render Elements",
-    "audience": "دانشجو، طراح داخلی، متخصص رندر و دفاتر معماری",
-    "learningOutcomes": "یک صحنه آماده را با تنظیمات پایه رندر کند.\nبرای یک صحنه داخلی یا خارجی نور و دوربین پایه تنظیم کند.\nمتریال‌های پایه را بسازد و خروجی باکیفیت اولیه بگیرد.\nموتور GI مناسب را بر اساس نوع صحنه انتخاب و تنظیم کند.\nصحنه داخلی با نور واقع‌گرایانه و کنترل کنتراست تولید کند.\nکتابخانه متریال و رندر داخلی حرفه‌ای بسازد.\nرندر خارجی پروژه با نور و متریال کنترل‌شده تولید کند.\nزمان رندر را بدون افت محسوس کیفیت کاهش دهد.\nخروجی رندر را برای ارائه حرفه‌ای آماده کند.",
-    "skills": "مبانی رندر و محیط V-Ray · دوربین و نور پایه · متریال‌های پایه و خروجی · Global Illumination · نورپردازی داخلی · متریال پیشرفته و کادربندی · رندر خارجی و منظر · بهینه‌سازی زمان و کیفیت · Post Production و ارائه",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 40,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 6800000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 8,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: رندر یک فضای داخلی ساده",
-        "items": [
-          "ماژول ۱ · مبانی رندر و محیط V-Ray: Render Setup؛ Pixel؛ Image Sampler؛ Frame Buffer؛ Global Switches؛ Denoiser — خروجی: یک صحنه آماده را با تنظیمات پایه رندر کند.",
-          "ماژول ۲ · دوربین و نور پایه: Camera؛ Exposure؛ White Balance؛ Sun؛ Sky؛ نورهای پایه و HDRI — خروجی: برای یک صحنه داخلی یا خارجی نور و دوربین پایه تنظیم کند.",
-          "ماژول ۳ · متریال‌های پایه و خروجی: Diffuse؛ Reflection؛ Refraction؛ Roughness؛ Opacity؛ Bump؛ Test Render؛ Resolution — خروجی: متریال‌های پایه را بسازد و خروجی باکیفیت اولیه بگیرد.",
-          "پروژه پایانی سطح مبتدی: رندر یک فضای داخلی ساده"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: رندر داخلی با چند سناریوی نور و متریال",
-        "items": [
-          "ماژول ۱ · Global Illumination: Brute Force؛ Light Cache؛ Irradiance Map؛ تنظیمات GI — خروجی: موتور GI مناسب را بر اساس نوع صحنه انتخاب و تنظیم کند.",
-          "ماژول ۲ · نورپردازی داخلی: نور طبیعی؛ نور مصنوعی؛ نور مخفی؛ HDRI؛ تعادل شدت و رنگ — خروجی: صحنه داخلی با نور واقع‌گرایانه و کنترل کنتراست تولید کند.",
-          "ماژول ۳ · متریال پیشرفته و کادربندی: چوب؛ پارچه؛ فرش؛ سنگ؛ بتن؛ کاشی؛ فلز؛ شیشه؛ دوربین؛ Color Mapping؛ Render Elements — خروجی: کتابخانه متریال و رندر داخلی حرفه‌ای بسازد.",
-          "پروژه پایانی سطح متوسط: رندر داخلی با چند سناریوی نور و متریال"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پروژه کامل داخلی و خارجی با فایل صحنه و خروجی نهایی",
-        "items": [
-          "ماژول ۱ · رندر خارجی و منظر: نور روز؛ غروب و شب؛ آسمان؛ زمین؛ پوشش گیاهی؛ متریال نما؛ آب و محوطه — خروجی: رندر خارجی پروژه با نور و متریال کنترل‌شده تولید کند.",
-          "ماژول ۲ · بهینه‌سازی زمان و کیفیت: Adaptive Sampling؛ Denoising؛ مدیریت حافظه؛ Proxy؛ Batch Rendering — خروجی: زمان رندر را بدون افت محسوس کیفیت کاهش دهد.",
-          "ماژول ۳ · Post Production و ارائه: اصلاح رنگ؛ ترکیب Render Elements؛ ماسک؛ خروجی چاپ؛ پانوراما و انیمیشن — خروجی: خروجی رندر را برای ارائه حرفه‌ای آماده کند.",
-          "پروژه پایانی سطح حرفه‌ای: پروژه کامل داخلی و خارجی با فایل صحنه و خروجی نهایی"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "corona-renderer",
-    "title": "رندرینگ واقع‌گرایانه با Corona Renderer (داخلی، خارجی و VFB)",
-    "tier": "INTERMEDIATE",
-    "category": "رندرینگ و تجسم معماری",
-    "tags": [
-      "سه سطحی",
-      "رندرینگ",
-      "Corona",
-      "P1"
-    ],
-    "description": "آموزش پروژه‌محور Corona Renderer برای صحنه‌های 3ds Max: کنترل نور و کنتراست، متریال واقع‌گرایانه، Tone Mapping، Denoising و کارگاه داخلی/خارجی.",
-    "about": "Corona Renderer به دلیل کیفیت نوری طبیعی و سادگی تنظیمات، انتخاب اول بسیاری از استودیوهای تجسم معماری است (رتبه ۵ اولویت تولید، P1). از مبانی واقع‌گرایی، Corona VFB و دوربین در سطح مبتدی آغاز می‌کنید، با ساخت کتابخانه Corona Material، نورپردازی داخلی/خارجی و Tone Mapping در سطح متوسط ادامه می‌دهید و در سطح حرفه‌ای دو پروژه کامل داخلی و نمای خارجی را همراه با Render Elements و کنترل کیفیت نهایی در پورتفولیو به سرانجام می‌رسانید.",
-    "outputs": [
-      "پروژه سطح مبتدی: رندر پایه یک فضای داخلی یا خارجی",
-      "پروژه سطح متوسط: رندر داخلی و خارجی با متریال و نور دقیق",
-      "پروژه سطح حرفه‌ای: پورتفولیوی دو رندر داخلی و خارجی با فایل‌های قابل بازتولید",
-      "صحنه را از نظر مدل، دوربین و نور تحلیل کند.",
-      "رندر آزمایشی و نهایی را با تنظیمات پایه انجام دهد.",
-      "یک صحنه ساده با دوربین و نور مناسب بسازد."
-    ],
-    "prereqs": "مبتدی: آشنایی با 3ds Max و مدل آماده معماری\nمتوسط: تسلط بر Corona پایه و مدل‌سازی صحنه\nحرفه‌ای: تسلط بر Corona متوسط و توانایی مدل‌سازی صحنه",
-    "tools": "Corona Renderer · Corona VFB · Corona Material · Tone Mapping · Denoising · Render Elements",
-    "audience": "طراحان رندر، کاربران 3ds Max و دفاتر معماری",
-    "learningOutcomes": "صحنه را از نظر مدل، دوربین و نور تحلیل کند.\nرندر آزمایشی و نهایی را با تنظیمات پایه انجام دهد.\nیک صحنه ساده با دوربین و نور مناسب بسازد.\nمتریال واقعی برای سطوح اصلی پروژه تولید کند.\nسناریوی نور داخلی و خارجی را تنظیم کند.\nخروجی با کیفیت و نویز کنترل‌شده تولید کند.\nپروژه داخلی را از فایل خام تا رندر نهایی پیش ببرد.\nپروژه خارجی را با خروجی حرفه‌ای ارائه کند.\nخروجی را بر اساس چک‌لیست کیفیت ارزیابی و اصلاح کند.",
-    "skills": "مبانی واقع‌گرایی · محیط و تنظیمات · دوربین و نور پایه · متریال واقع‌گرایانه · نورپردازی داخلی و خارجی · مدیریت خروجی · کارگاه پروژه داخلی · کارگاه پروژه خارجی · بهینه‌سازی و Post",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 40,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 7200000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 9,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: رندر پایه یک فضای داخلی یا خارجی",
-        "items": [
-          "ماژول ۱ · مبانی واقع‌گرایی: رفتار نور؛ رفتار متریال؛ زاویه دید؛ کادربندی؛ ملاحظات مدل برای رندر — خروجی: صحنه را از نظر مدل، دوربین و نور تحلیل کند.",
-          "ماژول ۲ · محیط و تنظیمات: Corona UI؛ Render Setup؛ کیفیت و سرعت؛ Corona VFB — خروجی: رندر آزمایشی و نهایی را با تنظیمات پایه انجام دهد.",
-          "ماژول ۳ · دوربین و نور پایه: Camera؛ Exposure؛ Focus؛ Depth of Field؛ Sun و Sky — خروجی: یک صحنه ساده با دوربین و نور مناسب بسازد.",
-          "پروژه پایانی سطح مبتدی: رندر پایه یک فضای داخلی یا خارجی"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: رندر داخلی و خارجی با متریال و نور دقیق",
-        "items": [
-          "ماژول ۱ · متریال واقع‌گرایانه: Corona Material؛ چوب؛ شیشه؛ فلز؛ پارچه؛ کتابخانه متریال — خروجی: متریال واقعی برای سطوح اصلی پروژه تولید کند.",
-          "ماژول ۲ · نورپردازی داخلی و خارجی: نور طبیعی و مصنوعی؛ منابع نور؛ Sun؛ Sky؛ سایه؛ شرایط جوی — خروجی: سناریوی نور داخلی و خارجی را تنظیم کند.",
-          "ماژول ۳ · مدیریت خروجی: VFB؛ Tone Mapping؛ Denoising؛ تنظیم کیفیت و زمان — خروجی: خروجی با کیفیت و نویز کنترل‌شده تولید کند.",
-          "پروژه پایانی سطح متوسط: رندر داخلی و خارجی با متریال و نور دقیق"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پورتفولیوی دو رندر داخلی و خارجی با فایل‌های قابل بازتولید",
-        "items": [
-          "ماژول ۱ · کارگاه پروژه داخلی: مدیریت صحنه؛ نورپردازی چندلایه؛ متریال دقیق؛ دوربین و خروجی — خروجی: پروژه داخلی را از فایل خام تا رندر نهایی پیش ببرد.",
-          "ماژول ۲ · کارگاه پروژه خارجی: نور طبیعی؛ Sun/Sky؛ پوشش گیاهی؛ متریال نما؛ کنترل آسمان — خروجی: پروژه خارجی را با خروجی حرفه‌ای ارائه کند.",
-          "ماژول ۳ · بهینه‌سازی و Post: تنظیم کیفیت/زمان؛ Render Elements؛ اصلاح رنگ؛ کنترل تصویر نهایی — خروجی: خروجی را بر اساس چک‌لیست کیفیت ارزیابی و اصلاح کند.",
-          "پروژه پایانی سطح حرفه‌ای: پورتفولیوی دو رندر داخلی و خارجی با فایل‌های قابل بازتولید"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "enscape-vray",
-    "title": "رندرینگ زنده و ارائه تعاملی با Enscape و D5 Render",
-    "tier": "INTERMEDIATE",
-    "category": "رندرینگ و تجسم معماری",
-    "tags": [
-      "سه سطحی",
-      "رندر زنده",
-      "تعاملی",
-      "P3"
-    ],
-    "description": "اتصال زنده Direct Link به Revit، SketchUp و Rhino در Enscape و D5 Render برای تولید رندر فوری، نور حجمی، Web Standalone و تور تعاملی VR.",
-    "about": "موتورهای رندر بلادرنگ Enscape و D5 Render سرعت بازبینی طراحی در جلسات کارفرما را متحول کرده‌اند. در این دوره سه‌سطحی از اتصال Direct Link و تنظیم نور و متریال پایه آغاز می‌کنید، در سطح متوسط کیفیت تصویر، نور حجمی و تولید Panorama، Walkthrough و Web Standalone را اجرا می‌نمایید و در سطح حرفه‌ای گردش‌کار استاندارد BIM-to-Visualization و بهینه‌سازی صحنه‌های سنگین را برای تحویل دفتری پیاده‌سازی می‌کنید.",
-    "outputs": [
-      "پروژه سطح مبتدی: رندر زنده یک فضای معماری",
-      "پروژه سطح متوسط: ارائه تعاملی و مجموعه رندر نهایی یک پروژه",
-      "پروژه سطح حرفه‌ای: پروژه ارائه تعاملی از مدل BIM با تنظیمات مستند",
-      "صحنه زنده را به نرم‌افزار مدل‌سازی متصل کند.",
-      "از مدل زنده تصویر اولیه استخراج کند.",
-      "صحنه ساده را با نور و متریال پایه ارائه کند."
-    ],
-    "prereqs": "مبتدی: دسترسی به Revit، SketchUp یا Rhino و مدل سه‌بعدی\nمتوسط: تسلط بر رندر زنده و مدل‌سازی معماری\nحرفه‌ای: تسلط بر سطح متوسط و توانایی مدیریت مدل‌های پیچیده",
-    "tools": "Enscape · D5 Render · Direct Link (Revit/SketchUp/Rhino) · Web Standalone · Panorama & VR",
-    "audience": "دانشجو، طراح معمار و دفاتر نیازمند ارائه زنده به کارفرما",
-    "learningOutcomes": "صحنه زنده را به نرم‌افزار مدل‌سازی متصل کند.\nاز مدل زنده تصویر اولیه استخراج کند.\nصحنه ساده را با نور و متریال پایه ارائه کند.\nکیفیت تصویر را بر اساس هدف ارائه تنظیم کند.\nسناریوی داخلی و خارجی با نور متعادل بسازد.\nارائه تعاملی برای بازبینی طراحی تهیه کند.\nگردش‌کار تکرارپذیر بین BIM و Visualization ایجاد کند.\nپروژه سنگین را برای ارائه بلادرنگ بهینه کند.\nبسته خروجی استاندارد دفتر معماری تحویل دهد.",
-    "skills": "راه‌اندازی و اتصال · ناوبری و رندر زنده · متریال و نور پایه · تنظیمات تصویر و کیفیت · نورپردازی داخلی و خارجی · ارائه تعاملی · گردش‌کار حرفه‌ای BIM-to-Visualization · بهینه‌سازی عملکرد · تحویل استاندارد",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 36,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 6000000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 10,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: رندر زنده یک فضای معماری",
-        "items": [
-          "ماژول ۱ · راه‌اندازی و اتصال: نصب افزونه؛ اتصال به Revit/SketchUp/Rhino؛ کنترل مقیاس و محور؛ Direct Link — خروجی: صحنه زنده را به نرم‌افزار مدل‌سازی متصل کند.",
-          "ماژول ۲ · ناوبری و رندر زنده: Navigation؛ Visual Settings؛ Camera؛ Output Resolution؛ Screenshot — خروجی: از مدل زنده تصویر اولیه استخراج کند.",
-          "ماژول ۳ · متریال و نور پایه: Material Editor؛ نور خورشید؛ آسمان؛ نور مصنوعی؛ کتابخانه آبجکت — خروجی: صحنه ساده را با نور و متریال پایه ارائه کند.",
-          "پروژه پایانی سطح مبتدی: رندر زنده یک فضای معماری"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: ارائه تعاملی و مجموعه رندر نهایی یک پروژه",
-        "items": [
-          "ماژول ۱ · تنظیمات تصویر و کیفیت: Exposure؛ White Balance؛ Contrast؛ Shadows؛ Ambient Occlusion؛ کنترل کیفیت خروجی — خروجی: کیفیت تصویر را بر اساس هدف ارائه تنظیم کند.",
-          "ماژول ۲ · نورپردازی داخلی و خارجی: نورهای مصنوعی؛ نور روز؛ محیط؛ بازتاب‌ها؛ نور حجمی — خروجی: سناریوی داخلی و خارجی با نور متعادل بسازد.",
-          "ماژول ۳ · ارائه تعاملی: Asset Library؛ Panorama؛ Walkthrough؛ Web Standalone؛ VR در صورت پشتیبانی — خروجی: ارائه تعاملی برای بازبینی طراحی تهیه کند.",
-          "پروژه پایانی سطح متوسط: ارائه تعاملی و مجموعه رندر نهایی یک پروژه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پروژه ارائه تعاملی از مدل BIM با تنظیمات مستند",
-        "items": [
-          "ماژول ۱ · گردش‌کار حرفه‌ای BIM-to-Visualization: مدیریت لینک؛ هماهنگی تغییر مدل؛ Material Workflow؛ استاندارد خروجی — خروجی: گردش‌کار تکرارپذیر بین BIM و Visualization ایجاد کند.",
-          "ماژول ۲ · بهینه‌سازی عملکرد: تحلیل منابع سیستم؛ بهینه‌سازی هندسه؛ مدیریت بافت؛ کیفیت/سرعت — خروجی: پروژه سنگین را برای ارائه بلادرنگ بهینه کند.",
-          "ماژول ۳ · تحویل استاندارد: پروفایل تنظیمات؛ نسخه‌بندی؛ خروجی تصویری/ویدئویی؛ کنترل کیفیت — خروجی: بسته خروجی استاندارد دفتر معماری تحویل دهد.",
-          "پروژه پایانی سطح حرفه‌ای: پروژه ارائه تعاملی از مدل BIM با تنظیمات مستند"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "lumion-rendering",
-    "title": "تجسم معماری، منظر و انیمیشن با Lumion",
-    "tier": "INTERMEDIATE",
-    "category": "رندرینگ و تجسم معماری",
-    "tags": [
-      "سه سطحی",
-      "انیمیشن",
-      "محوطه",
-      "P2"
-    ],
-    "description": "رندر سریع نما، توپوگرافی و فضای سبز با Lumion؛ ساخت Camera Path، انیمیشن عناصر صحنه، ۳۶۰ Panorama و بسته‌بندی تحویل به مشتری.",
-    "about": "Lumion بهترین ابزار برای ارائه سریع پروژه‌های بیرونی، محوطه‌سازی و انیمیشن‌های معرفی پروژه است (رتبه ۱۱ اولویت، P2). از ورود دقیق مدل و Content Library در سطح مبتدی، به تنظیم متریال‌های Relief/Displacement، ساخت Terrain و Mass Placement فضای سبز و افکت‌های دوربین در سطح متوسط می‌رسید و در سطح حرفه‌ای روایت ویدئویی با Camera Path، خروجی 360 Panorama/VR و مدیریت صحنه‌های سنگین را تکمیل می‌کنید.",
-    "outputs": [
-      "پروژه سطح مبتدی: نمای خارجی اولیه از یک پروژه",
-      "پروژه سطح متوسط: رندر داخلی و خارجی یک پروژه با محوطه",
-      "پروژه سطح حرفه‌ای: ویدئوی معماری و مجموعه تصاویر 360 پروژه",
-      "مدل را بدون خطای مقیاس وارد صحنه کند.",
-      "محوطه پایه با آبجکت‌های مناسب بسازد.",
-      "تصویر اولیه از مدل تولید کند."
-    ],
-    "prereqs": "مبتدی: داشتن مدل سه‌بعدی از Revit یا SketchUp و سیستم مناسب\nمتوسط: تسلط بر ورود مدل، آبجکت و متریال پایه\nحرفه‌ای: تسلط بر Lumion متوسط و مهارت مدل‌سازی سه‌بعدی",
-    "tools": "Lumion · Content Library · Terrain & Mass Placement · Weather Effects · Camera Path · 360 VR",
-    "audience": "دانشجو، طراح منظر و دفاتر معماری",
-    "learningOutcomes": "مدل را بدون خطای مقیاس وارد صحنه کند.\nمحوطه پایه با آبجکت‌های مناسب بسازد.\nتصویر اولیه از مدل تولید کند.\nمتریال‌های اصلی نما و محوطه را تنظیم کند.\nسایت پروژه را با پوشش گیاهی و زمین‌سازی کامل کند.\nتصویر با سناریوی نور و افکت مناسب تولید کند.\nویدئوی معرفی پروژه با مسیر دوربین منسجم بسازد.\nخروجی پانوراما و ارائه قابل مشاهده تولید کند.\nپروژه سبک و قابل انتقال را به مشتری تحویل دهد.",
-    "skills": "آماده‌سازی و ورود مدل · محیط و کتابخانه · متریال و نور پایه · مدیریت متریال · توپوگرافی و فضای سبز · افکت و دوربین · انیمیشن و روایت پروژه · پانوراما و VR · بهینه‌سازی و تحویل",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 28,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 5200000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 11,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: نمای خارجی اولیه از یک پروژه",
-        "items": [
-          "ماژول ۱ · آماده‌سازی و ورود مدل: Benchmark؛ ورود مدل از Revit/SketchUp/Rhino؛ کنترل مقیاس و جهت — خروجی: مدل را بدون خطای مقیاس وارد صحنه کند.",
-          "ماژول ۲ · محیط و کتابخانه: Navigation؛ Content Library؛ انواع آبجکت؛ جانمایی تکی و گروهی — خروجی: محوطه پایه با آبجکت‌های مناسب بسازد.",
-          "ماژول ۳ · متریال و نور پایه: متریال؛ آسمان؛ نور خورشید؛ محیط؛ خروجی تصویر — خروجی: تصویر اولیه از مدل تولید کند.",
-          "پروژه پایانی سطح مبتدی: نمای خارجی اولیه از یک پروژه"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: رندر داخلی و خارجی یک پروژه با محوطه",
-        "items": [
-          "ماژول ۱ · مدیریت متریال: Diffuse؛ Normal؛ Displacement؛ Glass؛ Reflectivity؛ Relief؛ Transparency؛ Foliage — خروجی: متریال‌های اصلی نما و محوطه را تنظیم کند.",
-          "ماژول ۲ · توپوگرافی و فضای سبز: Terrain؛ Nature؛ Paint Placement؛ Cluster؛ Mass Placement — خروجی: سایت پروژه را با پوشش گیاهی و زمین‌سازی کامل کند.",
-          "ماژول ۳ · افکت و دوربین: Sun؛ Weather؛ Sky؛ Objects؛ Camera؛ Artistic؛ Advanced Effects — خروجی: تصویر با سناریوی نور و افکت مناسب تولید کند.",
-          "پروژه پایانی سطح متوسط: رندر داخلی و خارجی یک پروژه با محوطه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: ویدئوی معماری و مجموعه تصاویر 360 پروژه",
-        "items": [
-          "ماژول ۱ · انیمیشن و روایت پروژه: Camera Path؛ حرکت دوربین؛ انیمیشن عناصر؛ زمان‌بندی صحنه — خروجی: ویدئوی معرفی پروژه با مسیر دوربین منسجم بسازد.",
-          "ماژول ۲ · پانوراما و VR: 360 Panorama؛ خروجی VR؛ تنظیم کیفیت و تحویل — خروجی: خروجی پانوراما و ارائه قابل مشاهده تولید کند.",
-          "ماژول ۳ · بهینه‌سازی و تحویل: مدیریت صحنه سنگین؛ کنترل منابع؛ خروجی نهایی؛ نسخه‌بندی و بسته‌بندی — خروجی: پروژه سبک و قابل انتقال را به مشتری تحویل دهد.",
-          "پروژه پایانی سطح حرفه‌ای: ویدئوی معماری و مجموعه تصاویر 360 پروژه"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "twinmotion-rendering",
-    "title": "رندرینگ بلادرنگ و ارائه تعاملی VR با Twinmotion",
-    "tier": "INTERMEDIATE",
-    "category": "رندرینگ و ارائه تعاملی",
-    "tags": [
-      "سه سطحی",
-      "Datasmith",
-      "VR",
-      "P3"
-    ],
-    "description": "آموزش گردش‌کار Twinmotion از Datasmith Direct Link و کتابخانه متریال/پوشش گیاهی تا Phasing انیمیشن، محوطه و بسته ارائه تعاملی Presenter.",
-    "about": "دوره Twinmotion بر پایه گردش‌کار همگام با مدل‌های BIM و سه‌بعدی طراحی شده است. در سطح مبتدی اتصال Datasmith از Revit/SketchUp/Rhino و نور/کادر اولیه را یاد می‌گیرید؛ در سطح متوسط Material Editor، مسیر دوربین، Phasing و Terrain/Water محوطه را می‌سازید؛ و در سطح حرفه‌ای همگام‌سازی تغییر مدل BIM و بسته‌بندی فایل سبک و تعاملی Presenter/VR را برای تحویل به کارفرما آماده می‌کنید. (سرفصل پیشنهادی نیله جهت اعتبارسنجی عملی با مستندات رسمی نرم‌افزار)",
-    "outputs": [
-      "پروژه سطح مبتدی: تصویر خارجی یک پروژه معماری",
-      "پروژه سطح متوسط: ارائه تصویری و ویدئویی پروژه",
-      "پروژه سطح حرفه‌ای: پکیج ارائه تعاملی یک پروژه BIM",
-      "مدل را با ساختار صحیح وارد Twinmotion کند.",
-      "صحنه پایه را با متریال و آبجکت بسازد.",
-      "تصویر اولیه با کادر و نور مناسب خروجی بگیرد."
-    ],
-    "prereqs": "مبتدی: داشتن مدل سه‌بعدی و آشنایی با نرم‌افزار میزبان\nمتوسط: تسلط بر ورود مدل و خروجی تصویر\nحرفه‌ای: تسلط بر Twinmotion متوسط و مدل‌های BIM",
-    "tools": "Twinmotion · Datasmith Direct Link · Material Editor · Phasing · Presenter & Panorama",
-    "audience": "دفاتر معماری و طراحان سه‌بعدی",
-    "learningOutcomes": "مدل را با ساختار صحیح وارد Twinmotion کند.\nصحنه پایه را با متریال و آبجکت بسازد.\nتصویر اولیه با کادر و نور مناسب خروجی بگیرد.\nصحنه داخلی و خارجی را با متریال و نور کنترل کند.\nویدئوی معرفی پروژه بسازد.\nمحوطه پروژه را به‌صورت کامل ارائه کند.\nگردش‌کار BIM-to-Visualization را مستندسازی کند.\nارائه تعاملی قابل بازبینی برای کارفرما آماده کند.\nپروژه سبک و قابل تحویل ایجاد کند.",
-    "skills": "ورود مدل و Datasmith · محیط و کتابخانه · نور و خروجی تصویر · متریال و نور پیشرفته · انیمیشن و مسیر دوربین · محیط و منظر · گردش‌کار همزمان BIM · ارائه تعاملی و VR · بهینه‌سازی و تحویل",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 24,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 4800000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/enscape-vray.svg",
-    "sortOrder": 12,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: تصویر خارجی یک پروژه معماری",
-        "items": [
-          "ماژول ۱ · ورود مدل و Datasmith: ورود از Revit/SketchUp/Rhino؛ Direct Link؛ تنظیم مقیاس و محور — خروجی: مدل را با ساختار صحیح وارد Twinmotion کند.",
-          "ماژول ۲ · محیط و کتابخانه: Navigation؛ Library؛ Objects؛ Vegetation؛ Materials — خروجی: صحنه پایه را با متریال و آبجکت بسازد.",
-          "ماژول ۳ · نور و خروجی تصویر: Sun/Sky؛ Camera؛ Exposure؛ Image Export — خروجی: تصویر اولیه با کادر و نور مناسب خروجی بگیرد.",
-          "پروژه پایانی سطح مبتدی: تصویر خارجی یک پروژه معماری"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: ارائه تصویری و ویدئویی پروژه",
-        "items": [
-          "ماژول ۱ · متریال و نور پیشرفته: Material Editor؛ Decal؛ Reflection؛ Weather؛ Artificial Lights — خروجی: صحنه داخلی و خارجی را با متریال و نور کنترل کند.",
-          "ماژول ۲ · انیمیشن و مسیر دوربین: Phasing؛ Camera Path؛ Media Sets؛ Video Export — خروجی: ویدئوی معرفی پروژه بسازد.",
-          "ماژول ۳ · محیط و منظر: Terrain؛ Vegetation؛ Path؛ Water؛ Context — خروجی: محوطه پروژه را به‌صورت کامل ارائه کند.",
-          "پروژه پایانی سطح متوسط: ارائه تصویری و ویدئویی پروژه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پکیج ارائه تعاملی یک پروژه BIM",
-        "items": [
-          "ماژول ۱ · گردش‌کار همزمان BIM: Direct Link؛ مدیریت تغییر؛ هماهنگی نسخه مدل؛ کنترل دارایی‌ها — خروجی: گردش‌کار BIM-to-Visualization را مستندسازی کند.",
-          "ماژول ۲ · ارائه تعاملی و VR: Panorama؛ Presenter؛ VR در صورت پشتیبانی؛ بسته‌بندی پروژه — خروجی: ارائه تعاملی قابل بازبینی برای کارفرما آماده کند.",
-          "ماژول ۳ · بهینه‌سازی و تحویل: Performance؛ Resource Management؛ Output Presets؛ Archiving — خروجی: پروژه سبک و قابل تحویل ایجاد کند.",
-          "پروژه پایانی سطح حرفه‌ای: پکیج ارائه تعاملی یک پروژه BIM"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "phase2-working-drawings",
-    "title": "فاز دو و نقشه‌های اجرایی معماری (دیتیل ساخت، جداول و هماهنگی دفتر فنی)",
-    "tier": "INTERMEDIATE",
-    "category": "مستندسازی و اجرای ساختمان",
-    "tags": [
-      "سه سطحی",
-      "فاز دو",
-      "دفتر فنی",
-      "P2"
-    ],
-    "description": "آموزش عمیق مستندات اجرایی ساختمان فراتر از ابزار: از نقشه‌خوانی و دیتیل دیوار و پله تا پوسته نما، جداول Door/Window، هماهنگی سازه/تأسیسات و بسته تحویل.",
-    "about": "این دوره تخصصی (رتبه ۹ اولویت، P2) بر منطق اجرایی و جزئیات ساختمانی تمرکز دارد تا مهندس معمار بتواند نقشه‌های قابل اجرا در کارگاه تولید کند. سطح مبتدی علائم اجرایی، کدگذاری و دیتیل‌های پایه دیوار، کف، پله و پنجره را می‌آموزد؛ سطح متوسط دیتیل پوسته و نمای خشک/ملاتی، سرویس و آشپزخانه و جداول Door/Window و Finish Schedule را تهیه می‌کند؛ و سطح حرفه‌ای بر رفع تعارض معماری با سازه و تأسیسات (رایزر و سقف کاذب)، چک‌لیست ضوابط ایمنی/دسترس‌پذیری و بسته‌بندی دفتر فنی تمرکز دارد.",
-    "outputs": [
-      "پروژه سطح مبتدی: مجموعه دیتیل پایه برای واحد مسکونی",
-      "پروژه سطح متوسط: پکیج فاز دو برای یک واحد مسکونی",
-      "پروژه سطح حرفه‌ای: مجموعه کامل نقشه اجرایی و دیتیل‌های هماهنگ یک پروژه",
-      "نقشه فاز یک را بخواند و علائم اصلی را تشخیص دهد.",
-      "اجزای اصلی نقشه اجرایی را مشخص و برچسب‌گذاری کند.",
-      "دیتیل پایه را از روی استاندارد نمونه ترسیم کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با نقشه معماری و AutoCAD/Revit مقدماتی\nمتوسط: تسلط بر نقشه‌خوانی و دیتیل پایه\nحرفه‌ای: تسلط بر فاز دو متوسط و آشنایی با اجرا",
-    "tools": "Phase-2 Detailing Standards · Wall Sections · Door/Window & Finish Schedules · QA/QC Checklists",
-    "audience": "مهندسان معمار و کارشناسان مستندسازی دفتر فنی",
-    "learningOutcomes": "نقشه فاز یک را بخواند و علائم اصلی را تشخیص دهد.\nاجزای اصلی نقشه اجرایی را مشخص و برچسب‌گذاری کند.\nدیتیل پایه را از روی استاندارد نمونه ترسیم کند.\nدیتیل اجرایی پوسته ساختمان را ترسیم کند.\nدیتیل هماهنگ فضاهای داخلی را تهیه کند.\nجداول و مشخصات فنی نقشه را آماده کند.\nمغایرت‌های اجرایی میان‌رشته‌ای را شناسایی و اصلاح کند.\nنقشه را با چک‌لیست ضوابط و کیفیت بازبینی کند.\nبسته اجرایی استاندارد قابل تحویل به تیم اجرا تهیه کند.",
-    "skills": "خواندن نقشه و علائم · لایه‌های اصلی اجرا · دیتیل‌های پایه · دیتیل پوسته و نما · دیتیل فضاهای داخلی · جداول و مشخصات · هماهنگی میان‌رشته‌ای · کنترل ضوابط و کیفیت · بسته تحویل دفتر فنی",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 44,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 7500000,
-    "capacity": 12,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/autocad-phase2.svg",
-    "sortOrder": 13,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مجموعه دیتیل پایه برای واحد مسکونی",
-        "items": [
-          "ماژول ۱ · خواندن نقشه و علائم: مقیاس؛ محور؛ کد ارتفاعی؛ علائم در و پنجره؛ خط برش؛ هاشور مصالح — خروجی: نقشه فاز یک را بخواند و علائم اصلی را تشخیص دهد.",
-          "ماژول ۲ · لایه‌های اصلی اجرا: دیوار؛ کف؛ سقف؛ بازشو؛ ضخامت‌ها؛ ترازها؛ کدگذاری — خروجی: اجزای اصلی نقشه اجرایی را مشخص و برچسب‌گذاری کند.",
-          "ماژول ۳ · دیتیل‌های پایه: دیتیل دیوار؛ کف‌سازی؛ سرویس؛ پله؛ جان‌پناه؛ پنجره — خروجی: دیتیل پایه را از روی استاندارد نمونه ترسیم کند.",
-          "پروژه پایانی سطح مبتدی: مجموعه دیتیل پایه برای واحد مسکونی"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: پکیج فاز دو برای یک واحد مسکونی",
-        "items": [
-          "ماژول ۱ · دیتیل پوسته و نما: دیوار خارجی؛ عایق؛ نما خشک/ملاتی؛ بازشو؛ آب‌بندی؛ اتصال — خروجی: دیتیل اجرایی پوسته ساختمان را ترسیم کند.",
-          "ماژول ۲ · دیتیل فضاهای داخلی: سرویس و حمام؛ آشپزخانه؛ کابینت؛ سقف کاذب؛ کف‌سازی؛ قرنیز — خروجی: دیتیل هماهنگ فضاهای داخلی را تهیه کند.",
-          "ماژول ۳ · جداول و مشخصات: Door/Window Schedule؛ Finish Schedule؛ مصالح؛ نازک‌کاری؛ علائم و یادداشت — خروجی: جداول و مشخصات فنی نقشه را آماده کند.",
-          "پروژه پایانی سطح متوسط: پکیج فاز دو برای یک واحد مسکونی"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: مجموعه کامل نقشه اجرایی و دیتیل‌های هماهنگ یک پروژه",
-        "items": [
-          "ماژول ۱ · هماهنگی میان‌رشته‌ای: تداخل معماری و سازه؛ تأسیسات؛ رایزر؛ سقف کاذب؛ بازشوهای فنی — خروجی: مغایرت‌های اجرایی میان‌رشته‌ای را شناسایی و اصلاح کند.",
-          "ماژول ۲ · کنترل ضوابط و کیفیت: ضوابط دسترس‌پذیری؛ ایمنی؛ ضوابط پله؛ نور و تهویه؛ چک‌لیست نقشه — خروجی: نقشه را با چک‌لیست ضوابط و کیفیت بازبینی کند.",
-          "ماژول ۳ · بسته تحویل دفتر فنی: دفترچه نقشه؛ دیتیل‌ها؛ جداول؛ متره مقدماتی؛ نسخه‌بندی و آرشیو — خروجی: بسته اجرایی استاندارد قابل تحویل به تیم اجرا تهیه کند.",
-          "پروژه پایانی سطح حرفه‌ای: مجموعه کامل نقشه اجرایی و دیتیل‌های هماهنگ یک پروژه"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "rhino-nurbs",
-    "title": "Rhino پیشرفته (NURBS، SubD، VisualARQ BIM و آماده‌سازی ساخت)",
-    "tier": "INTERMEDIATE",
-    "category": "طراحی دیجیتال و مدل‌سازی پیچیده",
-    "tags": [
-      "سه سطحی",
-      "فرم‌پردازی",
-      "NURBS",
-      "P2"
-    ],
-    "description": "تسلط کامل بر Rhino از منحنی و سطوح NURBS تا Blend/Network Surface، تحلیل انحنا و Make2D، مدل‌سازی VisualARQ BIM/IFC، SubD و Unroll/Nesting ساخت.",
-    "about": "دوره Rhino (رتبه ۱۲ اولویت، P2) به‌روزشده در ۳ سطح از مقدماتی تا ساخت دیجیتال: در سطح مبتدی محیط، CPlane/Gumball و ساخت احجام از منحنی‌ها و سطوح پایه را می‌آموزید؛ در سطح متوسط پیوستگی سطوح (Match/Network Surface)، تحلیل انحنا، مستندسازی دقیق Make2D و ورود به BIM در Rhino با VisualARQ را کار می‌کنید؛ و در سطح حرفه‌ای مدل‌سازی SubD و پوسته‌های پیچیده، خروجی IFC با VisualARQ و آماده‌سازی قطعات برای ساخت با Unroll و Part Nesting را انجام می‌دهید.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل سه‌بعدی حجم ساده به همراه نقشه دوبعدی",
-      "پروژه سطح متوسط: پروژه معماری با سطوح آزاد و مدارک فنی",
-      "پروژه سطح حرفه‌ای: پروژه فرم پیچیده با پنل‌بندی، مدارک و فایل آماده ساخت",
-      "محیط Rhino را برای پروژه با واحد و لایه درست آماده کند.",
-      "هندسه دوبعدی دقیق ایجاد و ویرایش کند.",
-      "از منحنی‌ها سطوح و احجام سه‌بعدی بسازد."
-    ],
-    "prereqs": "مبتدی: آشنایی با هندسه و ترسیم فنی\nمتوسط: تسلط بر منحنی‌ها و مدل‌سازی پایه Rhino\nحرفه‌ای: تسلط بر Rhino متوسط و آشنایی با فرایند BIM/ساخت",
-    "tools": "Rhinoceros 3D · NURBS · SubD · Make2D · VisualARQ (BIM/IFC) · Part Nesting & Unroll",
-    "audience": "معماران دیجیتال، طراحان فرم و پوسته‌های پیچیده",
-    "learningOutcomes": "محیط Rhino را برای پروژه با واحد و لایه درست آماده کند.\nهندسه دوبعدی دقیق ایجاد و ویرایش کند.\nاز منحنی‌ها سطوح و احجام سه‌بعدی بسازد.\nسطوح پیوسته و کنترل‌شده برای فرم معماری ایجاد کند.\nمدل پیچیده را با کنترل هندسی بسازد.\nمدل را تحلیل و مدارک دوبعدی دقیق تولید کند.\nیک مدل معماری ساختارمند با داده‌های پایه ایجاد کند.\nپوسته یا نمای پیچیده را با کنترل هندسی مدل کند.\nمدل Rhino-BIM و مدارک تحویل ایجاد کند.\nهندسه را برای ساخت یا بررسی فنی آماده کند.",
-    "skills": "محیط، تنظیمات و مدیریت فایل · منحنی و ترسیم دوبعدی · سطوح و احجام پایه · مدل‌سازی سطح پیشرفته · مدل‌سازی احجام و ویرایش · تحلیل و مستندسازی · BIM در Rhino · مدل‌سازی فرمی و الگوریتمیک · BIM و تحویل مدل · تحلیل و ساخت",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 40,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 7000000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/rhino-nurbs.svg",
-    "sortOrder": 14,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل سه‌بعدی حجم ساده به همراه نقشه دوبعدی",
-        "items": [
-          "ماژول ۱ · محیط، تنظیمات و مدیریت فایل: رابط کاربری؛ Units؛ Viewport؛ CPlane؛ Layers؛ Properties؛ Selection؛ Gumball — خروجی: محیط Rhino را برای پروژه با واحد و لایه درست آماده کند.",
-          "ماژول ۲ · منحنی و ترسیم دوبعدی: Point؛ Line؛ Polyline؛ Curve؛ Arc؛ Circle؛ Control Points؛ Join؛ Trim؛ Offset — خروجی: هندسه دوبعدی دقیق ایجاد و ویرایش کند.",
-          "ماژول ۳ · سطوح و احجام پایه: Surface؛ Extrude؛ Loft؛ Sweep؛ Revolve؛ Boolean؛ Solid Edit — خروجی: از منحنی‌ها سطوح و احجام سه‌بعدی بسازد.",
-          "پروژه پایانی سطح مبتدی: مدل سه‌بعدی حجم ساده به همراه نقشه دوبعدی"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: پروژه معماری با سطوح آزاد و مدارک فنی",
-        "items": [
-          "ماژول ۱ · مدل‌سازی سطح پیشرفته: Blend Surface؛ Sweep؛ Loft؛ Network Surface؛ Match Surface؛ Points Edit — خروجی: سطوح پیوسته و کنترل‌شده برای فرم معماری ایجاد کند.",
-          "ماژول ۲ · مدل‌سازی احجام و ویرایش: Boolean؛ Fillet؛ Chamfer؛ Shell؛ Split؛ Join؛ Solid Edit — خروجی: مدل پیچیده را با کنترل هندسی بسازد.",
-          "ماژول ۳ · تحلیل و مستندسازی: Analysis Commands؛ Curvature؛ Dimensions؛ Layout؛ Make2D؛ Detail Views — خروجی: مدل را تحلیل و مدارک دوبعدی دقیق تولید کند.",
-          "ماژول ۴ · BIM در Rhino: VisualARQ مقدماتی؛ اشیای معماری؛ طبقه‌ها؛ عناصر ساختمانی؛ ارتباط با مدل BIM — خروجی: یک مدل معماری ساختارمند با داده‌های پایه ایجاد کند.",
-          "پروژه پایانی سطح متوسط: پروژه معماری با سطوح آزاد و مدارک فنی"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: پروژه فرم پیچیده با پنل‌بندی، مدارک و فایل آماده ساخت",
-        "items": [
-          "ماژول ۱ · مدل‌سازی فرمی و الگوریتمیک: فرم آزاد؛ SubD؛ تحلیل انحنا؛ پنل‌بندی؛ الگوهای تکرارشونده؛ شبکه‌بندی — خروجی: پوسته یا نمای پیچیده را با کنترل هندسی مدل کند.",
-          "ماژول ۲ · BIM و تحویل مدل: VisualARQ؛ طبقه و فضا؛ در و پنجره؛ اطلاعات اجزا؛ IFC؛ خروجی نقشه — خروجی: مدل Rhino-BIM و مدارک تحویل ایجاد کند.",
-          "ماژول ۳ · تحلیل و ساخت: تحلیل هندسی؛ Part Nesting؛ قطعه‌سازی؛ Unroll؛ آماده‌سازی ساخت — خروجی: هندسه را برای ساخت یا بررسی فنی آماده کند.",
-          "پروژه پایانی سطح حرفه‌ای: پروژه فرم پیچیده با پنل‌بندی، مدارک و فایل آماده ساخت"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "excel-smart-takeoff",
-    "title": "اکسل کاربردی، متره هوشمند و برآورد متصل به BIM و فاز دو",
-    "tier": "INTERMEDIATE",
-    "category": "مدیریت دفتر و متره",
-    "tags": [
-      "مکمل BIM",
-      "متره و برآورد",
-      "فاز دو",
-      "کاربردی"
-    ],
-    "description": "همگام با برنامه‌های Revit/Archicad Schedules، Dynamo Excel Sync، فاز دو و طراحی داخلی: ساخت متره هوشمند، لیست مصالح، برآورد هزینه و داشبورد دفتر.",
-    "about": "به‌روزرسانی‌شده بر اساس استانداردهای داده‌ای در دوره‌های Revit Architecture، Archicad، Dynamo، فاز دو و طراحی داخلی آکادمی نیله. به‌جای جداول دستی پراشتباه، می‌آموزید چطور خروجی‌های Schedule و Data Extraction از AutoCAD، Revit و Archicad را به ساختار متره هوشمند در اکسل متصل کنید، لیست مصالح و برآورد اولیه پروژه‌های اجرایی و طراحی داخلی را بسازید و داشبورد زمان‌بندی و هزینه دفتر را مدیریت کنید.",
-    "outputs": [
-      "فایل متره هوشمند متصل به خروجی Schedules در Revit/Archicad و Data Extraction اتوکد",
-      "جدول لیست مصالح و برآورد هزینه برای پکیج‌های فاز دو و طراحی داخلی",
-      "قالب همگام‌سازی داده با اکسل (آماده اتصال به گراف‌های Dynamo)",
-      "داشبورد مدیریت پیشرفت، زمان‌بندی و قراردادهای دفتر معماری"
-    ],
-    "prereqs": "آشنایی مقدماتی با اکسل و ساختار نقشه‌ها یا جداول معماری",
-    "tools": "Microsoft Excel · XLOOKUP / INDEX-MATCH · Revit/Archicad Schedule CSV · AutoCAD Data Extraction · BOQ",
-    "audience": "دفاتر فنی، برآوردگران و مجریان پروژه‌های معماری و داخلی",
-    "learningOutcomes": "اتصال خروجی‌های BIM و CAD به فایل متره داینامیک\nاستخراج لیست مصالح و برآورد اولیه پروژه‌های فاز دو و طراحی داخلی\nطراحی داشبورد کنترل هزینه و زمان‌بندی پروژه",
-    "skills": "فرمول‌نویسی شرطی · XLOOKUP · Data Extraction & Schedules · برآورد مصالح و هزینه · داشبورد پروژه",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 24,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 4000000,
-    "capacity": 14,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/excel-smart-takeoff.svg",
-    "sortOrder": 15,
-    "sections": [
-      {
-        "title": "سطح اول — ساختار داده، فرمول‌نویسی و توابع مهندسی",
-        "items": [
-          "ماژول ۱ · توابع کلیدی مهندسی: توابع متنی، عددی، شرطی و آرایه‌ای برای پاکسازی داده‌های پروژه",
-          "ماژول ۲ · جست‌وجو و ارجاع: XLOOKUP، INDEX-MATCH و اعتبارسنجی داده برای فهرست مصالح",
-          "ماژول ۳ · ساختار جدول متره استاندارد: کدگذاری ردیف‌های معماری و نازک‌کاری مطابق فاز دو"
-        ]
-      },
-      {
-        "title": "سطح دوم — اتصال اکسل به نقشه‌های CAD و جداول BIM",
-        "items": [
-          "ماژول ۱ · دریافت داده از AutoCAD Data Extraction و جداول Door/Window و Finish Schedule",
-          "ماژول ۲ · تبادل داده با Revit و Archicad Schedules و آماده‌سازی شیت برای Dynamo Excel Sync",
-          "ماژول ۳ · پروژه کاربردی: جدول متره و لیست مصالح یک واحد مسکونی از مدل BIM/فاز دو"
-        ]
-      },
-      {
-        "title": "سطح سوم — برآورد طراحی داخلی، حق‌الزحمه و داشبورد مدیریت دفتر",
-        "items": [
-          "ماژول ۱ · برآورد اولیه و زمان‌بندی اقلام اجرایی طراحی داخلی (کابینت، سقف کاذب، کف‌سازی و روشنایی)",
-          "ماژول ۲ · مدل‌های محاسبه هزینه ساخت، حق‌الزحمه طراحی و ساختار قرارداد تیپ",
-          "ماژول ۳ · داشبورد مدیریت پروژه و کنترل انحراف برنامه و هزینه"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "grasshopper-parametric",
-    "title": "طراحی محاسباتی و پارامتریک با Grasshopper (از Data Trees تا بهینه‌سازی)",
-    "tier": "PRO",
-    "category": "طراحی محاسباتی و پارامتریک",
-    "tags": [
-      "سه سطحی",
-      "پارامتریک",
-      "الگوریتمیک",
-      "P2"
-    ],
-    "description": "مسیر ۱۱ ماژوله گرس‌هاپر: از تفکر الگوریتمیک و Data Trees تا Attractor، پنل‌بندی با WeaverBird/RhinoNest، تحلیل تابش، طراحی پاویون و انتشار Cluster.",
-    "about": "دوره جامع Grasshopper (رتبه ۱۳ اولویت، P2 تمایز برند) با ۱۱ ماژول تخصصی در ۳ سطح طراحی شده است. در سطح مبتدی تفکر الگوریتمیک، هندسه پایه و عملیات لیست‌ها را می‌آموزید؛ در سطح متوسط کنترل فرم با Point/Curve Attractor، الگوهای Voronoi و Image-to-Geometry، پنل‌بندی ساخت‌محور با WeaverBird/RhinoNest و تسلط کامل بر Data Trees را اجرا می‌کنید؛ و در سطح حرفه‌ای به Fields و Graph Mapper، طراحی سازه و پاویون پارامتریک، تحلیل تابش و بهینه‌سازی عملکردی و بسته‌بندی Cluster قابل انتشار می‌رسید.",
-    "outputs": [
-      "پروژه سطح مبتدی: تعریف پارامتریک برای تولید یک پوسته یا الگوی ساده",
-      "پروژه سطح متوسط: طراحی پارامتریک نمای یک ساختمان با پنل‌بندی",
-      "پروژه سطح حرفه‌ای: ابزار پارامتریک قابل استفاده در پروژه واقعی معماری",
-      "مسئله ساده طراحی را به دیاگرام Grasshopper تبدیل کند.",
-      "هندسه پایه را با پارامترهای ورودی کنترل کند.",
-      "داده‌ها را برای تولید فرم مدیریت کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با Rhino و مفاهیم هندسی پایه\nمتوسط: تسلط بر Grasshopper پایه و Rhino متوسط\nحرفه‌ای: تسلط بر Data Trees، Attractor و پنل‌بندی",
-    "tools": "Grasshopper · Data Trees · Attractors · WeaverBird · RhinoNest · Graph Mapper · Clusters",
-    "audience": "طراحان پارامتریک، پژوهشگران و معماران دیجیتال",
-    "learningOutcomes": "مسئله ساده طراحی را به دیاگرام Grasshopper تبدیل کند.\nهندسه پایه را با پارامترهای ورودی کنترل کند.\nداده‌ها را برای تولید فرم مدیریت کند.\nفرم نما را با یک یا چند Attractor کنترل کند.\nالگوی قابل تنظیم از داده تصویری یا نقاط تولید کند.\nپوسته را پنل‌بندی و قطعات را برای ساخت آماده کند.\nساختار داده پیچیده را بدون خطا مدیریت کند.\nفرم را با میدان‌ها و داده‌های چندگانه کنترل کند.\nپاویون پارامتریک را با ورودی‌های قابل تغییر توسعه دهد.\nگزینه‌های طراحی را بر اساس معیار عملکردی ارزیابی کند.\nDefinition قابل استفاده مجدد و مستند تولید کند.",
-    "skills": "تفکر الگوریتمیک و محیط · هندسه پایه · عملیات و داده · Attractor و کنترل فرم · الگوهای هندسی · سطح و پنل‌بندی · Data Trees · Fields و فرم‌های پیشرفته · طراحی سازه و پاویون · تحلیل عملکرد و بهینه‌سازی · توسعه ابزار قابل انتشار",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 60,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 12000000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/grasshopper-parametric.svg",
-    "sortOrder": 16,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: تعریف پارامتریک برای تولید یک پوسته یا الگوی ساده",
-        "items": [
-          "ماژول ۱ · تفکر الگوریتمیک و محیط: مبانی الگوریتم؛ Canvas؛ Component؛ Parameter؛ Wire؛ Panel؛ Data Types — خروجی: مسئله ساده طراحی را به دیاگرام Grasshopper تبدیل کند.",
-          "ماژول ۲ · هندسه پایه: Point؛ Vector؛ Line؛ Curve؛ Surface؛ Brep؛ Domain؛ Range — خروجی: هندسه پایه را با پارامترهای ورودی کنترل کند.",
-          "ماژول ۳ · عملیات و داده: Math؛ List؛ Set؛ Dispatch؛ Series؛ Cull؛ Graft؛ Flatten — خروجی: داده‌ها را برای تولید فرم مدیریت کند.",
-          "پروژه پایانی سطح مبتدی: تعریف پارامتریک برای تولید یک پوسته یا الگوی ساده"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: طراحی پارامتریک نمای یک ساختمان با پنل‌بندی",
-        "items": [
-          "ماژول ۱ · Attractor و کنترل فرم: Point/Curve Attractor؛ Scale؛ Rotate؛ انتقال؛ کنترل پنل‌ها و بازشوها — خروجی: فرم نما را با یک یا چند Attractor کنترل کند.",
-          "ماژول ۲ · الگوهای هندسی: Voronoi 2D/3D؛ Random Points؛ Pattern؛ Image to Geometry؛ Color Analysis — خروجی: الگوی قابل تنظیم از داده تصویری یا نقاط تولید کند.",
-          "ماژول ۳ · سطح و پنل‌بندی: Surface Divide؛ Paneling؛ Morph؛ Unroll؛ WeaverBird؛ RhinoNest — خروجی: پوسته را پنل‌بندی و قطعات را برای ساخت آماده کند.",
-          "ماژول ۴ · Data Trees: Branch؛ Path؛ Graft؛ Flatten؛ Simplify؛ Tree Mapping — خروجی: ساختار داده پیچیده را بدون خطا مدیریت کند.",
-          "پروژه پایانی سطح متوسط: طراحی پارامتریک نمای یک ساختمان با پنل‌بندی"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: ابزار پارامتریک قابل استفاده در پروژه واقعی معماری",
-        "items": [
-          "ماژول ۱ · Fields و فرم‌های پیشرفته: Point/Line/Circular Fields؛ Graph Mapper؛ Domain Remapping؛ Multi-attractor — خروجی: فرم را با میدان‌ها و داده‌های چندگانه کنترل کند.",
-          "ماژول ۲ · طراحی سازه و پاویون: تولید هندسه؛ تکرار سازه؛ Contour؛ Loft؛ Range؛ Randomization — خروجی: پاویون پارامتریک را با ورودی‌های قابل تغییر توسعه دهد.",
-          "ماژول ۳ · تحلیل عملکرد و بهینه‌سازی: تحلیل تابش و سایه؛ داده محیطی؛ خروجی عددی؛ مقایسه گزینه‌ها؛ بهینه‌سازی — خروجی: گزینه‌های طراحی را بر اساس معیار عملکردی ارزیابی کند.",
-          "ماژول ۴ · توسعه ابزار قابل انتشار: ساخت Cluster؛ مدیریت ورودی/خروجی؛ مستندسازی؛ کنترل خطا؛ بسته‌بندی فایل — خروجی: Definition قابل استفاده مجدد و مستند تولید کند.",
-          "پروژه پایانی سطح حرفه‌ای: ابزار پارامتریک قابل استفاده در پروژه واقعی معماری"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "navisworks-coordination",
-    "title": "BIM Coordination و Navisworks (Clash Detection، شبیه‌سازی 4D و BEP)",
-    "tier": "PRO",
-    "category": "BIM و مدیریت پروژه",
-    "tags": [
-      "سه سطحی",
-      "هماهنگی BIM",
-      "سازمانی",
-      "P2"
-    ],
-    "description": "هماهنگی چندرشته‌ای معماری، سازه و تأسیسات در Navisworks: تجمیع NWC/IFC، آزمون تداخل Clash، زمان‌بندی 4D Timeliner، تدوین BEP و داشبورد KPI.",
-    "about": "محصول پیشرفته ویژه پروژه‌های بزرگ و دفاتر مشاور (رتبه ۱۰ اولویت، P2 سازمانی). در سطح مبتدی مفاهیم تبادل فایل چندرشته‌ای و تجمیع مدل‌های Revit و IFC را در محیط Navisworks انجام می‌دهید؛ در سطح متوسط تست‌های Hard/Soft/Clearance Clash، دسته‌بندی و خروجی گزارش و شبیه‌سازی توالی ساخت با Timeliner (4D) را می‌سازید؛ و در سطح حرفه‌ای سند BIM Execution Plan (BEP)، ماتریس مسئولیت رفع تعارض، چرخه CDE و داشبورد مدیریتی Issue Tracking و KPI را تحویل می‌دهید.",
-    "outputs": [
-      "پروژه سطح مبتدی: فایل تجمیع‌شده معماری و سازه با Viewpointهای مشخص",
-      "پروژه سطح متوسط: گزارش Clash و شبیه‌سازی 4D یک ساختمان",
-      "پروژه سطح حرفه‌ای: بسته هماهنگی BIM شامل BEP، مدل تجمیعی، گزارش تداخل و Issue Log",
-      "نقش مدل‌ها و فایل‌ها را در گردش‌کار هماهنگی توضیح دهد.",
-      "مدل ورودی را باز و اجزا را جست‌وجو و فیلتر کند.",
-      "مدل‌های چندرشته‌ای را در یک فایل هماهنگ تجمیع کند."
-    ],
-    "prereqs": "مبتدی: آشنایی پایه با Revit یا مدل سه‌بعدی BIM\nمتوسط: تسلط بر تجمیع مدل و کار با Revit/NWC\nحرفه‌ای: تسلط بر Navisworks متوسط و آشنایی با فرایندهای BIM",
-    "tools": "Autodesk Navisworks Manage · NWC/NWD/IFC · Clash Detective · Timeliner 4D · BEP · Issue Log",
-    "audience": "مهندسان BIM، مدیران هماهنگی پروژه و دفاتر مشاور",
-    "learningOutcomes": "نقش مدل‌ها و فایل‌ها را در گردش‌کار هماهنگی توضیح دهد.\nمدل ورودی را باز و اجزا را جست‌وجو و فیلتر کند.\nمدل‌های چندرشته‌ای را در یک فایل هماهنگ تجمیع کند.\nآزمون تداخل بین دو رشته را تعریف و اجرا کند.\nگزارش تداخل قابل پیگیری تولید کند.\nشبیه‌سازی ساده توالی ساخت ایجاد کند.\nBEP متناسب با پروژه متوسط تدوین کند.\nگردش‌کار رفع Clash را مدیریت کند.\nداشبورد هماهنگی BIM و گزارش مدیریتی ارائه کند.",
-    "skills": "مبانی هماهنگی BIM · محیط Navisworks · تجمیع مدل‌ها · Clash Detection · بررسی و گزارش تداخل · زمان‌بندی و شبیه‌سازی · BIM Execution Plan · هماهنگی چندرشته‌ای · کنترل کیفیت و گزارش مدیریتی",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 36,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 9500000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/revit-bim.svg",
-    "sortOrder": 17,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: فایل تجمیع‌شده معماری و سازه با Viewpointهای مشخص",
-        "items": [
-          "ماژول ۱ · مبانی هماهنگی BIM: نقش BIM؛ مدل معماری/سازه/MEP؛ تبادل فایل؛ فرمت NWC/NWD/IFC — خروجی: نقش مدل‌ها و فایل‌ها را در گردش‌کار هماهنگی توضیح دهد.",
-          "ماژول ۲ · محیط Navisworks: رابط کاربری؛ Navigation؛ Selection Tree؛ Properties؛ Viewpoints؛ Search Sets — خروجی: مدل ورودی را باز و اجزا را جست‌وجو و فیلتر کند.",
-          "ماژول ۳ · تجمیع مدل‌ها: Append؛ Merge؛ Units؛ Coordinates؛ مدل‌های Revit و IFC؛ ساخت NWF/NWD — خروجی: مدل‌های چندرشته‌ای را در یک فایل هماهنگ تجمیع کند.",
-          "پروژه پایانی سطح مبتدی: فایل تجمیع‌شده معماری و سازه با Viewpointهای مشخص"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: گزارش Clash و شبیه‌سازی 4D یک ساختمان",
-        "items": [
-          "ماژول ۱ · Clash Detection: تعریف Clash Test؛ Hard/Soft/Clearance؛ Selection Sets؛ Rules؛ Tolerance — خروجی: آزمون تداخل بین دو رشته را تعریف و اجرا کند.",
-          "ماژول ۲ · بررسی و گزارش تداخل: Review Clash؛ Grouping؛ Status؛ Comments؛ Viewpoints؛ HTML/Excel Report — خروجی: گزارش تداخل قابل پیگیری تولید کند.",
-          "ماژول ۳ · زمان‌بندی و شبیه‌سازی: Timeliner؛ Task؛ Simulation؛ Planned vs Actual؛ ارتباط مدل و برنامه — خروجی: شبیه‌سازی ساده توالی ساخت ایجاد کند.",
-          "پروژه پایانی سطح متوسط: گزارش Clash و شبیه‌سازی 4D یک ساختمان"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: بسته هماهنگی BIM شامل BEP، مدل تجمیعی، گزارش تداخل و Issue Log",
-        "items": [
-          "ماژول ۱ · BIM Execution Plan: BEP؛ نقش‌ها؛ مسئولیت‌ها؛ LOD/LOI؛ CDE؛ نام‌گذاری؛ تحویل‌دادنی‌ها — خروجی: BEP متناسب با پروژه متوسط تدوین کند.",
-          "ماژول ۲ · هماهنگی چندرشته‌ای: تعارض معماری، سازه و تأسیسات؛ اولویت‌بندی؛ ماتریس مسئولیت؛ چرخه بازبینی — خروجی: گردش‌کار رفع Clash را مدیریت کند.",
-          "ماژول ۳ · کنترل کیفیت و گزارش مدیریتی: KPI؛ Issue Tracking؛ گزارش پیشرفت؛ کنترل نسخه؛ تحویل مدل — خروجی: داشبورد هماهنگی BIM و گزارش مدیریتی ارائه کند.",
-          "پروژه پایانی سطح حرفه‌ای: بسته هماهنگی BIM شامل BEP، مدل تجمیعی، گزارش تداخل و Issue Log"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "dynamo-revit",
-    "title": "اتوماسیون BIM با Dynamo برای Revit (گراف، Excel Sync و Python API)",
-    "tier": "PRO",
-    "category": "اتوماسیون BIM",
-    "tags": [
-      "سه سطحی",
-      "اتوماسیون BIM",
-      "Dynamo",
-      "P3"
-    ],
-    "description": "تبدیل کارهای تکراری Revit به گراف‌های خودکار: مدیریت گروهی پارامترها، ساخت خودکار View/Sheet، تبادل با Excel/CSV، Python Node و QA/QC مدل.",
-    "about": "مکمل تخصصی BIM برای مدیران مدل و دفاتر فنی (رتبه ۱۴ اولویت، P3). از ساختار Node/Wire و تغییر گروهی پارامترهای عناصر Revit در سطح مبتدی آغاز می‌شود؛ در سطح متوسط فیلتر داده‌ها با List.Map/BoolMask، ساخت خودکار View/Sheet/Room و تبادل دوطرفه داده با Excel و CSV را پیاده می‌کند؛ و در سطح حرفه‌ای با Python Node و مبانی Revit API، اتوماسیون استاندارد Naming و QA/QC و انتشار پکیج‌های تیمی Custom Nodes را در دفتر مستقر می‌سازد.",
-    "outputs": [
-      "پروژه سطح مبتدی: گراف ساده برای کنترل و تغییر پارامترهای مدل",
-      "پروژه سطح متوسط: ابزار خودکار تولید یا اصلاح شیت و جداول",
-      "پروژه سطح حرفه‌ای: مجموعه ابزار اتوماسیون قابل استقرار در دفتر معماری",
-      "گراف ساده ایجاد و خروجی آن را در Watch کنترل کند.",
-      "ورودی‌ها و شرط‌های ساده را در گراف تعریف کند.",
-      "پارامتر چند عنصر Revit را به‌صورت گروهی تغییر دهد."
-    ],
-    "prereqs": "مبتدی: آشنایی با Revit و پارامترهای عناصر\nمتوسط: تسلط بر Dynamo پایه و ساختار پارامترهای Revit\nحرفه‌ای: تسلط بر Dynamo متوسط و آشنایی پایه با Python و Revit API",
-    "tools": "Dynamo for Revit · Code Block · Excel/CSV Exchange · Python Node · Revit API · Custom Packages",
-    "audience": "BIM Managerها، کارشناسان Revit و تیم‌های دفتر فنی",
-    "learningOutcomes": "گراف ساده ایجاد و خروجی آن را در Watch کنترل کند.\nورودی‌ها و شرط‌های ساده را در گراف تعریف کند.\nپارامتر چند عنصر Revit را به‌صورت گروهی تغییر دهد.\nاطلاعات عناصر را استخراج و در جدول سازماندهی کند.\nبخشی از فرایند مستندسازی را خودکار کند.\nداده را بین Revit و Excel تبادل کند.\nگره اختصاصی برای عملیات تکراری بنویسد.\nفرایند کنترل کیفیت مدل را خودکار کند.\nابزار Dynamo را برای استفاده تیمی مستند و منتشر کند.",
-    "skills": "محیط Dynamo · داده و منطق · کنترل عناصر Revit · مدیریت داده‌های پروژه · اتوماسیون مستندسازی · Excel و تبادل اطلاعات · Python و توسعه گراف · اتوماسیون استاندارد دفتر · بسته‌بندی و استقرار",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 36,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 9800000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/b2b-automation.svg",
-    "sortOrder": 18,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: گراف ساده برای کنترل و تغییر پارامترهای مدل",
-        "items": [
-          "ماژول ۱ · محیط Dynamo: Workspace؛ Node؛ Wire؛ Watch؛ Run Mode؛ Library؛ Packages — خروجی: گراف ساده ایجاد و خروجی آن را در Watch کنترل کند.",
-          "ماژول ۲ · داده و منطق: String؛ Number؛ Boolean؛ List؛ Conditional؛ Code Block مقدماتی — خروجی: ورودی‌ها و شرط‌های ساده را در گراف تعریف کند.",
-          "ماژول ۳ · کنترل عناصر Revit: Select Model Element؛ Categories؛ Parameters؛ Element.Geometry؛ Element.SetParameterByName — خروجی: پارامتر چند عنصر Revit را به‌صورت گروهی تغییر دهد.",
-          "پروژه پایانی سطح مبتدی: گراف ساده برای کنترل و تغییر پارامترهای مدل"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: ابزار خودکار تولید یا اصلاح شیت و جداول",
-        "items": [
-          "ماژول ۱ · مدیریت داده‌های پروژه: خواندن/نوشتن Parameter؛ فیلتر؛ Join؛ List.Map؛ List.FilterByBoolMask — خروجی: اطلاعات عناصر را استخراج و در جدول سازماندهی کند.",
-          "ماژول ۲ · اتوماسیون مستندسازی: ساخت View؛ Sheet؛ Level؛ Room/Space؛ Rename و Batch Operations — خروجی: بخشی از فرایند مستندسازی را خودکار کند.",
-          "ماژول ۳ · Excel و تبادل اطلاعات: Data Import/Export؛ Excel؛ CSV؛ ارتباط پارامترها؛ کنترل خطا — خروجی: داده را بین Revit و Excel تبادل کند.",
-          "پروژه پایانی سطح متوسط: ابزار خودکار تولید یا اصلاح شیت و جداول"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: مجموعه ابزار اتوماسیون قابل استقرار در دفتر معماری",
-        "items": [
-          "ماژول ۱ · Python و توسعه گراف: Python Node؛ مدیریت ورودی/خروجی؛ Error Handling؛ Revit API مقدماتی — خروجی: گره اختصاصی برای عملیات تکراری بنویسد.",
-          "ماژول ۲ · اتوماسیون استاندارد دفتر: Batch Processing؛ QA/QC؛ Naming؛ کنترل استاندارد؛ گزارش خطا — خروجی: فرایند کنترل کیفیت مدل را خودکار کند.",
-          "ماژول ۳ · بسته‌بندی و استقرار: Custom Nodes؛ Packages؛ مستندسازی؛ Version Compatibility؛ Deploy — خروجی: ابزار Dynamo را برای استفاده تیمی مستند و منتشر کند.",
-          "پروژه پایانی سطح حرفه‌ای: مجموعه ابزار اتوماسیون قابل استقرار در دفتر معماری"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "revit-structure",
-    "title": "BIM سازه با Revit Structure (بتن و فولاد، آرماتورگذاری و Shop Drawing)",
-    "tier": "PRO",
-    "category": "BIM سازه",
-    "tags": [
-      "سه سطحی",
-      "BIM سازه",
-      "شاپ‌دراوینگ",
-      "P3"
-    ],
-    "description": "مدل‌سازی اطلاعاتی سازه در Revit: اسکلت بتنی و فولادی، Rebar و آرماتورگذاری، Shop Drawing، Warning Audit، هماهنگی Copy/Monitor با معماری و خروجی IFC.",
-    "about": "مکمل طبیعی مسیر Revit و هماهنگی معماری/سازه (رتبه ۱۵ اولویت، P3). سطح مبتدی تنظیم Structural Template، ستون/تیر/مهاربند/فونداسیون و مدارک اولیه را آموزش می‌دهد؛ سطح متوسط توسعه مدل بتن و فولاد، آرماتورگذاری دقیق با Rebar Set و تولید نقشه‌های اجرایی Shop Drawing را پوشش می‌دهد؛ و سطح حرفه‌ای کنترل داده و Warning Audit، هماهنگی با مدل معماری از طریق Link و Copy/Monitor و تحویل بسته کامل IFC و Quantity Takeoff را اجرا می‌کند.",
-    "outputs": [
-      "پروژه سطح مبتدی: مدل سازه‌ای ساده یک ساختمان",
-      "پروژه سطح متوسط: مدل سازه‌ای همراه با مدارک و آرماتورگذاری نمونه",
-      "پروژه سطح حرفه‌ای: بسته BIM سازه برای یک ساختمان متوسط",
-      "پروژه سازه را با شبکه و تراز صحیح آماده کند.",
-      "مدل اولیه اسکلت یک ساختمان را بسازد.",
-      "پلان و مقاطع سازه‌ای اولیه تولید کند."
-    ],
-    "prereqs": "مبتدی: آشنایی با Revit پایه و مبانی سازه\nمتوسط: تسلط بر مدل‌سازی سازه‌ای پایه و شناخت نقشه سازه\nحرفه‌ای: تسلط بر Revit Structure متوسط و شناخت فرایند اجرایی",
-    "tools": "Autodesk Revit Structure · Rebar Sets · Shop Drawings · Copy/Monitor · Warning Audit · IFC",
-    "audience": "مهندسان سازه، مدل‌سازان BIM سازه و تیم‌های هماهنگی پروژه",
-    "learningOutcomes": "پروژه سازه را با شبکه و تراز صحیح آماده کند.\nمدل اولیه اسکلت یک ساختمان را بسازد.\nپلان و مقاطع سازه‌ای اولیه تولید کند.\nمدل سازه را با اجزای اصلی و اتصالات پایه توسعه دهد.\nآرماتورگذاری و جداول پایه را تولید کند.\nنقشه‌های سازه‌ای خوانا و هماهنگ ارائه کند.\nمدل را از نظر داده و خطاهای ساختاری کنترل کند.\nتعارضات اصلی مدل معماری و سازه را شناسایی کند.\nبسته BIM سازه را برای هماهنگی تحویل دهد.",
-    "skills": "تنظیم پروژه سازه · عناصر سازه‌ای · نمایش و مدارک · مدل‌سازی بتن و فولاد · آرماتورگذاری · مدارک اجرایی سازه · مدیریت داده و کیفیت مدل · هماهنگی معماری و سازه · تحویل و هماهنگی اجرا",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 44,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 8800000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/revit-bim.svg",
-    "sortOrder": 19,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مدل سازه‌ای ساده یک ساختمان",
-        "items": [
-          "ماژول ۱ · تنظیم پروژه سازه: Template سازه؛ Levels؛ Grids؛ Units؛ Structural Settings — خروجی: پروژه سازه را با شبکه و تراز صحیح آماده کند.",
-          "ماژول ۲ · عناصر سازه‌ای: Structural Column؛ Beam؛ Brace؛ Floor؛ Foundation؛ Structural Wall — خروجی: مدل اولیه اسکلت یک ساختمان را بسازد.",
-          "ماژول ۳ · نمایش و مدارک: Structural Plan؛ Section؛ Elevation؛ Tags؛ Schedules — خروجی: پلان و مقاطع سازه‌ای اولیه تولید کند.",
-          "پروژه پایانی سطح مبتدی: مدل سازه‌ای ساده یک ساختمان"
-        ]
-      },
-      {
-        "title": "سطح دوم — متوسط — پروژه: مدل سازه‌ای همراه با مدارک و آرماتورگذاری نمونه",
-        "items": [
-          "ماژول ۱ · مدل‌سازی بتن و فولاد: تیر و ستون؛ اتصالات مقدماتی؛ فونداسیون؛ قاب و مهاربند — خروجی: مدل سازه را با اجزای اصلی و اتصالات پایه توسعه دهد.",
-          "ماژول ۲ · آرماتورگذاری: Rebar؛ Rebar Set؛ Cover؛ Shape؛ Schedule — خروجی: آرماتورگذاری و جداول پایه را تولید کند.",
-          "ماژول ۳ · مدارک اجرایی سازه: Shop Drawing؛ Enlarged Details؛ Sections؛ Tags؛ Sheets — خروجی: نقشه‌های سازه‌ای خوانا و هماهنگ ارائه کند.",
-          "پروژه پایانی سطح متوسط: مدل سازه‌ای همراه با مدارک و آرماتورگذاری نمونه"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: بسته BIM سازه برای یک ساختمان متوسط",
-        "items": [
-          "ماژول ۱ · مدیریت داده و کیفیت مدل: Structural Parameters؛ Schedules؛ Warning Audit؛ Model Review — خروجی: مدل را از نظر داده و خطاهای ساختاری کنترل کند.",
-          "ماژول ۲ · هماهنگی معماری و سازه: Link؛ Coordinates؛ Copy/Monitor؛ Clash Review؛ Change Management — خروجی: تعارضات اصلی مدل معماری و سازه را شناسایی کند.",
-          "ماژول ۳ · تحویل و هماهنگی اجرا: Shop Drawings؛ Quantity Takeoff؛ IFC؛ Model Handover — خروجی: بسته BIM سازه را برای هماهنگی تحویل دهد.",
-          "پروژه پایانی سطح حرفه‌ای: بسته BIM سازه برای یک ساختمان متوسط"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "b2b-automation",
-    "title": "اتوماسیون فرآیندها، استانداردسازی BIM/CAD و ابزارهای دفتر معماری (B2B)",
-    "tier": "PRO",
-    "category": "اتوماسیون B2B",
-    "tags": [
-      "حرفه‌ای",
-      "ویژه دفاتر",
-      "استانداردسازی",
-      "B2B"
-    ],
-    "description": "یکپارچه‌سازی استانداردهای AutoCAD، Revit Template، Dynamo QA/QC، گزارش تداخل Navisworks و ابزارهای داخلی AI برای ارتقای بهره‌وری دفاتر معماری.",
-    "about": "دوره اختصاصی B2B آکادمی نیله که بر پایه استانداردهای سازمانی موجود در برنامه‌های AutoCAD معماری، Revit Architecture، Dynamo، Navisworks و AI for Architects به‌روزرسانی شده است. به‌جای راه‌حل‌های پراکنده، تیم دفتر معماری یاد می‌گیرد چطور Sheet Set و Scriptهای اتوکد، Template و Shared Parameters رویت، گراف‌های Batch QA/QC و Naming در Dynamo، سند BEP و Issue Tracking در Navisworks و کتابخانه ابزارهای داخلی AI را به یک خط تولید استاندارد و قابل پایش در دفتر تبدیل کند.",
-    "outputs": [
+    slug: "b2b-automation",
+    blogPostSlug: "office-b2b-bim-cad-standardization",
+    title: "اتوماسیون فرآیندها، استانداردسازی BIM/CAD و ابزارهای دفتر معماری (B2B)",
+    tier: "PRO",
+    category: "مدیریت پروژه و تحویل حرفه‌ای",
+    tags: ["حرفه‌ای", "ویژه دفاتر", "استانداردسازی", "B2B"].join(","),
+    description:
+      "یکپارچه‌سازی استانداردهای AutoCAD، Revit Template، Dynamo QA/QC، بررسی OpenBIM (IFC/IDS) و ابزارهای داخلی AI برای ارتقای بهره‌وری دفاتر معماری.",
+    about:
+      "دوره اختصاصی B2B آکادمی نیله که بر پایه استانداردهای سازمانی در AutoCAD، Revit، Dynamo، OpenBIM (IFC/IDS/BCF) و AI for Architects طراحی شده است. تیم دفتر معماری می‌آموزد چطور Sheet Set و Scriptهای اتوکد، Template و Shared Parameters رویت، گراف‌های Batch QA/QC در Dynamo، سند BEP و Issue Tracking با استانداردهای باز OpenBIM و کتابخانه ابزارهای داخلی AI را به یک خط تولید استاندارد و قابل پایش در دفتر تبدیل کند.",
+    outputs: [
       "سند استاندارد لایه‌بندی، Template، Shared Parameters و Naming Convention اختصاصی دفتر",
       "اسکریپت‌های AutoCAD (Script/Action Macro) و ابزار Batch QA/QC با Dynamo و Python",
-      "گردش‌کار هماهنگی BEP و Issue Log برای کنترل کیفیت مدل‌های چندرشته‌ای",
-      "Prompt Library و ابزار داخلی اتوماسیون مستندسازی و گزارش‌گیری با نظارت انسانی"
-    ],
-    "prereqs": "تجربه کار اجرایی یا مدیریتی در دفتر معماری؛ آشنایی با AutoCAD یا Revit",
-    "tools": "AutoCAD Scripts & Sheet Sets · Revit Templates & Shared Parameters · Dynamo QA/QC · Navisworks BEP · AI Workflow Templates",
-    "audience": "مدیران دفاتر معماری، سرپرستان دفتر فنی و BIM Managerها",
-    "learningOutcomes": "تحلیل گلوگاه‌های مستندسازی و طراحی نقشه استاندارد دفتر (CAD/BIM)\nپیاده‌سازی ابزارهای Batch QA/QC و شیت‌بندی خودکار در AutoCAD و Dynamo\nتدوین چرخه هماهنگی BEP و ابزار داخلی AI با کنترل انسانی",
-    "skills": "استانداردسازی Template · Sheet Set & Scripts · Shared Parameters · Batch QA/QC · BEP & Issue Tracking · AI Workflow",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 32,
-    "sessionDurationHrs": 2,
-    "sessionsPerWeek": 2,
-    "price": 9000000,
-    "capacity": 8,
-    "regStatus": "OPEN",
-    "featured": false,
-    "bannerUrl": "/images/courses/b2b-automation.svg",
-    "sortOrder": 20,
-    "sections": [
+      "گردش‌کار هماهنگی OpenBIM (IFC، IDS، BCF) و BEP برای کنترل کیفیت مدل‌های چندرشته‌ای",
+      "Prompt Library و ابزار داخلی اتوماسیون مستندسازی و گزارش‌گیری با نظارت انسانی",
+    ].join("\n"),
+    prereqs: "تجربه کار اجرایی یا مدیریتی در دفتر معماری؛ آشنایی با AutoCAD یا Revit",
+    tools: "AutoCAD Scripts & Sheet Sets · Revit Templates · Dynamo QA/QC · OpenBIM IDS/BCF · AI Workflow Templates",
+    audience: "مدیران دفاتر معماری، سرپرستان دفتر فنی و BIM Managerها",
+    learningOutcomes: [
+      "تحلیل گلوگاه‌های مستندسازی و طراحی نقشه استاندارد دفتر (CAD/BIM)",
+      "پیاده‌سازی ابزارهای Batch QA/QC و شیت‌بندی خودکار در AutoCAD و Dynamo",
+      "تدوین چرخه هماهنگی OpenBIM، BEP و ابزار داخلی AI با کنترل انسانی",
+    ].join("\n"),
+    skills: "استانداردسازی Template · Sheet Set & Scripts · Batch QA/QC · OpenBIM BEP · AI Workflow",
+    formats: "IN_PERSON,ONLINE_COHORT",
+    assessmentMethod: "ارزیابی پروژه تحول گردش‌کار دفتر و ممیزی چک‌لیست استانداردسازی",
+    aiPolicy:
+      "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی دفتر تایید شود.",
+    durationHrs: 32,
+    sessionDurationHrs: 2,
+    sessionsPerWeek: 2,
+    price: 9000000,
+    capacity: 8,
+    regStatus: "OPEN",
+    featured: false,
+    published: true,
+    bannerUrl: "/images/courses/b2b-automation.svg",
+    sortOrder: 27,
+    sections: [
       {
-        "title": "سطح اول — ممیزی فرآیند و استانداردسازی پایه CAD/BIM دفتر",
-        "items": [
+        title: "سطح اول — ممیزی فرآیند و استانداردسازی پایه CAD/BIM دفتر",
+        items: [
           "ماژول ۱ · ممیزی گلوگاه‌های تکراری در ترسیم فاز دو و مدلسازی دفاتر",
           "ماژول ۲ · استانداردسازی لایه‌ها، Dynamic Blocks و Sheet Set Manager در AutoCAD",
-          "ماژول ۳ · طراحی Template سازمانی، View Templates و Shared Parameters در Revit"
-        ]
+          "ماژول ۳ · طراحی Template سازمانی، View Templates و Shared Parameters در Revit",
+        ],
       },
       {
-        "title": "سطح دوم — اتوماسیون تولید مدارک، داده و کنترل کیفیت",
-        "items": [
+        title: "سطح دوم — اتوماسیون تولید مدارک، داده و کنترل کیفیت OpenBIM",
+        items: [
           "ماژول ۱ · اتوماسیون ترسیم و شیت‌بندی با AutoCAD Script و Action Macro",
           "ماژول ۲ · ساخت گراف‌های Dynamo برای ساخت خودکار View/Sheet و تبادل Excel",
-          "ماژول ۳ · پیاده‌سازی Batch Processing، Naming Audit و بررسی تداخل در Navisworks"
-        ]
+          "ماژول ۳ · پیاده‌سازی Batch Processing، چک‌لیست IDS و چرخه BCF در محیط CDE",
+        ],
       },
       {
-        "title": "سطح سوم — استقرار تیمی، BEP و ابزارهای داخلی هوش مصنوعی",
-        "items": [
+        title: "سطح سوم — استقرار تیمی، BEP و ابزارهای داخلی هوش مصنوعی",
+        items: [
           "ماژول ۱ · تدوین BIM Execution Plan (BEP)، CDE و چرخه Issue Tracking تیمی",
-          "ماژول ۲ · طراحی Prompt Library، گردش‌کار خلاصه‌سازی گزارش و کنترل اسناد BIM با AI",
-          "ماژول ۳ · بسته‌بندی ابزارها، مستندسازی، کنترل نسخه و استقرار در تیم معماری"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "ai-architecture",
-    "title": "AI for Architects — هوش مصنوعی، پرامپت‌نویسی، Agent و کنترل اسناد BIM",
-    "tier": "PRO",
-    "category": "هوش مصنوعی و اتوماسیون",
-    "tags": [
-      "سه سطحی",
-      "هوش مصنوعی",
-      "AI Workflow",
-      "P3"
-    ],
-    "description": "کاربرد عملی و مسئولانه هوش مصنوعی در معماری: از اصول حقوقی/پرامپت‌نویسی و Image-to-Image/3D تا Agentهای نظارت‌پذیر، گزارش کنترل BIM و ابزار داخلی دفتر.",
-    "about": "دوره تخصصی AI for Architects (رتبه ۱۸ اولویت، P3) با رویکرد علمی و بدون شعارزدگی تدوین شده است. در سطح مبتدی شناخت محدودیت‌ها و حریم خصوصی مدل‌ها، پرامپت‌نویسی تکرارپذیر و تولید Moodboard و کانسپت را می‌آموزید؛ در سطح متوسط Image-to-Image/Control با حفظ هندسه مرجع، مستندسازی و پژوهش و ارزیابی خروجی‌های Text/Reference-to-3D را تمرین می‌کنید؛ و در سطح حرفه‌ای گردش‌کار Agent با Tool Use و تایید انسانی، استخراج داده و کنترل مغایرت اسناد BIM و توسعه ابزار داخلی Prompt/Workflow برای دفتر را می‌سازید.",
-    "outputs": [
-      "پروژه سطح مبتدی: مودبرد و مجموعه تصاویر کانسپت برای یک پروژه",
-      "پروژه سطح متوسط: فرایند تولید کانسپت و اصلاح تصویر با کنترل کیفیت",
-      "پروژه سطح حرفه‌ای: نمونه AI Workflow برای یکی از فرایندهای واقعی دفتر",
-      "ابزار مناسب را برای یک وظیفه معماری انتخاب و محدودیت آن را تشخیص دهد.",
-      "برای یک کانسپت معماری پرامپت تکرارپذیر ایجاد کند.",
-      "چند گزینه کانسپت و مودبرد برای یک بریف تولید کند."
-    ],
-    "prereqs": "مبتدی: مهارت پایه رایانه و آشنایی با فرایند طراحی معماری\nمتوسط: تسلط بر پرامپت‌نویسی و شناخت فرایند معماری\nحرفه‌ای: تسلط بر کاربرد AI متوسط و مبانی گردش‌کار دیجیتال",
-    "tools": "Prompt Engineering · Image-to-Image & Control · Text-to-3D · AI Agents & APIs · BIM Audit Workflows",
-    "audience": "طیف گسترده معماران، طراحان کانسپت و مدیران نوآوری دفاتر",
-    "learningOutcomes": "ابزار مناسب را برای یک وظیفه معماری انتخاب و محدودیت آن را تشخیص دهد.\nبرای یک کانسپت معماری پرامپت تکرارپذیر ایجاد کند.\nچند گزینه کانسپت و مودبرد برای یک بریف تولید کند.\nرندر یا تصویر مرجع را با حفظ عناصر طراحی اصلاح کند.\nگزارش پروژه و ماتریس منابع را با بازبینی انسانی تدوین کند.\nخروجی سه‌بعدی AI را ارزیابی و برای استفاده آماده کند.\nگردش‌کار چندمرحله‌ای قابل نظارت طراحی کند.\nگزارش کنترل مدل را با تأیید انسانی تولید کند.\nابزار داخلی کوچک برای دفتر معماری بسازد.",
-    "skills": "مبانی AI برای معماران · پرامپت‌نویسی معماری · تولید ایده و تصویر · AI در گردش‌کار تصویر · AI برای مستندسازی و پژوهش · AI و مدل‌سازی سه‌بعدی · Agent و اتوماسیون گردش‌کار · AI و اسناد BIM · توسعه ابزار داخلی",
-    "formats": "IN_PERSON,ONLINE_COHORT",
-    "assessmentMethod": "ارزیابی پروژه‌های سه‌سطحی و آزمون پایانی آنلاین (حداقل نمره ۷۰ از ۱۰۰)",
-    "aiPolicy": "استفاده از هوش مصنوعی در پژوهش و ایده‌پردازی مجاز است؛ صحت هندسی، ضوابط فنی و تحویل نهایی باید با نظارت و بررسی مهندسی هنرجو تایید شود.",
-    "durationHrs": 40,
-    "sessionDurationHrs": 2.5,
-    "sessionsPerWeek": 2,
-    "price": 15000000,
-    "capacity": 10,
-    "regStatus": "OPEN",
-    "featured": true,
-    "bannerUrl": "/images/courses/ai-architecture.svg",
-    "sortOrder": 21,
-    "sections": [
-      {
-        "title": "سطح اول — مبتدی — پروژه: مودبرد و مجموعه تصاویر کانسپت برای یک پروژه",
-        "items": [
-          "ماژول ۱ · مبانی AI برای معماران: انواع مدل‌های متنی/تصویری؛ محدودیت‌ها؛ حقوق تصویر؛ حریم خصوصی؛ خطای مدل — خروجی: ابزار مناسب را برای یک وظیفه معماری انتخاب و محدودیت آن را تشخیص دهد.",
-          "ماژول ۲ · پرامپت‌نویسی معماری: شرح بریف؛ سبک؛ متریال؛ نور؛ زاویه دوربین؛ کنترل تغییرات؛ ساختار Prompt — خروجی: برای یک کانسپت معماری پرامپت تکرارپذیر ایجاد کند.",
-          "ماژول ۳ · تولید ایده و تصویر: Moodboard؛ Reference Image؛ Variation؛ Iteration؛ اصلاح خروجی — خروجی: چند گزینه کانسپت و مودبرد برای یک بریف تولید کند.",
-          "پروژه پایانی سطح مبتدی: مودبرد و مجموعه تصاویر کانسپت برای یک پروژه"
-        ]
+          "ماژول ۲ · طراحی Prompt Library، گردش‌کار خلاصه‌سازی گزارش و کنترل اسناد با نظارت انسانی",
+          "ماژول ۳ · بسته‌بندی ابزارها، مستندسازی، کنترل نسخه و استقرار در تیم معماری",
+        ],
       },
-      {
-        "title": "سطح دوم — متوسط — پروژه: فرایند تولید کانسپت و اصلاح تصویر با کنترل کیفیت",
-        "items": [
-          "ماژول ۱ · AI در گردش‌کار تصویر: Image-to-Image؛ Inpainting؛ Outpainting؛ Control؛ حفظ هندسه مرجع — خروجی: رندر یا تصویر مرجع را با حفظ عناصر طراحی اصلاح کند.",
-          "ماژول ۲ · AI برای مستندسازی و پژوهش: استخراج متن؛ خلاصه‌سازی؛ دسته‌بندی منابع؛ کمک به گزارش و بریف — خروجی: گزارش پروژه و ماتریس منابع را با بازبینی انسانی تدوین کند.",
-          "ماژول ۳ · AI و مدل‌سازی سه‌بعدی: مفاهیم Text-to-3D؛ Reference-to-3D؛ بازبینی مش؛ انتقال به نرم‌افزار معماری — خروجی: خروجی سه‌بعدی AI را ارزیابی و برای استفاده آماده کند.",
-          "پروژه پایانی سطح متوسط: فرایند تولید کانسپت و اصلاح تصویر با کنترل کیفیت"
-        ]
-      },
-      {
-        "title": "سطح سوم — حرفه‌ای — پروژه: نمونه AI Workflow برای یکی از فرایندهای واقعی دفتر",
-        "items": [
-          "ماژول ۱ · Agent و اتوماسیون گردش‌کار: تعریف وظیفه؛ Tool Use؛ اتصال API؛ ورودی/خروجی؛ تأیید انسانی؛ Logging — خروجی: گردش‌کار چندمرحله‌ای قابل نظارت طراحی کند.",
-          "ماژول ۲ · AI و اسناد BIM: استخراج داده؛ کنترل پارامترها؛ گزارش مغایرت؛ طبقه‌بندی و خلاصه مدل — خروجی: گزارش کنترل مدل را با تأیید انسانی تولید کند.",
-          "ماژول ۳ · توسعه ابزار داخلی: Prompt Library؛ Workflow Template؛ مدیریت نسخه؛ تست؛ مستندسازی — خروجی: ابزار داخلی کوچک برای دفتر معماری بسازد.",
-          "پروژه پایانی سطح حرفه‌ای: نمونه AI Workflow برای یکی از فرایندهای واقعی دفتر"
-        ]
-      }
-    ]
+    ],
   },
 ];
 
-async function main() {
-  console.log("🌱 شروع seed دوره‌های آکادمی نیله...\n");
+function buildCatalogCourses(): CourseRecord[] {
+  return rawCurriculum.catalog.map((row) => {
+    const meta = CODE_TO_META[row.code];
+    if (!meta) {
+      throw new Error(`Missing CourseMeta mapping for catalog code ${row.code}`);
+    }
+    const modules = rawCurriculum.modules[row.title] ?? [];
+    const triRows = rawCurriculum.tritier[row.title];
+    const sections = groupModulesIntoSections(modules, triRows, row.project);
 
+    const triOutputs = triRows
+      ? Array.from(new Set(triRows.filter((r) => r.capstone).map((r) => `پروژه سطح ${r.level}: ${r.capstone}`)))
+      : [];
+    const moduleOutcomes = modules.map((m) => m.outcome).filter(Boolean);
+    const outputs = [
+      `پروژه یکپارچه دوره: ${row.project}`,
+      ...triOutputs,
+      ...moduleOutcomes.slice(0, 4),
+    ];
+
+    const prereqText = triRows
+      ? Array.from(
+          new Set(triRows.map((r) => `${r.level}: ${r.prereq}`)),
+        ).join("\n")
+      : row.prereq;
+
+    const skills = modules.map((m) => m.title).join(" · ");
+    const learningOutcomes = moduleOutcomes.join("\n");
+
+    return {
+      slug: meta.slug,
+      blogPostSlug: meta.blogPostSlug,
+      title: row.title,
+      tier: meta.tier,
+      category: row.pathFa,
+      tags: meta.tags.join(","),
+      description: `${row.goal} — ${row.principle}`,
+      about: `${row.role}\n\n${row.principle}\n\nپروژه محوری دوره: ${row.project}${row.pack ? `\n\nبسته تکمیلی و فایل‌ها: ${row.pack}` : ""}`,
+      outputs: outputs.join("\n"),
+      prereqs: prereqText,
+      tools: meta.tools,
+      audience: row.audience,
+      learningOutcomes,
+      skills,
+      formats: "IN_PERSON,ONLINE_COHORT",
+      assessmentMethod: "ارزیابی پروژه‌های استودیویی، آزمون استاندارد کیفی و پروژه نهایی دوره (حداقل نمره ۷۰ از ۱۰۰)",
+      aiPolicy:
+        "در برنامه AI-Ready آکادمی نیله، استفاده از هوش مصنوعی در پژوهش، ایده‌پردازی و اتوماسیون مجاز است، اما صحت هندسی، مقیاس انسانی، ضوابط فنی و تایید نهایی بر عهده معمار است.",
+      durationHrs: meta.durationHrs,
+      sessionDurationHrs: meta.sessionDurationHrs,
+      sessionsPerWeek: meta.sessionsPerWeek,
+      price: meta.price,
+      capacity: meta.capacity,
+      regStatus: "OPEN",
+      featured: meta.featured,
+      published: true,
+      bannerUrl: `/images/courses/${meta.slug}.svg`,
+      sortOrder: meta.sortOrder,
+      sections,
+    };
+  });
+}
+
+async function main() {
+  console.log("🌱 شروع seed کاتالوگ ۲۷ دوره AI-Ready آکادمی نیله...\n");
+
+  const allCourses: CourseRecord[] = [...buildCatalogCourses(), ...COMPLEMENTARY_COURSES];
   let created = 0;
   let updated = 0;
 
-  for (const c of COURSES) {
-    const { sections, tags, outputs, ...rest } = c;
-    const data = {
-      ...rest,
-      tags: tags.join(","),
-      outputs: outputs.join("\n"),
-    };
-
+  for (const c of allCourses) {
+    const { sections, ...courseData } = c;
     const existing = await db.course.findUnique({ where: { slug: c.slug } });
     if (existing) {
-      await db.course.update({ where: { slug: c.slug }, data });
+      await db.course.update({ where: { slug: c.slug }, data: courseData });
       await db.courseSection.deleteMany({ where: { courseId: existing.id } });
       await db.courseSection.createMany({
         data: sections.map((s, i) => ({
           courseId: existing.id,
           title: s.title,
-          items: (s.items || []).join("\n"),
+          items: s.items.join("\n"),
           order: i,
         })),
       });
       updated++;
-      console.log(`  ↻ آپدیت شد: ${c.slug}`);
+      console.log(`  ↻ آپدیت شد: ${c.slug} (${sections.length} بخش)`);
     } else {
       const course = await db.course.create({
         data: {
-          ...data,
+          ...courseData,
           sections: {
             create: sections.map((s, i) => ({
               title: s.title,
-              items: (s.items || []).join("\n"),
+              items: s.items.join("\n"),
               order: i,
             })),
           },
         },
       });
       created++;
-      console.log(`  ✓ ساخته شد: ${course.slug}`);
+      console.log(`  ✓ ساخته شد: ${course.slug} (${sections.length} بخش)`);
     }
   }
 
-  const total = await db.course.count();
-  console.log(`\n✅ seed دوره‌ها کامل شد: ${created} ساخته، ${updated} آپدیت، مجموع ${total} دوره در دیتابیس.`);
+  // جایگزینی دوره‌های ابزارمحور قدیمی طبق برگه ۱۱ (عدم انتشار دوره‌های منسوخ)
+  const deprecatedRes = await db.course.updateMany({
+    where: { slug: { in: DEPRECATED_SLUGS } },
+    data: { published: false, featured: false },
+  });
+
+  const totalPublished = await db.course.count({ where: { published: true } });
+  console.log(
+    `\n✅ seed دوره‌ها کامل شد: ${created} ساخته، ${updated} آپدیت، ${deprecatedRes.count} دوره قدیمی غیرمنتشر، مجموع ${totalPublished} دوره منتشرشده.`,
+  );
 }
 
 main()

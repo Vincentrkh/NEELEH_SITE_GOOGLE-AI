@@ -153,6 +153,7 @@ model Course {
   audience           String?
   assessmentMethod   String?
   aiPolicy           String?
+  blogPostSlug       String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

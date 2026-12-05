@@ -13,6 +13,7 @@
       --c-accent-text: #C81E1E;
       --c-cyan: #0284C7;
       --c-green: #059669;
+      --c-amber: #D97706;
     }
     @media (prefers-color-scheme: dark) {
       svg:not(.light) {
@@ -28,6 +29,7 @@
         --c-accent-text: #FF8A8A;
         --c-cyan: #64D2FF;
         --c-green: #34D399;
+        --c-amber: #FBBF24;
       }
     }
     svg.dark {
@@ -43,100 +45,82 @@
       --c-accent-text: #FF8A8A;
       --c-cyan: #64D2FF;
       --c-green: #34D399;
+      --c-amber: #FBBF24;
     }
     .st-bg1 { stop-color: var(--c-bg1); }
     .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
   </style>
   <defs>
-    <linearGradient id="bg-rhino" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg-rhino-nurbs" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" class="st-bg1"/>
       <stop offset="100%" class="st-bg2"/>
     </linearGradient>
-    <pattern id="rhino-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.06" stroke-width="0.9"/>
-    </pattern>
+    <pattern id="bgpat-rhino-nurbs" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 14 L24 0 L48 14 L24 28 Z" fill="none" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.8"/></pattern>
   </defs>
-
-  <rect width="1200" height="560" fill="url(#bg-rhino)"/>
-  <rect width="1200" height="560" fill="url(#rhino-grid)"/>
-
-  <!-- Left: Fluid Architectural NURBS Shell + Control Cage -->
-  <g transform="translate(80, 70)">
-    <rect width="635" height="420" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
-    <rect width="635" height="38" rx="8" fill="var(--c-panel2)"/>
-    <rect y="30" width="635" height="8" fill="var(--c-panel2)"/>
-    <text x="20" y="24" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">RHINO 8 · PERSPECTIVE NURBS VIEWPORT</text>
-    <text x="512" y="24" fill="var(--c-cyan)" font-family="monospace" font-size="11">SUB-D / G2</text>
-
-    <!-- Base Perspective Reference Plane -->
-    <polygon points="80,342 320,255 570,322 330,400" fill="var(--c-panel2)" fill-opacity="0.55" stroke="var(--c-border)"/>
-
-    <!-- Control Point Polyline Hull (animated breathing) -->
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-8; 0,0" dur="5s" repeatCount="indefinite"/>
-      <polyline points="110,275 190,112 355,84 525,180" fill="none" stroke="var(--c-accent)" stroke-width="1.2" stroke-dasharray="5 4" stroke-opacity="0.75">
-        <animate attributeName="stroke-dashoffset" values="18;0" dur="2.5s" repeatCount="indefinite"/>
-      </polyline>
-
-      <!-- Flowing NURBS Surface Ribs (U/V Isoparms) -->
-      <g fill="none" stroke-linecap="round">
-        <path d="M 110 275 C 185 118, 360 95, 525 180" stroke="var(--c-accent)" stroke-width="2.4"/>
-        <path d="M 132 302 C 215 152, 382 130, 540 218" stroke="var(--c-ink)" stroke-opacity="0.82" stroke-width="1.8"/>
-        <path d="M 155 328 C 242 188, 405 166, 555 256" stroke="var(--c-ink)" stroke-opacity="0.62" stroke-width="1.6"/>
-        <path d="M 178 354 C 270 226, 428 205, 570 294" stroke="var(--c-cyan)" stroke-width="2"/>
-
-        <!-- Cross-section V curves -->
-        <path d="M 110 275 Q 144 316 178 354" stroke="var(--c-cyan)" stroke-opacity="0.85" stroke-width="1.5"/>
-        <path d="M 225 170 Q 260 220 295 270" stroke="var(--c-ink)" stroke-opacity="0.45" stroke-width="1.3"/>
-        <path d="M 355 128 Q 388 184 422 238" stroke="var(--c-ink)" stroke-opacity="0.45" stroke-width="1.3"/>
-        <path d="M 525 180 Q 548 236 570 294" stroke="var(--c-cyan)" stroke-opacity="0.85" stroke-width="1.5"/>
+  <rect width="1200" height="560" fill="url(#bg-rhino-nurbs)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-rhino-nurbs)"/>
+  
+    <g transform="translate(54, 54)">
+      <rect width="585" height="390" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">RHINO NURBS &amp; SUBD · G2 CONTINUITY SURFACE</text>
+      <!-- Doubly curved NURBS roof shell + UV curves -->
+      <path d="M 65 295 C 120 115 245 78 320 155 C 395 230 475 135 520 265 C 405 320 185 335 65 295 Z" fill="var(--c-cyan)" fill-opacity="0.14" stroke="var(--c-ink)" stroke-width="2.2"/>
+      <!-- Animated Isocurves -->
+      <path d="M 105 268 C 195 140 355 155 482 252" fill="none" stroke="var(--c-cyan)" stroke-width="1.6"/>
+      <path d="M 145 288 C 225 180 345 190 448 272" fill="none" stroke="var(--c-cyan)" stroke-width="1.6"/>
+      <path d="M 205 122 Q 250 225 225 312" fill="none" stroke="var(--c-accent)" stroke-width="1.6"/>
+      <path d="M 320 155 Q 345 245 335 308" fill="none" stroke="var(--c-accent)" stroke-width="1.6"/>
+      <!-- Control Polygon Points -->
+      <polyline points="65,295 195,88 395,120 520,265" fill="none" stroke="var(--c-accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <circle cx="195" cy="88" r="5" fill="var(--c-accent)"><animate attributeName="r" values="4;7;4" dur="2.2s" repeatCount="indefinite"/></circle>
+      <circle cx="395" cy="120" r="5" fill="var(--c-accent)"><animate attributeName="r" values="7;4;7" dur="2.2s" repeatCount="indefinite"/></circle>
+    </g>
+    <g transform="translate(675, 64)">
+      <rect width="465" height="378" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">MAKE2D · VISUALARQ BIM · UNROLL &amp; NESTING</text>
+      <!-- Flattened Unrolled Panels -->
+      <g transform="translate(28, 62)" stroke="var(--c-ink)" stroke-width="1.5">
+        <polygon points="10,10 95,10 112,76 22,76" fill="var(--c-green)" fill-opacity="0.16"/>
+        <polygon points="128,10 218,10 232,76 142,76" fill="var(--c-cyan)" fill-opacity="0.16"/>
+        <polygon points="248,10 340,10 356,76 264,76" fill="var(--c-amber)" fill-opacity="0.16"/>
+        <text x="10" y="100" fill="var(--c-muted)" stroke="none" font-family="monospace" font-size="10">UNROLLED DEVELOPABLE FABRICATION STRIPS</text>
       </g>
-
-      <!-- Control Vertex Nodes -->
-      <circle cx="110" cy="275" r="5" fill="var(--c-accent)"/>
-      <circle cx="190" cy="112" r="5.5" fill="var(--c-accent)">
-        <animate attributeName="r" values="4.5;7.5;4.5" dur="2.2s" repeatCount="indefinite"/>
-      </circle>
-      <circle cx="355" cy="84" r="5.5" fill="var(--c-cyan)">
-        <animate attributeName="r" values="4.5;7.5;4.5" dur="2.6s" repeatCount="indefinite"/>
-      </circle>
-      <circle cx="525" cy="180" r="5" fill="var(--c-accent)"/>
-    </g>
-  </g>
-
-  <!-- Right: Geometry Continuity & Unroll Fabrication Card -->
-  <g transform="translate(756, 92)">
-    <rect width="364" height="376" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
-    <rect width="364" height="44" rx="8" fill="var(--c-panel2)"/>
-    <rect y="36" width="364" height="8" fill="var(--c-panel2)"/>
-    <text x="20" y="27" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">SURFACE ANALYSIS · CURVATURE</text>
-
-    <!-- Zebra Curvature Graph -->
-    <g transform="translate(20, 66)">
-      <rect width="324" height="122" rx="6" fill="var(--c-panel2)" stroke="var(--c-border)"/>
-      <path d="M 22 96 C 85 26, 220 26, 302 92" fill="none" stroke="var(--c-ink)" stroke-width="2"/>
-      <g stroke="var(--c-accent)" stroke-width="1.2">
-        <line x1="56" y1="68" x2="40" y2="44"/><line x1="96" y1="48" x2="88" y2="20"/>
-        <line x1="145" y1="38" x2="144" y2="12"/><line x1="196" y1="40" x2="204" y2="14"/>
-        <line x1="246" y1="54" x2="262" y2="30"/><line x1="286" y1="78" x2="304" y2="58"/>
+      <g transform="translate(28, 194)" font-family="monospace" font-size="11">
+        <rect width="408" height="48" rx="7" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="29" fill="var(--c-ink)" font-weight="bold">ZEBRA / GAUSSIAN CURVATURE CHECK</text>
+        <rect y="62" width="408" height="48" rx="7" fill="var(--c-green)" fill-opacity="0.12" stroke="var(--c-green)"/>
+        <text x="16" y="91" fill="var(--c-green)" font-weight="bold">VISUALARQ BIM OBJECTS → IFC 4 EXPORT</text>
       </g>
-      <path d="M 40 44 L 88 20 L 144 12 L 204 14 L 262 30 L 304 58" fill="none" stroke="var(--c-cyan)" stroke-width="1.4" stroke-dasharray="5 3">
-        <animate attributeName="stroke-dashoffset" values="16;0" dur="2s" repeatCount="indefinite"/>
-      </path>
     </g>
-
-    <g transform="translate(20, 206)" font-family="monospace" font-size="11">
-      <rect width="324" height="44" rx="5" fill="var(--c-cyan)" fill-opacity="0.08" stroke="var(--c-cyan)" stroke-opacity="0.4"/>
-      <text x="14" y="26" fill="var(--c-ink)">CONTINUITY: G2 CURVATURE</text>
-      <text x="266" y="26" fill="var(--c-cyan)">PASS</text>
+  
+  <g transform="translate(42, 468)">
+    <rect width="266" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#334155" fill-opacity="0.14" stroke="#334155" stroke-width="1.8"/>
+      <path d="M11 32 L14 22 L20 17 L28 17 L34 19 L38 14 L35 23 L38 26 L34 30 L26 31 L22 33 Z" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="31,18 38,14 35,23" fill="#D92B2B" fill-opacity="0.8"/>
     </g>
-
-    <g transform="translate(20, 262)" font-family="monospace" font-size="11">
-      <rect width="324" height="44" rx="5" fill="var(--c-green)" fill-opacity="0.08" stroke="var(--c-green)" stroke-opacity="0.4"/>
-      <text x="14" y="26" fill="var(--c-ink)">CNC RIB UNROLL · 42 PANELS</text>
-      <text x="262" y="26" fill="var(--c-green)">READY</text>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Rhino 3D</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0EA5E9" fill-opacity="0.14" stroke="#0EA5E9" stroke-width="1.8"/>
+      <polygon points="24,10 35,16 35,28 24,34 13,28 13,16" fill="none" stroke="#0EA5E9" stroke-width="1.9"/>
+      <line x1="24" y1="22" x2="24" y2="34" stroke="#0EA5E9" stroke-width="1.8"/>
+      <line x1="13" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <line x1="35" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <text x="24" y="42" text-anchor="middle" font-size="7" font-family="monospace" font-weight="bold" fill="#0EA5E9">IFC</text>
     </g>
-
-    <text x="20" y="344" fill="var(--c-muted)" font-family="monospace" font-size="10.5">DEGREE 3 · LOFT · SWEEP2 · SUBD</text>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">IFC / OpenBIM</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
   </g>
 </svg>

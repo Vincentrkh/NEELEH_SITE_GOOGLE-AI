@@ -1,9 +1,6 @@
 /**
- * Seed ترجمه‌های انگلیسی محتوا — ۲۱ دوره، دسته‌بندی‌ها و تگ‌ها
+ * Seed ترجمه‌های انگلیسی محتوا — ۲۷ دوره کاتالوگ AI-Ready نیله، دسته‌بندی‌ها و برچسب‌ها
  * اجرا: bun scripts/seed-en-translations.ts   (idempotent — فقط فیلدهای *En را آپدیت می‌کند)
- *
- * این اسکریپت محتوای فارسی را دست نمی‌زند؛ فقط titleEn/categoryEn/
- * descriptionEn/aboutEn/outputsEn/prereqsEn/tagsEn را پر می‌کند.
  */
 import { PrismaClient } from "@prisma/client";
 
@@ -21,382 +18,407 @@ type CourseEnSeed = {
 };
 
 const COURSE_EN: CourseEnSeed[] = [
-  // ═══════════════ Tier 1 — Foundation & Entry ═══════════════
+  {
+    slug: "architecture-for-life-studio",
+    titleEn: "Architecture for Life Design Studio (Site, Human Scale & Spatial Experience)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Flagship Identity", "Design for Life", "P1", "Studio"],
+    descriptionEn:
+      "Tool-agnostic design studio from site reading and solar geometry to human-scale spatial programming, adaptive layouts, and lived-experience critique.",
+    aboutEn:
+      "Neeleh's foundational architectural identity course: rather than starting with software, every spatial decision responds to sunlight, microclimate, neighborhood context, circulation rituals, and buildable human comfort. Includes both guided conceptual critiques and a complete defended residential design project.",
+    outputsEn: [
+      "Integrated Project: Residential house designed around user rituals, site context, daylight, and climate",
+      "Site analysis diagrams, functional zoning matrices, section/light studies, and spatial storyboards",
+    ],
+    prereqsEn: "No software required — open to architecture students, graduates, and spatial designers",
+  },
   {
     slug: "autocad-phase2",
     titleEn: "Architectural AutoCAD & Phase-2 Documentation (Beginner to Pro)",
-    categoryEn: "Drafting & Documentation",
-    tagsEn: ["3-Tier Track", "Phase 2", "P1", "Project-based"],
+    categoryEn: "Drafting & Technical Documentation",
+    tagsEn: ["3-Tier Track", "Phase 2", "P1", "AutoCAD"],
     descriptionEn:
       "Three-tier AutoCAD / GstarCAD track from accurate residential drafting and Dynamic Blocks to Phase-2 executive details, Sheet Sets, and technical office handoff.",
     aboutEn:
-      "Built directly on Neeleh's 3-tier curriculum roadmap (P1 priority #2): Beginner covers workspace setup, layering, hatching, and PDF plotting on a residential plan; Intermediate advances into Dynamic Blocks, Attributes, Xrefs, and Annotative Scale / CTB-STB sheets; Pro delivers coordinated Phase-2 construction details, Script/Action Macro automation, and a complete technical office submission package.",
+      "Covers Beginner precision drafting, layers, and PDF plotting; Intermediate Dynamic Blocks, Attributes, Xrefs, and Annotative Sheet Sets; Pro coordinated Phase-2 executive details, Script/Action Macro automation, and QA/QC checklists.",
     outputsEn: [
       "Beginner Capstone: Dimensioned residential floor plan in DWG & PDF",
       "Intermediate Capstone: Residential Phase-1 package with plans, elevations, sections & layouts",
-      "Pro Capstone: Complete Phase-2 construction drawing set for a residential building",
-      "Standardized office Dynamic Blocks, Sheet Sets, and DWG QA/QC checklists",
+      "Pro Capstone: Complete Phase-2 construction drawing set with office standards",
     ],
-    prereqsEn:
-      "Beginner: Basic computer & architectural plan reading | Intermediate: Basic AutoCAD drafting | Pro: Intermediate AutoCAD & Phase-2 fundamentals",
+    prereqsEn: "Beginner: Basic plan reading | Intermediate: Base AutoCAD | Pro: Intermediate AutoCAD",
+  },
+  {
+    slug: "phase2-working-drawings",
+    titleEn: "Architectural Phase-2 Working Drawings & Construction Detailing",
+    categoryEn: "Drafting & Technical Documentation",
+    tagsEn: ["3-Tier Track", "Phase 2", "Detailing", "P2"],
+    descriptionEn:
+      "Tool-agnostic construction documentation mastery: wall/parapet/stair envelope sections, waterproofing, interior wet-area & millwork sheets, and multi-discipline QA/QC.",
+    aboutEn:
+      "Bridges schematic design and the construction site by grounding drawings in material assemblies, thermal envelopes, moisture control, structural/MEP shaft coordination, accessibility/safety codes, and tender-ready technical documentation.",
+    outputsEn: [
+      "Core residential wall, roof parapet, waterproofing, and stair detail drawings",
+      "Multi-discipline coordinated Phase-2 working drawings and finish/opening schedules",
+    ],
+    prereqsEn: "Basic architectural plan reading and construction awareness",
   },
   {
     slug: "revit-bim",
     titleEn: "Revit Architecture & Building Information Modeling (BIM)",
-    categoryEn: "BIM & Modeling",
-    tagsEn: ["3-Tier Track", "BIM", "P1", "Core Track"],
+    categoryEn: "BIM, Coordination & OpenBIM",
+    tagsEn: ["3-Tier Track", "BIM", "P1", "Flagship"],
     descriptionEn:
       "Neeleh's flagship BIM track: from BIM fundamentals, Levels/Grids, and architectural elements to parametric Families, View Templates, Worksharing, and IFC delivery.",
     aboutEn:
-      "As Neeleh Academy's #1 flagship track (P1 priority #1), this 3-tier curriculum takes you from foundational BIM modeling to full studio coordination. Beginner teaches templates, walls/floors/roofs/stairs, and base sheets; Intermediate covers parametric door/window families with conditional formulas, View Templates, Schedules, and Mass/Topography; Pro establishes office Templates, Shared Parameters, multi-discipline Worksharing, Phasing/Warning Audits, and IFC/As-Built handoff.",
+      "Three progressive tiers taking students from clean BIM modeling and live Schedules/Tags through custom parametric Families, office Templates, Shared Parameters, multi-discipline Worksharing, and clean OpenBIM IFC 4.3 handoff.",
     outputsEn: [
-      "Beginner Capstone: Initial 2-story BIM model with floor plans and sections",
-      "Intermediate Capstone: 3-story architectural project with custom parametric Families and full schedules",
-      "Pro Capstone: Complete coordinated BIM project with office Template, Worksharing & IFC delivery",
-      "Automated Schedules, Tags, View Templates, and interference/warning audit reports",
+      "Beginner Capstone: Two-story residential BIM model with plans and sections",
+      "Intermediate Capstone: Three-story project with custom parametric Families & complete schedules",
+      "Pro Capstone: Office Template, Worksharing coordinated model & IFC 4.3 delivery",
     ],
-    prereqsEn:
-      "Beginner: Architectural drawing basics | Intermediate: Base Revit modeling | Pro: Intermediate Revit & documentation experience",
+    prereqsEn: "Beginner: Plan reading | Intermediate: Base Revit modeling | Pro: Intermediate Revit",
   },
   {
-    slug: "sketchup-modeling",
-    titleEn: "Architectural SketchUp & 3D Presentation (Massing to LayOut)",
-    categoryEn: "3D Modeling & Presentation",
-    tagsEn: ["3-Tier Track", "3D Modeling", "P1", "Project-based"],
+    slug: "openbim-qa-control",
+    titleEn: "OpenBIM & Intelligent Model QA/QC (IFC, IDS 1.0, BCF & Bonsai)",
+    categoryEn: "BIM, Coordination & OpenBIM",
+    tagsEn: ["OpenBIM", "IFC & IDS", "BCF", "P2"],
     descriptionEn:
-      "Complete SketchUp workflow from clean DWG-to-3D massing with Groups/Components to Sandbox topography, specialized plugins, and LayOut sheet packages.",
+      "Vendor-neutral BIM coordination and automated quality assurance using buildingSMART IFC 4.3, machine-readable IDS 1.0 rules, BCF issue tracking, and openCDE workflows.",
     aboutEn:
-      "SketchUp is the fastest entry point for architectural 3D massing and concept communication (P1 priority #4). Beginner covers navigation, Push/Pull, Outliner/Tags, and clean DWG import; Intermediate moves through precise architectural modeling, Sandbox/Solid Tools terrain, textures, extensions, and LayOut 2D sheets; Pro focuses on high-poly optimization, Proxy assets, repeatable facade/cabinetry plugin workflows, and full project delivery from approved plans.",
+      "Replaces tool-locked coordination with enduring OpenBIM competencies aligned with ISO 19650 and buildingSMART standards. Master authoring Information Delivery Specifications (IDS 1.0), auditing federated IFC models in Bonsai/IfcOpenShell, clustering BCF coordination issues, and running accountable AI-assisted QA summaries.",
     outputsEn: [
-      "Beginner Capstone: 3D residential apartment massing built from a DWG plan",
-      "Intermediate Capstone: Small villa model with terrain, materials, and LayOut presentation sheets",
-      "Pro Capstone: Complete architectural model, details, sections, and LayOut sheets from approved drawings",
-      "Clean, render-ready component hierarchies with controlled polycount and Proxy workflow",
+      "Federated multi-discipline IFC package verified against custom IDS 1.0 rules",
+      "Structured BCF coordination issue log, BEP deliverable, and QA/QC audit report",
     ],
-    prereqsEn:
-      "Beginner: Plan reading basics | Intermediate: SketchUp base modeling | Pro: Intermediate SketchUp & LayOut familiarity",
-  },
-  {
-    slug: "3dsmax-architecture",
-    titleEn: "Architectural 3ds Max (Editable Poly, Modifiers & Unwrap UVW)",
-    categoryEn: "Architectural Visualization",
-    tagsEn: ["3-Tier Track", "3D Modeling", "P2", "Career Track"],
-    descriptionEn:
-      "Master precise architectural and interior modeling in 3ds Max: from Editable Poly and scene hierarchy to Modifier Stack, clean topology, and Unwrap UVW.",
-    aboutEn:
-      "Designed for 3D visualization specialists and studios (P2 priority #6), this 3-tier course establishes production modeling discipline before rendering. Beginner establishes units, snaps, Editable Poly sub-objects, and scene naming/layers; Intermediate builds walls, stairs, ornamental detailing, Modifier Stack workflows, and bespoke interior furniture; Pro masters clean topology, Instancing/Proxy optimization, Unwrap UVW/UDIM preparation, and V-Ray/Corona-ready Asset Libraries.",
-    outputsEn: [
-      "Beginner Capstone: Structured simple room and architectural element model",
-      "Intermediate Capstone: Complete interior space or building facade model",
-      "Pro Capstone: Complete architectural scene with clean UVs, materials, and render-ready assets",
-      "Modular Asset Library with standardized naming, Proxies, and V-Ray/Corona handoff",
-    ],
-    prereqsEn:
-      "Beginner: 3D geometry & architectural drawing familiarity | Intermediate: Editable Poly basics | Pro: Intermediate 3ds Max & rendering basics",
-  },
-  {
-    slug: "photoshop-architecture",
-    titleEn: "Photoshop for Architects (Post-Production, Sheet Graphics & Branding)",
-    categoryEn: "Architectural Graphics & Presentation",
-    tagsEn: ["3-Tier Track", "Post-Production", "P2", "Presentation"],
-    descriptionEn:
-      "Essential companion to every rendering and CAD track: non-destructive light/color correction, interior & exterior post-production, plan graphics, and studio branding.",
-    aboutEn:
-      "Even top renders and drawings require cohesive post-production and graphic storytelling (P2 priority #8). Beginner builds non-destructive workflows with Masks, Selections, Levels, Curves, and Color Balance; Intermediate blends entourage, skies, vegetation, Day-to-Night lighting, and styled floor plans/sections/diagrams; Pro delivers multi-page visual narratives, architectural marketing collateral, and reusable studio Templates using Smart Objects, Artboards, and Actions.",
-    outputsEn: [
-      "Beginner Capstone: Color and lighting correction for a base architectural render",
-      "Intermediate Capstone: Cohesive presentation board combining plan, section, diagrams, and retouched renders",
-      "Pro Capstone: Complete project presentation & marketing kit with reusable Smart Object templates",
-    ],
-    prereqsEn:
-      "Beginner: Image & render output basics | Intermediate: Layers, masks & adjustment basics | Pro: Intermediate post-production & sheet graphics",
-  },
-  {
-    slug: "interior-design",
-    titleEn: "Architectural Interior Design (Foundations & Styling to Millwork Detailing)",
-    categoryEn: "Architecture & Interior Design",
-    tagsEn: ["3-Tier Track", "Interior Design", "P2", "Project-based"],
-    descriptionEn:
-      "End-to-end interior architecture track from composition, 12 design styles, color & lighting to space planning, ergonomics, millwork shop details, and BOQ.",
-    aboutEn:
-      "A comprehensive multi-disciplinary interior architecture track (P2 priority #7). Beginner establishes design principles, 12 global and Iranian styles, color palettes, and layered lighting scenarios; Intermediate dives into zoning, kitchen work triangles, material/texture boards, furniture ergonomics, and client moodboards/renders; Pro steps into executive ceiling/wall/floor details, bespoke cabinetry & hardware drawings, MEP lighting coordination, quantity takeoff, and full project delivery management.",
-    outputsEn: [
-      "Beginner Capstone: Concept moodboard, style evidence, and lighting/color palette for a residential space",
-      "Intermediate Capstone: Full residential interior design with ergonomics plan, material board, and renders",
-      "Pro Capstone: Executive interior construction package with millwork details, schedules, and cost estimate",
-    ],
-    prereqsEn:
-      "Beginner: General spatial awareness | Intermediate: Design principles, styles & color theory | Pro: Intermediate interior design & executive plan reading",
-  },
-  {
-    slug: "archicad-bim",
-    titleEn: "Archicad BIM (Architectural Modeling, Interactive Schedules & Teamwork)",
-    categoryEn: "BIM Systems",
-    tagsEn: ["3-Tier Track", "BIM", "Archicad", "P3"],
-    descriptionEn:
-      "Flexible architectural BIM workflow in Archicad: from Stories and base elements to Complex Profiles, Interactive Schedules, BIMcloud Teamwork, and IFC/BCF.",
-    aboutEn:
-      "Archicad offers an agile BIM alternative for architecture studios (P3 growth track). Beginner sets up Navigator, Stories, building elements, and baseline floor plans/sections; Intermediate harnesses Complex Profiles, Morph, Curtain Walls, Zones, Interactive Schedules, and Publisher Sets; Pro manages multi-user BIMcloud Teamwork, Hotlinks, office Templates/Graphic Overrides, and seamless IFC/BCF exchange with Revit teams.",
-    outputsEn: [
-      "Beginner Capstone: Two-story Archicad model with plans, elevations, and sections",
-      "Intermediate Capstone: Architectural project with Door/Window Interactive Schedules and published layout book",
-      "Pro Capstone: Studio Archicad Template and coordinated multi-discipline IFC/Teamwork project",
-    ],
-    prereqsEn:
-      "Beginner: Architectural plans & BIM concepts | Intermediate: Base Archicad modeling | Pro: Intermediate Archicad & BIM workflows",
-  },
-
-  // ═══════════════ Tier 2 — Rendering, Execution, Rhino & Takeoff ═══════════════
-  {
-    slug: "vray-rendering",
-    titleEn: "V-Ray Architectural Rendering (GI, PBR Materials & Post-Production)",
-    categoryEn: "Rendering & Visualization",
-    tagsEn: ["3-Tier Track", "Rendering", "P1", "Flagship"],
-    descriptionEn:
-      "High-demand V-Ray curriculum from Frame Buffer and physical cameras to Brute Force/Light Cache GI, PBR material libraries, Adaptive optimization, and Render Elements.",
-    aboutEn:
-      "Ranked #3 in academy demand (P1), V-Ray transforms SketchUp or 3ds Max geometry into studio-grade imagery. Beginner sets up VFB, Denoiser, Exposure/White Balance, Sun/Sky/HDRI, and core shaders; Intermediate balances Brute Force and Light Cache GI, layered interior lighting, and libraries of wood, fabric, stone, concrete, metal, and glass; Pro covers daylight/dusk exterior visualization, Proxy/Batch render optimization, and multi-pass Render Elements post-production.",
-    outputsEn: [
-      "Beginner Capstone: Physically lit base interior render",
-      "Intermediate Capstone: Interior visualization across multiple lighting & PBR material scenarios",
-      "Pro Capstone: Complete interior & exterior portfolio project with optimized scenes, panoramas & Render Elements",
-    ],
-    prereqsEn:
-      "Beginner: Host 3D modeling in SketchUp or 3ds Max | Intermediate: Base V-Ray cameras & materials | Pro: Intermediate V-Ray & host software fluency",
-  },
-  {
-    slug: "corona-renderer",
-    titleEn: "Photoreal Architectural Rendering with Corona Renderer",
-    categoryEn: "Rendering & Visualization",
-    tagsEn: ["3-Tier Track", "Rendering", "Corona", "P1"],
-    descriptionEn:
-      "Project-driven Corona Renderer track for 3ds Max: natural light behavior, Corona Material libraries, Corona VFB Tone Mapping, Denoising, and interior/exterior workshops.",
-    aboutEn:
-      "Paired tightly with 3ds Max architectural scenes (P1 priority #5), Corona delivers physically plausible lighting with streamlined control. Beginner covers realism fundamentals, Corona UI/VFB, cameras, Exposure, and Depth of Field; Intermediate builds realistic Corona Materials and balanced interior/exterior lighting with VFB Tone Mapping; Pro executes full interior and exterior production workshops using Render Elements and strict visual quality checklists.",
-    outputsEn: [
-      "Beginner Capstone: Clean base interior or exterior Corona render",
-      "Intermediate Capstone: High-realism interior & exterior scenes with tuned Corona Materials and VFB",
-      "Pro Capstone: Reproducible two-scene portfolio (interior & exterior) with Render Elements post-production",
-    ],
-    prereqsEn:
-      "Beginner: 3ds Max familiarity & architectural model | Intermediate: Base Corona & scene modeling | Pro: Intermediate Corona & modeling",
-  },
-  {
-    slug: "enscape-vray",
-    titleEn: "Real-Time Rendering & Interactive Presentation with Enscape & D5 Render",
-    categoryEn: "Real-Time Rendering",
-    tagsEn: ["3-Tier Track", "Real-time Render", "Interactive", "P3"],
-    descriptionEn:
-      "Direct Link real-time visualization from Revit, SketchUp, and Rhino in Enscape & D5 Render for instant stills, volumetric light, Web Standalone, and VR tours.",
-    aboutEn:
-      "Real-time engines Enscape and D5 Render accelerate design review and client buy-in. Beginner installs Direct Link, configures scale/axes, and produces initial stills; Intermediate tunes Exposure, Ambient Occlusion, artificial & volumetric lighting, Walkthroughs, Panoramas, and Web Standalone outputs; Pro standardizes BIM-to-Visualization link management, GPU/texture optimization for heavy models, and repeatable studio delivery presets.",
-    outputsEn: [
-      "Beginner Capstone: Live real-time architectural scene connected to Revit/SketchUp/Rhino",
-      "Intermediate Capstone: Interactive client presentation (Web Standalone, Panorama, Walkthrough & stills)",
-      "Pro Capstone: Documented BIM-to-Visualization real-time workflow for heavy BIM models",
-    ],
-    prereqsEn:
-      "Beginner: Access to Revit, SketchUp, or Rhino | Intermediate: Real-time render basics | Pro: Heavy BIM scene management",
-  },
-  {
-    slug: "lumion-rendering",
-    titleEn: "Lumion Architectural Visualization, Landscape & Walkthroughs",
-    categoryEn: "Rendering & Animation",
-    tagsEn: ["3-Tier Track", "Animation", "Landscape", "P2"],
-    descriptionEn:
-      "Fast exterior, landscape, and animation delivery in Lumion: model scaling, Nature/Mass Placement terrain, Weather effects, Camera Paths, and 360 VR packages.",
-    aboutEn:
-      "Lumion excels at rapid exterior visualization, landscape architecture, and cinematic project walkthroughs (P2 priority #11). Beginner solves import scaling, Content Library placement, and base sky lighting; Intermediate dials in Relief/Displacement materials, Terrain shaping, Mass Placement vegetation, and artistic/weather camera effects; Pro produces coherent animated Camera Paths, 360 Panoramas/VR deliverables, and lightweight packaged archives.",
-    outputsEn: [
-      "Beginner Capstone: Initial exterior architectural visualization",
-      "Intermediate Capstone: Complete indoor/outdoor render set with landscaped site",
-      "Pro Capstone: Architectural walkthrough video and 360 Panorama/VR package",
-    ],
-    prereqsEn:
-      "Beginner: 3D model from Revit/SketchUp & capable GPU | Intermediate: Base Lumion materials | Pro: Intermediate Lumion",
-  },
-  {
-    slug: "twinmotion-rendering",
-    titleEn: "Twinmotion Real-Time Visualization, Datasmith & Interactive VR",
-    categoryEn: "Interactive Visualization",
-    tagsEn: ["3-Tier Track", "Datasmith", "VR", "P3"],
-    descriptionEn:
-      "Real-time architectural presentation with Twinmotion: Datasmith Direct Link, Material Editor, animated Phasing, terrain landscaping, and Presenter/VR delivery.",
-    aboutEn:
-      "Structured around live BIM-to-Visualization synchronization: Beginner connects Revit/SketchUp/Rhino via Datasmith Direct Link and exports framed stills; Intermediate builds weather/artificial lighting, Camera Paths, construction Phasing animations, and terrain/water environments; Pro coordinates BIM model updates and packages lightweight interactive Presenter and VR reviews.",
-    outputsEn: [
-      "Beginner Capstone: Exterior architectural still via Datasmith Direct Link",
-      "Intermediate Capstone: Landscaped visual & animated project presentation",
-      "Pro Capstone: Interactive Presenter/VR delivery package linked to a BIM model",
-    ],
-    prereqsEn:
-      "Beginner: 3D architectural model | Intermediate: Twinmotion basics | Pro: Intermediate Twinmotion & BIM models",
-  },
-  {
-    slug: "phase2-working-drawings",
-    titleEn: "Architectural Phase-2 Working Drawings & Technical Office Detailing",
-    categoryEn: "Working Drawings & Execution",
-    tagsEn: ["3-Tier Track", "Phase 2", "Detailing", "P2"],
-    descriptionEn:
-      "Tool-agnostic construction documentation mastery: plan reading, wall/stair/facade envelope details, interior wet-area & millwork sheets, Schedules, and QA/QC.",
-    aboutEn:
-      "Focused purely on engineering buildability and technical office rigor (P2 priority #9), this course bridges the gap between schematic design and construction sites. Beginner reads Phase-1 packages, applies execution layer coding, and drafts base wall/floor/stair/parapet details; Intermediate details dry/wet facades, waterproofing, wet rooms, kitchens, and Door/Window/Finish Schedules; Pro resolves architectural/structural/MEP shaft & ceiling clashes, accessibility/safety codes, and compiles a site-ready tender archive.",
-    outputsEn: [
-      "Beginner Capstone: Core residential construction detail set (walls, stairs, parapets, windows)",
-      "Intermediate Capstone: Residential Phase-2 detail & schedule package",
-      "Pro Capstone: Complete cross-discipline coordinated working drawings & technical office tender pack",
-    ],
-    prereqsEn:
-      "Beginner: Basic architectural drawings & AutoCAD/Revit | Intermediate: Detail reading basics | Pro: Site & intermediate Phase-2 familiarity",
-  },
-  {
-    slug: "rhino-nurbs",
-    titleEn: "Rhino Advanced NURBS, SubD Modeling, VisualARQ BIM & Fabrication",
-    categoryEn: "Digital Design & NURBS",
-    tagsEn: ["3-Tier Track", "Form-finding", "NURBS", "P2"],
-    descriptionEn:
-      "Complete Rhino mastery from NURBS curves & Blend/Network surfaces to curvature analysis, Make2D layouts, VisualARQ BIM/IFC, SubD, and Unroll/Nesting.",
-    aboutEn:
-      "Updated 3-tier Rhino track (P2 priority #12) bridging freeform modeling, BIM, and digital fabrication. Beginner builds clean CPlane setups, precise 2D curves, and extruded/lofted solids; Intermediate achieves G2 surface continuity, Make2D/Detail technical documentation, and structured architectural BIM in Rhino via VisualARQ; Pro tackles SubD organic skins, panelization, VisualARQ IFC handoff, and fabrication prep with Unroll and Part Nesting.",
-    outputsEn: [
-      "Beginner Capstone: 3D basic massing model with clean 2D drawings",
-      "Intermediate Capstone: Freeform architectural project with curvature checks, Make2D docs & VisualARQ BIM",
-      "Pro Capstone: Complex panelized skin with IFC handoff and unrolled/nested fabrication sheets",
-    ],
-    prereqsEn:
-      "Beginner: Geometry & technical drafting | Intermediate: Rhino base curves & modeling | Pro: Intermediate Rhino & fabrication/BIM familiarity",
-  },
-  {
-    slug: "excel-smart-takeoff",
-    titleEn: "Applied Excel, Smart BOQ Takeoff & BIM Schedule Integration",
-    categoryEn: "Office Management & Takeoff",
-    tagsEn: ["BIM Companion", "BOQ & Takeoff", "Phase 2", "Applied"],
-    descriptionEn:
-      "Aligned with Revit/Archicad Schedules, Dynamo Excel Sync, Phase-2 & Interior estimation: automated BOQs, material cost models, and office project dashboards.",
-    aboutEn:
-      "Updated around the data workflows in Neeleh's Revit, Archicad, Dynamo, Phase-2, and Interior Design curricula. Instead of error-prone manual spreadsheets, connect AutoCAD Data Extraction and Revit/Archicad Schedules directly into dynamic Excel BOQs, estimate Phase-2 & interior millwork quantities, model construction costs and design fees, and run clear project tracking dashboards.",
-    outputsEn: [
-      "Dynamic BOQ spreadsheet linked to Revit/Archicad Schedules & AutoCAD Data Extraction",
-      "Material takeoff & preliminary cost estimate templates for Phase-2 & Interior Design",
-      "Clean Excel/CSV schema compatible with Dynamo bidirectional exchange",
-      "Office project cost, schedule, and design-fee dashboard",
-    ],
-    prereqsEn: "Basic Excel familiarity and awareness of architectural plans or schedules",
-  },
-
-  // ═══════════════ Tier 3 — Coordination, Parametric, Automation & AI ═══════════════
-  {
-    slug: "grasshopper-parametric",
-    titleEn: "Computational & Parametric Design with Grasshopper (Data Trees to Optimization)",
-    categoryEn: "Computational Design",
-    tagsEn: ["3-Tier Track", "Parametric", "Algorithmic", "P2"],
-    descriptionEn:
-      "11-module algorithmic design track: from algorithmic logic and Data Trees to Attractors, WeaverBird/RhinoNest paneling, radiation analysis, pavilions, and Clusters.",
-    aboutEn:
-      "Neeleh's 11-module signature computational design program (P2 brand-differentiator #13). Beginner establishes algorithmic thinking, Points/Vectors/Breps, and list dispatch/cull; Intermediate masters Point/Curve Attractors, Voronoi/Image-to-Geometry patterns, fabrication-ready paneling with WeaverBird/RhinoNest, and error-free Data Trees; Pro advances into Force Fields/Graph Mapper, parametric pavilion structures, solar/radiation performance optimization, and documented reusable Clusters.",
-    outputsEn: [
-      "Beginner Capstone: Parametric definition generating a controlled skin or pattern",
-      "Intermediate Capstone: Parametric building facade with panelization & fabrication prep",
-      "Pro Capstone: Reusable, optimized parametric design tool & documented Cluster",
-    ],
-    prereqsEn:
-      "Beginner: Rhino & geometry basics | Intermediate: Base Grasshopper & intermediate Rhino | Pro: Data Trees, Attractors & paneling fluency",
-  },
-  {
-    slug: "navisworks-coordination",
-    titleEn: "BIM Coordination & Navisworks (Clash Detection, 4D Timeliner & BEP)",
-    categoryEn: "BIM & Project Management",
-    tagsEn: ["3-Tier Track", "BIM Coordination", "Enterprise", "P2"],
-    descriptionEn:
-      "Multi-discipline Arch/Struct/MEP coordination in Navisworks: NWC/IFC federation, Clash Detective rules, 4D Timeliner simulation, BEP authoring & KPI dashboards.",
-    aboutEn:
-      "Enterprise coordination track for BIM managers and consulting firms (P2 priority #10). Beginner builds clean model federation (Revit/IFC/NWC/NWD), Search Sets, and Viewpoints; Intermediate executes Hard/Soft/Clearance Clash Tests, structured Issue Reports, and 4D construction sequence simulations in Timeliner; Pro authors project BIM Execution Plans (BEP), leads cross-discipline clash resolution matrices under CDE rules, and delivers management KPI dashboards.",
-    outputsEn: [
-      "Beginner Capstone: Federated Architecture + Structure NWF/NWD model with curated Viewpoints",
-      "Intermediate Capstone: Structured Clash Report and 4D Timeliner construction simulation",
-      "Pro Capstone: Complete BIM Coordination package (BEP, federated model, clash log & KPI dashboard)",
-    ],
-    prereqsEn:
-      "Beginner: Basic Revit or BIM models | Intermediate: Model federation & NWC export | Pro: Intermediate Navisworks & BIM process fluency",
-  },
-  {
-    slug: "dynamo-revit",
-    titleEn: "Dynamo for Revit BIM Automation (Visual Scripting, Excel Sync & Python API)",
-    categoryEn: "BIM Automation",
-    tagsEn: ["3-Tier Track", "BIM Automation", "Dynamo", "P3"],
-    descriptionEn:
-      "Automate repetitive Revit workflows: batch parameter control, automated View/Sheet creation, Excel/CSV data sync, Python Nodes with Revit API & QA/QC.",
-    aboutEn:
-      "Built for BIM Managers and technical offices scaling Revit productivity (P3 priority #14). Beginner covers Dynamo Workspace, Nodes/Code Blocks, and bulk Element parameter edits; Intermediate automates View, Sheet, Level, and Room creation alongside reliable Excel/CSV bidirectional exchange; Pro writes custom Python Nodes tapping into the Revit API, automates model Naming & QA/QC audits, and deploys packaged Custom Nodes for team-wide use.",
-    outputsEn: [
-      "Beginner Capstone: Dynamo graph for batch Revit parameter control",
-      "Intermediate Capstone: Automated View/Sheet generator and Revit-to-Excel sync tool",
-      "Pro Capstone: Studio-deployable QA/QC automation package with Python Nodes & documentation",
-    ],
-    prereqsEn:
-      "Beginner: Revit elements & parameters | Intermediate: Base Dynamo & Revit parameter structure | Pro: Intermediate Dynamo & basic Python/Revit API",
+    prereqsEn: "Working familiarity with Revit or Archicad BIM modeling fundamentals",
   },
   {
     slug: "revit-structure",
     titleEn: "Revit Structure BIM (Concrete/Steel Framing, Rebar & Shop Drawings)",
-    categoryEn: "Structural BIM",
+    categoryEn: "BIM, Coordination & OpenBIM",
     tagsEn: ["3-Tier Track", "Structural BIM", "Shop Drawings", "P3"],
     descriptionEn:
       "Structural BIM engineering in Revit: steel & concrete framing, precision Rebar Sets, shop drawings, Warning Audits, Copy/Monitor coordination & IFC handoff.",
     aboutEn:
-      "Natural companion to Revit Architecture for integrated structural coordination (P3 priority #15). Beginner configures Structural Templates, grids, columns, beams, braces, slabs, and foundations; Intermediate models concrete/steel connections, detailed Rebar Sets/Schedules, and legible structural Shop Drawings; Pro runs Warning Audits, Copy/Monitor architectural/structural clash reviews, and delivers coordinated IFC and quantity packages.",
+      "Structural companion to Revit Architecture covering Structural Templates, framing & foundations, detailed Rebar reinforcement schedules and shop drawings, Warning Audits, Copy/Monitor coordination, and IFC delivery.",
     outputsEn: [
-      "Beginner Capstone: Base structural framing BIM model with plans and sections",
-      "Intermediate Capstone: Structural model with sample reinforcement (Rebar) & shop drawings",
-      "Pro Capstone: Complete coordinated Structural BIM package with QA audit, BOQ & IFC export",
+      "Reinforced concrete and steel framing BIM model with bar bending schedules",
+      "Coordinated Structural BIM package with Copy/Monitor clash checks and IFC export",
     ],
-    prereqsEn:
-      "Beginner: Base Revit & structural concepts | Intermediate: Base structural modeling | Pro: Intermediate Revit Structure & construction workflows",
+    prereqsEn: "Base Revit familiarity and structural engineering/drafting fundamentals",
   },
   {
-    slug: "b2b-automation",
-    titleEn: "Office Workflow Automation, BIM/CAD Standards & B2B Documentation Systems",
-    categoryEn: "B2B Automation",
-    tagsEn: ["Pro", "For Offices", "Standardization", "B2B"],
+    slug: "dynamo-revit",
+    titleEn: "Dynamo for Revit BIM Automation (Visual Scripting, Excel Sync & Python API)",
+    categoryEn: "BIM, Coordination & OpenBIM",
+    tagsEn: ["3-Tier Track", "BIM Automation", "Dynamo", "P3"],
     descriptionEn:
-      "Unify AutoCAD Sheet Sets & Scripts, Revit Office Templates, Dynamo Batch QA/QC, Navisworks BEP tracking, and internal AI templates across architecture offices.",
+      "Automate repetitive Revit workflows: batch parameter control, automated View/Sheet creation, Excel/CSV data sync, Python Nodes with Revit API & QA/QC.",
     aboutEn:
-      "Neeleh's B2B office transformation curriculum aligned with our AutoCAD, Revit, Dynamo, Navisworks, and AI workflows. Studio teams learn to replace ad-hoc drafting habits with standardized AutoCAD Dynamic Blocks/Sheet Sets/Scripts, Revit Shared Parameters & View Templates, automated Dynamo QA/QC and Excel synchronization, Navisworks BEP/Issue Logs, and governed internal AI documentation tools.",
+      "Equips BIM coordinators and technical offices to build reproducible automation graphs, synchronize Revit schedules bidirectionally with Excel/CSV, write Python Nodes accessing the Revit API, and deploy studio QA/QC packages.",
     outputsEn: [
-      "Office CAD/BIM standard guide (layers, Revit Templates, Shared Parameters & Naming)",
-      "AutoCAD Script/Action Macro tools & Dynamo Batch QA/QC automation",
-      "Multi-discipline Navisworks BEP & Issue Tracking coordination workflow",
-      "Governed internal Prompt Library & AI documentation checklist",
+      "Automated View/Sheet creator and bidirectional Revit-to-Excel synchronization graph",
+      "Studio-deployable Python Node QA/QC naming and parameter audit package",
     ],
-    prereqsEn: "Architecture office experience; working knowledge of AutoCAD or Revit",
+    prereqsEn: "Working Revit parameter & documentation experience",
+  },
+  {
+    slug: "archicad-bim",
+    titleEn: "Archicad BIM (Architectural Modeling, Complex Profiles & Teamwork)",
+    categoryEn: "BIM, Coordination & OpenBIM",
+    tagsEn: ["3-Tier Track", "Archicad", "BIM", "P3"],
+    descriptionEn:
+      "Agile architectural BIM workflow in Archicad: from Stories and base elements to Complex Profiles, Interactive Schedules, BIMcloud Teamwork, and IFC/BCF.",
+    aboutEn:
+      "Full 3-tier Archicad curriculum covering Navigator and Stories, layered Complex Profiles, Morph/Curtain Walls, Interactive Schedules, Graphic Overrides, Hotlinks, BIMcloud Teamwork, and seamless IFC/BCF interoperability.",
+    outputsEn: [
+      "Complete Archicad building model with Interactive Schedules and published layout book",
+      "Studio Template and coordinated Teamwork/IFC-BCF project package",
+    ],
+    prereqsEn: "Architectural drawing familiarity and BIM fundamentals",
+  },
+  {
+    slug: "interior-design",
+    titleEn: "Architectural Interior Design (Living Ergonomics, Lighting & Millwork)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["3-Tier Track", "Interior Design", "P1", "Project-based"],
+    descriptionEn:
+      "Comprehensive interior design studio from spatial psychology, 12 styles, color & lighting layers to ergonomics, material boards, bespoke millwork details, and BOQ.",
+    aboutEn:
+      "Structured around real client interviews, daily living habits, acoustic/visual comfort, kitchen & circulation ergonomics, layered ambient/task/accent lighting, custom cabinetry shop detailing, and budget-aligned execution.",
+    outputsEn: [
+      "Complete residential interior redesign grounded in user interviews, comfort & budget",
+      "Ergonomic furniture plans, lighting scenarios, material boards & millwork details",
+    ],
+    prereqsEn: "Spatial awareness and architectural plan reading",
+  },
+  {
+    slug: "climate-comfort-sustainable-design",
+    titleEn: "Climate, Thermal Comfort & Passive Sustainable Architecture",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Sustainable Design", "Climate & Comfort", "P2", "Signature"],
+    descriptionEn:
+      "Translate climate data and human thermal comfort into architectural orientation, shading geometry, natural cross/stack ventilation, and low-carbon envelopes.",
+    aboutEn:
+      "Bridges environmental science and architectural form-making using psychrometric comfort zones, solar azimuth angles, passive cooling/heating strategies, daylight glare control, and regionally adapted low-carbon materials.",
+    outputsEn: [
+      "Climate-optimized house redesign with orientation, shading, ventilation, and material strategy",
+      "Sun-path, psychrometric comfort, and envelope comparison dossier",
+    ],
+    prereqsEn: "Architectural design fundamentals",
+  },
+  {
+    slug: "landscape-outdoor-design",
+    titleEn: "Landscape & Outdoor Spatial Design (Microclimate, Ecology & Water)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Landscape Design", "Microclimate", "P2", "3-Tier"],
+    descriptionEn:
+      "Design outdoor living environments around circulation, microclimatic shade, xeric native ecology, stormwater bioswales, and long-term maintenance.",
+    aboutEn:
+      "Integrates topography, stormwater harvesting, canopy shade modeling, permeable hardscaping, xeriscape plant selection, and human-scale outdoor pauses to transform residential courtyards and gardens into resilient living ecosystems.",
+    outputsEn: [
+      "Residential courtyard & outdoor living masterplan with grading, drainage, shade & planting layers",
+    ],
+    prereqsEn: "Basic site plan reading",
+  },
+  {
+    slug: "urban-design-public-spaces",
+    titleEn: "Urban Design & Inclusive Public Spaces (Human Scale & Placemaking)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Urban Design", "Public Realm", "P2", "Studio"],
+    descriptionEn:
+      "Analyze citizen behavior and street microclimates to design inclusive, legible, accessible, and vibrant public plazas and neighborhood corridors.",
+    aboutEn:
+      "Applies field observation of pedestrian desire lines, active frontages, universal 1:12 accessibility, shaded seating, and night lighting to revitalize urban public spaces around real community use.",
+    outputsEn: [
+      "Public plaza redesign dossier covering accessibility, shade, safety, active edges & placemaking",
+    ],
+    prereqsEn: "Architectural design or urban studies background",
+  },
+  {
+    slug: "heritage-adaptive-reuse",
+    titleEn: "Heritage Conservation & Adaptive Reuse Architecture",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Heritage", "Adaptive Reuse", "P2", "Specialty"],
+    descriptionEn:
+      "Evaluate historic significance, structural/moisture pathology, and reversible contemporary interventions anchored in Venice & Burra conservation charters.",
+    aboutEn:
+      "Trains architects to read historic masonry, vaults, and spatial values, diagnose decay pathologies, respect minimal intervention and reversibility charters, and adapt worthy historic buildings for vibrant cultural or civic programs.",
+    outputsEn: [
+      "Adaptive reuse proposal converting a historic structure into a cultural/community venue with reversible interventions",
+    ],
+    prereqsEn: "Architectural history, building technology & design basics",
+  },
+  {
+    slug: "sketchup-modeling",
+    titleEn: "Architectural SketchUp & 3D Presentation (Massing to LayOut)",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["3-Tier Track", "3D Modeling", "P1", "SketchUp"],
+    descriptionEn:
+      "Rapid 3D architectural massing and testing workflow in SketchUp from clean DWG imports and Outliner discipline to Sandbox terrain and LayOut sheets.",
+    aboutEn:
+      "Builds clean Group/Component hierarchies, DWG-to-3D volume modeling, sightline and courtyard daylight testing, Sandbox topography, Proxy scene optimization, and crisp vector/raster 2D presentation packs in LayOut.",
+    outputsEn: [
+      "Structured 3D residential massing model with courtyard, openings, sightlines & LayOut sheets",
+    ],
+    prereqsEn: "Architectural plan reading basics",
+  },
+  {
+    slug: "blender-architecture",
+    titleEn: "Blender for Architecture & Spatial Design (12-Module Flagship Pipeline)",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["Flagship Track", "Blender-first", "12 Modules", "P1"],
+    descriptionEn:
+      "Neeleh's 12-module strategic open-source pipeline: Blender 5.2 LTS architectural modeling, Geometry Nodes, PBR materials, Cycles/EEVEE lighting, Compositor, Bonsai OpenBIM, bpy scripting & AI bridge.",
+    aboutEn:
+      "Designed as the studio backbone eliminating proprietary render lock-in. Across 12 progressive modules, master CAD/DWG import and precise Blender 5.2 LTS architectural modeling, reusable Asset Libraries, procedural Geometry Nodes facades, physically accurate Cycles & real-time EEVEE lighting, non-destructive Compositor post-production, Blender Python (bpy) automation, Bonsai (IfcOpenShell) IFC-native workflows, and controlled ComfyUI AI integration.",
+    outputsEn: [
+      "Integrated Project: Complete editable house model with Geometry Nodes assets, PBR shaders & Cycles/EEVEE scenes",
+      "Native Bonsai IFC architectural export & documented Python/ComfyUI production pipeline",
+    ],
+    prereqsEn: "Architectural design basics — starts from zero in Blender 5.2 LTS",
+  },
+  {
+    slug: "max-vray-to-blender-workshop",
+    titleEn: "3ds Max & V-Ray to Blender Cycles Migration Workshop",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["Transition Workshop", "Blender", "Cycles", "P3"],
+    descriptionEn:
+      "Focused 2-module bridge workshop for studios and artists migrating legacy 3ds Max / V-Ray scenes into open, modular Blender Cycles/EEVEE pipelines.",
+    aboutEn:
+      "Audit incompatible modifiers and VRayMtl shaders, convert scenes cleanly via FBX/USD/glTF, rebuild PBR node trees with Principled BSDF and Nishita physical sky in Blender Cycles, and benchmark render parity.",
+    outputsEn: [
+      "Migrated Blender (.blend) scene matching or surpassing legacy V-Ray lighting/materials plus QA parity report",
+    ],
+    prereqsEn: "Existing 3ds Max / V-Ray project experience",
+  },
+  {
+    slug: "building-performance-simulation",
+    titleEn: "Building Performance & Climate Simulation (Ladybug, Honeybee & Carbon)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Performance Sim", "Ladybug & Honeybee", "P2", "Daylight & Energy"],
+    descriptionEn:
+      "Evidence-based simulation workflow with Ladybug Tools and Honeybee (Radiance daylight, OpenStudio/EnergyPlus EUI, comfort & embodied carbon comparison).",
+    aboutEn:
+      "Empowers architects to simulate solar radiation, EN 17037 / IES sDA & ASE daylighting with Radiance, annual energy consumption (EnergyPlus), and carbon trade-offs—and document design assumptions cleanly with optional AI result summarization.",
+    outputsEn: [
+      "Quantitative climate & performance dossier comparing two residential design scenarios with verified metrics",
+    ],
+    prereqsEn: "Architectural design & basic Rhino/Grasshopper orientation",
+  },
+  {
+    slug: "ai-concept-studio",
+    titleEn: "AI Architectural Concept Studio (Controlled ComfyUI & 3D Round-Trip)",
+    categoryEn: "Architecture, Life & Context",
+    tagsEn: ["Concept Design", "AI Workflow", "ComfyUI", "P2"],
+    descriptionEn:
+      "Turn briefs and site constraints into controlled concept variants using versioned ComfyUI ControlNet workflows—and round-trip selected options back to editable CAD/BIM.",
+    aboutEn:
+      "Rejects superficial AI slot-machine renders: begins with site brief and spatial criteria, runs depth/edge-conditioned ComfyUI workflows for reproducible exploration, scores 3 options in a decision matrix, and rebuilds the chosen option into editable 3D models (Blender/SketchUp/Revit/Enscape).",
+    outputsEn: [
+      "Three brief-grounded concept variants, quantitative decision matrix, editable 3D model & image QA log",
+    ],
+    prereqsEn: "Architectural design fundamentals",
+  },
+  {
+    slug: "lumion-rendering",
+    titleEn: "Lumion Architectural Visualization, Landscape & Walkthroughs",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["3-Tier Track", "Lumion", "Landscape Render", "P2"],
+    descriptionEn:
+      "Rapid exterior, landscape, and animated storytelling in Lumion via LiveSync, Real Skies, Mass Placement vegetation, Camera Paths, and 360 VR packages.",
+    aboutEn:
+      "Covers model scaling and LiveSync with Revit/SketchUp/Rhino, displacement materials, terrain & landscape choreography, atmospheric Real Skies, coherent walkthrough keyframes, and VR panoramas.",
+    outputsEn: [
+      "Complete exterior + landscaped site render series, walkthrough video & 360 VR panorama pack",
+    ],
+    prereqsEn: "3D architectural model access (SketchUp, Revit, Rhino, or Blender)",
+  },
+  {
+    slug: "ai-architectural-cinema",
+    titleEn: "AI Architectural Cinema & Spatial Video Storytelling (Storyboard to NLE)",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["Spatial Cinema", "AI Video", "Blender VSE", "P3"],
+    descriptionEn:
+      "Craft coherent 30–60s architectural films combining storyboarding, camera language, keyframe AI Image-to-Video continuity, Blender VSE editing & architectural QA.",
+    aboutEn:
+      "Teaches durable spatial filmmaking rather than ephemeral hype: plan shot lists and rhythm, maintain geometric and material continuity across shots using hybrid 3D cameras and keyframe conditioning, edit sound & pacing in Blender VSE, and audit architectural fidelity.",
+    outputsEn: [
+      "Coherent 30–60s spatial experience film with storyboard, shot list, sound design & fidelity QA report",
+    ],
+    prereqsEn: "Visual presentation or 3D rendering familiarity",
+  },
+  {
+    slug: "photoshop-architecture",
+    titleEn: "Photoshop for Architects (Post-Production, Sheet Graphics & Portfolios)",
+    categoryEn: "Spatial Modeling, Blender & Visualization",
+    tagsEn: ["3-Tier Track", "Post-Production", "Board Graphics", "P2"],
+    descriptionEn:
+      "Non-destructive color grading, render compositing, plan/section graphic styling, analytical diagrams, and reusable studio presentation templates.",
+    aboutEn:
+      "Elevates architectural clarity and narrative across every deliverable: Masks, Curves/Adjustment Layers, atmosphere and entourage compositing, styled CAD/BIM plans & diagrams, and multi-page competition/portfolio layouts built with Smart Objects.",
+    outputsEn: [
+      "Visual presentation kit featuring user diagram, competition board, retouched render & portfolio spread",
+    ],
+    prereqsEn: "Basic image/render familiarity",
+  },
+  {
+    slug: "rhino-nurbs",
+    titleEn: "Rhino Advanced NURBS, SubD Modeling, VisualARQ BIM & Fabrication",
+    categoryEn: "Computational Design, Automation & AI",
+    tagsEn: ["3-Tier Track", "NURBS", "VisualARQ", "P2"],
+    descriptionEn:
+      "Precision freeform & surface architecture in Rhino: G2 curvature analysis, Make2D technical layouts, VisualARQ BIM/IFC, SubD skins, and Unroll/Nesting.",
+    aboutEn:
+      "Bridges complex geometry, documentation, BIM, and digital fabrication: clean CPlanes and NURBS surface continuity, Zebra/Gaussian curvature verification, Make2D sheet sets, VisualARQ IFC architecture, and unrolled laser/CNC fabrication packs.",
+    outputsEn: [
+      "Complex double-curved architectural shell with curvature analysis, Make2D sheets & IFC/unrolled panels",
+    ],
+    prereqsEn: "Geometry & architectural modeling basics",
+  },
+  {
+    slug: "grasshopper-parametric",
+    titleEn: "Computational & Parametric Design with Grasshopper (11-Module Track)",
+    categoryEn: "Computational Design, Automation & AI",
+    tagsEn: ["3-Tier Track", "Parametric", "11 Modules", "P2"],
+    descriptionEn:
+      "11-module algorithmic design mastery: Data Trees, Attractors, fabrication paneling, solar/radiation facade evaluation, optimization, and reusable Clusters.",
+    aboutEn:
+      "Neeleh's flagship computational architecture curriculum: builds explicit algorithmic thinking, error-free Data Tree management, responsive louver/envelope generation, daylight/visibility trade-off evaluation, constructible rationalized panel schedules, and packaged Clusters.",
+    outputsEn: [
+      "Parametric shading/facade generator comparing variants by daylight, view & fabrication cost",
+    ],
+    prereqsEn: "Basic Rhino & geometry skills",
   },
   {
     slug: "ai-architecture",
-    titleEn: "AI for Architects (Prompting, Image/3D Workflows, Agents & BIM Audits)",
-    categoryEn: "AI & Automation",
-    tagsEn: ["3-Tier Track", "Artificial Intelligence", "AI Workflow", "P3"],
+    titleEn: "AI for Architects (Prompting, Bounded Agents, API/MCP & Studio QA)",
+    categoryEn: "Computational Design, Automation & AI",
+    tagsEn: ["AI Workflow", "AI Literacy", "Bounded Agents", "P2"],
     descriptionEn:
-      "Practical, accountable AI adoption in architecture: rights & structured prompting, controlled Image-to-Image/3D, human-in-the-loop Agents, and BIM auditing tools.",
+      "Accountable architectural AI literacy: research verification, structured workflows, API/MCP tool integrations, document automation & bounded human-in-the-loop agents.",
     aboutEn:
-      "Neeleh's evidence-based AI track (P3 rapid-experiment #18) spans 3 progressive tiers. Beginner demystifies text/image AI capabilities, copyright/privacy risks, repeatable architectural prompting, and moodboard iteration; Intermediate integrates controlled Image-to-Image/Inpainting preserving geometry, AI-assisted brief/research synthesis, and Text/Reference-to-3D mesh evaluation; Pro engineers auditable multi-step Agents with Tool Use/APIs, BIM parameter & discrepancy auditing with human sign-off, and internal studio Prompt/Workflow tools.",
+      "Grounded in peer-reviewed engineering rigor: separates verifiable automation from hallucination risk, builds controlled brief/document/image pipelines, connects bounded Agents with explicit human sign-off gates via API/MCP, and establishes privacy/IP governance for offices.",
     outputsEn: [
-      "Beginner Capstone: Curated concept series & moodboard via repeatable architectural prompts",
-      "Intermediate Capstone: Geometry-preserving concept & render refinement workflow with QA review",
-      "Pro Capstone: Auditable human-in-the-loop AI Workflow or internal studio BIM/doc assistant",
+      "Tested bounded AI assistant & governance protocol deployed for a real studio workflow",
     ],
-    prereqsEn:
-      "Beginner: General computing & architectural design process | Intermediate: Prompting fluency | Pro: Intermediate AI workflows & digital pipeline basics",
+    prereqsEn: "Architectural workflow awareness; no prior coding required",
+  },
+  {
+    slug: "architecture-office-management",
+    titleEn: "Architecture Studio Practice & Project Delivery Management",
+    categoryEn: "Practice & Project Delivery Management",
+    tagsEn: ["Studio Practice", "Office Business", "P2", "Delivery"],
+    descriptionEn:
+      "Master client briefs, fee proposals, WBS scheduling, change-order governance, risk mitigation, team communication, and professional project handoff.",
+    aboutEn:
+      "Equips studio founders, project architects, and technical leads with practical business governance: structuring RIBA-aligned phase deliverables, pricing scope honestly, preventing unpaid scope creep, managing consultant/client reviews, and closing projects cleanly.",
+    outputsEn: [
+      "End-to-end project management pack from client brief & fee proposal to WBS schedule & change log",
+    ],
+    prereqsEn: "Studio/office work experience or senior architecture study",
+  },
+  {
+    slug: "excel-smart-takeoff",
+    titleEn: "Applied Excel, Smart BOQ Takeoff & BIM Schedule Integration",
+    categoryEn: "Practice & Project Delivery Management",
+    tagsEn: ["BIM Companion", "BOQ & Takeoff", "Excel", "Applied"],
+    descriptionEn:
+      "Aligned with Revit/Archicad Schedules and Dynamo Excel Sync: structured 3-layer BOQ templates, cost modeling, and office financial dashboards.",
+    aboutEn:
+      "Connects Revit/Archicad Schedules and AutoCAD Data Extraction straight into audited 3-layer Excel workbooks (Input/Calc/Output) using Power Query, SUMIFS, XLOOKUP, and Pivot dashboards for Phase-2 and interior quantity takeoffs.",
+    outputsEn: [
+      "Dynamic 3-layer BOQ workbook linked to BIM schedules & bidirectional Dynamo CSV workflows",
+    ],
+    prereqsEn: "Basic Excel and architectural plan familiarity",
+  },
+  {
+    slug: "b2b-automation",
+    titleEn: "Office Workflow Automation, BIM/CAD Standards & B2B Delivery Systems",
+    categoryEn: "Practice & Project Delivery Management",
+    tagsEn: ["Pro", "For Offices", "Standardization", "B2B"],
+    descriptionEn:
+      "Unify AutoCAD Sheet Sets & Scripts, Revit Office Templates, Dynamo Batch QA/QC, OpenBIM IDS/BCF tracking, and governed internal AI workflows across offices.",
+    aboutEn:
+      "Neeleh's enterprise transformation curriculum aligning studio CAD/BIM standards, Shared Parameters, automated Dynamo QA scripts, OpenBIM IDS/BCF quality gates, and audited studio AI playbooks.",
+    outputsEn: [
+      "Enterprise CAD/BIM standard manual, automated Dynamo QA suite & OpenBIM BEP playbook",
+    ],
+    prereqsEn: "Architecture office experience; working AutoCAD or Revit familiarity",
   },
 ];
 
 async function main() {
-  console.log("🌱 شروع seed ترجمه‌های انگلیسی (۲۱ دوره)...\n");
+  console.log("🌱 شروع seed ترجمه‌های انگلیسی (۲۷ دوره کاتالوگ جدید)...\n");
 
   let coursesUpdated = 0;
   for (const c of COURSE_EN) {
     const existing = await db.course.findUnique({ where: { slug: c.slug } });
     if (!existing) {
-      console.log(`  ⚠ دوره پیدا نشد: ${c.slug} (seed-courses.ts را اول اجرا کنید)`);
+      console.log(`  ⚠ دوره پیدا نشد: ${c.slug}`);
       continue;
     }
     await db.course.update({
@@ -416,74 +438,38 @@ async function main() {
   }
 
   const faToEnCat: Record<string, string> = {
-    "نقشه‌کشی و فاز دو": "Drafting & Phase 2",
-    "ترسیم و مستندسازی": "Drafting & Documentation",
-    "مستندسازی و اجرای ساختمان": "Working Drawings & Execution",
-    "مدلسازی ۳ بعدی": "3D Modeling",
-    "مدل‌سازی و ارائه سه‌بعدی": "3D Modeling & Presentation",
-    "مدل‌سازی و تجسم معماری": "Architectural Visualization",
-    "طراحی معماری و داخلی": "Architecture & Interior Design",
-    "سیستم‌های BIM": "BIM Systems",
-    "BIM و مدل‌سازی اطلاعات ساختمان": "BIM & Modeling",
-    "BIM و مدیریت پروژه": "BIM & Project Management",
-    "BIM سازه": "Structural BIM",
-    "مدلسازی پیشرفته": "Advanced Modeling",
-    "طراحی دیجیتال و مدل‌سازی پیچیده": "Digital Design & NURBS",
-    "رندرینگ و ارائه": "Rendering & Presentation",
-    "رندرینگ و تجسم معماری": "Rendering & Visualization",
-    "رندرینگ و ارائه تعاملی": "Interactive Visualization",
-    "گرافیک و ارائه معماری": "Architectural Graphics & Presentation",
-    "مدیریت دفتر و متره": "Office Management & Takeoff",
-    "Computational Design": "Computational Design",
-    "طراحی محاسباتی و پارامتریک": "Computational Design",
-    "اتوماسیون BIM": "BIM Automation",
-    "اتوماسیون B2B": "B2B Automation",
-    "هوش مصنوعی در معماری": "AI in Architecture",
-    "هوش مصنوعی و اتوماسیون": "AI & Automation",
+    "معماری، زندگی و بستر": "Architecture, Life & Context",
+    "ترسیم و مستندسازی فنی": "Drafting & Technical Documentation",
+    "BIM، هماهنگی و OpenBIM": "BIM, Coordination & OpenBIM",
+    "مدل‌سازی، Blender و تجسم فضایی": "Spatial Modeling, Blender & Visualization",
+    "طراحی محاسباتی، اتوماسیون و AI": "Computational Design, Automation & AI",
+    "مدیریت پروژه و تحویل حرفه‌ای": "Practice & Project Delivery Management",
+    "آموزش": "Training",
+    "صنعت": "Industry",
+    "ابزارها": "Tools",
+    "هوش مصنوعی": "AI",
   };
 
   const categories = await db.category.findMany();
   let catsUpdated = 0;
   for (const cat of categories) {
-    if (cat.nameEn) continue;
     const en = faToEnCat[cat.name];
-    if (en) {
+    if (en && cat.nameEn !== en) {
       await db.category.update({ where: { id: cat.id }, data: { nameEn: en } });
       catsUpdated++;
     }
   }
 
-  const tagFaToEn: Record<string, string> = {
-    "مبتدی": "Beginner",
-    "متوسط": "Intermediate",
-    "حرفه‌ای": "Professional",
-    "پیشرفته": "Advanced",
-    "سه سطحی": "3-Tier Track",
-    "پروژه‌محور": "Project-based",
-    "حضوری": "In-person",
-    "فرم‌پردازی": "Form-finding",
-    "کاربردی": "Applied",
-    "الگوریتمیک": "Algorithmic",
-    "ویژه دفاتر": "For offices",
-    "آینده‌نگرانه": "Forward-looking",
-    "فاز دو": "Phase 2",
-    "رندرینگ": "Rendering",
-    "طراحی داخلی": "Interior Design",
-    "هوش مصنوعی": "Artificial Intelligence",
-    "اتوماسیون BIM": "BIM Automation",
-  };
   const tags = await db.tag.findMany();
   let tagsUpdated = 0;
   for (const tag of tags) {
-    if (tag.nameEn) continue;
-    const en = tagFaToEn[tag.name];
-    if (en) {
-      await db.tag.update({ where: { id: tag.id }, data: { nameEn: en } });
+    if (!tag.nameEn && /^[A-Za-z0-9\s/.-]+$/.test(tag.name)) {
+      await db.tag.update({ where: { id: tag.id }, data: { nameEn: tag.name } });
       tagsUpdated++;
     }
   }
 
-  console.log(`\n✅ seed ترجمه‌ها کامل شد: ${coursesUpdated} دوره، ${catsUpdated} دسته، ${tagsUpdated} تگ آپدیت شد.`);
+  console.log(`\n✅ seed ترجمه‌ها کامل شد: ${coursesUpdated} دوره، ${catsUpdated} دسته، ${tagsUpdated} تگ.`);
 }
 
 main()

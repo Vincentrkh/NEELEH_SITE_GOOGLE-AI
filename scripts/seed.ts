@@ -206,7 +206,7 @@ async function main() {
     { key: "contact.hours", value: "شنبه تا چهارشنبه، ۹ تا ۱۸", label: "ساعات کاری" },
     { key: "contact.hoursEn", value: "Saturday to Wednesday, 9 to 18", label: "ساعات کاری (انگلیسی)" },
     { key: "stats.years", value: "۲۸+", label: "آمار: سال تجربه" },
-    { key: "stats.courses", value: "۲۱", label: "آمار: تعداد دوره" },
+    { key: "stats.courses", value: "۲۷", label: "آمار: تعداد دوره" },
     { key: "stats.graduates", value: "۳۰۰+", label: "آمار: فارغ‌التحصیلان" },
     { key: "stats.instructors", value: "۴", label: "آمار: تعداد مدرس" },
     { key: "social.instagram", value: "https://instagram.com", label: "اینستاگرام" },
@@ -218,7 +218,7 @@ async function main() {
   for (const s of settings) {
     await db.setting.upsert({
       where: { key: s.key },
-      update: {},
+      update: s.key === "stats.courses" ? { value: s.value } : {},
       create: s,
     });
   }

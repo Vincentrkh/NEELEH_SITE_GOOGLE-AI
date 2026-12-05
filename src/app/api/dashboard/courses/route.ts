@@ -77,6 +77,7 @@ type CreateBody = {
   featured?: boolean;
   published?: boolean;
   bannerUrl?: string;
+  blogPostSlug?: string;
   sortOrder?: number;
   sections?: { title: string; items: string[] }[];
 };
@@ -132,6 +133,7 @@ export async function POST(req: NextRequest) {
         featured: Boolean(body.featured),
         published: body.published !== false,
         bannerUrl: body.bannerUrl ? sanitizeSafeMediaUrl(body.bannerUrl) || null : null,
+        blogPostSlug: body.blogPostSlug?.trim() || null,
         sortOrder: Number(body.sortOrder) || 0,
         sections: body.sections?.length
           ? {

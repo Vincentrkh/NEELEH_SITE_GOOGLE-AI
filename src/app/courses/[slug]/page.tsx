@@ -35,6 +35,7 @@ import {
   GraduationCap,
   Cpu,
   Download,
+  FileText,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,20 @@ export default async function CoursePage({
 
   if (!course || !course.published) notFound();
 
+  const linkedPost = course.blogPostSlug
+    ? await db.post.findFirst({
+        where: { slug: course.blogPostSlug, status: "PUBLISHED" },
+        select: {
+          slug: true,
+          title: true,
+          titleEn: true,
+          excerpt: true,
+          excerptEn: true,
+          readingMins: true,
+        },
+      })
+    : null;
+
   const metrics = deriveCourseEnrollmentMetrics({
     capacity: course.capacity,
     currentRegStatus: course.regStatus,
@@ -81,6 +96,16 @@ export default async function CoursePage({
   const effectiveStatus = metrics.derivedRegStatus;
   const isOpen = effectiveStatus === "OPEN" && remaining > 0;
   const lc = localizedCourse(lang, course);
+  const linkedPostTitle = linkedPost
+    ? fa
+      ? linkedPost.title
+      : linkedPost.titleEn || linkedPost.title
+    : null;
+  const linkedPostExcerpt = linkedPost
+    ? fa
+      ? linkedPost.excerpt
+      : linkedPost.excerptEn || linkedPost.excerpt
+    : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -175,6 +200,51 @@ export default async function CoursePage({
                       {p}
                     </p>
                   ))}
+                </div>
+              </section>
+            )}
+
+            {linkedPost && linkedPostTitle && (
+              <section className="rounded-lg border border-border bg-secondary/20 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground mb-3">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                    <FileText className="size-3.5 text-muted-foreground" aria-hidden />
+                    <span>
+                      {fa
+                        ? "مقاله تخصصی و منابع مرجع این دوره"
+                        : "In-Depth Architectural Guide & References"}
+                    </span>
+                  </span>
+                  {linkedPost.readingMins > 0 && (
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Clock className="size-3" aria-hidden />
+                      <span>
+                        {localeNumber(lang, linkedPost.readingMins)}{" "}
+                        {fa ? "دقیقه مطالعه" : "min read"}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-lg sm:text-xl font-medium tracking-tight text-foreground leading-snug">
+                  <bdi>{linkedPostTitle}</bdi>
+                </h3>
+                {linkedPostExcerpt && (
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    {linkedPostExcerpt}
+                  </p>
+                )}
+                <div className="mt-4">
+                  <Link
+                    href={`/blog/${linkedPost.slug}`}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-foreground bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 transition-opacity"
+                  >
+                    <span>
+                      {fa
+                        ? "مطالعه مقاله کامل و منابع معتبر معماری"
+                        : "Read full architectural article & citations"}
+                    </span>
+                    <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                  </Link>
                 </div>
               </section>
             )}

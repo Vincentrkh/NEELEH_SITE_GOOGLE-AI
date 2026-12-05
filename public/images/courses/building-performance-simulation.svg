@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-building-performance-simulation" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-building-performance-simulation" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-building-performance-simulation)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-building-performance-simulation)"/>
+  
+    <g transform="translate(60, 56)">
+      <rect width="585" height="395" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">LADYBUG &amp; HONEYBEE · SOLAR RADIATION MESH</text>
+      <!-- Facade Thermal Heatmap Grid (5x4 colored analysis cells) -->
+      <g transform="translate(54, 64)">
+        <rect x="0" y="0" width="90" height="62" fill="#DC2626" fill-opacity="0.65" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="92" y="0" width="90" height="62" fill="#EA580C" fill-opacity="0.65" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="184" y="0" width="90" height="62" fill="#F59E0B" fill-opacity="0.65" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="276" y="0" width="90" height="62" fill="#FBBF24" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="368" y="0" width="90" height="62" fill="#10B981" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+
+        <rect x="0" y="64" width="90" height="62" fill="#EA580C" fill-opacity="0.6" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="92" y="64" width="90" height="62" fill="#F59E0B" fill-opacity="0.6" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="184" y="64" width="90" height="62" fill="#FBBF24" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="276" y="64" width="90" height="62" fill="#10B981" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="368" y="64" width="90" height="62" fill="#0284C7" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+
+        <rect x="0" y="128" width="90" height="62" fill="#F59E0B" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="92" y="128" width="90" height="62" fill="#10B981" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="184" y="128" width="90" height="62" fill="#0284C7" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="276" y="128" width="90" height="62" fill="#0284C7" fill-opacity="0.68" stroke="var(--c-panel)" stroke-width="2"/>
+        <rect x="368" y="128" width="90" height="62" fill="#1D4ED8" fill-opacity="0.55" stroke="var(--c-panel)" stroke-width="2"/>
+        <!-- Animated scan line -->
+        <line x1="0" y1="0" x2="0" y2="190" stroke="var(--c-ink)" stroke-width="2.5">
+          <animate attributeName="x1" values="0;458;0" dur="5s" repeatCount="indefinite"/>
+          <animate attributeName="x2" values="0;458;0" dur="5s" repeatCount="indefinite"/>
+        </line>
+      </g>
+      <text x="54" y="302" fill="var(--c-muted)" font-family="monospace" font-size="10.5">EPW WEATHER · RADIANCE sDA / ASE · ENERGYPLUS kWh/m²·yr</text>
+    </g>
+    <g transform="translate(680, 62)">
+      <rect width="460" height="388" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">SCENARIO A vs B PERFORMANCE DELTA</text>
+      <g transform="translate(30, 82)" font-family="monospace" font-size="11">
+        <text x="0" y="0" fill="var(--c-muted)">BASELINE EUI: 142 kWh/m²</text>
+        <rect y="12" width="380" height="26" rx="5" fill="var(--c-accent)" fill-opacity="0.72"/>
+        <text x="0" y="70" fill="var(--c-green)" font-weight="bold">OPTIMIZED SHADING + WWR: 74 kWh/m² (-48%)</text>
+        <rect y="82" width="198" height="26" rx="5" fill="var(--c-green)">
+          <animate attributeName="width" values="180;210;180" dur="3.5s" repeatCount="indefinite"/>
+        </rect>
+        <text x="0" y="150" fill="var(--c-ink)">DAYLIGHT AUTONOMY (EN 17037 sDA): 78%</text>
+        <rect y="162" width="396" height="14" rx="7" fill="var(--c-track)"/><rect y="162" width="310" height="14" rx="7" fill="var(--c-cyan)"/>
+        <text x="0" y="218" fill="var(--c-ink)">EMBODIED + OPERATIONAL CARBON REPORT</text>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="394" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#DC2626" fill-opacity="0.14" stroke="#DC2626" stroke-width="1.8"/>
+      <circle cx="24" cy="25" r="10" fill="#DC2626" fill-opacity="0.85"/>
+      <circle cx="24" cy="14" r="4" fill="#1E293B"/>
+      <line x1="24" y1="18" x2="24" y2="35" stroke="#1E293B" stroke-width="1.8"/>
+      <circle cx="19.5" cy="23" r="1.8" fill="#1E293B"/>
+      <circle cx="28.5" cy="23" r="1.8" fill="#1E293B"/>
+      <circle cx="20.5" cy="29" r="1.6" fill="#1E293B"/>
+      <circle cx="27.5" cy="29" r="1.6" fill="#1E293B"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Ladybug</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#D97706" fill-opacity="0.14" stroke="#D97706" stroke-width="1.8"/>
+      <polygon points="24,11 33,16 33,27 24,32 15,27 15,16" fill="#FBBF24" fill-opacity="0.35" stroke="#D97706" stroke-width="2"/>
+      <line x1="16" y1="20" x2="32" y2="20" stroke="#92400E" stroke-width="2"/>
+      <line x1="16" y1="25" x2="32" y2="25" stroke="#92400E" stroke-width="2"/>
+      <circle cx="24" cy="36" r="1.8" fill="#D97706"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Honeybee</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#16A34A" fill-opacity="0.14" stroke="#16A34A" stroke-width="1.8"/>
+      <rect x="14" y="15" width="20" height="18" rx="4" fill="#16A34A" fill-opacity="0.2" stroke="#16A34A" stroke-width="2"/>
+      <path d="M11 20 L14 20 M11 28 L14 28 M34 24 L38 24" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 26 Q24 17 30 26" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Grasshopper</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

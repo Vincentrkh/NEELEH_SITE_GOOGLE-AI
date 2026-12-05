@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-openbim-qa-control" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-openbim-qa-control" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 14 L24 0 L48 14 L24 28 Z" fill="none" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.8"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-openbim-qa-control)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-openbim-qa-control)"/>
+  
+    <g transform="translate(56, 62)">
+      <!-- Left: Federated IFC 4.3 Schema Hierarchy -->
+      <rect width="480" height="380" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">OPENBIM · IFC 4.3 SCHEMA TREE</text>
+      <g transform="translate(36, 72)" font-family="monospace" font-size="11">
+        <rect x="0" y="0" width="170" height="36" rx="6" fill="var(--c-cyan)" fill-opacity="0.14" stroke="var(--c-cyan)"/>
+        <text x="14" y="22" fill="var(--c-cyan)" font-weight="bold">IfcProject</text>
+        <path d="M 35 36 L 35 76 L 68 76" fill="none" stroke="var(--c-muted)" stroke-width="1.5"/>
+        <rect x="68" y="58" width="180" height="34" rx="6" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="82" y="79" fill="var(--c-ink)">IfcSite → IfcBuilding</text>
+        <path d="M 105 92 L 105 148 L 138 148 M 105 148 L 105 204 L 138 204 M 105 204 L 105 260 L 138 260" fill="none" stroke="var(--c-muted)" stroke-width="1.5"/>
+        <rect x="138" y="130" width="260" height="36" rx="6" fill="var(--c-green)" fill-opacity="0.12" stroke="var(--c-green)"/>
+        <text x="152" y="152" fill="var(--c-green)" font-weight="bold">IfcWall · Pset_WallCommon [PASS]</text>
+        <rect x="138" y="186" width="260" height="36" rx="6" fill="var(--c-green)" fill-opacity="0.12" stroke="var(--c-green)"/>
+        <text x="152" y="208" fill="var(--c-green)" font-weight="bold">IfcDoor · FireRating [PASS]</text>
+        <rect x="138" y="242" width="260" height="36" rx="6" fill="var(--c-accent)" fill-opacity="0.14" stroke="var(--c-accent)">
+          <animate attributeName="fill-opacity" values="0.08;0.26;0.08" dur="2.1s" repeatCount="indefinite"/>
+        </rect>
+        <text x="152" y="264" fill="var(--c-accent-text)" font-weight="bold">IfcDuct · IDS Rule #07 [BCF ISSUE]</text>
+      </g>
+    </g>
+    <!-- Live data flow from IFC to IDS/BCF -->
+    <g stroke="var(--c-cyan)" stroke-width="2" stroke-dasharray="6 4" fill="none">
+      <line x1="536" y1="224" x2="625" y2="224">
+        <animate attributeName="stroke-dashoffset" values="20;0" dur="1.5s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <!-- Right: IDS 1.0 & BCF Coordination Matrix -->
+    <g transform="translate(625, 62)">
+      <rect width="510" height="380" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">IDS 1.0 CHECKER &amp; BCF ISSUE TRACKER</text>
+      <g transform="translate(24, 62)">
+        <rect width="462" height="118" rx="8" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="18" y="28" fill="var(--c-muted)" font-family="monospace" font-size="10">MACHINE-READABLE INFORMATION DELIVERY SPEC</text>
+        <text x="18" y="58" fill="var(--c-green)" font-family="monospace" font-size="28" font-weight="bold">94.8%</text>
+        <text x="132" y="56" fill="var(--c-ink)" font-family="monospace" font-size="12">COMPLIANCE SCORE (ISO 19650)</text>
+        <rect x="18" y="78" width="424" height="10" rx="5" fill="var(--c-track)"/>
+        <rect x="18" y="78" width="380" height="10" rx="5" fill="var(--c-green)">
+          <animate attributeName="width" values="350;404;350" dur="4s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+      <g transform="translate(24, 202)" font-family="monospace" font-size="11">
+        <rect width="462" height="68" rx="8" fill="var(--c-accent)" fill-opacity="0.09" stroke="var(--c-accent)" stroke-opacity="0.45"/>
+        <text x="16" y="28" fill="var(--c-accent-text)" font-weight="bold">BCF-104 · MEP Slab Penetration Clash</text>
+        <text x="16" y="48" fill="var(--c-muted)">Topic Status: Open · Assigned: Structural Lead</text>
+        <rect y="82" width="462" height="68" rx="8" fill="var(--c-cyan)" fill-opacity="0.09" stroke="var(--c-cyan)" stroke-opacity="0.45"/>
+        <text x="16" y="110" fill="var(--c-cyan)" font-weight="bold">BCF-105 · Missing AcousticRating Pset</text>
+        <text x="16" y="130" fill="var(--c-muted)">Auto-clustered via openCDE · Verified by QA</text>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="522" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0EA5E9" fill-opacity="0.14" stroke="#0EA5E9" stroke-width="1.8"/>
+      <polygon points="24,10 35,16 35,28 24,34 13,28 13,16" fill="none" stroke="#0EA5E9" stroke-width="1.9"/>
+      <line x1="24" y1="22" x2="24" y2="34" stroke="#0EA5E9" stroke-width="1.8"/>
+      <line x1="13" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <line x1="35" y1="16" x2="24" y2="22" stroke="#10B981" stroke-width="1.8"/>
+      <text x="24" y="42" text-anchor="middle" font-size="7" font-family="monospace" font-weight="bold" fill="#0EA5E9">IFC</text>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">IFC / OpenBIM</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="1.8"/>
+      <path d="M24 35 L24 22 C24 18 28 16 31 16" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M24 26 C20 24 17 21 17 17" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="32" cy="14" rx="5.5" ry="3.2" fill="#059669"/>
+      <ellipse cx="16.5" cy="15.5" rx="4.5" ry="2.8" fill="#10B981"/>
+      <ellipse cx="24" cy="11.5" rx="5" ry="3" fill="#059669"/>
+      <line x1="15" y1="35" x2="33" y2="35" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">BonsaiBIM</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
+      <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
+      <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(394, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-width="1.8"/>
+      <path d="M16 14 L27 14 M11 21 L23 19 M13 30 L21 24" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="26.5" cy="25.5" r="9.5" fill="none" stroke="#EA580C" stroke-width="3.2"/>
+      <circle cx="26.5" cy="25.5" r="4.2" fill="#2563EB"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Blender</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

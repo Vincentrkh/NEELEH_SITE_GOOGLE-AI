@@ -31,6 +31,7 @@ export type LiveCourseView = {
   regStatus: "OPEN" | "FULL" | "CLOSED";
   featured: boolean;
   bannerUrl: string;
+  blogPostSlug: string | null;
   sortOrder: number;
   sections: { id: string; title: string; items: string[] }[];
 };
@@ -98,6 +99,7 @@ export async function listLivePublishedCourses(lang: Lang): Promise<LiveCourseVi
         regStatus: metrics.derivedRegStatus,
         featured: c.featured,
         bannerUrl: resolveCourseCoverUrl(c),
+        blogPostSlug: c.blogPostSlug ?? null,
         sortOrder: c.sortOrder,
         sections: c.sections.map((s) => ({
           id: s.id,

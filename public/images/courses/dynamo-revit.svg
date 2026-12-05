@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-dynamo-revit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-dynamo-revit" width="24" height="24" patternUnits="userSpaceOnUse"><line x1="0" y1="24" x2="24" y2="0" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.7"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-dynamo-revit)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-dynamo-revit)"/>
+  
+    <g transform="translate(54, 52)">
+      <!-- Left-to-right Visual Node Graph -->
+      <g fill="none" stroke-width="2.2">
+        <path d="M 248 118 C 320 118 320 185 385 185" stroke="var(--c-cyan)" stroke-dasharray="6 4">
+          <animate attributeName="stroke-dashoffset" values="20;0" dur="1.4s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 248 278 C 320 278 320 210 385 210" stroke="var(--c-accent)" stroke-dasharray="6 4">
+          <animate attributeName="stroke-dashoffset" values="20;0" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 655 198 C 720 198 720 128 785 128" stroke="var(--c-green)" stroke-dasharray="6 4">
+          <animate attributeName="stroke-dashoffset" values="20;0" dur="1.5s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 655 220 C 720 220 720 296 785 296" stroke="var(--c-amber)" stroke-dasharray="6 4">
+          <animate attributeName="stroke-dashoffset" values="20;0" dur="1.7s" repeatCount="indefinite"/>
+        </path>
+      </g>
+      <!-- Input Node 1 -->
+      <rect x="20" y="64" width="228" height="106" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <rect x="20" y="64" width="228" height="30" rx="8" fill="var(--c-cyan)" fill-opacity="0.22"/>
+      <text x="34" y="84" fill="var(--c-cyan)" font-family="monospace" font-size="11" font-weight="bold">All Elements of Category</text>
+      <text x="34" y="122" fill="var(--c-ink)" font-family="monospace" font-size="10.5">Category: OST_Rooms</text>
+      <text x="34" y="144" fill="var(--c-muted)" font-family="monospace" font-size="10">Count: 148 items</text>
+      <!-- Input Node 2 -->
+      <rect x="20" y="222" width="228" height="106" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <rect x="20" y="222" width="228" height="30" rx="8" fill="var(--c-accent)" fill-opacity="0.2"/>
+      <text x="34" y="242" fill="var(--c-accent-text)" font-family="monospace" font-size="11" font-weight="bold">Excel / CSV Data.Import</text>
+      <text x="34" y="280" fill="var(--c-ink)" font-family="monospace" font-size="10.5">Sheet: Finish_Spec_v3</text>
+      <text x="34" y="302" fill="var(--c-muted)" font-family="monospace" font-size="10">Bi-directional Sync ON</text>
+      <!-- Center Python API Node -->
+      <rect x="385" y="124" width="270" height="150" rx="10" fill="var(--c-panel)" stroke="var(--c-ink)" stroke-width="1.8"/>
+      <rect x="385" y="124" width="270" height="34" rx="10" fill="var(--c-panel2)"/>
+      <text x="402" y="146" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">Python Script · Revit API</text>
+      <text x="402" y="182" fill="var(--c-green)" font-family="monospace" font-size="10.5">TransactionManager.EnsureInTransaction()</text>
+      <text x="402" y="204" fill="var(--c-ink)" font-family="monospace" font-size="10.5">for elem in UnwrapElement(IN[0]):</text>
+      <text x="414" y="224" fill="var(--c-cyan)" font-family="monospace" font-size="10.5">elem.LookupParameter("Code").Set(...)</text>
+      <text x="402" y="252" fill="var(--c-muted)" font-family="monospace" font-size="9.5">QA/QC Batch Execution: 0.42s</text>
+      <!-- Outputs -->
+      <rect x="785" y="76" width="290" height="96" rx="8" fill="var(--c-panel)" stroke="var(--c-green)" stroke-width="1.6"/>
+      <text x="802" y="106" fill="var(--c-green)" font-family="monospace" font-size="11.5" font-weight="bold">Auto View &amp; Sheet Creator</text>
+      <text x="802" y="132" fill="var(--c-ink)" font-family="monospace" font-size="10.5">32 Sheets Generated + Tagged</text>
+      <rect x="785" y="242" width="290" height="96" rx="8" fill="var(--c-panel)" stroke="var(--c-amber)" stroke-width="1.6"/>
+      <text x="802" y="272" fill="var(--c-amber)" font-family="monospace" font-size="11.5" font-weight="bold">QA Parameter Audit Log</text>
+      <text x="802" y="298" fill="var(--c-ink)" font-family="monospace" font-size="10.5">Naming Standard: 100% Verified</text>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="522" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#7C3AED" fill-opacity="0.14" stroke="#7C3AED" stroke-width="1.8"/>
+      <circle cx="14" cy="17" r="3.4" fill="#7C3AED"/>
+      <circle cx="14" cy="31" r="3.4" fill="#7C3AED"/>
+      <circle cx="34" cy="24" r="4" fill="#A855F7"/>
+      <path d="M17.4 17 C24 17 24 24 30 24 M17.4 31 C24 31 24 24 30 24" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Dynamo</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
+      <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
+      <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#2563EB" fill-opacity="0.14" stroke="#2563EB" stroke-width="1.8"/>
+      <path d="M24 11 C19 11 18 13.5 18 16 L18 19 L25 19 L25 20.5 L15 20.5 C12.5 20.5 11 22.5 11 25.5 C11 28.5 12.5 30.5 15 30.5 L18 30.5 L18 27.5 C18 25 20 23.5 22.5 23.5 L27.5 23.5 C29.5 23.5 30.5 22 30.5 20 L30.5 15.5 C30.5 13 28 11 24 11 Z" fill="#2563EB"/>
+      <path d="M24 37 C29 37 30 34.5 30 32 L30 29 L23 29 L23 27.5 L33 27.5 C35.5 27.5 37 25.5 37 22.5 C37 19.5 35.5 17.5 33 17.5 L30 17.5 L30 20.5 C30 23 28 24.5 25.5 24.5 L20.5 24.5 C18.5 24.5 17.5 26 17.5 28 L17.5 32.5 C17.5 35 20 37 24 37 Z" fill="#EAB308"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Python</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(394, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#15803D" fill-opacity="0.14" stroke="#15803D" stroke-width="1.8"/>
+      <rect x="11" y="11" width="26" height="26" rx="4" fill="#15803D"/>
+      <path d="M18 18 L30 30 M30 18 L18 30" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Excel</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

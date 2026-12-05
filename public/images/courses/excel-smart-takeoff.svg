@@ -13,6 +13,7 @@
       --c-accent-text: #C81E1E;
       --c-cyan: #0284C7;
       --c-green: #059669;
+      --c-amber: #D97706;
     }
     @media (prefers-color-scheme: dark) {
       svg:not(.light) {
@@ -28,6 +29,7 @@
         --c-accent-text: #FF8A8A;
         --c-cyan: #64D2FF;
         --c-green: #34D399;
+        --c-amber: #FBBF24;
       }
     }
     svg.dark {
@@ -43,164 +45,78 @@
       --c-accent-text: #FF8A8A;
       --c-cyan: #64D2FF;
       --c-green: #34D399;
+      --c-amber: #FBBF24;
     }
     .st-bg1 { stop-color: var(--c-bg1); }
     .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
   </style>
   <defs>
-    <linearGradient id="bg-excel" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg-excel-smart-takeoff" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" class="st-bg1"/>
       <stop offset="100%" class="st-bg2"/>
     </linearGradient>
-    <pattern id="excel-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--c-ink)" stroke-opacity="0.06" stroke-width="1"/>
-    </pattern>
-    <path id="boq-wire-1" d="M 465 186 C 535 186, 545 190, 596 190"/>
-    <path id="boq-wire-2" d="M 465 276 C 535 276, 545 266, 596 266"/>
-    <path id="boq-wire-3" d="M 465 362 C 535 362, 545 342, 596 342"/>
+    <pattern id="bgpat-excel-smart-takeoff" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
   </defs>
-
-  <rect width="1200" height="560" fill="url(#bg-excel)"/>
-  <rect width="1200" height="560" fill="url(#excel-grid)"/>
-
-  <!-- Left: Structural Takeoff Plan with Animated Caliper Scan -->
-  <g transform="translate(64, 78)">
-    <rect width="400" height="404" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
-    <rect width="400" height="40" rx="8" fill="var(--c-panel2)"/>
-    <rect y="32" width="400" height="8" fill="var(--c-panel2)"/>
-    <circle cx="20" cy="20" r="4" fill="var(--c-cyan)"/>
-    <text x="34" y="24" fill="var(--c-ink)" font-family="monospace" font-size="11" font-weight="bold">CAD · BOQ QUANTITY TAKEOFF</text>
-
-    <!-- Plan Geometry Zones -->
-    <g transform="translate(34, 68)">
-      <!-- Grid Axes -->
-      <g stroke="var(--c-ink)" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4">
-        <line x1="0" y1="30" x2="332" y2="30"/>
-        <line x1="0" y1="145" x2="332" y2="145"/>
-        <line x1="0" y1="260" x2="332" y2="260"/>
-        <line x1="35" y1="0" x2="35" y2="288"/>
-        <line x1="166" y1="0" x2="166" y2="288"/>
-        <line x1="298" y1="0" x2="298" y2="288"/>
+  <rect width="1200" height="560" fill="url(#bg-excel-smart-takeoff)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-excel-smart-takeoff)"/>
+  
+    <g transform="translate(56, 56)">
+      <rect width="600" height="388" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">SMART BOQ WORKBOOK · =SUMIFS(REVIT_QTY)</text>
+      <g transform="translate(24, 58)" stroke="var(--c-border)" stroke-width="1" font-family="monospace" font-size="10.5">
+        <rect width="552" height="34" fill="var(--c-panel2)"/>
+        <text x="14" y="21" fill="var(--c-muted)">ITEM</text><text x="180" y="21" fill="var(--c-muted)">UNIT</text><text x="275" y="21" fill="var(--c-muted)">QTY</text><text x="395" y="21" fill="var(--c-muted)">SUBTOTAL</text>
+        <rect y="36" width="552" height="44" fill="var(--c-green)" fill-opacity="0.08"/>
+        <text x="14" y="63" fill="var(--c-ink)">Concrete C30</text><text x="180" y="63" fill="var(--c-ink)">m³</text><text x="275" y="63" fill="var(--c-green)" font-weight="bold">412.5</text><text x="395" y="63" fill="var(--c-ink)">AUTO-LINK</text>
+        <rect y="82" width="552" height="44" fill="none"/>
+        <text x="14" y="109" fill="var(--c-ink)">Rebar Steel</text><text x="180" y="109" fill="var(--c-ink)">kg</text><text x="275" y="109" fill="var(--c-cyan)" font-weight="bold">48,920</text><text x="395" y="109" fill="var(--c-ink)">XLOOKUP</text>
+        <rect y="128" width="552" height="44" fill="none"/>
+        <text x="14" y="155" fill="var(--c-ink)">Facade Glazing</text><text x="180" y="155" fill="var(--c-ink)">m²</text><text x="275" y="155" fill="var(--c-amber)" font-weight="bold">635.0</text><text x="395" y="155" fill="var(--c-ink)">PIVOT SYNC</text>
+        <!-- Active gliding selector box -->
+        <rect x="260" y="36" width="110" height="44" fill="none" stroke="var(--c-green)" stroke-width="2.4">
+          <animate attributeName="y" values="36;82;128;36" dur="4.8s" repeatCount="indefinite"/>
+        </rect>
       </g>
-
-      <!-- Structural Slab & Concrete Area -->
-      <rect x="35" y="30" width="263" height="230" fill="var(--c-cyan)" fill-opacity="0.06" stroke="var(--c-ink)" stroke-width="1.8"/>
-      <!-- Wall Zone Highlight (C01) -->
-      <rect x="35" y="30" width="131" height="115" fill="var(--c-green)" fill-opacity="0.14" stroke="var(--c-green)" stroke-width="1.8">
-        <animate attributeName="fill-opacity" values="0.08;0.24;0.08" dur="3.0s" repeatCount="indefinite"/>
-      </rect>
-      <text x="50" y="54" fill="var(--c-green)" font-family="monospace" font-size="10" font-weight="bold">AREA A · 142.8 m²</text>
-
-      <!-- Wall Zone Highlight (C02) -->
-      <rect x="166" y="145" width="132" height="115" fill="var(--c-accent)" fill-opacity="0.14" stroke="var(--c-accent)" stroke-width="1.8">
-        <animate attributeName="fill-opacity" values="0.08;0.24;0.08" dur="2.6s" repeatCount="indefinite"/>
-      </rect>
-      <text x="178" y="169" fill="var(--c-accent-text)" font-family="monospace" font-size="10" font-weight="bold">STEEL · 18.4 TON</text>
-
-      <!-- Concrete Footing Nodes -->
-      <g fill="var(--c-ink)">
-        <rect x="30" y="25" width="10" height="10" rx="1"/>
-        <rect x="161" y="25" width="10" height="10" rx="1"/>
-        <rect x="293" y="25" width="10" height="10" rx="1"/>
-        <rect x="30" y="140" width="10" height="10" rx="1"/>
-        <rect x="161" y="140" width="10" height="10" rx="1"/>
-        <rect x="293" y="140" width="10" height="10" rx="1"/>
-        <rect x="30" y="255" width="10" height="10" rx="1"/>
-        <rect x="161" y="255" width="10" height="10" rx="1"/>
-        <rect x="293" y="255" width="10" height="10" rx="1"/>
+    </g>
+    <g transform="translate(690, 74)">
+      <rect width="450" height="368" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">COST BREAKDOWN · BIM TO BOQ</text>
+      <g transform="translate(36, 90)">
+        <rect x="0" y="90" width="68" height="145" rx="6" fill="var(--c-green)" fill-opacity="0.75"/>
+        <rect x="96" y="45" width="68" height="190" rx="6" fill="var(--c-cyan)" fill-opacity="0.75">
+          <animate attributeName="height" values="175;200;175" dur="3.4s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="192" y="120" width="68" height="115" rx="6" fill="var(--c-amber)" fill-opacity="0.75"/>
+        <rect x="288" y="75" width="68" height="160" rx="6" fill="var(--c-accent)" fill-opacity="0.75"/>
+        <line x1="-10" y1="236" x2="375" y2="236" stroke="var(--c-ink)" stroke-width="1.6"/>
       </g>
-
-      <!-- Scanning Laser Takeoff Sweep -->
-      <line x1="35" y1="30" x2="35" y2="260" stroke="var(--c-green)" stroke-width="2" stroke-opacity="0.85">
-        <animate attributeName="x1" values="35;298;35" dur="4.2s" repeatCount="indefinite"/>
-        <animate attributeName="x2" values="35;298;35" dur="4.2s" repeatCount="indefinite"/>
-      </line>
-
-      <!-- Dimension Callout -->
-      <text x="35" y="282" fill="var(--c-muted)" font-family="monospace" font-size="10">L = 16.40m · W = 11.20m · AUTO-EXTRACT</text>
     </g>
-  </g>
-
-  <!-- Data Streams to Excel Sheet -->
-  <g fill="none" stroke-width="1.8">
-    <use href="#boq-wire-1" stroke="var(--c-green)" stroke-opacity="0.65" stroke-dasharray="6 5">
-      <animate attributeName="stroke-dashoffset" values="22;0" dur="1.8s" repeatCount="indefinite"/>
-    </use>
-    <use href="#boq-wire-2" stroke="var(--c-cyan)" stroke-opacity="0.65" stroke-dasharray="6 5">
-      <animate attributeName="stroke-dashoffset" values="22;0" dur="2.1s" repeatCount="indefinite"/>
-    </use>
-    <use href="#boq-wire-3" stroke="var(--c-accent)" stroke-opacity="0.65" stroke-dasharray="6 5">
-      <animate attributeName="stroke-dashoffset" values="22;0" dur="2.4s" repeatCount="indefinite"/>
-    </use>
-    <circle r="4.5" fill="var(--c-green)"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#boq-wire-1"/></animateMotion></circle>
-    <circle r="4.5" fill="var(--c-cyan)"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#boq-wire-2"/></animateMotion></circle>
-    <circle r="4.5" fill="var(--c-accent)"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#boq-wire-3"/></animateMotion></circle>
-  </g>
-
-  <!-- Right: Animated Excel Smart WBS & Cost Sheet -->
-  <g transform="translate(596, 78)">
-    <rect width="540" height="404" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
-    <rect width="540" height="42" rx="8" fill="var(--c-panel2)"/>
-    <rect y="34" width="540" height="8" fill="var(--c-panel2)"/>
-    <circle cx="22" cy="21" r="4.5" fill="var(--c-green)">
-      <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite"/>
-    </circle>
-    <text x="38" y="25" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">EXCEL · SMART METRE &amp; WBS ENGINE</text>
-
-    <!-- Formula Bar -->
-    <rect x="20" y="56" width="500" height="32" rx="4" fill="var(--c-panel2)" stroke="var(--c-border)"/>
-    <text x="32" y="76" fill="var(--c-green)" font-family="monospace" font-size="11" font-weight="bold">fx</text>
-    <text x="60" y="76" fill="var(--c-ink)" font-family="monospace" font-size="11">=SUMIFS(BOQ_Qty, WBS_Code, "03-CONC") * UnitRate</text>
-
-    <!-- Spreadsheet Header Row -->
-    <g transform="translate(20, 102)" font-family="monospace" font-size="10" fill="var(--c-muted)">
-      <text x="12" y="16">WBS CODE</text>
-      <text x="120" y="16">ITEM DESCRIPTION</text>
-      <text x="310" y="16">QTY</text>
-      <text x="405" y="16">SUBTOTAL</text>
-      <line x1="0" y1="24" x2="500" y2="24" stroke="var(--c-border)"/>
+  
+  <g transform="translate(42, 468)">
+    <rect width="266" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#15803D" fill-opacity="0.14" stroke="#15803D" stroke-width="1.8"/>
+      <rect x="11" y="11" width="26" height="26" rx="4" fill="#15803D"/>
+      <path d="M18 18 L30 30 M30 18 L18 30" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
     </g>
-
-    <!-- Animated Active Cell Selection Box Moving Down Rows -->
-    <rect x="20" y="134" width="500" height="48" rx="4" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-width="1.6">
-      <animate attributeName="y" values="134;192;250;134" dur="5.4s" repeatCount="indefinite" keyTimes="0;0.33;0.66;1" calcMode="discrete"/>
-    </rect>
-
-    <!-- Row 1 -->
-    <g transform="translate(20, 134)" font-family="monospace" font-size="11.5">
-      <text x="14" y="29" fill="var(--c-green)" font-weight="bold">03.11.02</text>
-      <text x="120" y="29" fill="var(--c-ink)">Concrete C30 Slab</text>
-      <text x="310" y="29" fill="var(--c-ink)">142.8 m³</text>
-      <text x="405" y="29" fill="var(--c-green)" font-weight="bold">SYNCED</text>
-      <line x1="0" y1="53" x2="500" y2="53" stroke="var(--c-border)" stroke-opacity="0.45"/>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Excel</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
+      <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
+      <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
     </g>
-
-    <!-- Row 2 -->
-    <g transform="translate(20, 192)" font-family="monospace" font-size="11.5">
-      <text x="14" y="29" fill="var(--c-cyan)" font-weight="bold">05.12.01</text>
-      <text x="120" y="29" fill="var(--c-ink)">Rebar AIII Structure</text>
-      <text x="310" y="29" fill="var(--c-ink)">18.4 t</text>
-      <text x="405" y="29" fill="var(--c-cyan)" font-weight="bold">VERIFIED</text>
-      <line x1="0" y1="53" x2="500" y2="53" stroke="var(--c-border)" stroke-opacity="0.45"/>
-    </g>
-
-    <!-- Row 3 -->
-    <g transform="translate(20, 250)" font-family="monospace" font-size="11.5">
-      <text x="14" y="29" fill="var(--c-accent-text)" font-weight="bold">09.24.08</text>
-      <text x="120" y="29" fill="var(--c-ink)">Drywall &amp; Acoustic</text>
-      <text x="310" y="29" fill="var(--c-ink)">386.0 m²</text>
-      <text x="405" y="29" fill="var(--c-accent-text)" font-weight="bold">UPDATED</text>
-    </g>
-
-    <!-- Bottom Cost Variance & Progress Bars -->
-    <g transform="translate(20, 316)">
-      <rect width="500" height="68" rx="6" fill="var(--c-panel2)" stroke="var(--c-border)"/>
-      <text x="16" y="24" fill="var(--c-muted)" font-family="monospace" font-size="10">DYNAMIC COST INDEX &amp; FEHRES-BAHA LINK</text>
-      <rect x="16" y="38" width="330" height="8" rx="4" fill="var(--c-track)"/>
-      <rect x="16" y="38" width="180" height="8" rx="4" fill="var(--c-green)">
-        <animate attributeName="width" values="120;318;120" dur="3.8s" repeatCount="indefinite"/>
-      </rect>
-      <text x="366" y="46" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">99.4% ACCURACY</text>
-    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
   </g>
 </svg>

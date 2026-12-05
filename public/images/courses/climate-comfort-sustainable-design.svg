@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-climate-comfort-sustainable-design" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-climate-comfort-sustainable-design" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-climate-comfort-sustainable-design)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-climate-comfort-sustainable-design)"/>
+  
+    <g transform="translate(65, 58)">
+      <!-- Passive Bioclimatic Building Section -->
+      <rect width="580" height="420" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">BIOCLIMATIC SECTION · SHADING &amp; STACK VENTILATION</text>
+      <!-- Building Section Shell with Overhang -->
+      <polyline points="110,330 110,165 440,125 495,125 440,145 440,330 110,330" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="2.2"/>
+      <!-- Solar Angles (Summer Blocked vs Winter Entering) -->
+      <line x1="530" y1="68" x2="438" y2="128" stroke="var(--c-accent)" stroke-width="2.4" stroke-dasharray="5 3"/>
+      <text x="456" y="75" fill="var(--c-accent-text)" font-family="monospace" font-size="10">SUMMER 76° (BLOCKED)</text>
+      <line x1="540" y1="185" x2="210" y2="330" stroke="var(--c-amber)" stroke-width="2.2"/>
+      <text x="360" y="210" fill="var(--c-amber)" font-family="monospace" font-size="10">WINTER 31° GAIN</text>
+      <!-- Thermal Buoyancy Airflow Stream -->
+      <path d="M 70 295 C 190 295 245 265 290 155 L 290 78" fill="none" stroke="var(--c-cyan)" stroke-width="3" stroke-dasharray="10 6">
+        <animate attributeName="stroke-dashoffset" values="32;0" dur="2s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 110 265 C 215 265 265 240 315 150 L 315 78" fill="none" stroke="var(--c-green)" stroke-width="2.4" stroke-dasharray="8 6">
+        <animate attributeName="stroke-dashoffset" values="28;0" dur="2.3s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <!-- Right Psychrometric Comfort Chart -->
+    <g transform="translate(680, 74)">
+      <rect width="465" height="388" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">PSYCHROMETRIC COMFORT ENVELOPE</text>
+      <!-- Psychrometric curve -->
+      <path d="M 48 310 Q 240 285 405 95 L 405 310 Z" fill="var(--c-cyan)" fill-opacity="0.08" stroke="var(--c-cyan)" stroke-width="1.8"/>
+      <!-- Comfort polygon -->
+      <polygon points="165,245 255,220 268,285 165,295" fill="var(--c-green)" fill-opacity="0.28" stroke="var(--c-green)" stroke-width="2">
+        <animate attributeName="fill-opacity" values="0.18;0.38;0.18" dur="3.2s" repeatCount="indefinite"/>
+      </polygon>
+      <text x="172" y="268" fill="var(--c-green)" font-family="monospace" font-size="10.5" font-weight="bold">COMFORT ZONE</text>
+      <text x="48" y="352" fill="var(--c-muted)" font-family="monospace" font-size="10">THERMAL MASS · EVAPORATIVE COOLING · ENVELOPE</text>
+    </g>
+  
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-lumion-rendering" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-lumion-rendering" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="var(--c-ink)" fill-opacity="0.16"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-lumion-rendering)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-lumion-rendering)"/>
+  
+    <g transform="translate(56, 52)">
+      <rect width="600" height="392" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">LUMION REAL-TIME · EXTERIOR &amp; LANDSCAPE CAMERA</text>
+      <!-- Golden sky sun + drifting cloud -->
+      <circle cx="485" cy="112" r="28" fill="var(--c-amber)" fill-opacity="0.32" stroke="var(--c-amber)" stroke-width="2">
+        <animate attributeName="r" values="25;32;25" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M 110 105 Q 140 82 175 102 Q 205 90 220 112 Z" fill="var(--c-cyan)" fill-opacity="0.2">
+        <animateTransform attributeName="transform" type="translate" values="0,0; 65,0; 0,0" dur="8s" repeatCount="indefinite"/>
+      </path>
+      <!-- Modern Glass Villa + Reflecting Pool -->
+      <rect x="135" y="175" width="290" height="92" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="2"/>
+      <rect x="175" y="192" width="160" height="62" fill="var(--c-cyan)" fill-opacity="0.28" stroke="var(--c-cyan)"/>
+      <rect x="115" y="168" width="330" height="12" fill="var(--c-ink)"/>
+      <!-- Reflection Water Pool -->
+      <polygon points="105,270 465,270 520,342 50,342" fill="var(--c-cyan)" fill-opacity="0.18" stroke="var(--c-cyan)" stroke-width="1.5"/>
+      <!-- Trees -->
+      <circle cx="92" cy="215" r="36" fill="var(--c-green)" fill-opacity="0.25" stroke="var(--c-green)" stroke-width="1.6"/>
+      <circle cx="475" cy="215" r="40" fill="var(--c-green)" fill-opacity="0.25" stroke="var(--c-green)" stroke-width="1.6"/>
+      <!-- Camera Frustum Cone -->
+      <polygon points="82,340 220,210 220,280" fill="var(--c-accent)" fill-opacity="0.15" stroke="var(--c-accent)" stroke-dasharray="4 3"/>
+      <circle cx="82" cy="340" r="7" fill="var(--c-accent)"/>
+    </g>
+    <g transform="translate(690, 74)">
+      <rect width="450" height="368" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">EFFECTS STACK · CAMERA PATH · 360 VR</text>
+      <g transform="translate(24, 62)" font-family="monospace" font-size="11">
+        <rect width="402" height="52" rx="7" fill="var(--c-amber)" fill-opacity="0.12" stroke="var(--c-amber)"/>
+        <text x="16" y="31" fill="var(--c-amber)" font-weight="bold">REAL SKIES + VOLUMETRIC SUNLIGHT</text>
+        <rect y="66" width="402" height="52" rx="7" fill="var(--c-green)" fill-opacity="0.12" stroke="var(--c-green)"/>
+        <text x="16" y="97" fill="var(--c-green)" font-weight="bold">MASS PLACEMENT · NATURE &amp; WATER</text>
+        <rect y="132" width="402" height="52" rx="7" fill="var(--c-cyan)" fill-opacity="0.12" stroke="var(--c-cyan)"/>
+        <text x="16" y="163" fill="var(--c-cyan)" font-weight="bold">WALKTHROUGH KEYFRAMES + 4K MP4</text>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="394" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0284C7" fill-opacity="0.14" stroke="#0284C7" stroke-width="1.8"/>
+      <circle cx="24" cy="21" r="9" fill="none" stroke="#0284C7" stroke-width="2.2"/>
+      <circle cx="24" cy="21" r="4" fill="#F59E0B"/>
+      <path d="M13 33 C18 29 30 29 35 33" fill="none" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Lumion</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#E11D48" fill-opacity="0.14" stroke="#E11D48" stroke-width="1.8"/>
+      <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="24,14 32,18.6 24,23.2 16,18.6" fill="#E11D48" fill-opacity="0.85"/>
+      <polyline points="16,18.6 16,27 24,31.5 32,27 32,18.6" fill="none" stroke="#E11D48" stroke-width="1.8"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">SketchUp</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
+      <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
+      <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

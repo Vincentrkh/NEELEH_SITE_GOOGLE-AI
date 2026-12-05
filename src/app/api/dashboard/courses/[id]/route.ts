@@ -88,6 +88,7 @@ type UpdateBody = {
   featured?: boolean;
   published?: boolean;
   bannerUrl?: string;
+  blogPostSlug?: string;
   sortOrder?: number;
   sections?: { id?: string; title: string; items: string[] }[];
 };
@@ -174,6 +175,7 @@ export async function PUT(
         ...(body.featured !== undefined ? { featured: Boolean(body.featured) } : {}),
         ...(body.published !== undefined ? { published: Boolean(body.published) } : {}),
         ...(body.bannerUrl !== undefined ? { bannerUrl: body.bannerUrl ? sanitizeSafeMediaUrl(body.bannerUrl) || null : null } : {}),
+        ...(body.blogPostSlug !== undefined ? { blogPostSlug: body.blogPostSlug?.trim() || null } : {}),
         ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
       },
       include: { sections: { orderBy: { order: "asc" } } },

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-phase2-working-drawings" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-phase2-working-drawings" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-phase2-working-drawings)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-phase2-working-drawings)"/>
+  
+    <g transform="translate(65, 58)">
+      <rect width="585" height="425" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">SECTION DETAIL · W-04 PARAPET &amp; CURTAIN SILL [1:5]</text>
+      <!-- Concrete slab & parapet -->
+      <path d="M 85 110 L 175 110 L 175 215 L 495 215 L 495 275 L 175 275 L 175 375 L 85 375 Z" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="2.2"/>
+      <!-- Thermal insulation wavy layer -->
+      <path d="M 190 198 C 202 184, 214 212, 226 198 C 238 184, 250 212, 262 198 C 274 184, 286 212, 298 198 C 310 184, 322 212, 334 198 C 346 184, 358 212, 370 198 C 382 184, 394 212, 406 198" fill="none" stroke="var(--c-amber)" stroke-width="3"/>
+      <!-- Waterproof membrane & flashing -->
+      <polyline points="175,110 175,98 85,98 85,205" fill="none" stroke="var(--c-accent)" stroke-width="3"/>
+      <polyline points="175,180 480,180" fill="none" stroke="var(--c-cyan)" stroke-width="2.6"/>
+      <!-- Facade cladding brackets -->
+      <rect x="52" y="135" width="18" height="230" fill="var(--c-cyan)" fill-opacity="0.2" stroke="var(--c-cyan)" stroke-width="1.8"/>
+      <line x1="70" y1="185" x2="85" y2="185" stroke="var(--c-accent)" stroke-width="3"/>
+      <line x1="70" y1="315" x2="85" y2="315" stroke="var(--c-accent)" stroke-width="3"/>
+      <!-- Animated leader callouts -->
+      <g stroke="var(--c-accent)" stroke-width="1.4" fill="var(--c-accent-text)" font-family="monospace" font-size="10.5">
+        <circle cx="175" cy="98" r="5" fill="var(--c-accent)"><animate attributeName="r" values="4;7;4" dur="2.2s" repeatCount="indefinite"/></circle>
+        <line x1="175" y1="98" x2="290" y2="72"/>
+        <text x="298" y="76">GALV. COPING + DRIP EDGE</text>
+        <circle cx="300" cy="198" r="5" fill="var(--c-amber)"/>
+        <line x1="300" y1="198" x2="360" y2="132"/>
+        <text x="366" y="136">XPS INSULATION 80mm</text>
+        <circle cx="175" cy="245" r="5" fill="var(--c-cyan)"/>
+        <line x1="175" y1="245" x2="280" y2="342"/>
+        <text x="288" y="346">RC SLAB 200mm + SCREED</text>
+      </g>
+    </g>
+    <!-- Right Execution QA Matrix -->
+    <g transform="translate(690, 80)">
+      <rect width="445" height="385" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">PHASE-2 EXECUTION QA CHECKLIST</text>
+      <g transform="translate(24, 62)" font-family="monospace" font-size="11">
+        <rect width="396" height="54" rx="8" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-opacity="0.4"/>
+        <text x="16" y="24" fill="var(--c-green)" font-weight="bold">[OK] WATERPROOFING + VAPOR SEAL</text>
+        <text x="16" y="42" fill="var(--c-muted)" font-size="9.5">Parapet flashing &amp; wet-zone overlap 15cm</text>
+        <rect y="68" width="396" height="54" rx="8" fill="var(--c-cyan)" fill-opacity="0.1" stroke="var(--c-cyan)" stroke-opacity="0.4"/>
+        <text x="16" y="92" fill="var(--c-cyan)" font-weight="bold">[OK] ARCH / STRUCT / MEP SHAFTS</text>
+        <text x="16" y="110" fill="var(--c-muted)" font-size="9.5">Suspended ceiling clearance 450mm verified</text>
+        <rect y="136" width="396" height="54" rx="8" fill="var(--c-amber)" fill-opacity="0.1" stroke="var(--c-amber)" stroke-opacity="0.4"/>
+        <text x="16" y="160" fill="var(--c-amber)" font-weight="bold">[OK] STAIR RISER / TREAD &amp; HANDRAIL</text>
+        <text x="16" y="178" fill="var(--c-muted)" font-size="9.5">175/295mm · Code fire egress compliance</text>
+        <rect y="204" width="396" height="54" rx="8" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="228" fill="var(--c-ink)" font-weight="bold">SCHEDULES · DOORS · FINISHES</text>
+        <text x="16" y="246" fill="var(--c-muted)" font-size="9.5">Site tender archive ready for issue</text>
+      </g>
+    </g>
+  
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-architecture-for-life-studio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-architecture-for-life-studio" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="var(--c-ink)" fill-opacity="0.16"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-architecture-for-life-studio)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-architecture-for-life-studio)"/>
+  
+    <g transform="translate(80, 56)">
+      <!-- Sun azimuth arc & daylight cone -->
+      <path d="M 110 155 A 210 210 0 0 1 510 155" fill="none" stroke="var(--c-amber)" stroke-width="1.6" stroke-dasharray="6 5"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-18 310 280; 18 310 280; -18 310 280" dur="9s" repeatCount="indefinite"/>
+        <circle cx="310" cy="70" r="14" fill="var(--c-amber)" fill-opacity="0.22" stroke="var(--c-amber)" stroke-width="2"/>
+        <polygon points="310,84 220,310 400,310" fill="var(--c-amber)" fill-opacity="0.08"/>
+      </g>
+      <!-- Central Persian Courtyard House Section & Plan Fusion -->
+      <polygon points="150,310 310,382 470,310 310,238" fill="var(--c-panel)" stroke="var(--c-ink)" stroke-width="1.8"/>
+      <!-- Living wings around courtyard -->
+      <polygon points="150,310 230,346 230,274 150,238" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="1.5"/>
+      <polygon points="470,310 390,346 390,274 470,238" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="1.5"/>
+      <polygon points="230,274 310,238 390,274 310,310" fill="var(--c-green)" fill-opacity="0.16" stroke="var(--c-green)" stroke-width="1.8"/>
+      <!-- Courtyard fountain pool & breeze lines -->
+      <ellipse cx="310" cy="312" rx="34" ry="16" fill="var(--c-cyan)" fill-opacity="0.24" stroke="var(--c-cyan)" stroke-width="1.5">
+        <animate attributeName="rx" values="30;38;30" dur="4s" repeatCount="indefinite"/>
+      </ellipse>
+      <path d="M 110 285 Q 210 245 310 285 T 505 275" fill="none" stroke="var(--c-cyan)" stroke-width="2" stroke-dasharray="8 6">
+        <animate attributeName="stroke-dashoffset" values="28;0" dur="2.6s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <!-- Right Studio Manifesto / Spatial Matrix -->
+    <g transform="translate(690, 82)">
+      <rect width="435" height="392" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <rect width="435" height="46" rx="12" fill="var(--c-panel2)"/>
+      <rect y="36" width="435" height="10" fill="var(--c-panel2)"/>
+      <text x="24" y="29" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">STUDIO 01 · ARCHITECTURE FOR LIFE</text>
+      <!-- 4 Living Circles diagram -->
+      <g transform="translate(218, 210)">
+        <circle r="110" fill="none" stroke="var(--c-border)" stroke-dasharray="4 4"/>
+        <circle cx="-48" cy="-42" r="54" fill="var(--c-amber)" fill-opacity="0.1" stroke="var(--c-amber)" stroke-width="1.5"/>
+        <circle cx="48" cy="-42" r="54" fill="var(--c-cyan)" fill-opacity="0.1" stroke="var(--c-cyan)" stroke-width="1.5"/>
+        <circle cx="-48" cy="42" r="54" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-width="1.5"/>
+        <circle cx="48" cy="42" r="54" fill="var(--c-accent)" fill-opacity="0.1" stroke="var(--c-accent)" stroke-width="1.5"/>
+        <text x="-48" y="-44" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="10" font-weight="bold">LIGHT</text>
+        <text x="48" y="-44" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="10" font-weight="bold">CONTEXT</text>
+        <text x="-48" y="48" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="10" font-weight="bold">CLIMATE</text>
+        <text x="48" y="48" text-anchor="middle" fill="var(--c-ink)" font-family="monospace" font-size="10" font-weight="bold">RITUAL</text>
+        <circle r="18" fill="var(--c-panel)" stroke="var(--c-ink)" stroke-width="1.6"/>
+        <circle r="6" fill="var(--c-accent)">
+          <animate attributeName="r" values="5;8;5" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <text x="24" y="366" fill="var(--c-muted)" font-family="monospace" font-size="10">SITE BRIEF → MASSING → HUMAN EXPERIENCE</text>
+    </g>
+  
+</svg>

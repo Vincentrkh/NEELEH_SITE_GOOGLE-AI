@@ -38,6 +38,7 @@ export async function GET(req: NextRequest) {
       regStatus: true,
       featured: true,
       bannerUrl: true,
+      blogPostSlug: true,
       sortOrder: true,
       registrations: {
         select: {

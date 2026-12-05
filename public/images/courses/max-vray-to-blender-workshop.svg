@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-max-vray-to-blender-workshop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-max-vray-to-blender-workshop" width="24" height="24" patternUnits="userSpaceOnUse"><line x1="0" y1="24" x2="24" y2="0" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.7"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-max-vray-to-blender-workshop)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-max-vray-to-blender-workshop)"/>
+  
+    <g transform="translate(54, 62)">
+      <!-- Left Source Panel: Legacy 3ds Max + V-Ray Scene -->
+      <rect width="465" height="365" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-muted)" font-family="monospace" font-size="11.5" font-weight="bold">SOURCE · 3DS MAX + V-RAY (.MAX)</text>
+      <circle cx="232" cy="185" r="82" fill="var(--c-cyan)" fill-opacity="0.14" stroke="#0D9488" stroke-width="2.2"/>
+      <ellipse cx="232" cy="185" rx="82" ry="26" fill="none" stroke="#0D9488" stroke-dasharray="4 4"/>
+      <text x="148" y="315" fill="var(--c-ink)" font-family="monospace" font-size="11">VRayMtl · IES · VRaySun</text>
+    </g>
+    <!-- Animated Migration Bridge Arrow -->
+    <g>
+      <line x1="519" y1="244" x2="675" y2="244" stroke="#EA580C" stroke-width="3.2" stroke-dasharray="8 6">
+        <animate attributeName="stroke-dashoffset" values="28;0" dur="1.2s" repeatCount="indefinite"/>
+      </line>
+      <polygon points="672,232 694,244 672,256" fill="#EA580C"/>
+      <rect x="556" y="196" width="102" height="28" rx="6" fill="var(--c-panel)" stroke="#EA580C"/>
+      <text x="607" y="214" text-anchor="middle" fill="#EA580C" font-family="monospace" font-size="10" font-weight="bold">FBX / USD</text>
+    </g>
+    <!-- Right Target Panel: Blender Cycles Principled BSDF -->
+    <g transform="translate(694, 62)">
+      <rect width="450" height="365" rx="12" fill="var(--c-panel)" stroke="#EA580C" stroke-width="1.8"/>
+      <text x="24" y="34" fill="#EA580C" font-family="monospace" font-size="11.5" font-weight="bold">TARGET · BLENDER CYCLES (.BLEND)</text>
+      <circle cx="225" cy="185" r="82" fill="#EA580C" fill-opacity="0.16" stroke="#EA580C" stroke-width="2.5">
+        <animate attributeName="r" values="80;86;80" dur="3.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="202" cy="160" r="22" fill="#FFFFFF" fill-opacity="0.35"/>
+      <text x="115" y="315" fill="var(--c-ink)" font-family="monospace" font-size="11">Principled BSDF · Nishita Sky · Denoiser</text>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="394" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0D9488" fill-opacity="0.14" stroke="#0D9488" stroke-width="1.8"/>
+      <path d="M14 14 L30 14 L23 22 L32 27 L16 35 L20 26 L12 20 Z" fill="#0D9488"/>
+      <path d="M23 22 L32 27 L27 33" fill="none" stroke="var(--c-panel, #ffffff)" stroke-width="1.4"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">3ds Max</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#2563EB" fill-opacity="0.14" stroke="#2563EB" stroke-width="1.8"/>
+      <circle cx="24" cy="24" r="12" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+      <path d="M16 16 L24 33 L32 16" fill="none" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="29" cy="15" r="2.2" fill="#F97316"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">V-Ray</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-width="1.8"/>
+      <path d="M16 14 L27 14 M11 21 L23 19 M13 30 L21 24" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="26.5" cy="25.5" r="9.5" fill="none" stroke="#EA580C" stroke-width="3.2"/>
+      <circle cx="26.5" cy="25.5" r="4.2" fill="#2563EB"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Blender</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

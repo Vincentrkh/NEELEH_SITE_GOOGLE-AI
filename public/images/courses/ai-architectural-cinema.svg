@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-ai-architectural-cinema" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-ai-architectural-cinema" width="24" height="24" patternUnits="userSpaceOnUse"><line x1="0" y1="24" x2="24" y2="0" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.7"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-ai-architectural-cinema)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-ai-architectural-cinema)"/>
+  
+    <g transform="translate(56, 52)">
+      <rect width="1088" height="390" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">AI ARCHITECTURAL CINEMA · STORYBOARD · TIMELINE · SHOT CONTINUITY</text>
+      <!-- 4 Sequential Storyboard Frames -->
+      <g transform="translate(26, 56)">
+        <rect x="0" y="0" width="240" height="145" rx="8" fill="var(--c-panel2)" stroke="var(--c-cyan)" stroke-width="1.6"/>
+        <text x="14" y="24" fill="var(--c-cyan)" font-family="monospace" font-size="10.5" font-weight="bold">SHOT 01 · AERIAL APPROACH</text>
+        <polygon points="65,120 120,62 175,120" fill="none" stroke="var(--c-ink)" stroke-width="1.8"/>
+
+        <rect x="264" y="0" width="240" height="145" rx="8" fill="var(--c-panel2)" stroke="var(--c-amber)" stroke-width="1.6"/>
+        <text x="278" y="24" fill="var(--c-amber)" font-family="monospace" font-size="10.5" font-weight="bold">SHOT 02 · COURTYARD THRESHOLD</text>
+        <rect x="330" y="54" width="110" height="68" fill="none" stroke="var(--c-ink)" stroke-width="1.8"/>
+
+        <rect x="528" y="0" width="240" height="145" rx="8" fill="var(--c-panel2)" stroke="var(--c-green)" stroke-width="1.6"/>
+        <text x="542" y="24" fill="var(--c-green)" font-family="monospace" font-size="10.5" font-weight="bold">SHOT 03 · INTERIOR DOLLY</text>
+        <line x1="560" y1="120" x2="648" y2="62" stroke="var(--c-ink)" stroke-width="1.6"/>
+        <line x1="736" y1="120" x2="648" y2="62" stroke="var(--c-ink)" stroke-width="1.6"/>
+
+        <rect x="792" y="0" width="240" height="145" rx="8" fill="var(--c-panel2)" stroke="var(--c-accent)" stroke-width="1.6"/>
+        <text x="806" y="24" fill="var(--c-accent-text)" font-family="monospace" font-size="10.5" font-weight="bold">SHOT 04 · DUSK REVEAL</text>
+        <circle cx="912" cy="86" r="24" fill="var(--c-accent)" fill-opacity="0.22" stroke="var(--c-accent)"/>
+      </g>
+      <!-- Multi-track NLE Timeline + Moving Playhead -->
+      <g transform="translate(26, 232)">
+        <rect width="1032" height="118" rx="8" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <rect x="16" y="18" width="240" height="24" rx="4" fill="var(--c-cyan)" fill-opacity="0.35" stroke="var(--c-cyan)"/>
+        <rect x="266" y="18" width="250" height="24" rx="4" fill="var(--c-amber)" fill-opacity="0.35" stroke="var(--c-amber)"/>
+        <rect x="526" y="18" width="240" height="24" rx="4" fill="var(--c-green)" fill-opacity="0.35" stroke="var(--c-green)"/>
+        <rect x="776" y="18" width="240" height="24" rx="4" fill="var(--c-accent)" fill-opacity="0.35" stroke="var(--c-accent)"/>
+        <rect x="16" y="54" width="1000" height="20" rx="4" fill="var(--c-ink)" fill-opacity="0.14"/>
+        <text x="24" y="96" fill="var(--c-muted)" font-family="monospace" font-size="10">BLENDER VSE + IMAGE-TO-VIDEO KEYFRAMES · CONSISTENCY QA · 45s NARRATIVE</text>
+        <!-- Playhead -->
+        <line x1="120" y1="6" x2="120" y2="112" stroke="var(--c-accent)" stroke-width="2.6">
+          <animate attributeName="x1" values="40;980;40" dur="6.5s" repeatCount="indefinite"/>
+          <animate attributeName="x2" values="40;980;40" dur="6.5s" repeatCount="indefinite"/>
+        </line>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="266" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-width="1.8"/>
+      <path d="M16 14 L27 14 M11 21 L23 19 M13 30 L21 24" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="26.5" cy="25.5" r="9.5" fill="none" stroke="#EA580C" stroke-width="3.2"/>
+      <circle cx="26.5" cy="25.5" r="4.2" fill="#2563EB"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Blender</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0891B2" fill-opacity="0.14" stroke="#0891B2" stroke-width="1.8"/>
+      <rect x="9" y="13" width="11" height="8" rx="2" fill="#0891B2"/>
+      <rect x="9" y="27" width="11" height="8" rx="2" fill="#0891B2"/>
+      <rect x="27" y="20" width="12" height="9" rx="2" fill="#22D3EE" stroke="#0891B2" stroke-width="1.5"/>
+      <path d="M20 17 C24 17 24 24 27 24 M20 31 C24 31 24 25 27 25" fill="none" stroke="#0891B2" stroke-width="2"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">ComfyUI</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

@@ -13,6 +13,7 @@
       --c-accent-text: #C81E1E;
       --c-cyan: #0284C7;
       --c-green: #059669;
+      --c-amber: #D97706;
     }
     @media (prefers-color-scheme: dark) {
       svg:not(.light) {
@@ -28,6 +29,7 @@
         --c-accent-text: #FF8A8A;
         --c-cyan: #64D2FF;
         --c-green: #34D399;
+        --c-amber: #FBBF24;
       }
     }
     svg.dark {
@@ -43,101 +45,73 @@
       --c-accent-text: #FF8A8A;
       --c-cyan: #64D2FF;
       --c-green: #34D399;
+      --c-amber: #FBBF24;
     }
     .st-bg1 { stop-color: var(--c-bg1); }
     .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
   </style>
   <defs>
-    <linearGradient id="bg-skp" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg-sketchup-modeling" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" class="st-bg1"/>
       <stop offset="100%" class="st-bg2"/>
     </linearGradient>
-    <pattern id="skp-dots" width="30" height="30" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="0.9" fill="var(--c-ink)" fill-opacity="0.14"/>
-    </pattern>
+    <pattern id="bgpat-sketchup-modeling" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
   </defs>
-
-  <rect width="1200" height="560" fill="url(#bg-skp)"/>
-  <rect width="1200" height="560" fill="url(#skp-dots)"/>
-
-  <!-- 3D RGB Modeling Axes -->
-  <g stroke-width="1.4" stroke-opacity="0.65">
-    <line x1="410" y1="330" x2="670" y2="455" stroke="var(--c-accent)"/>
-    <line x1="410" y1="330" x2="130" y2="455" stroke="var(--c-green)"/>
-    <line x1="410" y1="330" x2="410" y2="58" stroke="var(--c-cyan)"/>
-    <text x="678" y="460" fill="var(--c-accent-text)" font-family="monospace" font-size="11">X</text>
-    <text x="112" y="460" fill="var(--c-green)" font-family="monospace" font-size="11">Y</text>
-    <text x="418" y="64" fill="var(--c-cyan)" font-family="monospace" font-size="11">Z</text>
-  </g>
-
-  <!-- Isometric Base Slab & Pavilion Massing -->
-  <g stroke="var(--c-ink)" stroke-width="1.6" stroke-linejoin="round">
-    <polygon points="410,415 620,315 410,215 200,315" fill="var(--c-panel2)" fill-opacity="0.9"/>
-    <polygon points="240,315 410,395 570,318 410,242" fill="var(--c-panel)" fill-opacity="0.92"/>
-  </g>
-
-  <!-- Lower Mass Block -->
-  <g stroke="var(--c-ink)" stroke-width="1.6" stroke-linejoin="round">
-    <polygon points="270,285 410,352 410,260 270,193" fill="var(--c-panel2)"/>
-    <polygon points="410,352 545,288 545,196 410,260" fill="var(--c-panel)"/>
-    <polygon points="410,130 545,196 410,260 270,193" fill="var(--c-panel)"/>
-  </g>
-
-  <!-- Animated Push/Pull Extrusion Tower -->
-  <g>
-    <animateTransform attributeName="transform" type="translate" values="0,14; 0,-26; 0,14" dur="4.2s" repeatCount="indefinite"/>
-    <polygon points="350,210 430,248 430,175 350,137" fill="var(--c-accent)" fill-opacity="0.16" stroke="var(--c-accent)" stroke-width="1.8"/>
-    <polygon points="430,248 510,210 510,137 430,175" fill="var(--c-cyan)" fill-opacity="0.14" stroke="var(--c-ink)" stroke-width="1.6"/>
-    <polygon points="430,99 510,137 430,175 350,137" fill="var(--c-panel)" stroke="var(--c-accent)" stroke-width="1.8"/>
-    <!-- Push/Pull Cursor Arrow -->
-    <path d="M 430 135 V 82 M 422 92 L 430 82 L 438 92" fill="none" stroke="var(--c-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-
-  <!-- Sliding Interior Section Plane -->
-  <g>
-    <animateTransform attributeName="transform" type="translate" values="-28,14; 28,-14; -28,14" dur="6s" repeatCount="indefinite"/>
-    <polygon points="245,245 480,132 480,315 245,428" fill="var(--c-cyan)" fill-opacity="0.08" stroke="var(--c-cyan)" stroke-width="1.4" stroke-dasharray="6 4"/>
-  </g>
-
-  <!-- Right: Component Stack & Scene Outliner Card -->
-  <g transform="translate(762, 92)">
-    <rect width="352" height="376" rx="8" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.4"/>
-    <rect width="352" height="44" rx="8" fill="var(--c-panel2)"/>
-    <rect y="36" width="352" height="8" fill="var(--c-panel2)"/>
-    <circle cx="22" cy="22" r="4.5" fill="var(--c-accent)">
-      <animate attributeName="r" values="3.5;5.5;3.5" dur="2s" repeatCount="indefinite"/>
-    </circle>
-    <text x="38" y="26" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">SKETCHUP STUDIO · TAGS &amp; SCENES</text>
-
-    <g transform="translate(18, 62)" font-family="monospace" font-size="11">
-      <rect width="316" height="52" rx="5" fill="var(--c-accent)" fill-opacity="0.1" stroke="var(--c-accent)" stroke-opacity="0.45">
-        <animate attributeName="fill-opacity" values="0.06;0.18;0.06" dur="2.8s" repeatCount="indefinite"/>
-      </rect>
-      <text x="14" y="22" fill="var(--c-accent-text)" font-weight="bold">01 PUSH / PULL MASS</text>
-      <text x="14" y="40" fill="var(--c-muted)" font-size="10">Component Instance · Solid</text>
+  <rect width="1200" height="560" fill="url(#bg-sketchup-modeling)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-sketchup-modeling)"/>
+  
+    <g transform="translate(65, 52)">
+      <!-- Isometric 3D Axis Triad -->
+      <line x1="280" y1="245" x2="495" y2="355" stroke="var(--c-accent)" stroke-width="1.6" stroke-dasharray="5 3"/>
+      <line x1="280" y1="245" x2="65" y2="355" stroke="var(--c-green)" stroke-width="1.6" stroke-dasharray="5 3"/>
+      <line x1="280" y1="245" x2="280" y2="48" stroke="var(--c-cyan)" stroke-width="1.6" stroke-dasharray="5 3"/>
+      <!-- Stepped Villa Push/Pull Mass -->
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0,0; 0,-6; 0,0" dur="4.6s" repeatCount="indefinite"/>
+        <polygon points="150,275 280,340 410,275 280,210" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="1.8"/>
+        <polygon points="150,275 150,185 280,250 280,340" fill="var(--c-panel)" stroke="var(--c-ink)" stroke-width="1.8"/>
+        <polygon points="410,275 410,185 280,250 280,340" fill="var(--c-panel2)" stroke="var(--c-ink)" stroke-width="1.8"/>
+        <!-- Upper extruded terrace block -->
+        <polygon points="210,190 280,225 350,190 280,155" fill="var(--c-accent)" fill-opacity="0.18" stroke="var(--c-accent)" stroke-width="2">
+          <animate attributeName="fill-opacity" values="0.1;0.3;0.1" dur="2.5s" repeatCount="indefinite"/>
+        </polygon>
+        <polygon points="210,190 210,122 280,157 280,225" fill="var(--c-panel)" stroke="var(--c-accent)" stroke-width="1.6"/>
+        <polygon points="350,190 350,122 280,157 280,225" fill="var(--c-panel2)" stroke="var(--c-accent)" stroke-width="1.6"/>
+        <polygon points="210,122 280,157 350,122 280,87" fill="var(--c-cyan)" fill-opacity="0.2" stroke="var(--c-ink)" stroke-width="1.7"/>
+      </g>
     </g>
-
-    <g transform="translate(18, 128)" font-family="monospace" font-size="11">
-      <rect width="316" height="52" rx="5" fill="var(--c-cyan)" fill-opacity="0.08" stroke="var(--c-cyan)" stroke-opacity="0.4"/>
-      <text x="14" y="22" fill="var(--c-cyan)" font-weight="bold">02 SECTION CUT &amp; TAGS</text>
-      <text x="14" y="40" fill="var(--c-muted)" font-size="10">Interior Framing · LayOut</text>
+    <!-- Right Outliner + LayOut Sheet Card -->
+    <g transform="translate(650, 70)">
+      <rect width="485" height="370" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">OUTLINER · COMPONENTS · LAYOUT SHEETS</text>
+      <g transform="translate(24, 62)" font-family="monospace" font-size="11">
+        <rect width="436" height="50" rx="7" fill="var(--c-accent)" fill-opacity="0.1" stroke="var(--c-accent)" stroke-opacity="0.45"/>
+        <text x="16" y="30" fill="var(--c-accent-text)" font-weight="bold">DWG_Import_Clean → 3D Shells</text>
+        <rect y="64" width="436" height="50" rx="7" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)" stroke-opacity="0.45"/>
+        <text x="16" y="94" fill="var(--c-green)" font-weight="bold">Sandbox_Terrain &amp; Contours</text>
+        <rect y="128" width="436" height="50" rx="7" fill="var(--c-cyan)" fill-opacity="0.1" stroke="var(--c-cyan)" stroke-opacity="0.45"/>
+        <text x="16" y="158" fill="var(--c-cyan)" font-weight="bold">Scenes + Proxy Asset Optimization</text>
+        <rect y="192" width="436" height="50" rx="7" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="222" fill="var(--c-ink)">LayOut 2D Plans &amp; Vector Sections</text>
+      </g>
     </g>
-
-    <g transform="translate(18, 194)" font-family="monospace" font-size="11">
-      <rect width="316" height="52" rx="5" fill="var(--c-green)" fill-opacity="0.08" stroke="var(--c-green)" stroke-opacity="0.4"/>
-      <text x="14" y="22" fill="var(--c-green)" font-weight="bold">03 PBR MATERIALS &amp; PROXY</text>
-      <text x="14" y="40" fill="var(--c-muted)" font-size="10">Clean UV · Fast Viewport</text>
+  
+  <g transform="translate(42, 468)">
+    <rect width="138" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#E11D48" fill-opacity="0.14" stroke="#E11D48" stroke-width="1.8"/>
+      <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="24,14 32,18.6 24,23.2 16,18.6" fill="#E11D48" fill-opacity="0.85"/>
+      <polyline points="16,18.6 16,27 24,31.5 32,27 32,18.6" fill="none" stroke="#E11D48" stroke-width="1.8"/>
     </g>
-
-    <!-- Live Scene Camera Strip -->
-    <g transform="translate(18, 266)">
-      <rect width="316" height="84" rx="6" fill="var(--c-panel2)" stroke="var(--c-border)"/>
-      <text x="14" y="22" fill="var(--c-muted)" font-family="monospace" font-size="10">VIEWPORT EXTRUSION DELTA</text>
-      <rect x="14" y="38" width="288" height="8" rx="4" fill="var(--c-track)"/>
-      <rect x="14" y="38" width="120" height="8" rx="4" fill="var(--c-accent)">
-        <animate attributeName="width" values="55;260;55" dur="4.2s" repeatCount="indefinite"/>
-      </rect>
-      <text x="14" y="68" fill="var(--c-ink)" font-family="monospace" font-size="10.5">SCENES: EXTERIOR · AXO · SECTION</text>
-    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">SketchUp</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
   </g>
 </svg>

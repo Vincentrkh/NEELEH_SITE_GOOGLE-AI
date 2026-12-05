@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  <style>
+    :root, svg.light {
+      --c-bg1: #F6F4EF;
+      --c-bg2: #ECE8DF;
+      --c-panel: #FFFFFF;
+      --c-panel2: #F0EDE5;
+      --c-ink: #202124;
+      --c-muted: #5F6368;
+      --c-border: rgba(32, 33, 36, 0.2);
+      --c-track: #DFDBD1;
+      --c-accent: #D92B2B;
+      --c-accent-text: #C81E1E;
+      --c-cyan: #0284C7;
+      --c-green: #059669;
+      --c-amber: #D97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg:not(.light) {
+        --c-bg1: #17191E;
+        --c-bg2: #202124;
+        --c-panel: #16181D;
+        --c-panel2: #252830;
+        --c-ink: #EAE7E0;
+        --c-muted: #9AA0A6;
+        --c-border: rgba(234, 231, 224, 0.22);
+        --c-track: #2A2D35;
+        --c-accent: #D92B2B;
+        --c-accent-text: #FF8A8A;
+        --c-cyan: #64D2FF;
+        --c-green: #34D399;
+        --c-amber: #FBBF24;
+      }
+    }
+    svg.dark {
+      --c-bg1: #17191E;
+      --c-bg2: #202124;
+      --c-panel: #16181D;
+      --c-panel2: #252830;
+      --c-ink: #EAE7E0;
+      --c-muted: #9AA0A6;
+      --c-border: rgba(234, 231, 224, 0.22);
+      --c-track: #2A2D35;
+      --c-accent: #D92B2B;
+      --c-accent-text: #FF8A8A;
+      --c-cyan: #64D2FF;
+      --c-green: #34D399;
+      --c-amber: #FBBF24;
+    }
+    .st-bg1 { stop-color: var(--c-bg1); }
+    .st-bg2 { stop-color: var(--c-bg2); }
+    @media (prefers-reduced-motion: reduce) {
+      animate, animateTransform, animateMotion { display: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg-ai-concept-studio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" class="st-bg1"/>
+      <stop offset="100%" class="st-bg2"/>
+    </linearGradient>
+    <pattern id="bgpat-ai-concept-studio" width="24" height="24" patternUnits="userSpaceOnUse"><line x1="0" y1="24" x2="24" y2="0" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.7"/></pattern>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg-ai-concept-studio)"/>
+  <rect width="1200" height="560" fill="url(#bgpat-ai-concept-studio)"/>
+  
+    <g transform="translate(54, 54)">
+      <rect width="585" height="392" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">AI CONCEPT STUDIO · CONTROLLED WORKFLOW</text>
+      <!-- Sketch/Depth ControlNet Box -->
+      <rect x="28" y="64" width="225" height="195" rx="8" fill="var(--c-panel2)" stroke="var(--c-cyan)" stroke-width="1.5"/>
+      <polygon points="65,210 140,115 215,210" fill="none" stroke="var(--c-cyan)" stroke-width="2"/>
+      <line x1="90" y1="210" x2="90" y2="165" stroke="var(--c-ink)" stroke-width="1.5"/>
+      <text x="42" y="246" fill="var(--c-cyan)" font-family="monospace" font-size="10">CONTROLNET · DEPTH / EDGE</text>
+      <!-- Arrow -->
+      <line x1="253" y1="162" x2="318" y2="162" stroke="var(--c-accent)" stroke-width="2.4" stroke-dasharray="5 4">
+        <animate attributeName="stroke-dashoffset" values="18;0" dur="1.4s" repeatCount="indefinite"/>
+      </line>
+      <!-- Rendered Concept Option B -->
+      <rect x="318" y="64" width="238" height="195" rx="8" fill="var(--c-amber)" fill-opacity="0.12" stroke="var(--c-accent)" stroke-width="1.8"/>
+      <polygon points="355,210 437,112 518,210" fill="var(--c-accent)" fill-opacity="0.22" stroke="var(--c-accent)" stroke-width="2"/>
+      <circle cx="485" cy="108" r="14" fill="var(--c-amber)" fill-opacity="0.6">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="2.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="332" y="246" fill="var(--c-accent-text)" font-family="monospace" font-size="10">COMFYUI VERSIONED VARIANT</text>
+      <!-- Bottom Human QA warning bar -->
+      <rect x="28" y="282" width="528" height="58" rx="8" fill="var(--c-green)" fill-opacity="0.1" stroke="var(--c-green)"/>
+      <text x="44" y="308" fill="var(--c-green)" font-family="monospace" font-size="10.5" font-weight="bold">RETURN TO EDITABLE 3D MODEL (SKETCHUP / BLENDER / REVIT)</text>
+      <text x="44" y="326" fill="var(--c-muted)" font-family="monospace" font-size="9.5">Scale · Daylight · Circulation verified before presentation</text>
+    </g>
+    <g transform="translate(675, 70)">
+      <rect width="465" height="370" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
+      <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">CONCEPT DECISION MATRIX (3 OPTIONS)</text>
+      <g transform="translate(24, 64)" font-family="monospace" font-size="11">
+        <rect width="416" height="62" rx="8" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="26" fill="var(--c-ink)" font-weight="bold">OPTION A · COURTYARD MASSING</text>
+        <text x="16" y="46" fill="var(--c-muted)">Context Fit: 8.5 · Prompt Seed #41902</text>
+        <rect y="78" width="416" height="62" rx="8" fill="var(--c-green)" fill-opacity="0.12" stroke="var(--c-green)"/>
+        <text x="16" y="104" fill="var(--c-green)" font-weight="bold">OPTION B · STEPPED TERRACE [SELECTED]</text>
+        <text x="16" y="124" fill="var(--c-ink)">Daylight + Program + Buildability Verified</text>
+        <rect y="156" width="416" height="62" rx="8" fill="var(--c-panel2)" stroke="var(--c-border)"/>
+        <text x="16" y="182" fill="var(--c-ink)" font-weight="bold">OPTION C · CANTILEVER PAVILION</text>
+        <text x="16" y="202" fill="var(--c-muted)">Cost Risk: High · Structural Span Flagged</text>
+      </g>
+    </g>
+  
+  <g transform="translate(42, 468)">
+    <rect width="522" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    
+      <g transform="translate(10, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#0891B2" fill-opacity="0.14" stroke="#0891B2" stroke-width="1.8"/>
+      <rect x="9" y="13" width="11" height="8" rx="2" fill="#0891B2"/>
+      <rect x="9" y="27" width="11" height="8" rx="2" fill="#0891B2"/>
+      <rect x="27" y="20" width="12" height="9" rx="2" fill="#22D3EE" stroke="#0891B2" stroke-width="1.5"/>
+      <path d="M20 17 C24 17 24 24 27 24 M20 31 C24 31 24 25 27 25" fill="none" stroke="#0891B2" stroke-width="2"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">ComfyUI</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(138, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-width="1.8"/>
+      <polygon points="24,10 36,24 24,38 12,24" fill="none" stroke="#EA580C" stroke-width="2.2"/>
+      <circle cx="24" cy="24" r="5" fill="#EA580C"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Enscape</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(266, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-width="1.8"/>
+      <path d="M16 14 L27 14 M11 21 L23 19 M13 30 L21 24" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="26.5" cy="25.5" r="9.5" fill="none" stroke="#EA580C" stroke-width="3.2"/>
+      <circle cx="26.5" cy="25.5" r="4.2" fill="#2563EB"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Blender</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+      <g transform="translate(394, 8)">
+        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
+        <g transform="translate(6, 5) scale(0.86)">
+      <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
+      <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
+      <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
+    </g>
+        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
+        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
+      </g>
+  </g>
+</svg>

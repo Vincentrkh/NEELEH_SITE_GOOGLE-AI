@@ -49,9 +49,9 @@ const en = {
   },
   preloader: { percent: "%" },
   work: {
-    years: ["21", "AI"],
+    years: ["27", "AI"],
     word: "Courses",
-    selectedWork: "Course Catalog · 21 courses in 3 tiers",
+    selectedWork: "Course Catalog · 27 courses in 6 pathways",
     allWorks: "All courses →",
     disciplines: {
       "Phase 2": "Phase 2",
@@ -69,8 +69,8 @@ const en = {
     index: "[ 02 ]",
     label: "Curriculum",
     /** Heading words rendered side by side */
-    heading: ["Three", "tiers,", "three", "paths"],
-    sub: "Twenty-one specialized courses arranged in three career tiers — from Phase-2 drafting and BIM to rendering, computational design, and AI-augmented architecture.",
+    heading: ["Three", "tiers,", "six", "paths"],
+    sub: "Twenty-seven specialized AI-Ready courses and workshops across six pathways — from architecture for life, Phase-2 drafting, and OpenBIM to Blender, climate simulation, computational design, and AI workflows.",
     titles: {
       tier1: "Tier 1 · Foundation",
       tier2: "Tier 2 · Intermediate",
@@ -762,9 +762,9 @@ const fa: typeof en = {
   },
   preloader: { percent: "٪" },
   work: {
-    years: ["۲۱", "AI"],
+    years: ["۲۷", "AI"],
     word: "دوره‌ها",
-    selectedWork: "کاتالوگ دوره‌ها · ۲۱ دوره در ۳ سطح",
+    selectedWork: "کاتالوگ دوره‌ها · ۲۷ دوره در ۶ مسیر تخصصی",
     allWorks: "همه دوره‌ها ←",
     disciplines: {
       "Phase 2": "فاز ۲",
@@ -781,8 +781,8 @@ const fa: typeof en = {
   awards: {
     index: "[ ۰۲ ]",
     label: "سرفصل‌ها",
-    heading: ["سه", "لایه،", "سه", "مسیر"],
-    sub: "۲۱ دوره تخصصی در سه سطح — از نقشه‌کشی فاز ۲، BIM و رندرینگ تا طراحی محاسباتی و معماری در عصر هوش مصنوعی. سطح خود را انتخاب کنید؛ مسیر بعدی همیشه روشن است.",
+    heading: ["سه", "لایه،", "شش", "مسیر"],
+    sub: "۲۷ دوره و کارگاه تخصصی AI-Ready و Blender-first در ۶ مسیر آموزشی — از معماری برای زندگی، فاز ۲ و OpenBIM تا Blender، تحلیل اقلیم، طراحی محاسباتی و هوش مصنوعی.",
     titles: {
       tier1: "لایه ۱ · پایه",
       tier2: "لایه ۲ · متوسط",
