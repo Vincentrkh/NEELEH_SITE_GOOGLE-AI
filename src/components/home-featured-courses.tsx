@@ -5,6 +5,7 @@ import { listLivePublishedCourses } from "@/lib/public-courses";
 import { BlockReveal } from "@/components/block-reveal";
 import { ArrowUpRight, Clock, Users } from "lucide-react";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
+import { CourseSoftwareLinks } from "@/components/course-software-links";
 
 export const dynamic = "force-dynamic";
 
@@ -55,18 +56,18 @@ export async function FeaturedCoursesSection() {
                   : "text-muted-foreground";
             return (
               <BlockReveal key={c.id} delay={idx * 0.08}>
-                <Link
-                  href={`/courses/${c.slug}`}
-                  className="group flex h-full flex-col rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden hover:border-foreground/35 transition-colors"
-                >
-                  <div className="h-44 relative border-b border-border bg-secondary/20 overflow-hidden">
+                <article className="group flex h-full flex-col rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden hover:border-foreground/35 transition-colors">
+                  <Link
+                    href={`/courses/${c.slug}`}
+                    className="block aspect-[1200/660] relative border-b border-border bg-[#F6F4EF] dark:bg-[#17191E] overflow-hidden"
+                  >
                     <ThemedSvgImg
                       src={c.bannerUrl}
                       alt={c.title}
                       referrerPolicy="no-referrer"
-                      className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="size-full object-contain"
                     />
-                  </div>
+                  </Link>
 
                   <div className="flex-1 p-5 flex flex-col justify-between">
                     <div>
@@ -81,15 +82,18 @@ export async function FeaturedCoursesSection() {
                           {regStatusLabel(lang, c.regStatus)}
                         </span>
                       </div>
-                      <h3 className="text-lg font-medium leading-snug mb-2 group-hover:text-foreground transition-colors line-clamp-2">
-                        <bdi>{c.title}</bdi>
-                      </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-4">
-                        {c.description}
-                      </p>
+                      <Link href={`/courses/${c.slug}`} className="block">
+                        <h3 className="text-lg font-medium leading-snug mb-2 group-hover:text-foreground transition-colors line-clamp-2">
+                          <bdi>{c.title}</bdi>
+                        </h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-4">
+                          {c.description}
+                        </p>
+                      </Link>
+                      <CourseSoftwareLinks slug={c.slug} lang={lang} compact className="mb-4" />
                     </div>
 
-                    <div className="space-y-3 pt-3 border-t border-border">
+                    <Link href={`/courses/${c.slug}`} className="block space-y-3 pt-3 border-t border-border">
                       <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
                         <div
                           className={`h-full transition-all ${
@@ -117,9 +121,9 @@ export async function FeaturedCoursesSection() {
                           {c.price > 0 ? localePrice(lang, c.price) : fa ? "تماس" : "Contact"}
                         </span>
                       </div>
-                    </div>
+                    </Link>
                   </div>
-                </Link>
+                </article>
               </BlockReveal>
             );
           })}

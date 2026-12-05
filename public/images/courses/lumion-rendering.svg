@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
   <style>
     :root, svg.light {
       --c-bg1: #F6F4EF;
@@ -60,9 +60,10 @@
     </linearGradient>
     <pattern id="bgpat-lumion-rendering" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="var(--c-ink)" fill-opacity="0.16"/></pattern>
   </defs>
-  <rect width="1200" height="560" fill="url(#bg-lumion-rendering)"/>
-  <rect width="1200" height="560" fill="url(#bgpat-lumion-rendering)"/>
-  
+  <rect width="1200" height="660" fill="url(#bg-lumion-rendering)"/>
+  <rect width="1200" height="660" fill="url(#bgpat-lumion-rendering)"/>
+  <g transform="translate(24, 24) scale(0.96)">
+    
     <g transform="translate(56, 52)">
       <rect width="600" height="392" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
       <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="11.5" font-weight="bold">LUMION REAL-TIME · EXTERIOR &amp; LANDSCAPE CAMERA</text>
@@ -98,41 +99,48 @@
         <text x="16" y="163" fill="var(--c-cyan)" font-weight="bold">WALKTHROUGH KEYFRAMES + 4K MP4</text>
       </g>
     </g>
+  </g>
   
-  <g transform="translate(42, 468)">
-    <rect width="394" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+  <g transform="translate(44, 566)">
+    <rect width="482" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.9" stroke="var(--c-border)" stroke-width="1.2"/>
     
-      <g transform="translate(10, 8)">
-        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
-        <g transform="translate(6, 5) scale(0.86)">
+      <a href="https://lumion.com/" target="_blank" rel="noopener noreferrer">
+        <g transform="translate(12, 8)">
+          <rect width="146" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.96" stroke="var(--c-border)" stroke-width="1.2"/>
+          <g transform="translate(7, 5) scale(0.86)">
       <rect x="3" y="3" width="42" height="42" rx="9" fill="#0284C7" fill-opacity="0.14" stroke="#0284C7" stroke-width="1.8"/>
       <circle cx="24" cy="21" r="9" fill="none" stroke="#0284C7" stroke-width="2.2"/>
       <circle cx="24" cy="21" r="4" fill="#F59E0B"/>
       <path d="M13 33 C18 29 30 29 35 33" fill="none" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round"/>
     </g>
-        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Lumion</text>
-        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
-      </g>
-      <g transform="translate(138, 8)">
-        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
-        <g transform="translate(6, 5) scale(0.86)">
+          <text x="54" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">Lumion</text>
+          <text x="54" y="40" fill="var(--c-muted)" font-family="monospace" font-size="8.6">lumion.com</text>
+        </g>
+      </a>
+      <a href="https://www.sketchup.com/" target="_blank" rel="noopener noreferrer">
+        <g transform="translate(168, 8)">
+          <rect width="146" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.96" stroke="var(--c-border)" stroke-width="1.2"/>
+          <g transform="translate(7, 5) scale(0.86)">
       <rect x="3" y="3" width="42" height="42" rx="9" fill="#E11D48" fill-opacity="0.14" stroke="#E11D48" stroke-width="1.8"/>
       <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="none" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/>
       <polygon points="24,14 32,18.6 24,23.2 16,18.6" fill="#E11D48" fill-opacity="0.85"/>
       <polyline points="16,18.6 16,27 24,31.5 32,27 32,18.6" fill="none" stroke="#E11D48" stroke-width="1.8"/>
     </g>
-        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">SketchUp</text>
-        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
-      </g>
-      <g transform="translate(266, 8)">
-        <rect width="118" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
-        <g transform="translate(6, 5) scale(0.86)">
+          <text x="54" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">SketchUp</text>
+          <text x="54" y="40" fill="var(--c-muted)" font-family="monospace" font-size="8.6">sketchup.com</text>
+        </g>
+      </a>
+      <a href="https://www.autodesk.com/products/revit/overview" target="_blank" rel="noopener noreferrer">
+        <g transform="translate(324, 8)">
+          <rect width="146" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.96" stroke="var(--c-border)" stroke-width="1.2"/>
+          <g transform="translate(7, 5) scale(0.86)">
       <rect x="3" y="3" width="42" height="42" rx="9" fill="#1D4ED8" fill-opacity="0.14" stroke="#1D4ED8" stroke-width="1.8"/>
       <path d="M14 36 L14 12 L26 12 C31 12 34 14.8 34 19.2 C34 23 31.8 25.4 27.6 26 L35 36 L29 36 L22.6 26.5 L19.2 26.5 L19.2 36 Z" fill="#1D4ED8"/>
       <path d="M19.2 16.2 L19.2 22.4 L25.4 22.4 C27.8 22.4 29 21.2 29 19.3 C29 17.4 27.8 16.2 25.4 16.2 Z" fill="var(--c-panel, #ffffff)"/>
     </g>
-        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Revit</text>
-        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
-      </g>
+          <text x="54" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">Revit</text>
+          <text x="54" y="40" fill="var(--c-muted)" font-family="monospace" font-size="8.6">autodesk.com</text>
+        </g>
+      </a>
   </g>
 </svg>

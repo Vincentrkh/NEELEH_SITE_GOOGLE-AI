@@ -75,12 +75,12 @@ export async function LatestPostsSection() {
                   href={`/blog/${p.slug}`}
                   className="group flex h-full flex-col rounded-lg border border-border bg-card/95 shadow-sm overflow-hidden hover:border-foreground/35 transition-colors"
                 >
-                <div className="h-44 overflow-hidden bg-secondary/35 flex items-center justify-center relative border-b border-border">
+                <div className="aspect-[1200/660] overflow-hidden bg-[#F6F4EF] dark:bg-[#17191E] flex items-center justify-center relative border-b border-border">
                   <ThemedSvgImg
                     src={coverSrc}
                     alt={lp.title}
                     referrerPolicy="no-referrer"
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="size-full object-contain"
                   />
                 </div>
                 <div className="flex-1 p-5 flex flex-col justify-between">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
 import { localizedCourse } from "@/lib/content";
@@ -99,6 +100,18 @@ export default async function CoursesPage({
               ? "از نقشه‌کشی فاز ۲ و مدلسازی BIM برای ورود به بازار کار، تا طراحی محاسباتی با گرس‌هاپر و معماری مبتنی بر هوش مصنوعی — با ظرفیت و آمار زنده از سیستم ثبت‌نام."
               : "From Phase-2 construction drafting and Revit BIM workflows to computational Grasshopper geometry and AI-augmented studio pipelines — with live registration counts."}
           </p>
+          <div className="mt-4">
+            <Link
+              href="/glossary"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80 transition-opacity"
+            >
+              <span>
+                {fa
+                  ? "مشاهده واژه‌نامه تخصصی معماری و اصطلاحات سئو دوره‌ها"
+                  : "Browse the Architecture & BIM Technical Glossary"}
+              </span>
+            </Link>
+          </div>
         </div>
 
         <CoursesCatalogClient

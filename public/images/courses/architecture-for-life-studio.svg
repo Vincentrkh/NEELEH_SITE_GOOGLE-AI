@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
   <style>
     :root, svg.light {
       --c-bg1: #F6F4EF;
@@ -60,9 +60,10 @@
     </linearGradient>
     <pattern id="bgpat-architecture-for-life-studio" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="var(--c-ink)" fill-opacity="0.16"/></pattern>
   </defs>
-  <rect width="1200" height="560" fill="url(#bg-architecture-for-life-studio)"/>
-  <rect width="1200" height="560" fill="url(#bgpat-architecture-for-life-studio)"/>
-  
+  <rect width="1200" height="660" fill="url(#bg-architecture-for-life-studio)"/>
+  <rect width="1200" height="660" fill="url(#bgpat-architecture-for-life-studio)"/>
+  <g transform="translate(24, 24) scale(0.96)">
+    
     <g transform="translate(80, 56)">
       <!-- Sun azimuth arc & daylight cone -->
       <path d="M 110 155 A 210 210 0 0 1 510 155" fill="none" stroke="var(--c-amber)" stroke-width="1.6" stroke-dasharray="6 5"/>
@@ -109,5 +110,6 @@
       </g>
       <text x="24" y="366" fill="var(--c-muted)" font-family="monospace" font-size="10">SITE BRIEF → MASSING → HUMAN EXPERIENCE</text>
     </g>
+  </g>
   
 </svg>

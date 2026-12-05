@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
   <style>
     :root, svg.light {
       --c-bg1: #F6F4EF;
@@ -60,9 +60,10 @@
     </linearGradient>
     <pattern id="bgpat-climate-comfort-sustainable-design" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--c-ink)" stroke-opacity="0.08" stroke-width="0.9"/></pattern>
   </defs>
-  <rect width="1200" height="560" fill="url(#bg-climate-comfort-sustainable-design)"/>
-  <rect width="1200" height="560" fill="url(#bgpat-climate-comfort-sustainable-design)"/>
-  
+  <rect width="1200" height="660" fill="url(#bg-climate-comfort-sustainable-design)"/>
+  <rect width="1200" height="660" fill="url(#bgpat-climate-comfort-sustainable-design)"/>
+  <g transform="translate(24, 24) scale(0.96)">
+    
     <g transform="translate(65, 58)">
       <!-- Passive Bioclimatic Building Section -->
       <rect width="580" height="420" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
@@ -95,5 +96,6 @@
       <text x="172" y="268" fill="var(--c-green)" font-family="monospace" font-size="10.5" font-weight="bold">COMFORT ZONE</text>
       <text x="48" y="352" fill="var(--c-muted)" font-family="monospace" font-size="10">THERMAL MASS · EVAPORATIVE COOLING · ENVELOPE</text>
     </g>
+  </g>
   
 </svg>

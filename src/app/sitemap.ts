@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { ARCHITECTURE_GLOSSARY } from "@/lib/glossary";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/resources",
     "/ai-lab",
     "/blog",
+    "/glossary",
     "/search",
     "/about",
     "/faq",
@@ -48,5 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: p.updatedAt,
   }));
 
-  return [...staticRoutes, ...courseRoutes, ...postRoutes];
+  const glossaryRoutes = ARCHITECTURE_GLOSSARY.map((t) => ({
+    url: `${baseUrl}/glossary/${t.slug}`,
+    lastModified: now,
+  }));
+
+  return [...staticRoutes, ...courseRoutes, ...postRoutes, ...glossaryRoutes];
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -15,9 +16,15 @@ import { getSkin } from "@/lib/skin";
 import { getSectionBrandName } from "@/lib/skin-shared";
 import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
+import { CourseSoftwareLinks } from "@/components/course-software-links";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { safeJsonLd } from "@/lib/security";
 import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
+import { getGlossaryTermsForCourse } from "@/lib/glossary";
+import {
+  createGlossaryLinkerContext,
+  linkGlossaryTermsInText,
+} from "@/lib/internal-linker";
 import {
   formatTehranDateHeader,
   formatTehranTimeRange,
@@ -39,6 +46,50 @@ import {
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [course, lang] = await Promise.all([
+    db.course.findUnique({
+      where: { slug },
+      select: {
+        published: true,
+        title: true,
+        titleEn: true,
+        description: true,
+        descriptionEn: true,
+        category: true,
+        categoryEn: true,
+      },
+    }),
+    getServerLang(),
+  ]);
+  if (!course || !course.published) return {};
+
+  const fa = lang === "fa";
+  const courseTitle = fa ? course.title : course.titleEn || course.title;
+  const courseDesc = fa ? course.description : course.descriptionEn || course.description;
+  const title = `${courseTitle} | ${fa ? "آکادمی نیله" : "Neeleh Academy"}`;
+
+  return {
+    title,
+    description: courseDesc,
+    openGraph: {
+      title,
+      description: courseDesc,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: courseDesc,
+    },
+  };
+}
 
 export default async function CoursePage({
   params,
@@ -107,6 +158,10 @@ export default async function CoursePage({
       : linkedPost.excerptEn || linkedPost.excerpt
     : null;
 
+  // Smart first-occurrence internal linker across course prose
+  const glossaryLinker = createGlossaryLinkerContext({ maxLinks: 7 });
+  const courseGlossaryTerms = getGlossaryTermsForCourse(course.slug);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -128,25 +183,33 @@ export default async function CoursePage({
       {/* Breadcrumb bar */}
       <div className="border-b border-border bg-secondary/20">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
-          <Link
-            href="/courses"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
-          >
-            <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />
-            <span>
-              {isOffice
-                ? fa ? "بازگشت به تخصص‌ها و BIM" : "Back to capabilities"
-                : fa ? "بازگشت به کاتالوگ دوره‌ها" : "Back to course catalog"}
-            </span>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/courses"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />
+              <span>
+                {isOffice
+                  ? fa ? "بازگشت به تخصص‌ها و BIM" : "Back to capabilities"
+                  : fa ? "بازگشت به کاتالوگ دوره‌ها" : "Back to course catalog"}
+              </span>
+            </Link>
+            <Link
+              href="/glossary"
+              className="hidden sm:inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+            >
+              {fa ? "واژه‌نامه معماری" : "Glossary"}
+            </Link>
+          </div>
           <CourseGuideDrawer />
         </div>
       </div>
 
-      {/* Hero split: Typography + Live Software Artwork */}
+      {/* Hero split: Typography + Unclipped Course Illustration + Official Software Links */}
       <section className="relative overflow-hidden border-b border-border bg-secondary/15">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-center">
+          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-start">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-4">
                 <span>{tierLabel(lang, course.tier)}</span>
@@ -168,18 +231,21 @@ export default async function CoursePage({
 
               {lc.description && (
                 <p className="mt-5 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
-                  {lc.description}
+                  {linkGlossaryTermsInText(lc.description, lang, glossaryLinker)}
                 </p>
               )}
             </div>
 
-            <div className="rounded-lg border border-border bg-card aspect-[16/10] relative overflow-hidden">
-              <ThemedSvgImg
-                src={resolveCourseCoverUrl(course)}
-                alt={lc.title}
-                referrerPolicy="no-referrer"
-                className="size-full object-cover"
-              />
+            <div className="space-y-3">
+              <div className="rounded-lg border border-border bg-[#F6F4EF] dark:bg-[#17191E] aspect-[1200/660] relative overflow-hidden">
+                <ThemedSvgImg
+                  src={resolveCourseCoverUrl(course)}
+                  alt={lc.title}
+                  referrerPolicy="no-referrer"
+                  className="size-full object-contain"
+                />
+              </div>
+              <CourseSoftwareLinks slug={course.slug} lang={lang} />
             </div>
           </div>
         </div>
@@ -197,7 +263,7 @@ export default async function CoursePage({
                 <div className="space-y-4">
                   {lc.about.split("\n").map((p, i) => (
                     <p key={i} className="text-base leading-relaxed text-foreground/85">
-                      {p}
+                      {linkGlossaryTermsInText(p, lang, glossaryLinker)}
                     </p>
                   ))}
                 </div>
@@ -261,7 +327,9 @@ export default async function CoursePage({
                       className="flex items-start gap-3 p-4 rounded-md border border-border bg-card"
                     >
                       <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden />
-                      <span className="text-sm leading-relaxed">{o}</span>
+                      <span className="text-sm leading-relaxed">
+                        {linkGlossaryTermsInText(o, lang, glossaryLinker)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -296,7 +364,9 @@ export default async function CoursePage({
                                 className="flex items-start gap-3 text-sm text-muted-foreground"
                               >
                                 <span className="text-foreground/40 mt-0.5">—</span>
-                                <span className="leading-relaxed">{it}</span>
+                                <span className="leading-relaxed">
+                                  {linkGlossaryTermsInText(it, lang, glossaryLinker)}
+                                </span>
                               </li>
                             ))}
                           </ul>
@@ -419,11 +489,12 @@ export default async function CoursePage({
                 {course.tools && (
                   <div className="p-4 rounded-md border border-border bg-card flex items-start gap-3">
                     <Cpu className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-muted-foreground mb-1">
                         {fa ? "نرم‌افزارها و ابزارهای کلیدی" : "Software & Tooling"}
                       </div>
                       <div className="text-sm text-foreground">{course.tools}</div>
+                      <CourseSoftwareLinks slug={course.slug} lang={lang} compact className="mt-3" />
                     </div>
                   </div>
                 )}
@@ -435,6 +506,36 @@ export default async function CoursePage({
                     <div className="text-sm text-foreground/85">{course.aiPolicy}</div>
                   </div>
                 )}
+              </section>
+            )}
+
+            {/* Related Architectural Glossary Terms (Internal SEO Hub) */}
+            {courseGlossaryTerms.length > 0 && (
+              <section className="pt-8 border-t border-border space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-xs font-semibold text-muted-foreground">
+                    {fa
+                      ? "مفاهیم تخصصی مرتبط در واژه‌نامه معماری"
+                      : "Key Architectural Terms Covered"}
+                  </h2>
+                  <Link
+                    href="/glossary"
+                    className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4"
+                  >
+                    {fa ? "همه واژه‌ها" : "All terms"}
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {courseGlossaryTerms.map((term) => (
+                    <Link
+                      key={term.slug}
+                      href={`/glossary/${term.slug}`}
+                      className="rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground hover:border-foreground/45 transition-colors"
+                    >
+                      <bdi>{fa ? term.termFa : term.termEn}</bdi>
+                    </Link>
+                  ))}
+                </div>
               </section>
             )}
           </div>

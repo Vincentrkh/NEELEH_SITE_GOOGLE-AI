@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Clock, Search, Users } from "lucide-react";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
+import { CourseSoftwareLinks } from "@/components/course-software-links";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import {
@@ -218,19 +219,21 @@ export function CoursesCatalogClient({
                   ? "text-amber-700 dark:text-amber-400"
                   : "text-muted-foreground";
             return (
-              <Link
+              <article
                 key={c.id}
-                href={`/courses/${c.slug}`}
                 className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
               >
-                <div className="h-44 relative border-b border-border bg-secondary/20 overflow-hidden">
+                <Link
+                  href={`/courses/${c.slug}`}
+                  className="block aspect-[1200/660] relative border-b border-border bg-[#F6F4EF] dark:bg-[#17191E] overflow-hidden"
+                >
                   <ThemedSvgImg
                     src={resolveCourseCoverUrl(c)}
                     alt={c.title}
                     referrerPolicy="no-referrer"
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="size-full object-contain"
                   />
-                </div>
+                </Link>
 
                 <div className="flex-1 p-5 flex flex-col justify-between">
                   <div>
@@ -246,13 +249,17 @@ export function CoursesCatalogClient({
                       </span>
                     </div>
 
-                    <h2 className="text-lg font-medium leading-snug mb-2 group-hover:text-foreground transition-colors line-clamp-2">
-                      <bdi>{c.title}</bdi>
-                    </h2>
+                    <Link href={`/courses/${c.slug}`} className="block">
+                      <h2 className="text-lg font-medium leading-snug mb-2 group-hover:text-foreground transition-colors line-clamp-2">
+                        <bdi>{c.title}</bdi>
+                      </h2>
 
-                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-4">
-                      {c.description}
-                    </p>
+                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-4">
+                        {c.description}
+                      </p>
+                    </Link>
+
+                    <CourseSoftwareLinks slug={c.slug} lang={lang} compact className="mb-4" />
 
                     {c.tags.length > 0 && (
                       <div className="text-xs text-muted-foreground/85 mb-4 truncate">
@@ -261,7 +268,7 @@ export function CoursesCatalogClient({
                     )}
                   </div>
 
-                  <div className="space-y-3 pt-4 border-t border-border">
+                  <Link href={`/courses/${c.slug}`} className="block space-y-3 pt-4 border-t border-border">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                         <span>
@@ -309,9 +316,9 @@ export function CoursesCatalogClient({
                         <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
-              </Link>
+              </article>
             );
           })}
         </div>

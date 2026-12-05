@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -5,13 +6,62 @@ import { db } from "@/lib/db";
 import { localeNumber, localeDate } from "@/lib/format";
 import { getServerLang } from "@/lib/i18n";
 import { localizedPost, pickName } from "@/lib/content";
-import { Clock, ArrowLeft, ArrowUpRight, Calendar, GraduationCap } from "lucide-react";
+import { Clock, ArrowLeft, ArrowUpRight, Calendar, GraduationCap, BookOpen } from "lucide-react";
 import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
 import { resolvePostCoverUrl } from "@/lib/post-cover";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
+import { CourseSoftwareLinks } from "@/components/course-software-links";
+import { getGlossaryTermsForPost } from "@/lib/glossary";
+import {
+  createGlossaryLinkerContext,
+  linkGlossaryTermsInText,
+  type GlossaryLinkerContext,
+} from "@/lib/internal-linker";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [post, lang] = await Promise.all([
+    db.post.findUnique({
+      where: { slug },
+      select: {
+        status: true,
+        title: true,
+        titleEn: true,
+        excerpt: true,
+        excerptEn: true,
+      },
+    }),
+    getServerLang(),
+  ]);
+  if (!post || post.status !== "PUBLISHED") return {};
+
+  const fa = lang === "fa";
+  const postTitle = fa ? post.title : post.titleEn || post.title;
+  const postDesc = fa ? post.excerpt : post.excerptEn || post.excerpt;
+  const title = `${postTitle} | ${fa ? "مجله آکادمی نیله" : "Neeleh Journal"}`;
+
+  return {
+    title,
+    description: postDesc,
+    openGraph: {
+      title,
+      description: postDesc,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: postDesc,
+    },
+  };
+}
 
 function isSafeHref(raw: string): boolean {
   const trimmed = raw.trim();
@@ -25,16 +75,29 @@ function isSafeHref(raw: string): boolean {
   }
 }
 
-function renderInlineMarkdown(text: string): ReactNode[] {
+function renderInlineMarkdown(
+  text: string,
+  lang: "fa" | "en",
+  glossaryLinker?: GlossaryLinkerContext,
+): ReactNode[] {
   const nodes: ReactNode[] = [];
   const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let keyIdx = 0;
 
+  const pushPlain = (segment: string) => {
+    if (!segment) return;
+    if (glossaryLinker) {
+      nodes.push(...linkGlossaryTermsInText(segment, lang, glossaryLinker));
+    } else {
+      nodes.push(segment);
+    }
+  };
+
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
+      pushPlain(text.slice(lastIndex, match.index));
     }
 
     if (match[1] !== undefined && match[2] !== undefined) {
@@ -89,7 +152,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   }
 
   if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
+    pushPlain(text.slice(lastIndex));
   }
 
   return nodes;
@@ -147,10 +210,13 @@ export default async function BlogPostPage({
       : relatedCourse.categoryEn || relatedCourse.category
     : null;
 
+  const glossaryLinker = createGlossaryLinkerContext({ maxLinks: 7 });
+  const postGlossaryTerms = getGlossaryTermsForPost(post.slug);
+
   return (
     <PublicShell>
       <div className="border-b border-border bg-secondary/20">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
           <Link
             href="/blog"
             className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -166,17 +232,30 @@ export default async function BlogPostPage({
                   : "Back to all posts"}
             </span>
           </Link>
+          <Link
+            href="/glossary"
+            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {fa ? "واژه‌نامه تخصصی معماری" : "Architecture Glossary"}
+          </Link>
         </div>
       </div>
 
       <article>
-        {/* Cover */}
-        <div className="h-[40vh] sm:h-[50vh] overflow-hidden bg-secondary">
-          <ThemedSvgImg
-            src={coverSrc}
-            alt={lp.title}
-            className="size-full object-cover"
-          />
+        {/* Unclipped 1200/660 Cover */}
+        <div className="border-b border-border bg-[#F6F4EF] dark:bg-[#17191E]">
+          <div className="mx-auto max-w-4xl px-5 sm:px-8 py-6">
+            <div className="aspect-[1200/660] overflow-hidden rounded-lg border border-border bg-[#F6F4EF] dark:bg-[#17191E]">
+              <ThemedSvgImg
+                src={coverSrc}
+                alt={lp.title}
+                className="size-full object-contain"
+              />
+            </div>
+            {relatedCourse && (
+              <CourseSoftwareLinks slug={relatedCourse.slug} lang={lang} className="mt-4" />
+            )}
+          </div>
         </div>
 
         <div className="mx-auto max-w-3xl px-5 sm:px-8 py-12 sm:py-16">
@@ -224,11 +303,11 @@ export default async function BlogPostPage({
           {/* Excerpt */}
           {lp.excerpt && (
             <p className="text-lg sm:text-xl leading-relaxed text-muted-foreground mb-8 font-medium">
-              {lp.excerpt}
+              {linkGlossaryTermsInText(lp.excerpt, lang, glossaryLinker)}
             </p>
           )}
 
-          {/* Content — structured Markdown parser without dangerouslySetInnerHTML */}
+          {/* Content — structured Markdown parser + smart first-occurrence internal linker */}
           <div className="prose prose-sm sm:prose-base max-w-none">
             {lp.content.split("\n\n").map((block, i) => {
               const trimmed = block.trim();
@@ -237,21 +316,21 @@ export default async function BlogPostPage({
               if (trimmed.startsWith("### ")) {
                 return (
                   <h3 key={i} className="text-xl font-medium mt-8 mb-3">
-                    {renderInlineMarkdown(trimmed.slice(4))}
+                    {renderInlineMarkdown(trimmed.slice(4), lang)}
                   </h3>
                 );
               }
               if (trimmed.startsWith("## ")) {
                 return (
                   <h2 key={i} className="text-2xl font-medium mt-10 mb-4">
-                    {renderInlineMarkdown(trimmed.slice(3))}
+                    {renderInlineMarkdown(trimmed.slice(3), lang)}
                   </h2>
                 );
               }
               if (trimmed.startsWith("# ")) {
                 return (
                   <h2 key={i} className="text-3xl font-medium mt-10 mb-4">
-                    {renderInlineMarkdown(trimmed.slice(2))}
+                    {renderInlineMarkdown(trimmed.slice(2), lang)}
                   </h2>
                 );
               }
@@ -266,7 +345,7 @@ export default async function BlogPostPage({
                   <ul key={i} className="my-4 space-y-2.5 ps-5 list-disc">
                     {lines.map((it, j) => (
                       <li key={j} className="text-base leading-8 text-foreground/90">
-                        {renderInlineMarkdown(it.slice(2))}
+                        {renderInlineMarkdown(it.slice(2), lang, glossaryLinker)}
                       </li>
                     ))}
                   </ul>
@@ -278,7 +357,7 @@ export default async function BlogPostPage({
                   <ol key={i} className="my-4 space-y-2.5 ps-5 list-decimal">
                     {lines.map((it, j) => (
                       <li key={j} className="text-base leading-8 text-foreground/90">
-                        {renderInlineMarkdown(it.replace(/^\d+\.\s+/, ""))}
+                        {renderInlineMarkdown(it.replace(/^\d+\.\s+/, ""), lang, glossaryLinker)}
                       </li>
                     ))}
                   </ol>
@@ -292,24 +371,49 @@ export default async function BlogPostPage({
                 return (
                   <blockquote
                     key={i}
-                    className="my-6 border-e-4 border-foreground/30 ps-4 py-2 italic text-muted-foreground"
+                    className="my-6 rounded-md border border-border bg-secondary/20 px-5 py-3 italic text-muted-foreground"
                   >
-                    {renderInlineMarkdown(quoteText)}
+                    {renderInlineMarkdown(quoteText, lang, glossaryLinker)}
                   </blockquote>
                 );
               }
 
               return (
                 <p key={i} className="text-base leading-9 mb-4 text-foreground/90">
-                  {renderInlineMarkdown(trimmed)}
+                  {renderInlineMarkdown(trimmed, lang, glossaryLinker)}
                 </p>
               );
             })}
           </div>
 
+          {/* Glossary Cross-Links Strip */}
+          {postGlossaryTerms.length > 0 && (
+            <div className="mt-10 pt-6 border-t border-border space-y-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <BookOpen className="size-3.5" aria-hidden />
+                <span>
+                  {fa
+                    ? "مدخل‌های مرتبط در واژه‌نامه معماری"
+                    : "Related Architecture Glossary Terms"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {postGlossaryTerms.map((term) => (
+                  <Link
+                    key={term.slug}
+                    href={`/glossary/${term.slug}`}
+                    className="rounded-md border border-border bg-card px-3 py-1.5 text-xs text-foreground hover:border-foreground/45 transition-colors"
+                  >
+                    <bdi>{fa ? term.termFa : term.termEn}</bdi>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Related Course CTA */}
           {relatedCourse && relatedCourseTitle && (
-            <div className="mt-12 rounded-lg border border-border bg-secondary/25 p-6">
+            <div className="mt-10 rounded-lg border border-border bg-secondary/25 p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground mb-2">
                 <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                   <GraduationCap className="size-4 text-muted-foreground" aria-hidden />
@@ -329,6 +433,7 @@ export default async function BlogPostPage({
               <h3 className="text-lg sm:text-xl font-medium text-foreground">
                 <bdi>{relatedCourseTitle}</bdi>
               </h3>
+              <CourseSoftwareLinks slug={relatedCourse.slug} lang={lang} compact className="mt-3" />
               <div className="mt-4">
                 <Link
                   href={`/courses/${relatedCourse.slug}`}

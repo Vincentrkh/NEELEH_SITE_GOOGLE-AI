@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
   <style>
     :root, svg.light {
       --c-bg1: #F6F4EF;
@@ -60,9 +60,10 @@
     </linearGradient>
     <pattern id="bgpat-landscape-outdoor-design" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M0 14 L24 0 L48 14 L24 28 Z" fill="none" stroke="var(--c-ink)" stroke-opacity="0.07" stroke-width="0.8"/></pattern>
   </defs>
-  <rect width="1200" height="560" fill="url(#bg-landscape-outdoor-design)"/>
-  <rect width="1200" height="560" fill="url(#bgpat-landscape-outdoor-design)"/>
-  
+  <rect width="1200" height="660" fill="url(#bg-landscape-outdoor-design)"/>
+  <rect width="1200" height="660" fill="url(#bgpat-landscape-outdoor-design)"/>
+  <g transform="translate(24, 24) scale(0.96)">
+    
     <g transform="translate(65, 52)">
       <rect width="585" height="430" rx="12" fill="var(--c-panel)" stroke="var(--c-border)" stroke-width="1.5"/>
       <text x="24" y="34" fill="var(--c-ink)" font-family="monospace" font-size="12" font-weight="bold">LANDSCAPE TOPOGRAPHY · BIOSWALE &amp; PLANTING</text>
@@ -101,5 +102,6 @@
         <text x="16" y="193" fill="var(--c-muted)">-4.8°C surface heat island mitigation</text>
       </g>
     </g>
+  </g>
   
 </svg>

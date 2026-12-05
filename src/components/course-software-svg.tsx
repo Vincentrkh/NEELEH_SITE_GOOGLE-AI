@@ -296,7 +296,8 @@ export function CourseSoftwareArtwork({
       className={`relative select-none overflow-hidden text-foreground ${className}`}
     >
       <motion.svg
-        viewBox="0 0 320 220"
+        viewBox="0 0 320 224"
+        preserveAspectRatio="xMidYMid meet"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full block"
@@ -694,22 +695,61 @@ export function CourseSoftwareArtwork({
           </g>
         )}
 
-        {/* Canonical Consistent Software Logos Row (when the course teaches software) */}
-        {logos.length > 0 && (
-          <g transform="translate(20, 178)">
-            {logos.slice(0, 4).map((logoId, idx) => (
-              <g key={logoId} transform={`translate(${idx * 72}, 0)`}>
-                <rect width="66" height="28" rx="5" fill="var(--background)" stroke={primaryStroke} strokeOpacity="0.18" />
-                <g transform="translate(2, 1) scale(0.9)">
-                  <SoftwareEmblem id={logoId} />
-                </g>
-                <text x="29" y="17" fill="currentColor" fontSize="6.5" fontFamily="monospace" fontWeight="bold" opacity="0.82">
-                  {SOFTWARE_LOGOS[logoId].shortLabel.slice(0, 8)}
-                </text>
-              </g>
-            ))}
-          </g>
-        )}
+        {/* Canonical Consistent Software Logos Row with Official Reference Links */}
+        {logos.length > 0 && (() => {
+          const items = logos.slice(0, 4);
+          const gap = 6;
+          let xCursor = 0;
+          const chips = items.map((logoId) => {
+            const spec = SOFTWARE_LOGOS[logoId];
+            const w = Math.max(66, 30 + Math.ceil(spec.shortLabel.length * 4.7) + 10);
+            const chipX = xCursor;
+            xCursor += w + gap;
+            return { logoId, spec, w, chipX };
+          });
+          const totalDockW = xCursor - gap;
+          const maxDockW = 288;
+          const dockScale = totalDockW > maxDockW ? maxDockW / totalDockW : 1;
+          return (
+            <g transform={`translate(16, 182) scale(${dockScale.toFixed(3)})`}>
+              {chips.map(({ logoId, spec, w, chipX }) => (
+                <a
+                  key={logoId}
+                  href={spec.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${spec.shortLabel} (${spec.officialHost})`}
+                  className="cursor-pointer group"
+                >
+                  <g transform={`translate(${chipX}, 0)`}>
+                    <rect
+                      width={w}
+                      height="28"
+                      rx="5"
+                      fill="var(--background)"
+                      stroke={primaryStroke}
+                      strokeOpacity="0.22"
+                    />
+                    <g transform="translate(3, 2.5) scale(0.84)">
+                      <SoftwareEmblem id={logoId} />
+                    </g>
+                    <text
+                      x="29"
+                      y="17.5"
+                      fill="currentColor"
+                      fontSize="7.4"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      fontWeight="600"
+                      opacity="0.88"
+                    >
+                      {spec.shortLabel}
+                    </text>
+                  </g>
+                </a>
+              ))}
+            </g>
+          );
+        })()}
       </motion.svg>
     </div>
   );

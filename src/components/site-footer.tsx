@@ -79,6 +79,11 @@ export async function SiteFooter() {
             </h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
+                <Link href="/glossary" className="hover:text-foreground transition-colors">
+                  {fa ? "واژه‌نامه تخصصی معماری" : "Architecture Glossary"}
+                </Link>
+              </li>
+              <li>
                 <Link href="/search" className="hover:text-foreground transition-colors">
                   {fa ? "جستجو در آکادمی" : "Search academy"}
                 </Link>

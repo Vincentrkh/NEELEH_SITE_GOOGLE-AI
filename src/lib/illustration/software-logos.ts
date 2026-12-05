@@ -1,9 +1,9 @@
 /**
  * Canonical Software Logo Library for Neeleh Academy.
  * Used by BOTH the static animated `/public/images/courses/*.svg` generator AND
- * the interactive React `CourseSoftwareArtwork` component so that whenever a course
- * teaches specific software, its software emblem appears identically and recognizably
- * across courses, while every course's architectural scene remains 100% unique.
+ * interactive React components (`CourseSoftwareArtwork`, `CourseSoftwareLinks`) so
+ * every tool emblem renders uniformly with its official vendor/standard link and
+ * zero label overflow.
  */
 
 export type SoftwareLogoId =
@@ -32,6 +32,8 @@ export type SoftwareLogoId =
 export type SoftwareLogoSpec = {
   id: SoftwareLogoId;
   shortLabel: string;
+  officialUrl: string;
+  officialHost: string;
   brandColor: string;
   accentColor: string;
   /** Paths & primitives inside a normalized 0..48 coordinate box */
@@ -42,6 +44,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   autocad: {
     id: "autocad",
     shortLabel: "AutoCAD",
+    officialUrl: "https://www.autodesk.com/products/autocad/overview",
+    officialHost: "autodesk.com",
     brandColor: "#D62828",
     accentColor: "#F97316",
     svgInner: `
@@ -53,6 +57,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   revit: {
     id: "revit",
     shortLabel: "Revit",
+    officialUrl: "https://www.autodesk.com/products/revit/overview",
+    officialHost: "autodesk.com",
     brandColor: "#1D4ED8",
     accentColor: "#3B82F6",
     svgInner: `
@@ -64,6 +70,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   "revit-structure": {
     id: "revit-structure",
     shortLabel: "Revit Struct",
+    officialUrl: "https://www.autodesk.com/products/revit/structural-engineering",
+    officialHost: "autodesk.com",
     brandColor: "#0F766E",
     accentColor: "#14B8A6",
     svgInner: `
@@ -75,6 +83,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   dynamo: {
     id: "dynamo",
     shortLabel: "Dynamo",
+    officialUrl: "https://dynamobim.org/",
+    officialHost: "dynamobim.org",
     brandColor: "#7C3AED",
     accentColor: "#A855F7",
     svgInner: `
@@ -88,6 +98,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   archicad: {
     id: "archicad",
     shortLabel: "Archicad",
+    officialUrl: "https://graphisoft.com/solutions/archicad",
+    officialHost: "graphisoft.com",
     brandColor: "#0284C7",
     accentColor: "#38BDF8",
     svgInner: `
@@ -99,6 +111,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   ifc: {
     id: "ifc",
     shortLabel: "IFC / OpenBIM",
+    officialUrl: "https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/",
+    officialHost: "buildingsmart.org",
     brandColor: "#0EA5E9",
     accentColor: "#10B981",
     svgInner: `
@@ -113,6 +127,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   bonsai: {
     id: "bonsai",
     shortLabel: "BonsaiBIM",
+    officialUrl: "https://bonsaibim.org/",
+    officialHost: "bonsaibim.org",
     brandColor: "#059669",
     accentColor: "#34D399",
     svgInner: `
@@ -128,6 +144,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   sketchup: {
     id: "sketchup",
     shortLabel: "SketchUp",
+    officialUrl: "https://www.sketchup.com/",
+    officialHost: "sketchup.com",
     brandColor: "#E11D48",
     accentColor: "#F43F5E",
     svgInner: `
@@ -140,6 +158,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   blender: {
     id: "blender",
     shortLabel: "Blender",
+    officialUrl: "https://www.blender.org/",
+    officialHost: "blender.org",
     brandColor: "#EA580C",
     accentColor: "#2563EB",
     svgInner: `
@@ -152,6 +172,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   "3dsmax": {
     id: "3dsmax",
     shortLabel: "3ds Max",
+    officialUrl: "https://www.autodesk.com/products/3ds-max/overview",
+    officialHost: "autodesk.com",
     brandColor: "#0D9488",
     accentColor: "#2DD4BF",
     svgInner: `
@@ -163,6 +185,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   vray: {
     id: "vray",
     shortLabel: "V-Ray",
+    officialUrl: "https://www.chaos.com/vray",
+    officialHost: "chaos.com",
     brandColor: "#2563EB",
     accentColor: "#F97316",
     svgInner: `
@@ -175,6 +199,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   lumion: {
     id: "lumion",
     shortLabel: "Lumion",
+    officialUrl: "https://lumion.com/",
+    officialHost: "lumion.com",
     brandColor: "#0284C7",
     accentColor: "#F59E0B",
     svgInner: `
@@ -187,6 +213,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   photoshop: {
     id: "photoshop",
     shortLabel: "Photoshop",
+    officialUrl: "https://www.adobe.com/products/photoshop.html",
+    officialHost: "adobe.com",
     brandColor: "#1D4ED8",
     accentColor: "#38BDF8",
     svgInner: `
@@ -197,6 +225,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   rhino: {
     id: "rhino",
     shortLabel: "Rhino 3D",
+    officialUrl: "https://www.rhino3d.com/",
+    officialHost: "rhino3d.com",
     brandColor: "#334155",
     accentColor: "#D92B2B",
     svgInner: `
@@ -208,6 +238,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   grasshopper: {
     id: "grasshopper",
     shortLabel: "Grasshopper",
+    officialUrl: "https://www.grasshopper3d.com/",
+    officialHost: "grasshopper3d.com",
     brandColor: "#16A34A",
     accentColor: "#4ADE80",
     svgInner: `
@@ -220,6 +252,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   ladybug: {
     id: "ladybug",
     shortLabel: "Ladybug",
+    officialUrl: "https://www.ladybug.tools/ladybug.html",
+    officialHost: "ladybug.tools",
     brandColor: "#DC2626",
     accentColor: "#F59E0B",
     svgInner: `
@@ -236,6 +270,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   honeybee: {
     id: "honeybee",
     shortLabel: "Honeybee",
+    officialUrl: "https://www.ladybug.tools/honeybee.html",
+    officialHost: "ladybug.tools",
     brandColor: "#D97706",
     accentColor: "#FBBF24",
     svgInner: `
@@ -249,6 +285,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   comfyui: {
     id: "comfyui",
     shortLabel: "ComfyUI",
+    officialUrl: "https://www.comfy.org/",
+    officialHost: "comfy.org",
     brandColor: "#0891B2",
     accentColor: "#22D3EE",
     svgInner: `
@@ -262,6 +300,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   enscape: {
     id: "enscape",
     shortLabel: "Enscape",
+    officialUrl: "https://enscape3d.com/",
+    officialHost: "enscape3d.com",
     brandColor: "#EA580C",
     accentColor: "#FB923C",
     svgInner: `
@@ -273,6 +313,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   excel: {
     id: "excel",
     shortLabel: "Excel",
+    officialUrl: "https://www.microsoft.com/en-us/microsoft-365/excel",
+    officialHost: "microsoft.com",
     brandColor: "#15803D",
     accentColor: "#22C55E",
     svgInner: `
@@ -284,6 +326,8 @@ export const SOFTWARE_LOGOS: Record<SoftwareLogoId, SoftwareLogoSpec> = {
   python: {
     id: "python",
     shortLabel: "Python",
+    officialUrl: "https://www.python.org/",
+    officialHost: "python.org",
     brandColor: "#2563EB",
     accentColor: "#EAB308",
     svgInner: `
@@ -325,35 +369,55 @@ export const COURSE_SOFTWARE_MAP: Record<string, SoftwareLogoId[]> = {
 };
 
 /**
- * Generates an SVG <g> dock displaying the canonical software logos in the lower-left
- * or top-right corner of a course illustration, cleanly labeled and consistent across courses.
+ * Computes generous per-tool chip width so software names & official domains
+ * never touch or overflow their container borders.
+ */
+function measureChipWidth(spec: SoftwareLogoSpec): number {
+  const titleEst = Math.ceil(spec.shortLabel.length * 7.6);
+  const hostEst = Math.ceil(spec.officialHost.length * 5.8);
+  return Math.max(146, 56 + Math.max(titleEst, hostEst) + 20);
+}
+
+/**
+ * Generates an SVG <g> dock displaying canonical software logos with official vendor links
+ * and dynamically sized boxes so labels never overflow.
  */
 export function renderCourseLogoDockSvg(
   logos: SoftwareLogoId[],
-  x = 46,
-  y = 464,
+  x = 42,
+  y = 570,
 ): string {
   if (!logos.length) return "";
-  const chipW = 118;
   const gap = 10;
-  const totalW = logos.length * (chipW + gap) - gap + 20;
-  const items = logos
-    .map((id, idx) => {
-      const spec = SOFTWARE_LOGOS[id];
-      const cx = 10 + idx * (chipW + gap);
+  const padX = 12;
+
+  let cursorX = padX;
+  const placed = logos.map((id) => {
+    const spec = SOFTWARE_LOGOS[id];
+    const width = measureChipWidth(spec);
+    const chipX = cursorX;
+    cursorX += width + gap;
+    return { id, spec, width, chipX };
+  });
+
+  const totalW = cursorX - gap + padX;
+  const items = placed
+    .map(({ spec, width, chipX }) => {
       return `
-      <g transform="translate(${cx}, 8)">
-        <rect width="${chipW}" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.95" stroke="var(--c-border)" stroke-width="1.2"/>
-        <g transform="translate(6, 5) scale(0.86)">${spec.svgInner}</g>
-        <text x="52" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">${spec.shortLabel}</text>
-        <text x="52" y="39" fill="var(--c-muted)" font-family="monospace" font-size="8.2">TOOL · READY</text>
-      </g>`;
+      <a href="${spec.officialUrl}" target="_blank" rel="noopener noreferrer">
+        <g transform="translate(${chipX}, 8)">
+          <rect width="${width}" height="52" rx="9" fill="var(--c-panel)" fill-opacity="0.96" stroke="var(--c-border)" stroke-width="1.2"/>
+          <g transform="translate(7, 5) scale(0.86)">${spec.svgInner}</g>
+          <text x="54" y="25" fill="var(--c-ink)" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">${spec.shortLabel}</text>
+          <text x="54" y="40" fill="var(--c-muted)" font-family="monospace" font-size="8.6">${spec.officialHost}</text>
+        </g>
+      </a>`;
     })
     .join("");
 
   return `
   <g transform="translate(${x}, ${y})">
-    <rect width="${totalW}" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.88" stroke="var(--c-border)" stroke-width="1.2"/>
+    <rect width="${totalW}" height="68" rx="12" fill="var(--c-panel2)" fill-opacity="0.9" stroke="var(--c-border)" stroke-width="1.2"/>
     ${items}
   </g>`;
 }

@@ -34,7 +34,7 @@ type ThemedSvgImgProps = {
 export function ThemedSvgImg({
   src,
   alt,
-  className,
+  className = "",
   referrerPolicy,
 }: ThemedSvgImgProps) {
   const { resolvedTheme } = useTheme();
@@ -53,11 +53,18 @@ export function ThemedSvgImg({
       ? `/api/themed-svg/?src=${encodeURIComponent(src)}&theme=${activeTheme}`
       : src;
 
+  // Never allow CSS object-cover or hover zoom to crop adaptive technical diagrams
+  const safeClassName = isAdaptive
+    ? `${className
+        .replace(/\bobject-cover\b/g, "object-contain")
+        .replace(/\bgroup-hover:scale-105\b/g, "group-hover:opacity-95")} object-contain bg-[#F6F4EF] dark:bg-[#17191E]`
+    : className;
+
   return (
     <img
       src={finalSrc}
       alt={alt}
-      className={className}
+      className={safeClassName}
       referrerPolicy={referrerPolicy}
     />
   );

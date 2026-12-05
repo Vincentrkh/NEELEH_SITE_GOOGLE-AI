@@ -423,12 +423,12 @@ export default async function PathsPage() {
                       href={`/courses/${c.slug}`}
                       className="group flex items-center gap-4 p-5 hover:bg-foreground/[0.02] transition-colors"
                     >
-                      <div className="hidden sm:block w-24 h-14 flex-shrink-0 overflow-hidden rounded border border-border/60 bg-secondary/20">
+                      <div className="hidden sm:block w-32 aspect-[1200/660] flex-shrink-0 overflow-hidden rounded border border-border/60 bg-[#F6F4EF] dark:bg-[#17191E]">
                         <ThemedSvgImg
                           src={resolveCourseCoverUrl(c)}
                           alt={c.title}
                           referrerPolicy="no-referrer"
-                          className="size-full object-cover"
+                          className="size-full object-contain"
                         />
                       </div>
                       <div className="flex items-center gap-3 flex-1 min-w-0">

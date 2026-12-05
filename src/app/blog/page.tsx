@@ -94,6 +94,18 @@ export default async function BlogPage({
                 ? "تحلیل، آموزش و تجربه‌های واقعی از دنیای معماری محاسباتی، BIM و هوش مصنوعی در طراحی."
                 : "Analysis, teaching and real-world experience from computational architecture, BIM and AI in design."}
           </p>
+          <div className="mt-4">
+            <Link
+              href="/glossary"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80 transition-opacity"
+            >
+              <span>
+                {lang === "fa"
+                  ? "واژه‌نامه تخصصی معماری (بریف، IFC، Cycles، NURBS و ...)"
+                  : "Architecture Glossary (Brief, IFC, Cycles, NURBS & more)"}
+              </span>
+            </Link>
+          </div>
         </div>
 
         {/* Categories strip */}
@@ -147,11 +159,11 @@ export default async function BlogPage({
                     href={`/blog/${p.slug}`}
                     className="group rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/30 transition-colors"
                   >
-                    <div className="h-48 overflow-hidden bg-secondary/40">
+                    <div className="aspect-[1200/660] overflow-hidden border-b border-border bg-[#F6F4EF] dark:bg-[#17191E]">
                       <ThemedSvgImg
                         src={coverSrc}
                         alt={lp.title}
-                        className="size-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="size-full object-contain"
                       />
                     </div>
                     <div className="p-5">

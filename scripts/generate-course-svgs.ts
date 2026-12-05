@@ -16,7 +16,7 @@ const OUT_DIR = path.join(process.cwd(), "public", "images", "courses");
 
 function wrapCourseSvg(slug: string, sceneBody: string, backdropVariant: number): string {
   const logos = COURSE_SOFTWARE_MAP[slug] ?? [];
-  const logoDock = renderCourseLogoDockSvg(logos, 42, 468);
+  const logoDock = renderCourseLogoDockSvg(logos, 44, 566);
 
   const patterns = [
     `<pattern id="bgpat-${slug}" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="var(--c-ink)" fill-opacity="0.16"/></pattern>`,
@@ -26,7 +26,7 @@ function wrapCourseSvg(slug: string, sceneBody: string, backdropVariant: number)
   ];
   const pat = patterns[backdropVariant % patterns.length];
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet">
   <style>
     :root, svg.light {
       --c-bg1: #F6F4EF;
@@ -88,9 +88,11 @@ function wrapCourseSvg(slug: string, sceneBody: string, backdropVariant: number)
     </linearGradient>
     ${pat}
   </defs>
-  <rect width="1200" height="560" fill="url(#bg-${slug})"/>
-  <rect width="1200" height="560" fill="url(#bgpat-${slug})"/>
-  ${sceneBody}
+  <rect width="1200" height="660" fill="url(#bg-${slug})"/>
+  <rect width="1200" height="660" fill="url(#bgpat-${slug})"/>
+  <g transform="translate(24, 24) scale(0.96)">
+    ${sceneBody}
+  </g>
   ${logoDock}
 </svg>
 `;
