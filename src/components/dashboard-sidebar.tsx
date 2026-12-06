@@ -25,6 +25,7 @@ import {
   Award,
   Cpu,
   RefreshCw,
+  Wrench,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { BrandLogoGraphic } from "@/components/brand-logo";
@@ -101,6 +102,14 @@ const NAV: NavItem[] = [
     label: "صفحات ساکن",
     labelEn: "Pages",
     icon: FileEdit,
+    roles: ["ADMIN", "EDITOR"],
+    group: "content",
+  },
+  {
+    href: "/dashboard/quick-bank",
+    label: "بانک ابزار و مصالح",
+    labelEn: "Tool & Quick Bank",
+    icon: Wrench,
     roles: ["ADMIN", "EDITOR"],
     group: "content",
   },

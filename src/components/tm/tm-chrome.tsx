@@ -13,6 +13,7 @@ import {
   Mail,
   Network,
   Sparkles,
+  Wrench,
   X,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
@@ -492,6 +493,9 @@ export function TmFooter({ menu }: { menu?: PublicMenuItem[] }) {
       <div className="tm-footer__social" aria-label={fa ? "دسترسی سریع" : "Quick links"}>
         <Link href="/services" className="tm-footer__social-btn" aria-label={fa ? "خدمات دفتر نیله" : "Office Services"}>
           <Compass className="size-4" strokeWidth={1.6} />
+        </Link>
+        <Link href="/tool-bank" className="tm-footer__social-btn" aria-label={fa ? "بانک ابزار و مصالح" : "Tool & Quick Bank"}>
+          <Wrench className="size-4" strokeWidth={1.6} />
         </Link>
         <Link href="/ai-lab" className="tm-footer__social-btn" aria-label={fa ? "استودیوی AI دفتر" : "AI Studio"}>
           <Sparkles className="size-4" strokeWidth={1.6} />

@@ -192,13 +192,24 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
   },
   {
     location: "office_header",
+    labelFa: "بانک ابزار",
+    labelEn: "Tool Bank",
+    href: "/tool-bank",
+    bgColor: "#d8d9da",
+    kind: "block",
+    fillIndicator: false,
+    order: 3,
+    isActive: true,
+  },
+  {
+    location: "office_header",
     labelFa: "تیم معماری",
     labelEn: "Architects",
     href: "/instructors",
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 3,
+    order: 4,
     isActive: true,
   },
   {
@@ -209,7 +220,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#d8d9da",
     kind: "block",
     fillIndicator: false,
-    order: 4,
+    order: 5,
     isActive: true,
   },
   {
@@ -220,7 +231,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#e6e6e6",
     kind: "block",
     fillIndicator: false,
-    order: 5,
+    order: 6,
     isActive: true,
   },
 
@@ -238,13 +249,24 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
   },
   {
     location: "office_footer",
+    labelFa: "بانک ابزار و مصالح",
+    labelEn: "Tool & Quick Bank",
+    href: "/tool-bank",
+    bgColor: "#cbcccd",
+    kind: "block",
+    fillIndicator: false,
+    order: 1,
+    isActive: true,
+  },
+  {
+    location: "office_footer",
     labelFa: "مسیر ارائه پروژه",
     labelEn: "Delivery Flow",
     href: "/paths",
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 1,
+    order: 2,
     isActive: true,
   },
   {
@@ -255,7 +277,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 2,
+    order: 3,
     isActive: true,
   },
   {
@@ -266,7 +288,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 3,
+    order: 4,
     isActive: true,
   },
   {
@@ -277,7 +299,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 4,
+    order: 5,
     isActive: true,
   },
   {
@@ -288,7 +310,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 5,
+    order: 6,
     isActive: true,
   },
   {
@@ -299,7 +321,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 6,
+    order: 7,
     isActive: true,
   },
   {
@@ -310,7 +332,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 7,
+    order: 8,
     isActive: true,
   },
 ];

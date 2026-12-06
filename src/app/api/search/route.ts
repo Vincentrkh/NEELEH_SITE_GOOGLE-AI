@@ -153,6 +153,17 @@ function getStaticDestinations(skin: Skin) {
       metaFa: "درباره ما",
       metaEn: "About",
     },
+    {
+      id: "page-tool-bank",
+      href: "/tool-bank",
+      titleFa: "بانک ابزار جدید و بانک سریع مصالح، استانداردها و قوانین (دفتر نیله)",
+      titleEn: "Neeleh Office Architectural Tool & Material Quick Bank",
+      subFa: "پایش زنده مخازن GitHub، ابزارهای رایگان و پولی، مصالح نوین جهانی و تأمین‌کنندگان ایرانی",
+      subEn: "Live GitHub BIM/AI tools, innovative global materials with Iran suppliers, building codes & specs",
+      tags: "tool bank quick bank tools materials standards laws github iran supplier gfrc bim بانک ابزار بانک سریع مصالح نوین تامين كننده گیت هاب استاندارد مقررات",
+      metaFa: "بانک ابزار و مصالح",
+      metaEn: "Quick Bank",
+    },
   ];
 }
 
@@ -168,7 +179,7 @@ export async function GET(req: NextRequest) {
   const nq = normalizeSearchText(rawQ);
   const groups = expandQueryGroups(nq);
 
-  const [courses, posts, resources] = await Promise.all([
+  const [courses, posts, resources, quickBankItems] = await Promise.all([
     db.course.findMany({ where: { published: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
     db.post.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" } }).catch(() => []),
     db.courseResource
@@ -176,6 +187,13 @@ export async function GET(req: NextRequest) {
         where: { isPublic: true, course: { published: true } },
         include: { course: { select: { slug: true, title: true, titleEn: true } } },
         take: 20,
+      })
+      .catch(() => []),
+    db.quickBankItem
+      .findMany({
+        where: { published: true },
+        orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
+        take: 60,
       })
       .catch(() => []),
   ]);
@@ -250,6 +268,24 @@ export async function GET(req: NextRequest) {
         subtitle: fa ? page.subFa : page.subEn,
         href: page.href,
         meta: fa ? page.metaFa : page.metaEn,
+        score: sc,
+      });
+    }
+  }
+
+  for (const qb of quickBankItems) {
+    const primary = `${qb.titleFa} ${qb.titleEn}`;
+    const secondary = `${qb.summaryFa} ${qb.summaryEn} ${qb.categoryFa} ${qb.categoryEn} ${qb.supplierNameFa ?? ""} ${qb.supplierCityFa ?? ""}`;
+    const tags = `${qb.relatedSoftware} ${qb.relatedSoftwareEn} ${qb.tags} ${qb.section}`;
+    const sc = nq ? scoreMatch(nq, groups, primary, secondary, tags) + (qb.featured ? 2 : 0) : qb.featured ? 11 : 4;
+    if (sc > 0) {
+      results.push({
+        id: `qb-${qb.id}`,
+        kind: "resource",
+        title: fa ? qb.titleFa : qb.titleEn,
+        subtitle: fa ? qb.summaryFa : qb.summaryEn,
+        href: `/tool-bank?section=${qb.section}`,
+        meta: fa ? `بانک سریع · ${qb.categoryFa}` : `Quick Bank · ${qb.categoryEn}`,
         score: sc,
       });
     }

@@ -1,0 +1,1222 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  Building2,
+  Database,
+  ExternalLink,
+  GitBranch,
+  Layers3,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useLang } from "@/components/language-provider";
+import { localeDate, localeNumber } from "@/lib/format";
+import { sanitizeSafeHref } from "@/lib/security";
+
+export type AdminSourceRow = {
+  id: string;
+  slug: string;
+  nameFa: string;
+  nameEn: string;
+  url: string;
+  feedUrl: string | null;
+  githubRepo: string | null;
+  kind: string;
+  domain: string;
+  descriptionFa: string;
+  descriptionEn: string;
+  cadenceFa: string;
+  cadenceEn: string;
+  syncEnabled: boolean;
+  lastSyncedAt: string | null;
+  lastStatus: string;
+  lastError: string | null;
+  latestRelease: string | null;
+  starsCount: number | null;
+  isActive: boolean;
+};
+
+export type AdminItemRow = {
+  id: string;
+  slug: string;
+  section: string;
+  categoryFa: string;
+  categoryEn: string;
+  titleFa: string;
+  titleEn: string;
+  summaryFa: string;
+  summaryEn: string;
+  relatedSoftware: string;
+  relatedSoftwareEn: string;
+  isStandalone: boolean;
+  pricingModel: string;
+  priceNoteFa: string | null;
+  priceNoteEn: string | null;
+  versionOrRelease: string | null;
+  sourceName: string;
+  sourceUrl: string;
+  sourceId: string | null;
+  originType: string;
+  materialPropertiesFa: string | null;
+  materialPropertiesEn: string | null;
+  availableInIran: string;
+  iranMarketNoteFa: string | null;
+  iranMarketNoteEn: string | null;
+  supplierNameFa: string | null;
+  supplierNameEn: string | null;
+  supplierCityFa: string | null;
+  supplierCityEn: string | null;
+  supplierPhone: string | null;
+  supplierEmail: string | null;
+  supplierWebsite: string | null;
+  supplierAddressFa: string | null;
+  supplierAddressEn: string | null;
+  highlightsFa: string | null;
+  highlightsEn: string | null;
+  tags: string;
+  featured: boolean;
+  published: boolean;
+  lastVerifiedAt: string;
+};
+
+export type AdminSyncLogRow = {
+  id: string;
+  trigger: string;
+  status: string;
+  sourcesChecked: number;
+  itemsUpdated: number;
+  itemsAdded: number;
+  summary: string;
+  errorMessage: string | null;
+  durationMs: number;
+  createdAt: string;
+};
+
+const EMPTY_SOURCE_FORM = {
+  id: "",
+  slug: "",
+  nameFa: "",
+  nameEn: "",
+  url: "",
+  feedUrl: "",
+  githubRepo: "",
+  kind: "PORTAL",
+  domain: "TOOLS",
+  descriptionFa: "",
+  descriptionEn: "",
+  cadenceFa: "هفتگی / خودکار",
+  cadenceEn: "Weekly / Auto",
+  syncEnabled: true,
+  isActive: true,
+};
+
+const EMPTY_ITEM_FORM = {
+  id: "",
+  slug: "",
+  section: "TOOLS",
+  categoryFa: "",
+  categoryEn: "",
+  titleFa: "",
+  titleEn: "",
+  summaryFa: "",
+  summaryEn: "",
+  relatedSoftware: "مستقل / Standalone",
+  relatedSoftwareEn: "Standalone",
+  isStandalone: true,
+  pricingModel: "FREE",
+  priceNoteFa: "",
+  priceNoteEn: "",
+  versionOrRelease: "",
+  sourceName: "",
+  sourceUrl: "",
+  sourceId: "",
+  materialPropertiesFa: "",
+  materialPropertiesEn: "",
+  availableInIran: "NA",
+  iranMarketNoteFa: "",
+  iranMarketNoteEn: "",
+  supplierNameFa: "",
+  supplierNameEn: "",
+  supplierCityFa: "",
+  supplierCityEn: "",
+  supplierPhone: "",
+  supplierEmail: "",
+  supplierWebsite: "",
+  supplierAddressFa: "",
+  supplierAddressEn: "",
+  highlightsFa: "",
+  highlightsEn: "",
+  tags: "",
+  featured: false,
+  published: true,
+};
+
+const SECTION_LABELS: Record<string, { fa: string; en: string }> = {
+  TOOLS: { fa: "ابزارها", en: "Tools" },
+  MATERIALS: { fa: "مصالح نوین", en: "Materials" },
+  STANDARDS: { fa: "استانداردها", en: "Standards" },
+  LAWS: { fa: "قوانین و مقررات", en: "Laws" },
+  INNOVATIONS: { fa: "نوآوری‌های فنی", en: "Innovations" },
+};
+
+export function QuickBankAdmin({
+  initialSources,
+  initialItems,
+  initialLogs,
+}: {
+  initialSources: AdminSourceRow[];
+  initialItems: AdminItemRow[];
+  initialLogs: AdminSyncLogRow[];
+}) {
+  const { lang } = useLang();
+  const fa = lang === "fa";
+
+  const [tab, setTab] = React.useState<"items" | "sources" | "logs">("items");
+  const [sources, setSources] = React.useState<AdminSourceRow[]>(initialSources);
+  const [items, setItems] = React.useState<AdminItemRow[]>(initialItems);
+  const [logs, setLogs] = React.useState<AdminSyncLogRow[]>(initialLogs);
+
+  const [sectionFilter, setSectionFilter] = React.useState("ALL");
+  const [search, setSearch] = React.useState("");
+
+  const [syncing, setSyncing] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = React.useState<{ kind: "source" | "item"; id: string; label: string } | null>(null);
+
+  const [itemForm, setItemForm] = React.useState<typeof EMPTY_ITEM_FORM | null>(null);
+  const [sourceForm, setSourceForm] = React.useState<typeof EMPTY_SOURCE_FORM | null>(null);
+
+  async function reloadData() {
+    const res = await fetch("/api/admin/quick-bank", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.sources)) setSources(data.sources);
+    if (Array.isArray(data.items)) setItems(data.items);
+    if (Array.isArray(data.syncLogs)) setLogs(data.syncLogs);
+  }
+
+  async function runSyncNow() {
+    if (syncing) return;
+    setSyncing(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/quick-bank", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "sync" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ ok: false, text: data?.error || "Sync failed" });
+      } else {
+        await reloadData();
+        setFeedback({
+          ok: true,
+          text: fa
+            ? `همگام‌سازی کامل شد: ${localeNumber(lang, data.sync?.sourcesChecked ?? 0)} منبع بررسی، ${localeNumber(lang, data.sync?.itemsUpdated ?? 0)} بروزرسانی و ${localeNumber(lang, data.sync?.itemsAdded ?? 0)} مورد جدید.`
+            : `Sync complete: ${data.sync?.sourcesChecked ?? 0} sources checked, ${data.sync?.itemsUpdated ?? 0} updated, ${data.sync?.itemsAdded ?? 0} added.`,
+        });
+      }
+    } catch {
+      setFeedback({ ok: false, text: fa ? "خطا در اجرای همگام‌سازی" : "Network error while syncing" });
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function saveItem(e: React.FormEvent) {
+    e.preventDefault();
+    if (!itemForm || saving) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const payload = {
+        ...itemForm,
+        id: itemForm.id || undefined,
+        sourceId: itemForm.sourceId || null,
+        priceNoteFa: itemForm.priceNoteFa || null,
+        priceNoteEn: itemForm.priceNoteEn || null,
+        versionOrRelease: itemForm.versionOrRelease || null,
+        materialPropertiesFa: itemForm.materialPropertiesFa || null,
+        materialPropertiesEn: itemForm.materialPropertiesEn || null,
+        iranMarketNoteFa: itemForm.iranMarketNoteFa || null,
+        iranMarketNoteEn: itemForm.iranMarketNoteEn || null,
+        supplierNameFa: itemForm.supplierNameFa || null,
+        supplierNameEn: itemForm.supplierNameEn || null,
+        supplierCityFa: itemForm.supplierCityFa || null,
+        supplierCityEn: itemForm.supplierCityEn || null,
+        supplierPhone: itemForm.supplierPhone || null,
+        supplierEmail: itemForm.supplierEmail || null,
+        supplierWebsite: itemForm.supplierWebsite || null,
+        supplierAddressFa: itemForm.supplierAddressFa || null,
+        supplierAddressEn: itemForm.supplierAddressEn || null,
+        highlightsFa: itemForm.highlightsFa || null,
+        highlightsEn: itemForm.highlightsEn || null,
+      };
+      const res = await fetch("/api/admin/quick-bank", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "item", payload }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ ok: false, text: data?.error || "Failed to save item" });
+      } else {
+        await reloadData();
+        setItemForm(null);
+        setFeedback({ ok: true, text: fa ? "رکورد بانک سریع ذخیره شد." : "Quick Bank entry saved." });
+      }
+    } catch {
+      setFeedback({ ok: false, text: fa ? "خطا در ذخیره‌سازی رکورد" : "Error saving item" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveSource(e: React.FormEvent) {
+    e.preventDefault();
+    if (!sourceForm || saving) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const payload = {
+        ...sourceForm,
+        id: sourceForm.id || undefined,
+        feedUrl: sourceForm.feedUrl || null,
+        githubRepo: sourceForm.githubRepo || null,
+      };
+      const res = await fetch("/api/admin/quick-bank", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "source", payload }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ ok: false, text: data?.error || "Failed to save source" });
+      } else {
+        await reloadData();
+        setSourceForm(null);
+        setFeedback({ ok: true, text: fa ? "منبع مرجع ذخیره شد." : "Reference source saved." });
+      }
+    } catch {
+      setFeedback({ ok: false, text: fa ? "خطا در ذخیره‌سازی منبع" : "Error saving source" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function performDelete() {
+    if (!confirmDelete) return;
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/quick-bank?kind=${encodeURIComponent(confirmDelete.kind)}&id=${encodeURIComponent(confirmDelete.id)}`,
+        { method: "DELETE" },
+      );
+      if (res.ok) {
+        await reloadData();
+        setFeedback({ ok: true, text: fa ? "حذف انجام شد." : "Entry deleted." });
+      } else {
+        const d = await res.json().catch(() => null);
+        setFeedback({ ok: false, text: d?.error || "Delete failed" });
+      }
+    } finally {
+      setConfirmDelete(null);
+      setSaving(false);
+    }
+  }
+
+  const filteredItems = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((it) => {
+      if (sectionFilter !== "ALL" && it.section !== sectionFilter) return false;
+      if (q) {
+        const hay = `${it.titleFa} ${it.titleEn} ${it.categoryFa} ${it.relatedSoftware} ${it.supplierNameFa ?? ""} ${it.sourceName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [items, sectionFilter, search]);
+
+  return (
+    <div className="space-y-6">
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTab("items")}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+              tab === "items"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            <Layers3 className="size-3.5" aria-hidden />
+            <span>
+              {fa ? `رکوردهای بانک سریع (${localeNumber(lang, items.length)})` : `Quick Bank Entries (${items.length})`}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("sources")}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+              tab === "sources"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            <GitBranch className="size-3.5" aria-hidden />
+            <span>
+              {fa ? `منابع و گیت‌هاب‌ها (${localeNumber(lang, sources.length)})` : `Sources & Repos (${sources.length})`}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("logs")}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+              tab === "logs"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            <Database className="size-3.5" aria-hidden />
+            <span>{fa ? "لاگ همگام‌سازی" : "Sync History"}</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={runSyncNow}
+            disabled={syncing}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border bg-card px-4 text-xs font-medium hover:bg-secondary disabled:opacity-60 transition-colors"
+          >
+            <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} aria-hidden />
+            <span>{syncing ? (fa ? "در حال همگام‌سازی..." : "Syncing...") : (fa ? "همگام‌سازی زنده منابع" : "Sync Live Sources")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setTab("items");
+              setSourceForm(null);
+              setItemForm({ ...EMPTY_ITEM_FORM });
+            }}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity"
+          >
+            <Plus className="size-3.5" aria-hidden />
+            <span>{fa ? "افزودن ابزار / مصالح" : "Add Entry"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setTab("sources");
+              setItemForm(null);
+              setSourceForm({ ...EMPTY_SOURCE_FORM });
+            }}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary transition-colors"
+          >
+            <Plus className="size-3.5" aria-hidden />
+            <span>{fa ? "افزودن منبع جدید" : "Add Source"}</span>
+          </button>
+
+          <Link
+            href="/tool-bank"
+            target="_blank"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <span>{fa ? "مشاهده صفحه عمومی" : "Public View"}</span>
+            <ExternalLink className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+      </div>
+
+      {feedback && (
+        <div
+          className={`rounded-md border px-4 py-3 text-xs ${
+            feedback.ok
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-destructive/40 bg-destructive/10 text-destructive"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span>
+            {fa
+              ? `آیا از حذف «${confirmDelete.label}» مطمئن هستید؟`
+              : `Confirm permanently deleting "${confirmDelete.label}"?`}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={performDelete}
+              disabled={saving}
+              className="rounded bg-destructive px-3 py-1.5 font-medium text-white hover:opacity-90"
+            >
+              {fa ? "بله، حذف شود" : "Delete"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(null)}
+              className="rounded border border-border bg-background px-3 py-1.5"
+            >
+              {fa ? "انصراف" : "Cancel"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Item Add / Edit Form ── */}
+      {itemForm && (
+        <form onSubmit={saveItem} className="rounded-lg border border-border bg-card p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="text-base font-semibold">
+              {itemForm.id
+                ? fa ? "ویرایش رکورد بانک سریع" : "Edit Quick Bank Entry"
+                : fa ? "افزودن ابزار، مصالح یا استاندارد جدید" : "New Quick Bank Entry"}
+            </h2>
+            <button type="button" onClick={() => setItemForm(null)} className="p-1 text-muted-foreground hover:text-foreground">
+              <X className="size-4" />
+            </button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "بخش" : "Section"}</span>
+              <select
+                value={itemForm.section}
+                onChange={(e) => setItemForm({ ...itemForm, section: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="TOOLS">{fa ? "ابزار جدید" : "Tools"}</option>
+                <option value="MATERIALS">{fa ? "مصالح نوین + بازار ایران" : "Materials"}</option>
+                <option value="STANDARDS">{fa ? "استانداردها" : "Standards"}</option>
+                <option value="LAWS">{fa ? "قوانین و مقررات" : "Laws & Codes"}</option>
+                <option value="INNOVATIONS">{fa ? "نوآوری‌های فنی" : "Tech Innovations"}</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "شناسه یکتا (Slug انگلیسی)" : "Slug (lowercase-hyphen)"}</span>
+              <input
+                required
+                pattern="^[a-z0-9-]+$"
+                dir="ltr"
+                value={itemForm.slug}
+                onChange={(e) => setItemForm({ ...itemForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+                placeholder="e.g. my-new-tool"
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "دسته‌بندی (فارسی)" : "Category (FA)"}</span>
+              <input
+                required
+                value={itemForm.categoryFa}
+                onChange={(e) => setItemForm({ ...itemForm, categoryFa: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "دسته‌بندی (انگلیسی)" : "Category (EN)"}</span>
+              <input
+                required
+                dir="ltr"
+                value={itemForm.categoryEn}
+                onChange={(e) => setItemForm({ ...itemForm, categoryEn: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "عنوان (فارسی)" : "Title (FA)"}</span>
+              <input
+                required
+                value={itemForm.titleFa}
+                onChange={(e) => setItemForm({ ...itemForm, titleFa: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "عنوان (انگلیسی)" : "Title (EN)"}</span>
+              <input
+                required
+                dir="ltr"
+                value={itemForm.titleEn}
+                onChange={(e) => setItemForm({ ...itemForm, titleEn: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "توضیح کوتاه (فارسی)" : "Summary (FA)"}</span>
+              <textarea
+                rows={2}
+                value={itemForm.summaryFa}
+                onChange={(e) => setItemForm({ ...itemForm, summaryFa: e.target.value })}
+                className="w-full rounded border border-border bg-background p-2.5"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "توضیح کوتاه (انگلیسی)" : "Summary (EN)"}</span>
+              <textarea
+                rows={2}
+                dir="ltr"
+                value={itemForm.summaryEn}
+                onChange={(e) => setItemForm({ ...itemForm, summaryEn: e.target.value })}
+                className="w-full rounded border border-border bg-background p-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نرم‌افزار مرتبط / مستقل (FA)" : "Related Software (FA)"}</span>
+              <input
+                value={itemForm.relatedSoftware}
+                onChange={(e) => setItemForm({ ...itemForm, relatedSoftware: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نرم‌افزار مرتبط (EN)" : "Related Software (EN)"}</span>
+              <input
+                dir="ltr"
+                value={itemForm.relatedSoftwareEn}
+                onChange={(e) => setItemForm({ ...itemForm, relatedSoftwareEn: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "مدل هزینه / دسترسی" : "Pricing Model"}</span>
+              <select
+                value={itemForm.pricingModel}
+                onChange={(e) => setItemForm({ ...itemForm, pricingModel: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="OPEN_SOURCE">OPEN_SOURCE (رایگان متن‌باز)</option>
+                <option value="FREE">FREE (رایگان)</option>
+                <option value="FREEMIUM">FREEMIUM (پایه رایگان)</option>
+                <option value="PAID">PAID (پولی)</option>
+                <option value="OFFICIAL">OFFICIAL (سند رسمی / صنعتی)</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نسخه / شناسه انتشار" : "Version / Release"}</span>
+              <input
+                dir="ltr"
+                value={itemForm.versionOrRelease}
+                onChange={(e) => setItemForm({ ...itemForm, versionOrRelease: e.target.value })}
+                placeholder="v1.0.0"
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نام منبع" : "Source Name"}</span>
+              <input
+                required
+                value={itemForm.sourceName}
+                onChange={(e) => setItemForm({ ...itemForm, sourceName: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "لینک منبع مرجع (URL)" : "Source URL"}</span>
+              <input
+                required
+                type="url"
+                dir="ltr"
+                value={itemForm.sourceUrl}
+                onChange={(e) => setItemForm({ ...itemForm, sourceUrl: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "اتصال به منبع ثبت‌شده (اختیاری)" : "Linked Registered Source"}</span>
+              <select
+                value={itemForm.sourceId}
+                onChange={(e) => setItemForm({ ...itemForm, sourceId: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="">{fa ? "— بدون اتصال خودکار —" : "— Unlinked —"}</option>
+                {sources.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {fa ? s.nameFa : s.nameEn}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {/* Material + Iran Supplier Sub-Section */}
+          {itemForm.section === "MATERIALS" && (
+            <div className="rounded-md border border-border bg-secondary/20 p-4 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <Building2 className="size-4" aria-hidden />
+                <span>{fa ? "مشخصات مصالح، وضعیت بازار ایران و اطلاعات تأمین‌کننده" : "Material Specs, Iran Availability & Supplier"}</span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "وضعیت در بازار ایران" : "Iran Market Availability"}</span>
+                  <select
+                    value={itemForm.availableInIran}
+                    onChange={(e) => setItemForm({ ...itemForm, availableInIran: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  >
+                    <option value="AVAILABLE">AVAILABLE (موجود در ایران)</option>
+                    <option value="LIMITED_IMPORT">LIMITED_IMPORT (واردات محدود / سفارشی)</option>
+                    <option value="NOT_IN_IRAN">NOT_IN_IRAN (فعلاً در ایران نیست)</option>
+                    <option value="NA">NA (نامشخص / بین‌المللی)</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-muted-foreground">{fa ? "ویژگی‌ها (با | جدا کنید)" : "Technical Properties (pipe | separated)"}</span>
+                  <input
+                    value={itemForm.materialPropertiesFa}
+                    onChange={(e) => setItemForm({ ...itemForm, materialPropertiesFa: e.target.value })}
+                    placeholder="مقاومت خمشی بالا | وزن کم | ضدحریق کلاس A1"
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1 sm:col-span-3">
+                  <span className="text-muted-foreground">{fa ? "توضیح وضعیت بازار و تاییدیه BHRC در ایران" : "Iran Market Note"}</span>
+                  <input
+                    value={itemForm.iranMarketNoteFa}
+                    onChange={(e) => setItemForm({ ...itemForm, iranMarketNoteFa: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "نام تأمین‌کننده در ایران" : "Iran Supplier Name"}</span>
+                  <input
+                    value={itemForm.supplierNameFa}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierNameFa: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "شهر / منطقه" : "City"}</span>
+                  <input
+                    value={itemForm.supplierCityFa}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierCityFa: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "شماره تماس تأمین‌کننده" : "Supplier Phone"}</span>
+                  <input
+                    dir="ltr"
+                    value={itemForm.supplierPhone}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierPhone: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "وب‌سایت تأمین‌کننده" : "Supplier Website"}</span>
+                  <input
+                    dir="ltr"
+                    value={itemForm.supplierWebsite}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierWebsite: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "ایمیل تأمین‌کننده" : "Supplier Email"}</span>
+                  <input
+                    dir="ltr"
+                    value={itemForm.supplierEmail}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierEmail: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-muted-foreground">{fa ? "نشانی تأمین‌کننده" : "Supplier Address"}</span>
+                  <input
+                    value={itemForm.supplierAddressFa}
+                    onChange={(e) => setItemForm({ ...itemForm, supplierAddressFa: e.target.value })}
+                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-6 text-xs">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={itemForm.isStandalone}
+                onChange={(e) => setItemForm({ ...itemForm, isStandalone: e.target.checked })}
+              />
+              <span>{fa ? "مستقل از نرم‌افزار خاص (Standalone)" : "Standalone tool"}</span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={itemForm.featured}
+                onChange={(e) => setItemForm({ ...itemForm, featured: e.target.checked })}
+              />
+              <span>{fa ? "برجسته (نمایش در بالا)" : "Featured"}</span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={itemForm.published}
+                onChange={(e) => setItemForm({ ...itemForm, published: e.target.checked })}
+              />
+              <span>{fa ? "منتشرشده در سایت" : "Published"}</span>
+            </label>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-md bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
+            >
+              {saving ? (fa ? "در حال ذخیره..." : "Saving...") : (fa ? "ذخیره رکورد" : "Save Entry")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setItemForm(null)}
+              className="rounded-md border border-border px-4 py-2.5 text-xs"
+            >
+              {fa ? "انصراف" : "Cancel"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* ── Source Add / Edit Form ── */}
+      {sourceForm && (
+        <form onSubmit={saveSource} className="rounded-lg border border-border bg-card p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="text-base font-semibold">
+              {sourceForm.id
+                ? fa ? "ویرایش منبع پایش" : "Edit Reference Source"
+                : fa ? "افزودن سایت یا مخزن گیت‌هاب جدید" : "Add New Source / Repository"}
+            </h2>
+            <button type="button" onClick={() => setSourceForm(null)} className="p-1 text-muted-foreground hover:text-foreground">
+              <X className="size-4" />
+            </button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "شناسه یکتا (Slug)" : "Slug"}</span>
+              <input
+                required
+                dir="ltr"
+                pattern="^[a-z0-9-]+$"
+                value={sourceForm.slug}
+                onChange={(e) => setSourceForm({ ...sourceForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نوع منبع" : "Source Kind"}</span>
+              <select
+                value={sourceForm.kind}
+                onChange={(e) => setSourceForm({ ...sourceForm, kind: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="GITHUB">GITHUB (همگام‌سازی خودکار با گیت‌هاب)</option>
+                <option value="RSS">RSS (فید RSS/Atom خودکار)</option>
+                <option value="PORTAL">PORTAL (پرتال تخصصی)</option>
+                <option value="IR_REGISTRY">IR_REGISTRY (مرجع رسمی ایران)</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "حوزه اصلی" : "Domain"}</span>
+              <select
+                value={sourceForm.domain}
+                onChange={(e) => setSourceForm({ ...sourceForm, domain: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="TOOLS">TOOLS</option>
+                <option value="MATERIALS">MATERIALS</option>
+                <option value="STANDARDS">STANDARDS</option>
+                <option value="LAWS">LAWS</option>
+                <option value="INNOVATIONS">INNOVATIONS</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نام منبع (فارسی)" : "Name (FA)"}</span>
+              <input
+                required
+                value={sourceForm.nameFa}
+                onChange={(e) => setSourceForm({ ...sourceForm, nameFa: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "نام منبع (انگلیسی)" : "Name (EN)"}</span>
+              <input
+                required
+                dir="ltr"
+                value={sourceForm.nameEn}
+                onChange={(e) => setSourceForm({ ...sourceForm, nameEn: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "آدرس وب‌سایت منبع" : "Source URL"}</span>
+              <input
+                required
+                type="url"
+                dir="ltr"
+                value={sourceForm.url}
+                onChange={(e) => setSourceForm({ ...sourceForm, url: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "مخزن GitHub (owner/repo)" : "GitHub Repo"}</span>
+              <input
+                dir="ltr"
+                value={sourceForm.githubRepo}
+                onChange={(e) => setSourceForm({ ...sourceForm, githubRepo: e.target.value })}
+                placeholder="IfcOpenShell/IfcOpenShell"
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-muted-foreground">{fa ? "لینک فید RSS (هم‌دامنه)" : "RSS Feed URL"}</span>
+              <input
+                dir="ltr"
+                value={sourceForm.feedUrl}
+                onChange={(e) => setSourceForm({ ...sourceForm, feedUrl: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1 sm:col-span-3">
+              <span className="text-muted-foreground">{fa ? "توضیح فارسی" : "Description (FA)"}</span>
+              <input
+                value={sourceForm.descriptionFa}
+                onChange={(e) => setSourceForm({ ...sourceForm, descriptionFa: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 text-xs">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={sourceForm.syncEnabled}
+                onChange={(e) => setSourceForm({ ...sourceForm, syncEnabled: e.target.checked })}
+              />
+              <span>{fa ? "پایش خودکار فعال باشد" : "Sync enabled"}</span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={sourceForm.isActive}
+                onChange={(e) => setSourceForm({ ...sourceForm, isActive: e.target.checked })}
+              />
+              <span>{fa ? "نمایش در صفحه عمومی" : "Visible publicly"}</span>
+            </label>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-md bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
+            >
+              {saving ? (fa ? "در حال ذخیره..." : "Saving...") : (fa ? "ذخیره منبع" : "Save Source")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceForm(null)}
+              className="rounded-md border border-border px-4 py-2.5 text-xs"
+            >
+              {fa ? "انصراف" : "Cancel"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* ── Tab 1: Items Table ── */}
+      {tab === "items" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={fa ? "جستجو در عنوان، ابزار یا تأمین‌کننده..." : "Search title, software, supplier..."}
+              className="min-w-[240px] flex-1 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs"
+            />
+            <select
+              value={sectionFilter}
+              onChange={(e) => setSectionFilter(e.target.value)}
+              className="min-h-[40px] rounded-md border border-border bg-card px-3 text-xs"
+            >
+              <option value="ALL">{fa ? "همه بخش‌ها" : "All Sections"}</option>
+              <option value="TOOLS">{fa ? "ابزارهای جدید" : "Tools"}</option>
+              <option value="MATERIALS">{fa ? "مصالح نوین + ایران" : "Materials"}</option>
+              <option value="STANDARDS">{fa ? "استانداردها" : "Standards"}</option>
+              <option value="LAWS">{fa ? "قوانین و مقررات" : "Laws"}</option>
+              <option value="INNOVATIONS">{fa ? "نوآوری‌های فنی" : "Innovations"}</option>
+            </select>
+          </div>
+
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <ul className="divide-y divide-border">
+              {filteredItems.map((it) => {
+                const safeSrc = sanitizeSafeHref(it.sourceUrl);
+                return (
+                  <li key={it.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/20 transition-colors">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                        <span className="font-semibold text-foreground">
+                          {SECTION_LABELS[it.section]?.[lang] ?? it.section}
+                        </span>
+                        <span>·</span>
+                        <span>{fa ? it.categoryFa : it.categoryEn}</span>
+                        <span>·</span>
+                        <span>{it.pricingModel}</span>
+                        {it.versionOrRelease && (
+                          <>
+                            <span>·</span>
+                            <span dir="ltr" className="font-mono text-foreground">{it.versionOrRelease}</span>
+                          </>
+                        )}
+                        {!it.published && <span className="text-amber-600">{fa ? "(پیش‌نویس)" : "(Hidden)"}</span>}
+                      </div>
+                      <div className="text-sm font-medium truncate">
+                        <bdi>{fa ? it.titleFa : it.titleEn}</bdi>
+                      </div>
+                      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>{fa ? it.relatedSoftware : it.relatedSoftwareEn}</span>
+                        {it.section === "MATERIALS" && it.supplierNameFa && (
+                          <span>
+                            · {fa ? "تأمین‌کننده:" : "Supplier:"} {fa ? it.supplierNameFa : it.supplierNameEn}
+                          </span>
+                        )}
+                        {safeSrc && (
+                          <a href={safeSrc} target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">
+                            {it.sourceName}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setItemForm({
+                            id: it.id,
+                            slug: it.slug,
+                            section: it.section,
+                            categoryFa: it.categoryFa,
+                            categoryEn: it.categoryEn,
+                            titleFa: it.titleFa,
+                            titleEn: it.titleEn,
+                            summaryFa: it.summaryFa,
+                            summaryEn: it.summaryEn,
+                            relatedSoftware: it.relatedSoftware,
+                            relatedSoftwareEn: it.relatedSoftwareEn,
+                            isStandalone: it.isStandalone,
+                            pricingModel: it.pricingModel,
+                            priceNoteFa: it.priceNoteFa ?? "",
+                            priceNoteEn: it.priceNoteEn ?? "",
+                            versionOrRelease: it.versionOrRelease ?? "",
+                            sourceName: it.sourceName,
+                            sourceUrl: it.sourceUrl,
+                            sourceId: it.sourceId ?? "",
+                            materialPropertiesFa: it.materialPropertiesFa ?? "",
+                            materialPropertiesEn: it.materialPropertiesEn ?? "",
+                            availableInIran: it.availableInIran,
+                            iranMarketNoteFa: it.iranMarketNoteFa ?? "",
+                            iranMarketNoteEn: it.iranMarketNoteEn ?? "",
+                            supplierNameFa: it.supplierNameFa ?? "",
+                            supplierNameEn: it.supplierNameEn ?? "",
+                            supplierCityFa: it.supplierCityFa ?? "",
+                            supplierCityEn: it.supplierCityEn ?? "",
+                            supplierPhone: it.supplierPhone ?? "",
+                            supplierEmail: it.supplierEmail ?? "",
+                            supplierWebsite: it.supplierWebsite ?? "",
+                            supplierAddressFa: it.supplierAddressFa ?? "",
+                            supplierAddressEn: it.supplierAddressEn ?? "",
+                            highlightsFa: it.highlightsFa ?? "",
+                            highlightsEn: it.highlightsEn ?? "",
+                            tags: it.tags,
+                            featured: it.featured,
+                            published: it.published,
+                          })
+                        }
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs hover:bg-secondary"
+                      >
+                        <Pencil className="size-3.5" aria-hidden />
+                        <span>{fa ? "ویرایش" : "Edit"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDelete({ kind: "item", id: it.id, label: fa ? it.titleFa : it.titleEn })
+                        }
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* ── Tab 2: Sources Table ── */}
+      {tab === "sources" && (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <ul className="divide-y divide-border">
+            {sources.map((src) => {
+              const safeUrl = sanitizeSafeHref(src.url);
+              return (
+                <li key={src.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/20">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+                      <span className="font-semibold text-foreground">{src.kind}</span>
+                      <span>·</span>
+                      <span>{src.domain}</span>
+                      <span>·</span>
+                      <span>{src.lastStatus}</span>
+                      {typeof src.starsCount === "number" && (
+                        <>
+                          <span>·</span>
+                          <span dir="ltr" className="font-mono">★ {src.starsCount}</span>
+                        </>
+                      )}
+                      {src.latestRelease && (
+                        <>
+                          <span>·</span>
+                          <span dir="ltr" className="font-mono">{src.latestRelease}</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="text-sm font-medium">{fa ? src.nameFa : src.nameEn}</div>
+                    {safeUrl && (
+                      <a href={safeUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-xs text-muted-foreground underline hover:text-foreground inline-block truncate max-w-md">
+                        {safeUrl}
+                      </a>
+                    )}
+                    {src.lastError && <p className="text-xs text-destructive">{src.lastError}</p>}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSourceForm({
+                          id: src.id,
+                          slug: src.slug,
+                          nameFa: src.nameFa,
+                          nameEn: src.nameEn,
+                          url: src.url,
+                          feedUrl: src.feedUrl ?? "",
+                          githubRepo: src.githubRepo ?? "",
+                          kind: src.kind,
+                          domain: src.domain,
+                          descriptionFa: src.descriptionFa,
+                          descriptionEn: src.descriptionEn,
+                          cadenceFa: src.cadenceFa,
+                          cadenceEn: src.cadenceEn,
+                          syncEnabled: src.syncEnabled,
+                          isActive: src.isActive,
+                        })
+                      }
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs hover:bg-secondary"
+                    >
+                      <Pencil className="size-3.5" aria-hidden />
+                      <span>{fa ? "ویرایش" : "Edit"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmDelete({ kind: "source", id: src.id, label: fa ? src.nameFa : src.nameEn })
+                      }
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {/* ── Tab 3: Sync Logs ── */}
+      {tab === "logs" && (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <ul className="divide-y divide-border text-xs">
+            {logs.length === 0 ? (
+              <li className="p-8 text-center text-muted-foreground">
+                {fa ? "هنوز لاگی ثبت نشده است." : "No sync logs recorded yet."}
+              </li>
+            ) : (
+              logs.map((lg) => (
+                <li key={lg.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 font-medium">
+                      <span>{lg.trigger}</span>
+                      <span>·</span>
+                      <span className={lg.status === "SUCCESS" ? "text-emerald-600" : "text-amber-600"}>
+                        {lg.status}
+                      </span>
+                      <span>·</span>
+                      <span className="tabular-nums text-muted-foreground">{lg.durationMs}ms</span>
+                    </div>
+                    <div className="text-muted-foreground">{lg.summary}</div>
+                    {lg.errorMessage && <div className="text-destructive">{lg.errorMessage}</div>}
+                  </div>
+                  <div className="text-muted-foreground tabular-nums">
+                    {localeDate(lang, lg.createdAt)}
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

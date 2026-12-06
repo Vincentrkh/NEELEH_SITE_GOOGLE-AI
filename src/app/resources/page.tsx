@@ -59,6 +59,19 @@ export default async function ResourcesPage() {
                 ? "فایل‌های عمومی پیش‌نمایش در این صفحه قابل دریافت هستند. تمرین‌ها و پکیج‌های پروژه کامل هر دوره، پس از تایید ثبت‌نام در پنل هنرجویی در دسترس قرار می‌گیرند."
                 : "Public starter files and guides are listed here. Full exercise datasets and studio hand-outs unlock inside the Student Portal once enrollment is confirmed."}
           </p>
+          <div className="mt-6">
+            <Link
+              href="/tool-bank"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium hover:bg-secondary transition-colors"
+            >
+              <span>
+                {fa
+                  ? "مشاهده بانک ابزار جدید، مصالح نوین (بازار ایران) و مخازن گیت‌هاب دفتر نیله"
+                  : "Open Neeleh Office Tool, Material & GitHub Quick Bank"}
+              </span>
+              <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+            </Link>
+          </div>
         </div>
 
         {/* Public Starter Files */}

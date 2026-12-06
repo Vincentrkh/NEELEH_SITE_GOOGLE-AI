@@ -176,6 +176,7 @@ export function TmServices({
                     <CourseSoftwareArtwork
                       slugOrKey={srv.artworkKey}
                       compact
+                      disableLinks
                       className="w-full h-full"
                     />
                   </div>
@@ -216,9 +217,12 @@ export function TmServices({
                 : "Explore how Neeleh Office structures phases, QA/QC gates, and handoffs"}
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <Link href="/paths" className="tm-btn-dark">
               {fa ? "مشاهده مسیر ارائه پروژه" : "View delivery flow"}
+            </Link>
+            <Link href="/tool-bank" className="tm-link">
+              {fa ? "بانک ابزار و مصالح دفتر" : "Tool & Material Bank"}
             </Link>
             <Link href="/contact" className="tm-link">
               {fa ? "ثبت سفارش پروژه" : "Commission a project"}

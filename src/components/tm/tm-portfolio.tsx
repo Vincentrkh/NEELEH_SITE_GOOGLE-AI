@@ -161,7 +161,12 @@ export function TmPortfolio({
                   data-cursor-view={fa ? "مشاهده" : "View"}
                 >
                   <div className="tm-port-cell__artwork">
-                    <CourseSoftwareArtwork slugOrKey={c.slug} compact className="w-full h-full" />
+                    <CourseSoftwareArtwork
+                      slugOrKey={c.slug}
+                      compact
+                      disableLinks
+                      className="w-full h-full"
+                    />
                   </div>
                   <div className="tm-port-cell__scrim" aria-hidden="true" />
                   <div className="tm-port-cell__center">

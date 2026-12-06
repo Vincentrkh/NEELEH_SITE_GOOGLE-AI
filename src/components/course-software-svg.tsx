@@ -24,6 +24,8 @@ type CourseSoftwareArtworkProps = {
   externalPointer?: PointerOffset;
   /** Compact variant hides subtle HUD coordinate lines for small cards/badges */
   compact?: boolean;
+  /** Disable <a> links around software badges when rendered inside a parent link or button */
+  disableLinks?: boolean;
   className?: string;
 };
 
@@ -239,6 +241,7 @@ export function CourseSoftwareArtwork({
   slugOrKey,
   externalPointer,
   compact = false,
+  disableLinks = false,
   className = "",
 }: CourseSoftwareArtworkProps) {
   const resolvedSlug = resolveCourseSlug(slugOrKey);
@@ -712,15 +715,8 @@ export function CourseSoftwareArtwork({
           const dockScale = totalDockW > maxDockW ? maxDockW / totalDockW : 1;
           return (
             <g transform={`translate(16, 182) scale(${dockScale.toFixed(3)})`}>
-              {chips.map(({ logoId, spec, w, chipX }) => (
-                <a
-                  key={logoId}
-                  href={spec.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${spec.shortLabel} (${spec.officialHost})`}
-                  className="cursor-pointer group"
-                >
+              {chips.map(({ logoId, spec, w, chipX }) => {
+                const chipGroup = (
                   <g transform={`translate(${chipX}, 0)`}>
                     <rect
                       width={w}
@@ -745,8 +741,25 @@ export function CourseSoftwareArtwork({
                       {spec.shortLabel}
                     </text>
                   </g>
-                </a>
-              ))}
+                );
+
+                if (disableLinks) {
+                  return <g key={logoId}>{chipGroup}</g>;
+                }
+
+                return (
+                  <a
+                    key={logoId}
+                    href={spec.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${spec.shortLabel} (${spec.officialHost})`}
+                    className="cursor-pointer group"
+                  >
+                    {chipGroup}
+                  </a>
+                );
+              })}
             </g>
           );
         })()}

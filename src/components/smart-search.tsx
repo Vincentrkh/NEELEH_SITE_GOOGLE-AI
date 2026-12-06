@@ -16,8 +16,8 @@ export function dispatchOpenSmartSearch() {
 }
 
 const SMART_TOPICS = {
-  fa: ["BIM / رویت", "فاز ۲ اتوکد", "هوش مصنوعی", "گرس‌هاپر", "رندرینگ", "اکسل و متره"],
-  en: ["BIM / Revit", "Phase-2 CAD", "AI Workflows", "Grasshopper", "Rendering", "Excel Takeoff"],
+  fa: ["BIM / رویت", "فاز ۲ اتوکد", "هوش مصنوعی", "گرس‌هاپر", "مصالح نوین", "بانک ابزار"],
+  en: ["BIM / Revit", "Phase-2 CAD", "AI Workflows", "Grasshopper", "New Materials", "Tool Bank"],
 };
 
 const TOPIC_QUERY_MAP: Record<string, string> = {
@@ -25,14 +25,14 @@ const TOPIC_QUERY_MAP: Record<string, string> = {
   "فاز ۲ اتوکد": "autocad",
   "هوش مصنوعی": "هوش مصنوعی",
   "گرس‌هاپر": "grasshopper",
-  "رندرینگ": "render",
-  "اکسل و متره": "excel",
+  "مصالح نوین": "مصالح",
+  "بانک ابزار": "بانک ابزار",
   "BIM / Revit": "revit",
   "Phase-2 CAD": "autocad",
   "AI Workflows": "ai",
   "Grasshopper": "grasshopper",
-  "Rendering": "render",
-  "Excel Takeoff": "excel",
+  "New Materials": "materials",
+  "Tool Bank": "tool bank",
 };
 
 /**

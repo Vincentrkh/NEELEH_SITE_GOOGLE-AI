@@ -232,6 +232,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                             <CourseSoftwareArtwork
                               slugOrKey={p.slug}
                               externalPointer={pointer}
+                              disableLinks
                               className="h-full w-full"
                             />
                           </div>

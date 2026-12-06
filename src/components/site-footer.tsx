@@ -79,6 +79,11 @@ export async function SiteFooter() {
             </h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
+                <Link href="/tool-bank" className="hover:text-foreground transition-colors">
+                  {fa ? "بانک ابزار و مصالح نوین (دفتر)" : "Tool & Material Quick Bank"}
+                </Link>
+              </li>
+              <li>
                 <Link href="/glossary" className="hover:text-foreground transition-colors">
                   {fa ? "واژه‌نامه تخصصی معماری" : "Architecture Glossary"}
                 </Link>

@@ -187,6 +187,7 @@ export function permissionForPath(path: string): string | null {
     posts: PERMISSIONS.POST_VIEW,
     comments: PERMISSIONS.COMMENT_MODERATE,
     pages: PERMISSIONS.PAGE_MANAGE,
+    "quick-bank": PERMISSIONS.POST_VIEW,
     automation: PERMISSIONS.AUTOMATION_MANAGE,
     exams: PERMISSIONS.COURSE_UPDATE,
     assistant: PERMISSIONS.AUTOMATION_MANAGE,

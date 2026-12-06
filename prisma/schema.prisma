@@ -975,3 +975,109 @@ model SandboxProgress {
   @@unique([enrollmentId, moduleKey])
   @@index([enrollmentId, order])
 }
+
+// ─────────────────────── بانک ابزار و بانک سریع دفتر معماری ───────────────────────
+// فهرست منابع مرجع (GitHub / RSS / پرتال‌های استاندارد و مصالح) + بانک سریع ابزارها،
+// مصالح نوین (همراه با وضعیت بازار ایران و تأمین‌کننده)، استانداردها، قوانین و نوآوری‌های فنی
+
+model QuickBankSource {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameFa        String
+  nameEn        String
+  url           String
+  feedUrl       String?
+  githubRepo    String?   // e.g. "IfcOpenShell/IfcOpenShell"
+  kind          String    @default("PORTAL") // GITHUB | RSS | PORTAL | IR_REGISTRY
+  domain        String    @default("TOOLS")  // TOOLS | MATERIALS | STANDARDS | LAWS | INNOVATIONS
+  descriptionFa String    @default("")
+  descriptionEn String    @default("")
+  cadenceFa     String    @default("هفتگی / خودکار")
+  cadenceEn     String    @default("Weekly / Auto")
+  syncEnabled   Boolean   @default(true)
+  lastSyncedAt  DateTime?
+  lastStatus    String    @default("READY") // READY | OK | ERROR | RATE_LIMITED
+  lastError     String?
+  latestRelease String?
+  starsCount    Int?
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  items QuickBankItem[]
+
+  @@index([domain, isActive])
+  @@index([kind])
+}
+
+model QuickBankItem {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique
+  section              String    @default("TOOLS") // TOOLS | MATERIALS | STANDARDS | LAWS | INNOVATIONS
+  categoryFa           String
+  categoryEn           String
+  titleFa              String
+  titleEn              String
+  summaryFa            String    @default("")
+  summaryEn            String    @default("")
+  relatedSoftware      String    @default("مستقل / Standalone")
+  relatedSoftwareEn    String    @default("Standalone")
+  isStandalone         Boolean   @default(false)
+  pricingModel         String    @default("FREE") // FREE | OPEN_SOURCE | FREEMIUM | PAID | OFFICIAL
+  priceNoteFa          String?
+  priceNoteEn          String?
+  versionOrRelease     String?
+  sourceName           String
+  sourceUrl            String
+  sourceId             String?
+  originType           String    @default("CURATED") // CURATED | GITHUB_SYNC | RSS_SYNC | ADMIN
+  // ── مشخصات اختصاصی مصالح نوین و بازار ایران ──
+  materialPropertiesFa String?   // جداشده با | مثلاً "ضریب حرارتی: 0.015 W/m·K | کلاس حریق: A1"
+  materialPropertiesEn String?
+  availableInIran      String    @default("NA") // AVAILABLE | LIMITED_IMPORT | NOT_IN_IRAN | NA
+  iranMarketNoteFa     String?
+  iranMarketNoteEn     String?
+  supplierNameFa       String?
+  supplierNameEn       String?
+  supplierCityFa       String?
+  supplierCityEn       String?
+  supplierPhone        String?
+  supplierEmail        String?
+  supplierWebsite      String?
+  supplierAddressFa    String?
+  supplierAddressEn    String?
+  highlightsFa         String?   // جداشده با خط جدید
+  highlightsEn         String?
+  tags                 String    @default("")
+  featured             Boolean   @default(false)
+  published            Boolean   @default(true)
+  publishedAt          DateTime  @default(now())
+  lastVerifiedAt       DateTime  @default(now())
+  sortOrder            Int       @default(0)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  source QuickBankSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([section, published])
+  @@index([availableInIran])
+  @@index([pricingModel])
+  @@index([sourceId])
+}
+
+model QuickBankSyncLog {
+  id             String   @id @default(cuid())
+  trigger        String   @default("MANUAL") // MANUAL | AUTO_STALE | CRON | ADMIN
+  status         String   @default("SUCCESS") // SUCCESS | PARTIAL | FAILED
+  sourcesChecked Int      @default(0)
+  itemsUpdated   Int      @default(0)
+  itemsAdded     Int      @default(0)
+  summary        String   @default("")
+  errorMessage   String?
+  durationMs     Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+}
+
