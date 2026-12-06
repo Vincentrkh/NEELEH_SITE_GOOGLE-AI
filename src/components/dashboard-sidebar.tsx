@@ -2,180 +2,26 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import {
-  LayoutDashboard,
-  BookOpen,
-  ClipboardList,
-  Inbox,
-  FileText,
-  Users,
-  Palette,
-  Settings,
-  Newspaper,
-  MessageSquare,
-  FileEdit,
   LogOut,
-  Menu,
-  X,
   ExternalLink,
-  ListOrdered,
   Crosshair,
-  Languages,
-  Award,
-  Cpu,
-  RefreshCw,
-  Wrench,
+  Compass,
+  ChevronDown,
+  Palette,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { BrandLogoGraphic } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-type NavItem = {
-  href: string;
-  label: string;
-  labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
-  roles?: string[];
-  group: "main" | "content" | "system";
-};
-
-const NAV: NavItem[] = [
-  // ─── اصلی ───
-  {
-    href: "/dashboard",
-    label: "داشبورد",
-    labelEn: "Dashboard",
-    icon: LayoutDashboard,
-    group: "main",
-  },
-  {
-    href: "/dashboard/registrations",
-    label: "ثبت‌نام‌ها",
-    labelEn: "Registrations",
-    icon: ClipboardList,
-    roles: ["ADMIN", "EDITOR"],
-    group: "main",
-  },
-  {
-    href: "/dashboard/leads",
-    label: "لیدها",
-    labelEn: "Leads",
-    icon: Inbox,
-    roles: ["ADMIN", "EDITOR"],
-    group: "main",
-  },
-  // ─── محتوا ───
-  {
-    href: "/dashboard/courses",
-    label: "دوره‌ها",
-    labelEn: "Courses",
-    icon: BookOpen,
-    group: "content",
-  },
-  {
-    href: "/dashboard/exams",
-    label: "آزمون و گواهینامه",
-    labelEn: "Exams & Certificates",
-    icon: Award,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/posts",
-    label: "مقالات",
-    labelEn: "Posts",
-    icon: Newspaper,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/comments",
-    label: "نظرات",
-    labelEn: "Comments",
-    icon: MessageSquare,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/pages",
-    label: "صفحات ساکن",
-    labelEn: "Pages",
-    icon: FileEdit,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/quick-bank",
-    label: "بانک ابزار و مصالح",
-    labelEn: "Tool & Quick Bank",
-    icon: Wrench,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/files",
-    label: "فایل‌ها",
-    labelEn: "Files",
-    icon: FileText,
-    group: "content",
-  },
-  // ─── سیستم ───
-  {
-    href: "/dashboard/users",
-    label: "کاربران",
-    labelEn: "Users",
-    icon: Users,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-  {
-    href: "/dashboard/menus",
-    label: "منوها",
-    labelEn: "Menus",
-    icon: ListOrdered,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-  {
-    href: "/dashboard/theme",
-    label: "تم و ظاهر",
-    labelEn: "Theme & Appearance",
-    icon: Palette,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-  {
-    href: "/dashboard/ai-connections",
-    label: "اتصال هوش مصنوعی",
-    labelEn: "AI Connections",
-    icon: Cpu,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-  {
-    href: "/dashboard/updates",
-    label: "بکاپ و بروزرسانی",
-    labelEn: "Backups & Updates",
-    icon: RefreshCw,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-  {
-    href: "/dashboard/settings",
-    label: "تنظیمات",
-    labelEn: "Settings",
-    icon: Settings,
-    roles: ["ADMIN"],
-    group: "system",
-  },
-];
-
-const GROUP_LABEL: Record<"main" | "content" | "system", { fa: string; en: string }> = {
-  main: { fa: "اصلی", en: "Main" },
-  content: { fa: "محتوا", en: "Content" },
-  system: { fa: "سیستم", en: "System" },
-};
+import {
+  filterDashboardNavByRoles,
+  isNavItemActive,
+  NAV_GROUP_META,
+  type NavGroup,
+} from "@/lib/dashboard-nav";
+import { RadialStudioWheel } from "@/components/radial-studio-wheel";
+import { useStudioWorkspace } from "@/components/studio-pigment-provider";
 
 export type DashboardUser = {
   id: string;
@@ -191,17 +37,49 @@ export type DashboardUser = {
 export function DashboardSidebar({ user }: { user: DashboardUser }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, setLang, isRTL } = useLang();
+  const { lang, setLang } = useLang();
   const fa = lang === "fa";
-  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleNav = user.roles.includes("ADMIN")
-    ? NAV
-    : NAV.filter((n) => !n.roles || n.roles.some((r) => user.roles.includes(r)));
+  const {
+    pigment,
+    setPigment,
+    wheelOpen,
+    wheelSector,
+    wheelRingMode,
+    openWheel,
+    closeWheel,
+  } = useStudioWorkspace();
+
+  const [openDropdown, setOpenDropdown] = useState<NavGroup | null>(null);
+  const dropdownContainerRef = useRef<HTMLDivElement>(null);
+
+  const visibleNav = useMemo(
+    () => filterDashboardNavByRoles(user.roles),
+    [user.roles]
+  );
+
+  const activeItem = useMemo(
+    () => visibleNav.find((n) => isNavItemActive(pathname, n.href)) ?? visibleNav[0],
+    [visibleNav, pathname]
+  );
 
   useEffect(() => {
-    setMobileOpen(false);
+    setOpenDropdown(null);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [openDropdown]);
 
   async function logout() {
     await fetch("/api/auth/logout/", { method: "POST" });
@@ -210,207 +88,275 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
     router.refresh();
   }
 
-  const groups: Array<"main" | "content" | "system"> = ["main", "content", "system"];
+  const groups: NavGroup[] = ["main", "content", "system"];
 
   return (
     <>
-      {/* Mobile top bar */}
-      <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-5 sm:px-8 py-4 border-b border-border bg-background/85 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <BrandLogoGraphic
-            maxHeight={28}
-            fallback={
-              <span className="grid size-7 place-items-center rounded-md bg-foreground text-background text-sm font-bold">
-                {fa ? "ن" : "N"}
+      {/* ─── Studio Top Command Rail (3-zone architectural header, zero static sidebar) ─── */}
+      <header className="sticky top-0 z-40 border-b border-border bg-background/88 backdrop-blur-md">
+        <div className="mx-auto max-w-[1400px] h-14 px-4 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+          {/* Zone 1: Brand + Active Route Identity */}
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+            >
+              <BrandLogoGraphic
+                maxHeight={26}
+                fallback={
+                  <span
+                    className="grid size-7 place-items-center rounded-md text-white dark:text-zinc-950 text-xs font-bold"
+                    style={{ backgroundColor: "var(--studio-accent, var(--foreground))" }}
+                  >
+                    {fa ? "ن" : "N"}
+                  </span>
+                }
+              />
+              <span className="text-sm font-medium tracking-tight text-foreground">
+                {fa ? "استودیو نیله" : "Neeleh Studio"}
               </span>
-            }
-          />
-          <span className="text-sm font-medium">{fa ? "پنل نیله" : "Neeleh Admin"}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <ThemeToggle variant="academy" className="min-h-[44px] min-w-[44px]" />
-          <button
-            type="button"
-            onClick={() => setLang(fa ? "en" : "fa")}
-            aria-label={fa ? "Switch language to English" : "تغییر زبان به فارسی"}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {fa ? "EN" : "FA"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label={fa ? "باز کردن منو" : "Open menu"}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center"
-          >
-            <Menu className="size-5" />
-          </button>
-        </div>
-      </div>
+            </Link>
 
-      {/* Mobile drawer overlay */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-foreground/20 backdrop-blur-sm"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`
-          fixed lg:sticky top-0 z-50 lg:z-auto
-          ${isRTL ? "right-0 border-l" : "left-0 border-r"}
-          h-screen lg:h-[100svh]
-          w-[280px] lg:w-[260px] xl:w-[280px]
-          bg-background border-border
-          flex flex-col
-          transition-transform duration-300
-          ${mobileOpen ? "translate-x-0" : isRTL ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}
-        `}
-      >
-        {/* Brand */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-border">
-          <Link href="/dashboard" className="flex items-center gap-2.5 min-h-[44px]">
-            <BrandLogoGraphic
-              maxHeight={32}
-              fallback={
-                <span className="grid size-8 place-items-center rounded-md bg-foreground text-background font-bold">
-                  {fa ? "ن" : "N"}
+            {activeItem && (
+              <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap shrink-0">
+                <span aria-hidden>·</span>
+                <span className="font-medium text-foreground">
+                  {fa ? activeItem.label : activeItem.labelEn}
                 </span>
-              }
-            />
-            <div>
-              <div className="text-sm font-medium leading-tight">
-                {fa ? "نیله" : "Neeleh"}
               </div>
-              <div className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                {fa ? "مدیریت یکپارچه آکادمی و دفتر" : "Unified Academy & Office"}
-              </div>
-            </div>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label={fa ? "بستن منو" : "Close menu"}
-            className="lg:hidden flex min-h-[44px] min-w-[44px] items-center justify-center"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
-        {/* User card */}
-        <div className="px-5 py-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-full bg-secondary text-sm font-bold uppercase">
-              {user.name.charAt(0)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium truncate">
-                {fa ? user.name : user.nameEn || user.name}
-              </div>
-              <div dir="ltr" className="text-xs text-muted-foreground truncate text-start">
-                {user.phone}
-              </div>
-            </div>
+            )}
           </div>
-          {user.roles.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {user.roles.map((r) => (
-                <span
-                  key={r}
-                  className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground"
-                >
-                  {r}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4">
-          {groups.map((g) => {
-            const items = visibleNav.filter((n) => n.group === g);
-            if (items.length === 0) return null;
-            return (
-              <div key={g} className="mb-4">
-                <div className="px-5 mb-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {GROUP_LABEL[g][lang]}
-                </div>
-                <ul>
-                  {items.map((item) => {
-                    const active =
-                      pathname === item.href ||
-                      (item.href !== "/dashboard" && pathname.startsWith(item.href));
-                    const Icon = item.icon;
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={`flex min-h-[44px] items-center gap-3 px-5 py-2 text-sm transition-colors ${
-                            active
-                              ? "bg-secondary text-foreground"
-                              : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                          }`}
+          {/* Zone 2: Minimal Sector Popovers + Concepts Radial Wheel Trigger */}
+          <div
+            ref={dropdownContainerRef}
+            className="hidden md:flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            {groups.map((g) => {
+              const items = visibleNav.filter((n) => n.group === g);
+              if (items.length === 0) return null;
+              const isGroupActive = activeItem?.group === g;
+              const isOpen = openDropdown === g;
+
+              return (
+                <div key={g} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(isOpen ? null : g)}
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isGroupActive || isOpen
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                    }`}
+                  >
+                    {isGroupActive && (
+                      <span
+                        className="size-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: "var(--studio-accent, var(--foreground))" }}
+                      />
+                    )}
+                    <span>{fa ? NAV_GROUP_META[g].fa : NAV_GROUP_META[g].en}</span>
+                    <ChevronDown
+                      className={`size-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div className="absolute top-full mt-2 start-0 min-w-[230px] rounded-lg border border-border bg-popover p-1.5 shadow-lg z-50">
+                      <div className="px-2.5 py-1.5 text-[10px] text-muted-foreground border-b border-border/70 mb-1 flex items-center justify-between">
+                        <span>{fa ? NAV_GROUP_META[g].fa : NAV_GROUP_META[g].en}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            openWheel({ sector: g, ringMode: "tools" });
+                          }}
+                          className="text-[10px] hover:underline cursor-pointer"
+                          style={{ color: "var(--studio-accent, var(--foreground))" }}
                         >
-                          <Icon className="size-4 shrink-0" aria-hidden />
-                          <span className="flex-1">{fa ? item.label : item.labelEn}</span>
-                          {active && (
-                            <span
-                              className={`size-1 rounded-full bg-foreground ${
-                                isRTL ? "ms-0 me-auto" : ""
-                              }`}
-                              aria-hidden
-                            />
-                          )}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </nav>
+                          {fa ? "نمایش دایره‌ای" : "Radial view"}
+                        </button>
+                      </div>
+                      <ul className="space-y-0.5">
+                        {items.map((item) => {
+                          const Icon = item.icon;
+                          const itemActive = isNavItemActive(pathname, item.href);
+                          return (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setOpenDropdown(null)}
+                                className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs transition-colors ${
+                                  itemActive
+                                    ? "bg-secondary text-foreground font-medium"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                                }`}
+                              >
+                                <Icon className="size-3.5 shrink-0" aria-hidden />
+                                <span className="flex-1 truncate">
+                                  {fa ? item.label : item.labelEn}
+                                </span>
+                                {itemActive && (
+                                  <span
+                                    className="size-1.5 rounded-full shrink-0"
+                                    style={{
+                                      backgroundColor:
+                                        "var(--studio-accent, var(--foreground))",
+                                    }}
+                                  />
+                                )}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
 
-        {/* Footer actions */}
-        <div className="px-5 py-4 border-t border-border space-y-1">
-          <Link
-            href="/?inspector=1"
-            className="flex min-h-[44px] items-center gap-3 px-2 py-2 text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
-          >
-            <Crosshair className="size-4 text-[#d92b2b]" aria-hidden />
-            <span className="flex-1">{fa ? "بازرس صحنه (زنده)" : "Live Scene Inspector"}</span>
-          </Link>
-          <Link
-            href="/"
-            className="flex min-h-[44px] items-center gap-3 px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ExternalLink className="size-4" aria-hidden />
-            <span className="flex-1">{fa ? "مشاهده سایت" : "View site"}</span>
-          </Link>
-          <ThemeToggle variant="sidebar" className="w-full" />
-          <button
-            type="button"
-            onClick={() => setLang(fa ? "en" : "fa")}
-            className="w-full flex min-h-[44px] items-center gap-3 px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Languages className="size-4" aria-hidden />
-            <span className="flex-1 text-start">
-              {fa ? "تغییر زبان (English)" : "Switch language (فارسی)"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full flex min-h-[44px] items-center gap-3 px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <LogOut className="size-4" aria-hidden />
-            <span className="flex-1 text-start">{fa ? "خروج" : "Sign out"}</span>
-          </button>
+            <div className="mx-1 h-4 w-px bg-border" aria-hidden />
+
+            {/* Concepts Radial Wheel Opener */}
+            <button
+              type="button"
+              onClick={() => openWheel({ ringMode: "tools" })}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              title={fa ? "باز کردن چرخ ابزار (Alt+M)" : "Open Radial Wheel (Alt+M)"}
+            >
+              <Compass
+                className="size-3.5 shrink-0"
+                style={{ color: "var(--studio-accent, var(--foreground))" }}
+              />
+              <span>{fa ? "چرخ ابزار" : "Radial Wheel"}</span>
+              <kbd className="hidden lg:inline-block text-[10px] font-mono text-muted-foreground">
+                Alt+M
+              </kbd>
+            </button>
+          </div>
+
+          {/* Zone 3: COPIC Pigment, Utilities & User Controls */}
+          <div className="flex items-center gap-1 whitespace-nowrap shrink-0">
+            {/* COPIC Pigment Ring quick button */}
+            <button
+              type="button"
+              onClick={() => openWheel({ ringMode: "pigments" })}
+              title={
+                fa
+                  ? `پالت رنگ استودیو: ${pigment.labelFa} (${pigment.code})`
+                  : `Studio Pigment: ${pigment.labelEn} (${pigment.code})`
+              }
+              aria-label={fa ? "تغییر رنگ استودیو" : "Open COPIC studio pigment wheel"}
+              className="flex min-h-[36px] items-center gap-1.5 px-2.5 rounded-md border border-border/80 hover:bg-secondary/60 text-xs transition-colors cursor-pointer"
+            >
+              <span
+                className="size-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: "var(--studio-accent, #B85328)" }}
+              />
+              <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
+                {pigment.code}
+              </span>
+              <Palette className="size-3.5 text-muted-foreground sm:hidden" />
+            </button>
+
+            <Link
+              href="/?inspector=1"
+              title={fa ? "بازرس صحنه (زنده)" : "Live Scene Inspector"}
+              aria-label={fa ? "بازرس صحنه" : "Live Scene Inspector"}
+              className="hidden sm:flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+            >
+              <Crosshair className="size-4 text-[#d92b2b]" aria-hidden />
+            </Link>
+
+            <Link
+              href="/"
+              title={fa ? "مشاهده سایت" : "View site"}
+              aria-label={fa ? "مشاهده سایت" : "View site"}
+              className="hidden sm:flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+            >
+              <ExternalLink className="size-4" aria-hidden />
+            </Link>
+
+            <ThemeToggle variant="academy" className="min-h-[36px] min-w-[36px]" />
+
+            <button
+              type="button"
+              onClick={() => setLang(fa ? "en" : "fa")}
+              aria-label={fa ? "Switch language to English" : "تغییر زبان به فارسی"}
+              className="flex min-h-[36px] px-2 items-center justify-center rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
+            >
+              {fa ? "EN" : "FA"}
+            </button>
+
+            <button
+              type="button"
+              onClick={logout}
+              title={fa ? "خروج" : "Sign out"}
+              aria-label={fa ? "خروج" : "Sign out"}
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
+            >
+              <LogOut className="size-4" aria-hidden />
+            </button>
+          </div>
         </div>
-      </aside>
+      </header>
+
+      {/* ─── Floating Concepts Compass Dial (always reachable on mobile & desktop sub-pages) ─── */}
+      <button
+        type="button"
+        onClick={() => openWheel({ ringMode: "tools" })}
+        aria-label={fa ? "باز کردن چرخ ابزار مدیریت" : "Open radial studio wheel"}
+        title={fa ? "چرخ ابزار معماری (Alt+M)" : "Concepts Studio Wheel (Alt+M)"}
+        className="fixed bottom-5 end-5 z-40 group flex size-14 items-center justify-center rounded-full border border-border bg-card/95 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.5)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+      >
+        {/* Outer architectural segmented ring SVG */}
+        <svg
+          viewBox="0 0 56 56"
+          className="absolute inset-0 size-full -rotate-90 pointer-events-none"
+          aria-hidden
+        >
+          <circle
+            cx={28}
+            cy={28}
+            r={23}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity={0.12}
+            strokeWidth={2}
+          />
+          <circle
+            cx={28}
+            cy={28}
+            r={23}
+            fill="none"
+            style={{ stroke: "var(--studio-accent, #B85328)" }}
+            strokeWidth={2.5}
+            strokeDasharray="36 108"
+            strokeLinecap="round"
+            className="origin-center transition-transform duration-500 group-hover:rotate-45"
+          />
+        </svg>
+        <Compass
+          className="size-5 text-foreground transition-transform duration-300 group-hover:rotate-45"
+          aria-hidden
+        />
+      </button>
+
+      {/* ─── Interactive Concepts Radial Wheel Overlay Modal ─── */}
+      <RadialStudioWheel
+        mode="overlay"
+        open={wheelOpen}
+        onClose={closeWheel}
+        navItems={visibleNav}
+        initialSector={wheelSector}
+        initialRingMode={wheelRingMode}
+        pigment={pigment}
+        onSelectPigment={setPigment}
+        lang={lang}
+        onToggleLang={() => setLang(fa ? "en" : "fa")}
+        onLogout={logout}
+      />
     </>
   );
 }

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { DashboardSidebar, type DashboardUser } from "@/components/dashboard-sidebar";
+import { StudioPigmentProvider } from "@/components/studio-pigment-provider";
 import "./dashboard-motion.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Neeleh Academy",
+  title: "Admin Studio | Neeleh Academy",
   robots: {
     index: false,
     follow: false,
@@ -43,13 +44,13 @@ export default async function DashboardLayout({
   };
 
   return (
-    <div className="min-h-[100svh] bg-background text-foreground flex flex-col lg:flex-row">
-      <DashboardSidebar user={userForClient} />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+    <StudioPigmentProvider>
+      <div className="studio-shell min-h-[100svh] bg-background text-foreground flex flex-col">
+        <DashboardSidebar user={userForClient} />
+        <main className="relative z-10 flex-1 mx-auto w-full max-w-[1400px] px-4 sm:px-8 lg:px-10 py-6 sm:py-9 pb-24">
           {children}
         </main>
       </div>
-    </div>
+    </StudioPigmentProvider>
   );
 }
