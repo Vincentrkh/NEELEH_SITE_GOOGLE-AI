@@ -35,9 +35,13 @@ export type QuickBankSourceDTO = {
   nameEn: string;
   url: string;
   feedUrl: string | null;
+  apiEndpoint: string | null;
   githubRepo: string | null;
   kind: string;
   domain: string;
+  ecosystemGroup: string;
+  catalogScaleFa: string | null;
+  catalogScaleEn: string | null;
   descriptionFa: string;
   descriptionEn: string;
   cadenceFa: string;
@@ -70,6 +74,7 @@ export type QuickBankItemDTO = {
   versionOrRelease: string | null;
   sourceName: string;
   sourceUrl: string;
+  developerSite: string | null;
   originType: string;
   materialPropertiesFa: string | null;
   materialPropertiesEn: string | null;
@@ -105,7 +110,30 @@ export type QuickBankSyncLogDTO = {
   createdAt: string;
 } | null;
 
+type DiscoveredEntryDTO = {
+  id: string;
+  title: string;
+  summary: string;
+  platform: string;
+  platformKey: "DYNAMO" | "BLENDER" | "NPM" | "GITHUB" | "HUGGINGFACE";
+  sourceUrl: string;
+  developerSite: string | null;
+  relatedSoftware: string;
+  isStandalone: boolean;
+  pricingModel: string;
+  version: string | null;
+  metricLabel: string | null;
+  sectionHint: string;
+};
+
 type SectionFilter = "ALL" | "TOOLS" | "MATERIALS" | "STANDARDS" | "LAWS" | "INNOVATIONS";
+type EcosystemGroupFilter =
+  | "ALL"
+  | "PLUGIN_HUB"
+  | "CODE_AND_PACKAGES"
+  | "AI_DIRECTORY"
+  | "MATERIAL_DATABASE"
+  | "CODES_AND_IR";
 
 const SECTION_META: {
   key: SectionFilter;
@@ -121,6 +149,24 @@ const SECTION_META: {
   { key: "INNOVATIONS", fa: "نوآوری‌های فنی", en: "Tech Innovations", Icon: Cpu },
 ];
 
+const ECOSYSTEM_META: {
+  key: EcosystemGroupFilter;
+  fa: string;
+  en: string;
+}[] = [
+  { key: "ALL", fa: "همه پلتفرم‌ها و مراجع", en: "All Global Hubs" },
+  { key: "PLUGIN_HUB", fa: "مارکت‌پلیس افزونه‌ها", en: "Plugin Marketplaces" },
+  { key: "CODE_AND_PACKAGES", fa: "کد، پکیج‌ها و توسعه‌دهندگان", en: "Repos, Packages & Indie Dev" },
+  { key: "AI_DIRECTORY", fa: "دایرکتوری‌های هوش مصنوعی", en: "AI App Directories" },
+  { key: "MATERIAL_DATABASE", fa: "بانک‌های جهانی مصالح", en: "Global Material Databases" },
+  { key: "CODES_AND_IR", fa: "استانداردها و مراجع ایران", en: "Standards & Iran Bodies" },
+];
+
+function ecosystemLabel(group: string, fa: boolean): string {
+  const hit = ECOSYSTEM_META.find((g) => g.key === group);
+  return hit ? (fa ? hit.fa : hit.en) : group;
+}
+
 function sectionLabel(section: string, fa: boolean): string {
   const hit = SECTION_META.find((s) => s.key === section);
   return hit ? (fa ? hit.fa : hit.en) : section;
@@ -130,12 +176,24 @@ function sourceKindLabel(kind: string, fa: boolean): string {
   switch (kind) {
     case "GITHUB":
       return fa ? "مخزن GitHub (زنده)" : "GitHub Repo (Live)";
+    case "GITHUB_TOPIC":
+      return fa ? "کشف موضوعی GitHub (API)" : "GitHub Topic Discovery";
+    case "DYNAMO_PKG":
+      return fa ? "رجیستری پکیج Dynamo" : "Dynamo Package Registry";
+    case "BLENDER_EXT":
+      return fa ? "مخزن رسمی Blender Extensions" : "Blender Extensions API";
+    case "NPM_REGISTRY":
+      return fa ? "رجیستری npm (WebBIM)" : "npm Registry (WebBIM)";
+    case "PYPI_JSON":
+      return fa ? "رجیستری PyPI (پایتون)" : "PyPI Python Registry";
+    case "HF_SPACES":
+      return fa ? "اپ‌های زنده HuggingFace" : "HuggingFace AI Spaces";
     case "RSS":
       return fa ? "فید RSS خودکار" : "RSS Auto-Feed";
     case "IR_REGISTRY":
       return fa ? "مرجع رسمی ایران" : "Iran Official Registry";
     default:
-      return fa ? "پرتال تخصصی جهانی" : "Global Technical Portal";
+      return fa ? "پرتال و مارکت‌پلیس جهانی" : "Global Hub / Marketplace";
   }
 }
 
@@ -219,7 +277,8 @@ export function TmToolBank({
   const [items, setItems] = React.useState<QuickBankItemDTO[]>(initialItems);
   const [lastSync, setLastSync] = React.useState<QuickBankSyncLogDTO>(initialLastSync);
 
-  const [sourceDomainFilter, setSourceDomainFilter] = React.useState<SectionFilter>("ALL");
+  const [sourceEcoFilter, setSourceEcoFilter] = React.useState<EcosystemGroupFilter>("ALL");
+  const [sourceSearch, setSourceSearch] = React.useState("");
   const [section, setSection] = React.useState<SectionFilter>(() => {
     const up = initialSection.toUpperCase();
     return SECTION_META.some((m) => m.key === up) ? (up as SectionFilter) : "ALL";
@@ -228,6 +287,13 @@ export function TmToolBank({
   const [platformFilter, setPlatformFilter] = React.useState<string>("ALL");
   const [iranFilter, setIranFilter] = React.useState<string>("ALL");
   const [query, setQuery] = React.useState("");
+
+  const [discoverEco, setDiscoverEco] = React.useState<string>("ALL");
+  const [discovering, setDiscovering] = React.useState(false);
+  const [discoverResults, setDiscoverResults] = React.useState<DiscoveredEntryDTO[]>([]);
+  const [discoverPlatforms, setDiscoverPlatforms] = React.useState<string[]>([]);
+  const [discoverQueryLabel, setDiscoverQueryLabel] = React.useState<string>("");
+  const [discoverError, setDiscoverError] = React.useState<string | null>(null);
 
   const [syncing, setSyncing] = React.useState(false);
   const [syncFeedback, setSyncFeedback] = React.useState<string | null>(null);
@@ -251,7 +317,7 @@ export function TmToolBank({
     setSyncing(true);
     setSyncFeedback(null);
     try {
-      const res = await fetch("/api/quick-bank/refresh", { method: "POST" });
+      const res = await fetch("/api/quick-bank/refresh/", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         setSyncFeedback(
@@ -272,8 +338,8 @@ export function TmToolBank({
         } else {
           setSyncFeedback(
             fa
-              ? `همگام‌سازی زنده انجام شد: ${localeNumber(lang, data.sync?.sourcesChecked ?? 0)} منبع بررسی و ${localeNumber(lang, data.sync?.itemsUpdated ?? 0)} رکورد به‌روز شد.`
-              : `Live sync complete: ${data.sync?.sourcesChecked ?? 0} sources checked, ${data.sync?.itemsUpdated ?? 0} updated, ${data.sync?.itemsAdded ?? 0} added.`,
+              ? `همگام‌سازی زنده انجام شد: ${localeNumber(lang, data.sync?.sourcesChecked ?? 0)} پلتفرم بررسی، ${localeNumber(lang, data.sync?.itemsUpdated ?? 0)} رکورد بروزرسانی و ${localeNumber(lang, data.sync?.itemsAdded ?? 0)} مورد جدید اضافه شد.`
+              : `Live sync complete: ${data.sync?.sourcesChecked ?? 0} platforms checked, ${data.sync?.itemsUpdated ?? 0} updated, ${data.sync?.itemsAdded ?? 0} added.`,
           );
         }
       }
@@ -284,13 +350,60 @@ export function TmToolBank({
     }
   }
 
-  const filteredSources = React.useMemo(
-    () =>
-      sourceDomainFilter === "ALL"
-        ? sources
-        : sources.filter((s) => s.domain === sourceDomainFilter),
-    [sources, sourceDomainFilter],
+  async function runGlobalDiscovery(explicitTerm?: string, explicitEco?: string) {
+    if (discovering) return;
+    const q = (explicitTerm ?? query).trim() || "bim";
+    const eco = explicitEco ?? discoverEco;
+    if (explicitTerm) setQuery(explicitTerm);
+    setDiscovering(true);
+    setDiscoverError(null);
+    try {
+      const res = await fetch(
+        `/api/quick-bank/discover/?q=${encodeURIComponent(q)}&ecosystem=${encodeURIComponent(eco)}`,
+        { cache: "no-store" },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setDiscoverError(
+          fa
+            ? "تعداد درخواست‌های کاوش موقتاً محدود شد؛ چند ثانیه بعد دوباره تلاش کنید."
+            : data?.error || "Discovery temporarily rate-limited.",
+        );
+      } else {
+        setDiscoverResults(Array.isArray(data.results) ? data.results : []);
+        setDiscoverPlatforms(Array.isArray(data.checkedPlatforms) ? data.checkedPlatforms : []);
+        setDiscoverQueryLabel(data.query || q);
+      }
+    } catch {
+      setDiscoverError(fa ? "خطا در اتصال به رجیستری‌های جهانی." : "Network error contacting global hubs.");
+    } finally {
+      setDiscovering(false);
+    }
+  }
+
+  const ecosystemCounts = React.useMemo(
+    () => ({
+      ALL: sources.length,
+      PLUGIN_HUB: sources.filter((s) => s.ecosystemGroup === "PLUGIN_HUB").length,
+      CODE_AND_PACKAGES: sources.filter((s) => s.ecosystemGroup === "CODE_AND_PACKAGES").length,
+      AI_DIRECTORY: sources.filter((s) => s.ecosystemGroup === "AI_DIRECTORY").length,
+      MATERIAL_DATABASE: sources.filter((s) => s.ecosystemGroup === "MATERIAL_DATABASE").length,
+      CODES_AND_IR: sources.filter((s) => s.ecosystemGroup === "CODES_AND_IR").length,
+    }),
+    [sources],
   );
+
+  const filteredSources = React.useMemo(() => {
+    const sq = sourceSearch.trim().toLowerCase();
+    return sources.filter((s) => {
+      if (sourceEcoFilter !== "ALL" && s.ecosystemGroup !== sourceEcoFilter) return false;
+      if (sq) {
+        const hay = `${s.nameFa} ${s.nameEn} ${s.descriptionFa} ${s.descriptionEn} ${s.url} ${s.catalogScaleFa ?? ""}`.toLowerCase();
+        if (!hay.includes(sq)) return false;
+      }
+      return true;
+    });
+  }, [sources, sourceEcoFilter, sourceSearch]);
 
   const sectionCounts = React.useMemo(
     () => ({
@@ -351,19 +464,19 @@ export function TmToolBank({
         <div className="tm-archive-hero__intro space-y-4">
           <p>
             {fa
-              ? "بانک ابزار جدید و بانک سریع دفتر معماری نیله؛ پایش زنده مخازن گیت‌هاب، ابزارهای رایگان و پولی، مصالح نوین جهانی همراه با وضعیت حضور در بازار ایران و اطلاعات تأمین‌کنندگان، استانداردها و مقررات ملی."
-              : "Neeleh Architecture Office Tool & Quick Bank — tracking live GitHub AEC tools, innovative global materials with verified Iranian market availability & suppliers, building codes, and technical breakthroughs."}
+              ? "بانک ابزار جدید و بانک سریع دفتر معماری نیله؛ متصل به شبکه‌ای از پلتفرم‌های جهانی توسعه‌دهندگان (مارکت‌پلیس افزونه‌ها، مخازن کد، دایرکتوری‌های هوش مصنوعی و بانک‌های مصالح) به همراه وضعیت بازار ایران و اطلاعات تأمین‌کنندگان، استانداردها و مقررات."
+              : "Neeleh Architecture Office Tool & Quick Bank — aggregating global plugin marketplaces, developer package registries, AI tool hubs, material databases with Iranian supplier contacts, building codes, and technical breakthroughs."}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--tm-muted)] tabular-nums">
             <span>
               {fa
-                ? `${localeNumber(lang, sources.length)} منبع مرجع متصل`
-                : `${sources.length} verified sources`}
+                ? `${localeNumber(lang, sources.length)} پلتفرم و وب‌سایت مرجع جهانی`
+                : `${sources.length} global hubs & websites`}
             </span>
             <span aria-hidden="true">·</span>
             <span>
               {fa
-                ? `${localeNumber(lang, items.length)} رکورد تخصصی در ۵ محور`
+                ? `${localeNumber(lang, items.length)} رکورد ثبت‌شده در ۵ محور`
                 : `${items.length} entries across 5 tracks`}
             </span>
             {lastSync && (
@@ -388,18 +501,18 @@ export function TmToolBank({
               <span>
                 {syncing
                   ? fa
-                    ? "در حال همگام‌سازی با گیت‌هاب و فیدها..."
-                    : "Syncing live GitHub & RSS feeds..."
+                    ? "در حال همگام‌سازی زنده پلتفرم‌ها..."
+                    : "Syncing live developer ecosystems..."
                   : fa
-                    ? "بروزرسانی زنده از گیت‌هاب و فیدها"
-                    : "Sync Live Feeds Now"}
+                    ? "بروزرسانی زنده از پلتفرم‌ها و فیدها"
+                    : "Sync Live Ecosystems Now"}
               </span>
             </button>
             <a
               href="#quick-bank-catalog"
               className="inline-flex min-h-[42px] items-center gap-1.5 border border-[var(--tm-hairline)] px-4 py-2 text-xs font-medium text-[var(--tm-darkest)] hover:border-[var(--tm-main)] transition-colors whitespace-nowrap"
             >
-              <span>{fa ? "ورود به بانک سریع" : "Jump to Quick Bank"}</span>
+              <span>{fa ? "ورود به بانک سریع و کاوش زنده" : "Jump to Quick Bank & Live Search"}</span>
               <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </a>
           </div>
@@ -427,51 +540,74 @@ export function TmToolBank({
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          BAND 1 (قبل از بخش‌های بانک سریع): فهرست منابع، مخازن گیت‌هاب و سایت‌های مرجع
+          BAND 1 (قبل از بخش‌های بانک سریع): فهرست کامل سایت‌ها، مارکت‌پلیس‌ها و اکوسیستم‌های جهانی
          ═══════════════════════════════════════════════════════════════════ */}
       <section
         id="sources-directory"
         className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-12 pb-16 border-b border-[var(--tm-hairline)]"
       >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 pt-4">
-          <div>
-            <div className="text-xs font-semibold text-[var(--tm-main)] mb-1.5">
-              {fa
-                ? "بخش اول · پیش‌نیاز و خوراک زنده بانک سریع"
-                : "01 · Verified Feeds & Living Reference Registry"}
+        <div className="flex flex-col gap-5 mb-6 pt-4">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-semibold text-[var(--tm-main)] mb-1.5">
+                {fa
+                  ? "بخش اول · نقشه سایت‌ها، مارکت‌پلیس‌ها و مراجع بین‌المللی توسعه‌دهندگان"
+                  : "01 · Global Developer Ecosystems, Marketplaces & Material Directories"}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[var(--tm-darkest)]">
+                {fa
+                  ? "فهرست سایت‌ها، پلتفرم‌های توسعه‌دهندگان و مراجع تخصصی جهان"
+                  : "Global Developer Websites, Plugin Hubs & Reference Registries"}
+              </h2>
+              <p className="mt-2 text-sm text-[var(--tm-dark)] max-w-3xl leading-relaxed">
+                {fa
+                  ? "ابزارها و مصالح معماری تنها در گیت‌هاب منتشر نمی‌شوند؛ ده‌ها هزار توسعه‌دهنده مستقل، محصولات خود را در مارکت‌پلیس‌های افزونه (Food4Rhino، DynamoPackages، Blender Extensions، Autodesk App Store)، رجیستری‌های کد (npm، PyPI، GitHub)، دایرکتوری‌های AI و بانک‌های مصالح جهانی عرضه می‌کنند. پیش از ورود به بانک سریع، مرجع اصلی این اکوسیستم‌ها را اینجا ببینید."
+                  : "Architectural tools and materials span tens of thousands of creators beyond GitHub alone — plugin marketplaces (Food4Rhino, DynamoPackages, Blender Extensions, Autodesk App Store), package registries (npm, PyPI), AI hubs, global material EPD banks, and national codes."}
+              </p>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[var(--tm-darkest)]">
-              {fa
-                ? "فهرست سایت‌ها، مخازن گیت‌هاب و مراجع همگام‌سازی"
-                : "Curated GitHub Repositories, Technical Portals & Registries"}
-            </h2>
-            <p className="mt-2 text-sm text-[var(--tm-dark)] max-w-2xl leading-relaxed">
-              {fa
-                ? "داده‌های بانک سریع از این فهرست سایت‌ها، مخازن متن‌باز GitHub، پایگاه‌های مصالح جهانی و مراجع رسمی مقررات ساختمان ایران به‌طور مستمر استخراج و تطبیق داده می‌شوند."
-                : "Entries in the Quick Bank are continuously synced from these verified GitHub AEC repositories, global material hubs, and official building regulation registries."}
-            </p>
+
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search
+                className="size-3.5 text-[var(--tm-muted)] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={sourceSearch}
+                onChange={(e) => setSourceSearch(e.target.value)}
+                placeholder={fa ? "جستجو در نام سایت یا پلتفرم..." : "Filter hubs & registries..."}
+                aria-label={fa ? "جستجو در فهرست سایت‌ها" : "Filter reference hubs"}
+                className="w-full min-h-[38px] border border-[var(--tm-hairline)] bg-[var(--tm-card-surface)] ps-9 pe-3 text-xs text-[var(--tm-darkest)] placeholder:text-[var(--tm-muted)] focus:outline-none focus:border-[var(--tm-main)]"
+              />
+            </div>
           </div>
 
-          {/* Domain Filter for Sources */}
+          {/* Ecosystem Group Tabs */}
           <div
-            className="flex flex-wrap items-center gap-1 p-1 border border-[var(--tm-hairline)] bg-[var(--tm-lightest)] w-fit"
-            role="group"
-            aria-label={fa ? "فیلتر حوزه منابع" : "Filter source domain"}
+            className="flex flex-wrap items-center gap-1 p-1 border border-[var(--tm-hairline)] bg-[var(--tm-lightest)] w-full lg:w-fit"
+            role="tablist"
+            aria-label={fa ? "فیلتر اکوسیستم سایت‌ها" : "Filter ecosystem group"}
           >
-            {SECTION_META.map((tab) => {
-              const active = sourceDomainFilter === tab.key;
+            {ECOSYSTEM_META.map((tab) => {
+              const active = sourceEcoFilter === tab.key;
+              const cnt = ecosystemCounts[tab.key];
               return (
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setSourceDomainFilter(tab.key)}
-                  className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSourceEcoFilter(tab.key)}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
                     active
                       ? "bg-[var(--tm-white)] text-[var(--tm-darkest)] shadow-xs"
                       : "text-[var(--tm-muted)] hover:text-[var(--tm-darkest)]"
                   }`}
                 >
-                  {tab.key === "ALL" ? (fa ? "همه منابع" : "All Sources") : fa ? tab.fa : tab.en}
+                  <span>{fa ? tab.fa : tab.en}</span>
+                  <span className="font-mono text-[10.5px] opacity-70 tabular-nums">
+                    ({localeNumber(lang, cnt)})
+                  </span>
                 </button>
               );
             })}
@@ -481,6 +617,7 @@ export function TmToolBank({
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredSources.map((src) => {
             const safeUrl = sanitizeSafeHref(src.url);
+            const scaleText = fa ? src.catalogScaleFa : src.catalogScaleEn || src.catalogScaleFa;
             return (
               <article
                 key={src.id}
@@ -489,6 +626,8 @@ export function TmToolBank({
                 <div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-[var(--tm-muted)] mb-2 tabular-nums">
                     <span>{sourceKindLabel(src.kind, fa)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{ecosystemLabel(src.ecosystemGroup, fa)}</span>
                     <span aria-hidden="true">·</span>
                     <span>{sectionLabel(src.domain, fa)}</span>
                     {typeof src.starsCount === "number" && (
@@ -504,6 +643,11 @@ export function TmToolBank({
                   <h3 className="text-base font-medium leading-snug text-[var(--tm-darkest)] mb-1.5">
                     {fa ? src.nameFa : src.nameEn}
                   </h3>
+                  {scaleText && (
+                    <div className="text-[11.5px] font-medium text-[var(--tm-main)] mb-2">
+                      {scaleText}
+                    </div>
+                  )}
                   <p className="text-xs leading-relaxed text-[var(--tm-dark)]">
                     {fa ? src.descriptionFa : src.descriptionEn}
                   </p>
@@ -513,7 +657,7 @@ export function TmToolBank({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--tm-muted)] tabular-nums">
                     <span>{fa ? src.cadenceFa : src.cadenceEn}</span>
                     {src.latestRelease && (
-                      <span className="font-mono text-[var(--tm-darkest)] truncate max-w-[170px]" dir="ltr">
+                      <span className="font-mono text-[var(--tm-darkest)] truncate max-w-[180px]" dir="ltr">
                         {src.latestRelease}
                       </span>
                     )}
@@ -521,10 +665,10 @@ export function TmToolBank({
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <span className="text-[11px] text-[var(--tm-muted)] tabular-nums">
                       {src.lastSyncedAt
-                        ? `${fa ? "بررسی: " : "Checked: "}${localeDate(lang, src.lastSyncedAt)}`
+                        ? `${fa ? "پایش: " : "Checked: "}${localeDate(lang, src.lastSyncedAt)}`
                         : fa
-                          ? "آماده همگام‌سازی"
-                          : "Ready to sync"}
+                          ? "متصل و آماده پایش"
+                          : "Connected & ready"}
                     </span>
                     {safeUrl && (
                       <a
@@ -533,7 +677,7 @@ export function TmToolBank({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)] transition-colors whitespace-nowrap"
                       >
-                        <span>{fa ? "مشاهده منبع" : "Open source"}</span>
+                        <span>{fa ? "ورود به وب‌سایت مرجع" : "Visit Platform"}</span>
                         <ExternalLink className="size-3" aria-hidden="true" />
                       </a>
                     )}
@@ -608,7 +752,7 @@ export function TmToolBank({
         </div>
 
         {/* Search + Contextual Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
           <div className="relative lg:col-span-1">
             <Search
               className="size-4 text-[var(--tm-muted)] absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"
@@ -618,10 +762,16 @@ export function TmToolBank({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && query.trim().length >= 2) {
+                  e.preventDefault();
+                  void runGlobalDiscovery(query);
+                }
+              }}
               placeholder={
                 fa
-                  ? "جستجو در نام، نرم‌افزار، متریال یا تأمین‌کننده..."
-                  : "Search tool, material, supplier, city..."
+                  ? "جستجو در نام، نرم‌افزار، متریال یا ابزار..."
+                  : "Search tool, material, package, city..."
               }
               aria-label={fa ? "جستجو در بانک سریع" : "Search quick bank"}
               className="w-full min-h-[42px] border border-[var(--tm-hairline)] bg-[var(--tm-card-surface)] ps-10 pe-3 text-xs text-[var(--tm-darkest)] placeholder:text-[var(--tm-muted)] focus:outline-none focus:border-[var(--tm-main)]"
@@ -666,21 +816,203 @@ export function TmToolBank({
           </select>
         </div>
 
+        {/* ── Live Global Multi-Ecosystem Federated Discovery Bar ── */}
+        <div className="border border-[var(--tm-hairline)] bg-[var(--tm-lightest)] p-4 sm:p-5 mb-8 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold text-[var(--tm-main)] mb-0.5">
+                {fa
+                  ? "کاوش زنده در ده‌ها هزار ابزار پراکنده جهان (فراتر از فهرست ثابت)"
+                  : "Live Federated Search Across Global Developer Ecosystems"}
+              </div>
+              <p className="text-xs text-[var(--tm-dark)] leading-relaxed">
+                {fa
+                  ? "مستقیماً در رجیستری پکیج‌های Dynamo (۳٬۱۰۰+ پکیج رویت)، Blender Extensions، پکیج‌های npm (WebBIM)، GitHub و اپ‌های HuggingFace جستجو کنید تا لینک سایت توسعه‌دهنده و مرجع را زنده ببینید."
+                  : "Query live across 3,100+ Dynamo Revit packages, Blender Extensions, npm WebBIM libraries, GitHub repos, and HuggingFace AI Spaces."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <select
+                value={discoverEco}
+                onChange={(e) => setDiscoverEco(e.target.value)}
+                aria-label={fa ? "انتخاب پلتفرم کاوش" : "Target ecosystem"}
+                className="min-h-[38px] border border-[var(--tm-hairline)] bg-[var(--tm-white)] px-3 text-xs text-[var(--tm-darkest)] focus:outline-none focus:border-[var(--tm-main)]"
+              >
+                <option value="ALL">{fa ? "همه اکوسیستم‌های زنده" : "All 5 Live Ecosystems"}</option>
+                <option value="DYNAMO">{fa ? "فقط DynamoPackages (رویت)" : "DynamoPackages (Revit)"}</option>
+                <option value="BLENDER">{fa ? "فقط Blender Extensions" : "Blender Extensions"}</option>
+                <option value="NPM">{fa ? "فقط npm (WebBIM / Three.js)" : "npm WebBIM Registry"}</option>
+                <option value="GITHUB">{fa ? "فقط مخازن GitHub" : "GitHub Repositories"}</option>
+                <option value="HUGGINGFACE">{fa ? "فقط HuggingFace AI" : "HuggingFace AI Spaces"}</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={() => void runGlobalDiscovery()}
+                disabled={discovering}
+                className="tm-btn-dark inline-flex min-h-[38px] items-center gap-2 text-xs px-4 disabled:opacity-60 whitespace-nowrap"
+              >
+                <Globe className={`size-3.5 ${discovering ? "animate-spin" : ""}`} aria-hidden="true" />
+                <span>
+                  {discovering
+                    ? fa
+                      ? "در حال جستجو در رجیستری‌های جهانی..."
+                      : "Searching global hubs..."
+                    : fa
+                      ? "کاوش زنده در هزاران ابزار جهانی"
+                      : "Search Global Ecosystems Live"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-[var(--tm-muted)]">
+            <span>{fa ? "جستجوی سریع زنده:" : "Quick live topics:"}</span>
+            {["revit", "ifc", "rhino", "blender", "energy", "floorplan"].map((topic) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => void runGlobalDiscovery(topic)}
+                className="font-mono text-[var(--tm-darkest)] underline underline-offset-4 hover:text-[var(--tm-main)] transition-colors"
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+
+          {discoverError && (
+            <p className="text-xs font-medium text-[var(--tm-main)]">{discoverError}</p>
+          )}
+
+          {discoverResults.length > 0 && (
+            <div className="pt-3 border-t border-[var(--tm-hairline)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="font-medium text-[var(--tm-darkest)]">
+                  {fa
+                    ? `نتایج زنده از جهان برای «${discoverQueryLabel}» (${localeNumber(lang, discoverResults.length)} مورد)`
+                    : `Live external matches for "${discoverQueryLabel}" (${discoverResults.length} found)`}
+                </div>
+                <div className="flex items-center gap-3 text-[11px] text-[var(--tm-muted)]">
+                  {discoverPlatforms.length > 0 && (
+                    <span dir="ltr">{discoverPlatforms.join(" · ")}</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDiscoverResults([]);
+                      setDiscoverQueryLabel("");
+                    }}
+                    className="underline hover:text-[var(--tm-darkest)]"
+                  >
+                    {fa ? "بستن نتایج زنده" : "Clear"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {discoverResults.map((hit) => {
+                  const safeHitSrc = sanitizeSafeHref(hit.sourceUrl);
+                  const safeHitDev = sanitizeSafeHref(hit.developerSite);
+                  return (
+                    <div
+                      key={hit.id}
+                      className="border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-4 flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--tm-muted)] tabular-nums">
+                          <span className="font-semibold text-[var(--tm-main)]">{hit.platform}</span>
+                          {hit.version && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span dir="ltr" className="font-mono text-[var(--tm-darkest)]">
+                                {hit.version}
+                              </span>
+                            </>
+                          )}
+                          {hit.metricLabel && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span dir="ltr">{hit.metricLabel}</span>
+                            </>
+                          )}
+                        </div>
+                        <h4 className="text-sm font-medium text-[var(--tm-darkest)] break-words" dir="ltr">
+                          {hit.title}
+                        </h4>
+                        <p className="text-xs text-[var(--tm-dark)] leading-relaxed line-clamp-2" dir="auto">
+                          {hit.summary}
+                        </p>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-[var(--tm-hairline)] flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                        <span className="text-[var(--tm-muted)] truncate max-w-[160px]">
+                          {hit.relatedSoftware}
+                        </span>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {safeHitDev && safeHitDev !== safeHitSrc && (
+                            <a
+                              href={safeHitDev}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-[var(--tm-main)] underline underline-offset-4 hover:text-[var(--tm-darkest)]"
+                            >
+                              <span>{fa ? "سایت توسعه‌دهنده" : "Dev Site"}</span>
+                              <ExternalLink className="size-3" aria-hidden="true" />
+                            </a>
+                          )}
+                          {safeHitSrc && (
+                            <a
+                              href={safeHitSrc}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)]"
+                            >
+                              <span>{fa ? "صفحه پلتفرم" : "Registry"}</span>
+                              <ExternalLink className="size-3" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Empty State */}
         {filteredItems.length === 0 ? (
-          <div className="border border-dashed border-[var(--tm-hairline)] p-12 text-center space-y-3">
+          <div className="border border-dashed border-[var(--tm-hairline)] p-12 text-center space-y-4">
             <p className="text-sm text-[var(--tm-dark)]">
               {fa
-                ? "موردی با فیلترهای انتخاب‌شده یافت نشد."
-                : "No entries match your active filters."}
+                ? "موردی در رکوردهای ثبت‌شده با این فیلتر یافت نشد."
+                : "No curated entries match your active filters."}
             </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="tm-btn-dark inline-flex min-h-[40px] items-center px-4 text-xs"
-            >
-              {fa ? "پاک کردن فیلترها" : "Reset filters"}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="border border-[var(--tm-hairline)] inline-flex min-h-[40px] items-center px-4 text-xs text-[var(--tm-darkest)] hover:border-[var(--tm-main)]"
+              >
+                {fa ? "پاک کردن فیلترها" : "Reset filters"}
+              </button>
+              {query.trim().length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => void runGlobalDiscovery(query)}
+                  className="tm-btn-dark inline-flex min-h-[40px] items-center gap-2 px-4 text-xs"
+                >
+                  <Globe className="size-3.5" aria-hidden="true" />
+                  <span>
+                    {fa
+                      ? `جستجوی زنده «${query.trim()}» در اکوسیستم‌های جهانی`
+                      : `Search global hubs live for "${query.trim()}"`}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -692,6 +1024,7 @@ export function TmToolBank({
                 fa ? item.materialPropertiesFa : item.materialPropertiesEn || item.materialPropertiesFa,
               );
               const safeSourceUrl = sanitizeSafeHref(item.sourceUrl);
+              const safeDevUrl = sanitizeSafeHref(item.developerSite);
               const safeSupplierUrl = sanitizeSafeHref(item.supplierWebsite);
 
               return (
@@ -858,22 +1191,39 @@ export function TmToolBank({
                     )}
                   </div>
 
-                  {/* Card Footer: Verified Source Link + Inspect Details */}
+                  {/* Card Footer: Verified Source + Developer Site + Inspect Details */}
                   <div className="pt-3.5 border-t border-[var(--tm-hairline)] flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 text-[var(--tm-muted)] min-w-0">
-                      <GitBranch className="size-3.5 shrink-0" aria-hidden="true" />
-                      {safeSourceUrl ? (
-                        <a
-                          href={safeSourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="truncate font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)] inline-flex items-center gap-1"
-                        >
-                          <span>{item.sourceName}</span>
-                          <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="truncate">{item.sourceName}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--tm-muted)] min-w-0">
+                      <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <GitBranch className="size-3.5 shrink-0" aria-hidden="true" />
+                        {safeSourceUrl ? (
+                          <a
+                            href={safeSourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="truncate font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)] inline-flex items-center gap-1"
+                          >
+                            <span>{item.sourceName}</span>
+                            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <span className="truncate">{item.sourceName}</span>
+                        )}
+                      </span>
+
+                      {safeDevUrl && safeDevUrl !== safeSourceUrl && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <a
+                            href={safeDevUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--tm-main)] underline underline-offset-4 hover:text-[var(--tm-darkest)] whitespace-nowrap"
+                          >
+                            <span>{fa ? "سایت توسعه‌دهنده" : "Developer Site"}</span>
+                            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                          </a>
+                        </>
                       )}
                     </div>
 
@@ -1029,17 +1379,31 @@ export function TmToolBank({
             </div>
 
             <div className="pt-4 border-t border-[var(--tm-hairline)] flex flex-wrap items-center justify-between gap-3">
-              {sanitizeSafeHref(selectedItem.sourceUrl) && (
-                <a
-                  href={sanitizeSafeHref(selectedItem.sourceUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tm-btn-dark inline-flex min-h-[42px] items-center gap-2"
-                >
-                  <span>{fa ? "باز کردن صفحه منبع رسمی" : "Open Official Source"}</span>
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {sanitizeSafeHref(selectedItem.sourceUrl) && (
+                  <a
+                    href={sanitizeSafeHref(selectedItem.sourceUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tm-btn-dark inline-flex min-h-[42px] items-center gap-2"
+                  >
+                    <span>{fa ? "باز کردن صفحه منبع رسمی" : "Open Official Source"}</span>
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {sanitizeSafeHref(selectedItem.developerSite) &&
+                  sanitizeSafeHref(selectedItem.developerSite) !== sanitizeSafeHref(selectedItem.sourceUrl) && (
+                    <a
+                      href={sanitizeSafeHref(selectedItem.developerSite)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 border border-[var(--tm-hairline)] px-4 text-xs font-medium text-[var(--tm-darkest)] hover:border-[var(--tm-main)]"
+                    >
+                      <span>{fa ? "وب‌سایت توسعه‌دهنده / سازنده" : "Developer Website"}</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+              </div>
               <Link
                 href="/services"
                 className="text-xs font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)]"

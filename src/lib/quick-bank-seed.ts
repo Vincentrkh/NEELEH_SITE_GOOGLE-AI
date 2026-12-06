@@ -1,5 +1,21 @@
 export type QuickBankDomain = "TOOLS" | "MATERIALS" | "STANDARDS" | "LAWS" | "INNOVATIONS";
-export type QuickBankSourceKind = "GITHUB" | "RSS" | "PORTAL" | "IR_REGISTRY";
+export type QuickBankSourceKind =
+  | "GITHUB"
+  | "GITHUB_TOPIC"
+  | "RSS"
+  | "DYNAMO_PKG"
+  | "BLENDER_EXT"
+  | "NPM_REGISTRY"
+  | "PYPI_JSON"
+  | "HF_SPACES"
+  | "PORTAL"
+  | "IR_REGISTRY";
+export type QuickBankEcosystemGroup =
+  | "PLUGIN_HUB"
+  | "CODE_AND_PACKAGES"
+  | "AI_DIRECTORY"
+  | "MATERIAL_DATABASE"
+  | "CODES_AND_IR";
 export type QuickBankPricingModel = "FREE" | "OPEN_SOURCE" | "FREEMIUM" | "PAID" | "OFFICIAL";
 export type IranAvailabilityStatus = "AVAILABLE" | "LIMITED_IMPORT" | "NOT_IN_IRAN" | "NA";
 
@@ -9,9 +25,13 @@ export type SeedQuickBankSource = {
   nameEn: string;
   url: string;
   feedUrl?: string;
+  apiEndpoint?: string;
   githubRepo?: string;
   kind: QuickBankSourceKind;
   domain: QuickBankDomain;
+  ecosystemGroup: QuickBankEcosystemGroup;
+  catalogScaleFa: string;
+  catalogScaleEn: string;
   descriptionFa: string;
   descriptionEn: string;
   cadenceFa: string;
@@ -38,8 +58,9 @@ export type SeedQuickBankItem = {
   versionOrRelease?: string;
   sourceName: string;
   sourceUrl: string;
+  developerSite?: string;
   sourceSlug?: string;
-  originType: "CURATED" | "GITHUB_SYNC" | "RSS_SYNC" | "ADMIN";
+  originType: "CURATED" | "GITHUB_SYNC" | "RSS_SYNC" | "ECOSYSTEM_SYNC" | "ADMIN";
   materialPropertiesFa?: string;
   materialPropertiesEn?: string;
   availableInIran: IranAvailabilityStatus;
@@ -62,6 +83,225 @@ export type SeedQuickBankItem = {
 };
 
 export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
+  // ── A) مارکت‌پلیس‌ها و پایگاه‌های افزونه‌های معماری ──
+  {
+    slug: "food4rhino-portal",
+    nameFa: "Food4Rhino — مارکت رسمی افزونه‌های Rhino & Grasshopper",
+    nameEn: "Food4Rhino — Official McNeel App Hub",
+    url: "https://www.food4rhino.com/",
+    feedUrl: "https://www.food4rhino.com/rss.xml",
+    kind: "RSS",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۱,۲۰۰ پلاگین و اپلیکیشن",
+    catalogScaleEn: "1,200+ plugins & developer apps",
+    descriptionFa:
+      "بزرگ‌ترین مرجع رسمی McNeel که صدها استودیو و توسعه‌دهنده مستقل پلاگین‌های پارامتریک، تحلیل سازه، CNC، اقلیم و BIM را در آن منتشر می‌کنند.",
+    descriptionEn:
+      "Official McNeel app directory where hundreds of independent developers publish Rhino & Grasshopper parametric, structural, CNC, and BIM plugins.",
+    cadenceFa: "همگام‌سازی زنده RSS",
+    cadenceEn: "Live RSS feed sync",
+    syncEnabled: true,
+    sortOrder: 1,
+  },
+  {
+    slug: "dynamo-packages-registry",
+    nameFa: "Dynamo Packages Registry — مخزن رسمی افزونه‌های رویت",
+    nameEn: "Dynamo BIM Package Manager Registry",
+    url: "https://dynamopackages.com/",
+    apiEndpoint: "https://dynamopackages.com/packages",
+    kind: "DYNAMO_PKG",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۳,۱۰۰ پکیج توسعه‌دهندگان Revit",
+    catalogScaleEn: "3,100+ Revit Dynamo packages",
+    descriptionFa:
+      "پلتفرم رسمی و جستجوپذیر تمام پکیج‌ها و گره‌های برنامه‌نویسی‌شده توسط توسعه‌دهندگان Revit و Civil 3D همراه با لینک سایت سازنده و نسخه.",
+    descriptionEn:
+      "Official global package index hosting thousands of Revit & Civil 3D developer extensions with creator websites, download metrics, and releases.",
+    cadenceFa: "همگام‌سازی زنده JSON API",
+    cadenceEn: "Live JSON API sync",
+    syncEnabled: true,
+    sortOrder: 2,
+  },
+  {
+    slug: "blender-extensions",
+    nameFa: "Blender Extensions — پلتفرم رسمی افزونه‌های بلندر",
+    nameEn: "Blender Extensions Official Repository",
+    url: "https://extensions.blender.org/",
+    apiEndpoint: "https://extensions.blender.org/api/v1/extensions/?page_size=24",
+    kind: "BLENDER_EXT",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۵۰۰ افزونه و تم تاییدشده",
+    catalogScaleEn: "500+ verified add-ons & tools",
+    descriptionFa:
+      "پایگاه رسمی بنیاد بلندر برای کشف و نصب افزونه‌های معماری، نورپردازی، PBR، مش و OpenBIM با کنترل لایسنس و بروزرسانی خودکار.",
+    descriptionEn:
+      "Official Blender Foundation catalog for verified architecture, lighting, geometry, and OpenBIM extensions with automated updates.",
+    cadenceFa: "همگام‌سازی زنده JSON API",
+    cadenceEn: "Live JSON API sync",
+    syncEnabled: true,
+    sortOrder: 3,
+  },
+  {
+    slug: "autodesk-app-store",
+    nameFa: "Autodesk App Store (Revit · AutoCAD · Civil 3D)",
+    nameEn: "Autodesk App Store — Revit & CAD",
+    url: "https://apps.autodesk.com/RVT/en/Home/Index",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۱,۵۰۰ پلاگین تجاری و رایگان Revit",
+    catalogScaleEn: "1,500+ Revit & AutoCAD add-ins",
+    descriptionFa:
+      "مارکت‌پلیس رسمی شرکت اتودسک؛ محل عرضه پلاگین‌های حرفه‌ای کنترل کیفیت BIM، شیت‌بندی، متره، خروجی IFC و ابزارهای بهره‌وری توسعه‌دهندگان.",
+    descriptionEn:
+      "Official Autodesk developer marketplace hosting thousands of commercial and free plugins for Revit, AutoCAD, Navisworks, and Civil 3D.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic store check",
+    syncEnabled: true,
+    sortOrder: 4,
+  },
+  {
+    slug: "sketchup-extension-warehouse",
+    nameFa: "SketchUp Extension Warehouse (Trimble)",
+    nameEn: "SketchUp Extension Warehouse",
+    url: "https://extensions.sketchup.com/",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۱,۰۰۰ افزونه مدلسازی و رندرینگ",
+    catalogScaleEn: "1,000+ SketchUp extensions",
+    descriptionFa:
+      "مرجع رسمی Trimble برای پلاگین‌های طراحی داخلی، مدلسازی سطوح پیچیده، چیدمان پارامتریک، متره‌برداری و رندرینگ در SketchUp.",
+    descriptionEn:
+      "Official Trimble marketplace connecting architects to hundreds of SketchUp modeling, estimating, interior, and rendering plugin studios.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic marketplace check",
+    syncEnabled: true,
+    sortOrder: 5,
+  },
+  {
+    slug: "graphisoft-bimcomponents",
+    nameFa: "BIMcomponents & Graphisoft Ecosystem (Archicad)",
+    nameEn: "BIMcomponents & Archicad Add-ons",
+    url: "https://bimcomponents.com/",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۱۵,۰۰۰ آبجکت GDL و ابزار آرشیکد",
+    catalogScaleEn: "15,000+ GDL objects & add-ons",
+    descriptionFa:
+      "شبکه رسمی تبادل آبجکت‌های پارامتریک GDL، افزونه‌های آرشیکد، کتابخانه در و پنجره‌ها و پل‌های اتصالی توسعه داده‌شده توسط معماران.",
+    descriptionEn:
+      "Official Graphisoft portal sharing developer-built GDL objects, parametric Archicad tools, and BIM workflow add-ons.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic portal check",
+    syncEnabled: true,
+    sortOrder: 6,
+  },
+  {
+    slug: "chaos-d5-ecosystems",
+    nameFa: "Chaos Cosmos & D5 Render Ecosystem",
+    nameEn: "Chaos (V-Ray / Enscape) & D5 Asset Hubs",
+    url: "https://www.chaos.com/",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "PLUGIN_HUB",
+    catalogScaleFa: "+۱۲,۰۰۰ متریال PBR و آبجکت رندر",
+    catalogScaleEn: "12,000+ architectural assets & shaders",
+    descriptionFa:
+      "مجموعه پلتفرم‌های پیشرو رندرینگ معماری (V-Ray، Enscape، Vantage و Chaos Cosmos) همراه با اکوسیستم پلاگین‌ها و کتابخانه اسکن‌شده متریال.",
+    descriptionEn:
+      "Global visualization ecosystem linking V-Ray, Enscape, Vantage, and Cosmos libraries of physically calibrated architectural assets.",
+    cadenceFa: "بروزرسانی ماهانه",
+    cadenceEn: "Monthly catalog review",
+    syncEnabled: true,
+    sortOrder: 7,
+  },
+
+  // ── B) مخازن کد، پکیج‌منیجرها و شبکه‌های توسعه‌دهندگان مستقل ──
+  {
+    slug: "github-topics-aec",
+    nameFa: "شبکه جهانی مخازن BIM و معماری در GitHub (Topic Discovery)",
+    nameEn: "GitHub Global BIM / AEC Topic Discovery",
+    url: "https://github.com/topics/bim",
+    apiEndpoint: "https://api.github.com/search/repositories?q=topic:bim+OR+topic:ifc&sort=stars&per_page=10",
+    kind: "GITHUB_TOPIC",
+    domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "+۱,۵۰۰ مخزن فعال و سایت سازنده",
+    catalogScaleEn: "1,500+ active repositories & developer sites",
+    descriptionFa:
+      "کشف خودکار پرستاره‌ترین و جدیدترین ابزارهای متن‌باز معماری، BIM، راینو و رویت در سراسر گیت‌هاب به همراه وب‌سایت مستقل سازندگان.",
+    descriptionEn:
+      "Live discovery feed indexing active BIM, OpenBIM, CAD, and computational repositories across GitHub with direct developer websites.",
+    cadenceFa: "کشف زنده GitHub Search API",
+    cadenceEn: "Live GitHub Search API",
+    syncEnabled: true,
+    sortOrder: 8,
+  },
+  {
+    slug: "npm-aec-webbim",
+    nameFa: "npm Registry — کتابخانه‌های WebBIM، IFC.js و Three.js",
+    nameEn: "npm Registry — WebBIM & 3D AEC Packages",
+    url: "https://www.npmjs.com/search?q=bim%20ifc",
+    apiEndpoint: "https://registry.npmjs.org/-/v1/search?text=bim+ifc+architecture+threejs&size=8",
+    kind: "NPM_REGISTRY",
+    domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "+۱,۰۰۰ پکیج تحت وب معماری و سه بعدی",
+    catalogScaleEn: "1,000+ WebBIM & 3D visualization tools",
+    descriptionFa:
+      "مخزن جهانی توسعه‌دهندگان جاوااسکریپت و تایپ‌اسکریپت برای ساخت نمایشگرهای BIM تحت مرورگر، پارسرهای IFC و موتورهای نقشه سه‌بعدی.",
+    descriptionEn:
+      "Global JavaScript/TypeScript developer registry hosting browser-based IFC viewers, That Open Engine, xeokit, and WebGL CAD tools.",
+    cadenceFa: "همگام‌سازی زنده npm API",
+    cadenceEn: "Live npm Search API",
+    syncEnabled: true,
+    sortOrder: 9,
+  },
+  {
+    slug: "pypi-aec-ecosystem",
+    nameFa: "PyPI — اکوسیستم ابزارهای پایتون معماری و محاسباتی",
+    nameEn: "PyPI — Python AEC & Computational Packages",
+    url: "https://pypi.org/",
+    apiEndpoint: "https://pypi.org/pypi/ifcopenshell/json",
+    kind: "PYPI_JSON",
+    domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "+۴۰۰ کتابخانه تخصصی پایتون AEC",
+    catalogScaleEn: "400+ Python AEC & BIM libraries",
+    descriptionFa:
+      "فهرست رسمی پکیج‌های پایتون برای معماران و برنامه‌نویسان BIM شامل IfcOpenShell، COMPAS، Ladybug، SpecklePy، TopologicPy و ezdxf.",
+    descriptionEn:
+      "Official Python package registry tracking IfcOpenShell, COMPAS, Ladybug Tools, SpecklePy, TopologicPy, rhino3dm, and ezdxf.",
+    cadenceFa: "همگام‌سازی زنده PyPI JSON",
+    cadenceEn: "Live PyPI JSON sync",
+    syncEnabled: true,
+    sortOrder: 10,
+  },
+  {
+    slug: "osarch-directory",
+    nameFa: "OSArch — جامعه و دایرکتوری بین‌المللی نرم‌افزارهای آزاد معماری",
+    nameEn: "OSArch — Open Source Architecture Hub",
+    url: "https://osarch.org/",
+    feedUrl: "https://community.osarch.org/discussions/feed.rss",
+    kind: "RSS",
+    domain: "INNOVATIONS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "+۳۰۰ نرم‌افزار متن‌باز و پروژه آزاد",
+    catalogScaleEn: "300+ open-source AEC projects",
+    descriptionFa:
+      "پایگاه جهانی معماران و توسعه‌دهندگان متن‌باز شامل ویکی جامع ابزارهای جایگزین رایگان (BlenderBIM/FreeCAD/QGIS) و انجمن زنده فنی.",
+    descriptionEn:
+      "Global community directory cataloging open-source AEC workflows, FreeCAD/Bonsai developments, and live engineering discussions.",
+    cadenceFa: "همگام‌سازی زنده RSS انجمن",
+    cadenceEn: "Live community RSS sync",
+    syncEnabled: true,
+    sortOrder: 11,
+  },
   {
     slug: "github-ifcopenshell-bonsai",
     nameFa: "IfcOpenShell / Bonsai (گیت‌هاب)",
@@ -70,6 +310,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "IfcOpenShell/IfcOpenShell",
     kind: "GITHUB",
     domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "موتور مرجع OpenBIM",
+    catalogScaleEn: "Core OpenBIM engine",
     descriptionFa:
       "مخزن مرجع موتور متن‌باز IFC و افزونه Bonsai (BlenderBIM سابق) برای مدل‌سازی بومی OpenBIM، شیت‌بندی و اعتبارسنجی IDS در بلندر.",
     descriptionEn:
@@ -77,7 +320,7 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 1,
+    sortOrder: 12,
   },
   {
     slug: "github-speckle-systems",
@@ -87,6 +330,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "specklesystems/speckle-sharp",
     kind: "GITHUB",
     domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "پلتفرم تبادل ابری BIM",
+    catalogScaleEn: "Multi-CAD BIM data hub",
     descriptionFa:
       "پلتفرم متن‌باز تبادل زنده مدل و داده بین Revit، Rhino، Grasshopper، Blender و AutoCAD با تاریخچه نسخه‌ها و وب‌ویوئر.",
     descriptionEn:
@@ -94,7 +340,7 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 2,
+    sortOrder: 13,
   },
   {
     slug: "github-pyrevit",
@@ -104,6 +350,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "pyrevitlabs/pyRevit",
     kind: "GITHUB",
     domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "فریم‌ورک اتوماسیون Revit",
+    catalogScaleEn: "Revit Python automation framework",
     descriptionFa:
       "محیط توسعه سریع ابزارهای Python/C# برای Autodesk Revit؛ شامل ده‌ها ابزار آماده شیت‌بندی، متره، کنترل کیفیت و اتوماسیون.",
     descriptionEn:
@@ -111,7 +360,7 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 3,
+    sortOrder: 14,
   },
   {
     slug: "github-ladybug-tools",
@@ -121,6 +370,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "ladybug-tools/ladybug-grasshopper",
     kind: "GITHUB",
     domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "موتور شبیه‌سازی اقلیم و انرژی",
+    catalogScaleEn: "Environmental & solar simulation",
     descriptionFa:
       "مجموعه ابزارهای متن‌باز تحلیل تابش خورشید، نور روز، آسایش حرارتی و شبیه‌سازی انرژی متصل به EnergyPlus و Radiance.",
     descriptionEn:
@@ -128,7 +380,7 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 4,
+    sortOrder: 15,
   },
   {
     slug: "github-blendergis",
@@ -138,6 +390,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "domlysz/BlenderGIS",
     kind: "GITHUB",
     domain: "TOOLS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "افزونه سایت و توپوگرافی",
+    catalogScaleEn: "Urban terrain & GIS add-on",
     descriptionFa:
       "ابزار دریافت مستقیم نقشه‌های توپوگرافی DEM، داده‌های OpenStreetMap و تصاویر ماهواره‌ای زمین‌مرجع داخل محیط Blender.",
     descriptionEn:
@@ -145,138 +400,7 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 5,
-  },
-  {
-    slug: "github-comfyui",
-    nameFa: "ComfyUI — پایپ‌لاین AI معماری (گیت‌هاب)",
-    nameEn: "ComfyUI — Node AI Engine (GitHub)",
-    url: "https://github.com/comfyanonymous/ComfyUI",
-    githubRepo: "comfyanonymous/ComfyUI",
-    kind: "GITHUB",
-    domain: "TOOLS",
-    descriptionFa:
-      "قدرتمندترین رابط گرهی متن‌باز برای اجرای محلی مدل‌های AI تصویرساز، ControlNet عمق/خطوط و رندرینگ کانسپت معماری.",
-    descriptionEn:
-      "Node-based open-source generative AI workflow engine widely adopted for ControlNet architectural visualization.",
-    cadenceFa: "همگام‌سازی زنده GitHub API",
-    cadenceEn: "Live GitHub API sync",
-    syncEnabled: true,
-    sortOrder: 6,
-  },
-  {
-    slug: "food4rhino-portal",
-    nameFa: "Food4Rhino — مرجع پلاگین‌های Rhino & Grasshopper",
-    nameEn: "Food4Rhino — Official McNeel Plugin Hub",
-    url: "https://www.food4rhino.com/",
-    feedUrl: "https://www.food4rhino.com/rss.xml",
-    kind: "RSS",
-    domain: "TOOLS",
-    descriptionFa:
-      "مخزن رسمی McNeel برای کشف افزونه‌های جدید راینو و گرس‌هاپر در حوزه‌های پارامتریک، بهینه‌سازی سازه، CNC و رندرینگ.",
-    descriptionEn:
-      "Official McNeel app directory for Rhino & Grasshopper plugins spanning parametric geometry, structural analysis, and fabrication.",
-    cadenceFa: "پایش RSS و بروزرسانی دوره‌ای",
-    cadenceEn: "RSS feed & periodic refresh",
-    syncEnabled: true,
-    sortOrder: 7,
-  },
-  {
-    slug: "blender-extensions",
-    nameFa: "Blender Extensions — مخزن رسمی افزونه‌های بلندر",
-    nameEn: "Blender Extensions Official Repository",
-    url: "https://extensions.blender.org/",
-    kind: "PORTAL",
-    domain: "TOOLS",
-    descriptionFa:
-      "پایگاه رسمی انتشار Add-onها و تم‌های تاییدشده Blender 4.2+ با نصب یک‌کلیک، بررسی لایسنس و بروزرسانی خودکار.",
-    descriptionEn:
-      "Official curated repository for Blender 4.2+ add-ons and extensions with verified licensing and in-app updates.",
-    cadenceFa: "پایش دوره‌ای کاتالوگ",
-    cadenceEn: "Periodic catalog review",
-    syncEnabled: true,
-    sortOrder: 8,
-  },
-  {
-    slug: "materialdistrict",
-    nameFa: "MaterialDistrict — پایگاه جهانی مصالح نوین",
-    nameEn: "MaterialDistrict — Global Innovative Materials",
-    url: "https://materialdistrict.com/",
-    kind: "PORTAL",
-    domain: "MATERIALS",
-    descriptionFa:
-      "معتبرترین مرجع بین‌المللی معرفی متریال‌های جدید معماری، مصالح زیستی، کامپوزیت‌های نما، عایق‌های نانو و سطوح هوشمند.",
-    descriptionEn:
-      "Leading global index for innovative architectural materials, bio-based composites, acoustic panels, and smart facades.",
-    cadenceFa: "پایش دوره‌ای پرتال + تطبیق با بازار ایران",
-    cadenceEn: "Portal heartbeat + Iran market check",
-    syncEnabled: true,
-    sortOrder: 9,
-  },
-  {
-    slug: "archdaily-materials",
-    nameFa: "ArchDaily Materials & Catalogs",
-    nameEn: "ArchDaily Materials & Building Products",
-    url: "https://www.archdaily.com/materials",
-    kind: "PORTAL",
-    domain: "MATERIALS",
-    descriptionFa:
-      "کاتالوگ جهانی محصولات و سیستم‌های ساختمانی همراه با کاتالوگ‌های BIM/CAD، جزئیات نصب نما و مشخصات کارخانه‌ای.",
-    descriptionEn:
-      "Global catalog of architectural systems, cladding assemblies, glazing products, and downloadable BIM objects.",
-    cadenceFa: "بروزرسانی هفتگی مصالح شاخص",
-    cadenceEn: "Weekly material curation",
-    syncEnabled: true,
-    sortOrder: 10,
-  },
-  {
-    slug: "bhrc-iran",
-    nameFa: "مرکز تحقیقات راه، مسکن و شهرسازی (BHRC)",
-    nameEn: "Road, Housing & Urban Development Research Center (BHRC)",
-    url: "https://www.bhrc.ac.ir/",
-    kind: "IR_REGISTRY",
-    domain: "STANDARDS",
-    descriptionFa:
-      "مرجع رسمی صدور گواهینامه فنی برای مصالح و فناوری‌های نوین ساختمانی در ایران، آزمون‌های حریق نما و استانداردهای عملکردی.",
-    descriptionEn:
-      "Official Iranian authority issuing Technical Certificates for innovative building materials, facade fire tests, and structural systems.",
-    cadenceFa: "پایش ابلاغیه‌ها و فهرست گواهینامه‌های فنی",
-    cadenceEn: "Technical certificate registry tracking",
-    syncEnabled: false,
-    sortOrder: 11,
-  },
-  {
-    slug: "buildingsmart-ids",
-    nameFa: "buildingSMART International & IDS (گیت‌هاب)",
-    nameEn: "buildingSMART International & IDS (GitHub)",
-    url: "https://github.com/buildingSMART/IDS",
-    githubRepo: "buildingSMART/IDS",
-    kind: "GITHUB",
-    domain: "STANDARDS",
-    descriptionFa:
-      "مخزن رسمی استاندارد جهانی OpenBIM، اسکیمای IFC 4.3 و مشخصات قابل خواندن با ماشین Information Delivery Specification.",
-    descriptionEn:
-      "Official repository for OpenBIM standards, IFC 4.3 schema governance, and Information Delivery Specification (IDS 1.0).",
-    cadenceFa: "همگام‌سازی زنده GitHub API",
-    cadenceEn: "Live GitHub API sync",
-    syncEnabled: true,
-    sortOrder: 12,
-  },
-  {
-    slug: "inbr-iran",
-    nameFa: "دفتر مقررات ملی و کنترل ساختمان (INBR)",
-    nameEn: "Iran National Building Regulations Office (INBR)",
-    url: "https://inbr.ir/",
-    kind: "IR_REGISTRY",
-    domain: "LAWS",
-    descriptionFa:
-      "مرجع رسمی انتشار، بازنگری و تفسیر مباحث ۲۲گانه مقررات ملی ساختمان ایران (حریق، معماری، انرژی مبحث ۱۹ و طراحی اجرایی).",
-    descriptionEn:
-      "Official authority for Iran's 22-volume National Building Regulations covering fire safety, energy efficiency (Code 19), and architectural design.",
-    cadenceFa: "پایش ویرایش‌های ابلاغی و اصلاحیه‌ها",
-    cadenceEn: "Code revision & circular tracking",
-    syncEnabled: false,
-    sortOrder: 13,
+    sortOrder: 16,
   },
   {
     slug: "github-awesome-bim-eth",
@@ -286,6 +410,9 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     githubRepo: "awesome-aeco/Awesome-AECO",
     kind: "GITHUB",
     domain: "INNOVATIONS",
+    ecosystemGroup: "CODE_AND_PACKAGES",
+    catalogScaleFa: "+۲۵۰ ابزار رباتیک، دوقلوی دیجیتال و BIM",
+    catalogScaleEn: "250+ curated AECO & robotics links",
     descriptionFa:
       "فهرست جامع و زنده متن‌باز ابزارهای نوظهور صنعت ساخت، OpenBIM، رباتیک معماری، دوقلوی دیجیتال و AI/MCP.",
     descriptionEn:
@@ -293,7 +420,304 @@ export const SEED_QUICK_BANK_SOURCES: readonly SeedQuickBankSource[] = [
     cadenceFa: "همگام‌سازی زنده GitHub API",
     cadenceEn: "Live GitHub API sync",
     syncEnabled: true,
-    sortOrder: 14,
+    sortOrder: 17,
+  },
+
+  // ── C) پلتفرم‌ها و دایرکتوری‌های هوش مصنوعی معماری و استارتاپ‌های AEC ──
+  {
+    slug: "huggingface-arch-spaces",
+    nameFa: "HuggingFace Spaces — آزمایشگاه زنده AI معماری و سه‌بعدی",
+    nameEn: "HuggingFace Spaces — Architectural AI Hub",
+    url: "https://huggingface.co/spaces?search=architecture",
+    apiEndpoint: "https://huggingface.co/api/spaces?search=architecture&sort=likes&limit=6",
+    kind: "HF_SPACES",
+    domain: "INNOVATIONS",
+    ecosystemGroup: "AI_DIRECTORY",
+    catalogScaleFa: "هزاران وب‌اپ زنده AI سه‌بعدی و رندر",
+    catalogScaleEn: "Thousands of interactive 3D/AI web apps",
+    descriptionFa:
+      "مرجع جهانی استقرار اپلیکیشن‌های زنده هوش مصنوعی ساخته‌شده توسط پژوهشگران و توسعه‌دهندگان: تبدیل اسکیس به نما، تولید مش سه‌بعدی و تحلیل پلان.",
+    descriptionEn:
+      "Global AI developer showcase hosting live runnable web tools for sketch-to-facade diffusion, 3D mesh generation, and spatial AI.",
+    cadenceFa: "همگام‌سازی زنده HuggingFace API",
+    cadenceEn: "Live HuggingFace API sync",
+    syncEnabled: true,
+    sortOrder: 18,
+  },
+  {
+    slug: "aecplustech-directory",
+    nameFa: "AEC+Tech — بزرگ‌ترین دایرکتوری جهانی استارتاپ‌ها و ابزارهای AEC",
+    nameEn: "AEC+Tech Global Software & Startup Directory",
+    url: "https://www.aecplustech.com/",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "AI_DIRECTORY",
+    catalogScaleFa: "+۱,۰۰۰ نرم‌افزار و استارتاپ مستقل معماری",
+    catalogScaleEn: "1,000+ independent AEC tools & startups",
+    descriptionFa:
+      "دایرکتوری جامع فناوری صنعت ساخت شامل صدها نرم‌افزار مستقل طراحی مولد، برآورد مصالح، تحلیل اقلیم، اسکن کارگاه و اتوماسیون دفتر.",
+    descriptionEn:
+      "Comprehensive AEC tech platform cataloging over 1,000 independent architectural tools, AI startups, BIM utilities, and construction apps.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic directory check",
+    syncEnabled: true,
+    sortOrder: 19,
+  },
+  {
+    slug: "theresanaiforthat-arch",
+    nameFa: "There's An AI For That — رده‌بندی هزاران ابزار AI معماری و دکوراسیون",
+    nameEn: "TAAFT — Architectural & Interior AI Directory",
+    url: "https://theresanaiforthat.com/",
+    kind: "PORTAL",
+    domain: "TOOLS",
+    ecosystemGroup: "AI_DIRECTORY",
+    catalogScaleFa: "+۱۰,۰۰۰ ابزار تخصصی AI (معماری، رندر، پلان)",
+    catalogScaleEn: "10,000+ categorized AI web tools",
+    descriptionFa:
+      "بزرگ‌ترین نمایه‌ساز جهانی وب‌سایت‌های مستقل هوش مصنوعی؛ مرجع سریع یافتن سایت‌های تولید کانسپت، رندر فوری و طراحی داخلی.",
+    descriptionEn:
+      "Largest live global index of independent AI web products with dedicated architectural visualization, interior, and floorplan filters.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic AI index review",
+    syncEnabled: true,
+    sortOrder: 20,
+  },
+  {
+    slug: "github-comfyui",
+    nameFa: "ComfyUI — پایپ‌لاین AI معماری (گیت‌هاب)",
+    nameEn: "ComfyUI — Node AI Engine (GitHub)",
+    url: "https://github.com/comfyanonymous/ComfyUI",
+    githubRepo: "comfyanonymous/ComfyUI",
+    kind: "GITHUB",
+    domain: "TOOLS",
+    ecosystemGroup: "AI_DIRECTORY",
+    catalogScaleFa: "مرجع پایپ‌لاین‌های نودمحور AI",
+    catalogScaleEn: "Leading node-based AI workflow engine",
+    descriptionFa:
+      "قدرتمندترین رابط گرهی متن‌باز برای اجرای محلی مدل‌های AI تصویرساز، ControlNet عمق/خطوط و رندرینگ کانسپت معماری.",
+    descriptionEn:
+      "Node-based open-source generative AI workflow engine widely adopted for ControlNet architectural visualization.",
+    cadenceFa: "همگام‌سازی زنده GitHub API",
+    cadenceEn: "Live GitHub API sync",
+    syncEnabled: true,
+    sortOrder: 21,
+  },
+
+  // ── D) بانک‌ها و دایرکتوری‌های جهانی مصالح نوین و مشخصات فنی ──
+  {
+    slug: "materialdistrict",
+    nameFa: "MaterialDistrict — پایگاه جهانی مصالح نوین و زیست‌ساختار",
+    nameEn: "MaterialDistrict — Global Innovative Materials",
+    url: "https://materialdistrict.com/",
+    kind: "PORTAL",
+    domain: "MATERIALS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "+۲,۰۰۰ متریال نوآورانه و استارتاپی",
+    catalogScaleEn: "2,000+ innovative architectural materials",
+    descriptionFa:
+      "معتبرترین مرجع بین‌المللی معرفی متریال‌های جدید معماری، مصالح زیستی، کامپوزیت‌های نما، عایق‌های نانو و سطوح هوشمند.",
+    descriptionEn:
+      "Leading global index for innovative architectural materials, bio-based composites, acoustic panels, and smart facades.",
+    cadenceFa: "پایش دوره‌ای پرتال + تطبیق بازار ایران",
+    cadenceEn: "Portal heartbeat + Iran market check",
+    syncEnabled: true,
+    sortOrder: 22,
+  },
+  {
+    slug: "archdaily-materials",
+    nameFa: "ArchDaily Materials & Catalogs — کاتالوگ محصولات ساختمانی",
+    nameEn: "ArchDaily Materials & Global News Feed",
+    url: "https://www.archdaily.com/materials",
+    feedUrl: "https://www.archdaily.com/rss",
+    kind: "RSS",
+    domain: "INNOVATIONS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "هزاران برند مصالح و سیستم نما",
+    catalogScaleEn: "Thousands of global building product specs",
+    descriptionFa:
+      "کاتالوگ جهانی محصولات و سیستم‌های ساختمانی همراه با کاتالوگ‌های BIM/CAD، جزئیات نصب نما و فید زنده نوآوری‌های معماری جهان.",
+    descriptionEn:
+      "Global catalog of architectural systems and building products paired with ArchDaily's live RSS stream of material & tech dispatches.",
+    cadenceFa: "همگام‌سازی زنده RSS + کاتالوگ",
+    cadenceEn: "Live RSS feed + catalog tracking",
+    syncEnabled: true,
+    sortOrder: 23,
+  },
+  {
+    slug: "architizer-products",
+    nameFa: "Architizer Products & Manufacturers — شبکه برندهای ساختمانی",
+    nameEn: "Architizer Products & Building Brands",
+    url: "https://architizer.com/products/",
+    feedUrl: "https://architizer.com/blog/feed/",
+    kind: "RSS",
+    domain: "INNOVATIONS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "+۳۰,۰۰۰ محصول و تولیدکننده جهانی",
+    catalogScaleEn: "30,000+ manufacturer architectural products",
+    descriptionFa:
+      "پایگاه عظیم محصولات ساختمانی و تولیدکنندگان نما، روشنایی، شیشه و فینیشینگ داخلی همراه با اتصال پروژه‌های واقعی و فید خبری زنده.",
+    descriptionEn:
+      "Massive directory connecting manufacturers of cladding, glazing, lighting, and interior materials directly to built case studies.",
+    cadenceFa: "همگام‌سازی زنده RSS",
+    cadenceEn: "Live RSS feed sync",
+    syncEnabled: true,
+    sortOrder: 24,
+  },
+  {
+    slug: "dezeen-architecture-feed",
+    nameFa: "Dezeen — رصد زنده مصالح نوین، رباتیک و فناوری ساخت",
+    nameEn: "Dezeen — Global Material & Design Innovation Feed",
+    url: "https://www.dezeen.com/",
+    feedUrl: "https://www.dezeen.com/feed/",
+    kind: "RSS",
+    domain: "INNOVATIONS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "پایش روزانه پروژه‌ها و متریال‌های پیشرو",
+    catalogScaleEn: "Daily global architecture & material breakthroughs",
+    descriptionFa:
+      "پوشش مستمر جدیدترین متریال‌های کربن‌منفی، چاپ سه‌بعدی بتن، پوسته‌های هوشمند و فناوری‌های کارگاهی بین‌المللی از طریق فید رسمی.",
+    descriptionEn:
+      "Live feed tracking global low-carbon materials, 3D construction printing, kinetic envelopes, and experimental building assemblies.",
+    cadenceFa: "همگام‌سازی زنده RSS",
+    cadenceEn: "Live RSS feed sync",
+    syncEnabled: true,
+    sortOrder: 25,
+  },
+  {
+    slug: "2050-materials",
+    nameFa: "2050 Materials — دیتابیس مصالح پایدار و گواهینامه‌های EPD",
+    nameEn: "2050 Materials — Sustainable Specs & EPD Hub",
+    url: "https://app.2050-materials.com/",
+    kind: "PORTAL",
+    domain: "MATERIALS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "+۱۰,۰۰۰ مصالح دارای داده کربن و EPD",
+    catalogScaleEn: "10,000+ EPD & embodied-carbon materials",
+    descriptionFa:
+      "پایگاه داده‌محور مصالح ساختمانی برای معماران پایدار شامل مقایسه کربن نهفته (Embodied Carbon)، گواهی‌های LEED/BREEAM و مشخصات تولیدکننده.",
+    descriptionEn:
+      "Data-driven sustainable building materials library indexing embodied carbon, EPDs, thermal conductivity, and green certifications.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic catalog review",
+    syncEnabled: true,
+    sortOrder: 26,
+  },
+  {
+    slug: "bimobject-library",
+    nameFa: "BIMobject — بزرگ‌ترین مخزن آبجکت‌ها و متریال‌های واقعی BIM",
+    nameEn: "BIMobject — Manufacturer BIM Families",
+    url: "https://www.bimobject.com/",
+    kind: "PORTAL",
+    domain: "MATERIALS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "+۲,۰۰۰ برند سازنده و +۵۰۰,۰۰۰ فایل BIM",
+    catalogScaleEn: "2,000+ brands · 500,000+ BIM objects",
+    descriptionFa:
+      "مرجع دانلود مستقیم فایل‌های آماده Revit (RFA)، Archicad، SketchUp و IFC منتشرشده توسط هزاران کارخانه تولید مصالح و تجهیزات در جهان.",
+    descriptionEn:
+      "World's largest BIM content marketplace where global manufacturers publish native Revit, Archicad, SketchUp, and IFC product files.",
+    cadenceFa: "پایش دوره‌ای پرتال",
+    cadenceEn: "Periodic portal check",
+    syncEnabled: true,
+    sortOrder: 27,
+  },
+  {
+    slug: "matweb-engineering",
+    nameFa: "MatWeb — پایگاه داده‌های مهندسی و آزمایشگاهی مصالح",
+    nameEn: "MatWeb — Engineering Material Property Database",
+    url: "https://www.matweb.com/",
+    kind: "PORTAL",
+    domain: "MATERIALS",
+    ecosystemGroup: "MATERIAL_DATABASE",
+    catalogScaleFa: "+۱۸۰,۰۰۰ برگه مشخصات مهندسی متریال",
+    catalogScaleEn: "180,000+ material engineering datasheets",
+    descriptionFa:
+      "جستجوی دقیق خواص فیزیکی، مکانیکی، حرارتی و شیمیایی کامپوزیت‌ها، فلزات، شیشه‌ها، پلیمرها و سرامیک‌های مهندسی در پروژه‌های خاص.",
+    descriptionEn:
+      "Comprehensive engineering datasheet index covering thermal, mechanical, and acoustic properties across composites, alloys, and glass.",
+    cadenceFa: "مرجع استعلام فنی",
+    cadenceEn: "Engineering reference portal",
+    syncEnabled: false,
+    sortOrder: 28,
+  },
+
+  // ── E) مراجع استانداردها، قوانین و تاییدیه‌های ایران و بین‌الملل ──
+  {
+    slug: "buildingsmart-ids",
+    nameFa: "buildingSMART International & IDS (گیت‌هاب و استاندارد جهانی)",
+    nameEn: "buildingSMART International & IDS (GitHub)",
+    url: "https://github.com/buildingSMART/IDS",
+    githubRepo: "buildingSMART/IDS",
+    kind: "GITHUB",
+    domain: "STANDARDS",
+    ecosystemGroup: "CODES_AND_IR",
+    catalogScaleFa: "استاندارد مرجع OpenBIM جهان",
+    catalogScaleEn: "Global OpenBIM & IFC4.3 standard",
+    descriptionFa:
+      "مخزن رسمی استاندارد جهانی OpenBIM، اسکیمای IFC 4.3 و مشخصات قابل خواندن با ماشین Information Delivery Specification.",
+    descriptionEn:
+      "Official repository for OpenBIM standards, IFC 4.3 schema governance, and Information Delivery Specification (IDS 1.0).",
+    cadenceFa: "همگام‌سازی زنده GitHub API",
+    cadenceEn: "Live GitHub API sync",
+    syncEnabled: true,
+    sortOrder: 29,
+  },
+  {
+    slug: "bhrc-iran",
+    nameFa: "مرکز تحقیقات راه، مسکن و شهرسازی ایران (BHRC)",
+    nameEn: "Road, Housing & Urban Development Research Center (BHRC)",
+    url: "https://www.bhrc.ac.ir/",
+    kind: "IR_REGISTRY",
+    domain: "STANDARDS",
+    ecosystemGroup: "CODES_AND_IR",
+    catalogScaleFa: "مرجع گواهینامه فنی مصالح نوین ایران",
+    catalogScaleEn: "Official Iran Technical Certificates",
+    descriptionFa:
+      "مرجع رسمی صدور گواهینامه فنی برای مصالح و فناوری‌های نوین ساختمانی در ایران، آزمون‌های حریق نما و استانداردهای عملکردی.",
+    descriptionEn:
+      "Official Iranian authority issuing Technical Certificates for innovative building materials, facade fire tests, and structural systems.",
+    cadenceFa: "پایش ابلاغیه‌ها و فهرست گواهینامه‌های فنی",
+    cadenceEn: "Technical certificate registry tracking",
+    syncEnabled: false,
+    sortOrder: 30,
+  },
+  {
+    slug: "inbr-iran",
+    nameFa: "دفتر مقررات ملی و کنترل ساختمان (INBR)",
+    nameEn: "Iran National Building Regulations Office (INBR)",
+    url: "https://inbr.ir/",
+    kind: "IR_REGISTRY",
+    domain: "LAWS",
+    ecosystemGroup: "CODES_AND_IR",
+    catalogScaleFa: "مباحث ۲۲گانه مقررات ملی ساختمان",
+    catalogScaleEn: "22-Volume National Building Codes",
+    descriptionFa:
+      "مرجع رسمی انتشار، بازنگری و تفسیر مباحث ۲۲گانه مقررات ملی ساختمان ایران (حریق، معماری، انرژی مبحث ۱۹ و طراحی اجرایی).",
+    descriptionEn:
+      "Official authority for Iran's 22-volume National Building Regulations covering fire safety, energy efficiency (Code 19), and architectural design.",
+    cadenceFa: "پایش ویرایش‌های ابلاغی و اصلاحیه‌ها",
+    cadenceEn: "Code revision & circular tracking",
+    syncEnabled: false,
+    sortOrder: 31,
+  },
+  {
+    slug: "inso-iran",
+    nameFa: "سازمان ملی استاندارد ایران (INSO) — مصالح و آزمون‌های ساختمانی",
+    nameEn: "Iran National Standards Organization (INSO)",
+    url: "https://www.inso.gov.ir/",
+    kind: "IR_REGISTRY",
+    domain: "STANDARDS",
+    ecosystemGroup: "CODES_AND_IR",
+    catalogScaleFa: "استانداردهای ملی مصالح و تست کیفیت",
+    catalogScaleEn: "National building material standards",
+    descriptionFa:
+      "پایگاه رسمی استانداردهای اجباری و تشویقی سیمان، بتن، فولاد، شیشه ساختمانی، عایق‌های حرارتی و سیستم‌های تاسیسات در بازار ایران.",
+    descriptionEn:
+      "Official Iranian national standards registry governing concrete, glass, thermal insulation, structural steel, and facade products.",
+    cadenceFa: "استعلام استانداردهای ملی",
+    cadenceEn: "National standard registry",
+    syncEnabled: false,
+    sortOrder: 32,
   },
 ];
 
@@ -1273,5 +1697,182 @@ export const SEED_QUICK_BANK_ITEMS: readonly SeedQuickBankItem[] = [
     tags: "ai,openbim,ifc,qa,automation,innovation,python",
     featured: false,
     sortOrder: 3,
+  },
+  // ── 6) اقلام منتخب از مارکت‌پلیس‌ها، پلتفرم‌های هوش مصنوعی و مصالح جدید ایران ──
+  {
+    slug: "tool-diroots-revit-suite",
+    section: "TOOLS",
+    categoryFa: "افزونه‌های کاربردی Autodesk App Store",
+    categoryEn: "Autodesk App Store Suite",
+    titleFa: "مجموعه افزونه‌های DiRoots One (مدیریت شیت، اکسل و فمیلی Revit)",
+    titleEn: "DiRoots One BIM Productivity Suite for Revit",
+    summaryFa:
+      "پرمخاطب‌ترین پکیج افزونه در Autodesk App Store برای خروجی و ورود دوطرفه جداول Revit ↔ Excel (SheetLink)، مدیریت پارامترها، شیت‌بندی و پاک‌سازی فمیلی‌ها.",
+    summaryEn:
+      "Top Autodesk App Store Revit bundle unifying SheetLink (Excel sync), ParaManager, FamilyReviser, ProSheets PDF/DWG batch export, and TableGen.",
+    relatedSoftware: "Autodesk Revit",
+    relatedSoftwareEn: "Autodesk Revit Add-in",
+    isStandalone: false,
+    pricingModel: "FREEMIUM",
+    priceNoteFa: "اکثر ابزارها رایگان (ProSheets / One اشتراکی)",
+    priceNoteEn: "Core plugins Free · DiRoots One suite commercial",
+    versionOrRelease: "Autodesk Store Certified",
+    sourceName: "Autodesk App Store · DiRoots",
+    sourceUrl: "https://apps.autodesk.com/RVT/en/Home/Index",
+    developerSite: "https://diroots.com/",
+    sourceSlug: "autodesk-app-store",
+    originType: "CURATED",
+    availableInIran: "NA",
+    highlightsFa:
+      "ساخت دسته‌ای نقشه‌های PDF و DWG با نام‌گذاری پارامتریک در یک کلیک (ProSheets)\nویرایش هم‌زمان صدها پارامتر اتاق، در و پنجره در اکسل و بازگردانی به رویت (SheetLink)",
+    highlightsEn:
+      "Batch exports PDF/DWG/IFC sheets with custom naming rules\nBi-directional Excel parameter editing across thousands of Revit elements",
+    tags: "autodesk,appstore,diroots,revit,excel,prosheets,sheetlink",
+    featured: true,
+    sortOrder: 11,
+  },
+  {
+    slug: "tool-profile-builder-skatter",
+    section: "TOOLS",
+    categoryFa: "افزونه‌های مارکت SketchUp Extension Warehouse",
+    categoryEn: "SketchUp Marketplace Tools",
+    titleFa: "افزونه‌های Profile Builder 4 و Skatter (مدلسازی پارامتریک SketchUp)",
+    titleEn: "Profile Builder 4 & Skatter for SketchUp",
+    summaryFa:
+      "دو افزونه استاندارد دفاتر معماری در SketchUp Extension Warehouse برای مدلسازی پارامتریک دیوارها، نرده، قرنیز و زیرسازی نما همراه با چیدمان هوشمند پوشش گیاهی و مبلمان.",
+    summaryEn:
+      "Flagship Trimble Extension Warehouse tools enabling parametric smart assemblies, railings, cladding profiles, and non-destructive scattering.",
+    relatedSoftware: "SketchUp Pro",
+    relatedSoftwareEn: "SketchUp Extension Warehouse",
+    isStandalone: false,
+    pricingModel: "PAID",
+    priceNoteFa: "پولی / لایسنس توسعه‌دهنده (دارای دوره آزمایشی)",
+    priceNoteEn: "Paid developer license (Free trial available)",
+    versionOrRelease: "v4 / Skatter v2",
+    sourceName: "SketchUp Extension Warehouse",
+    sourceUrl: "https://extensions.sketchup.com/",
+    developerSite: "https://mindsightstudios.com/",
+    sourceSlug: "sketchup-extension-warehouse",
+    originType: "CURATED",
+    availableInIran: "NA",
+    highlightsFa:
+      "ساخت سریع مسیرهای لوله‌کشی، قرنیز، قاب‌بندی چوبی و نرده با تغییر زنده مقطع\nتوزیع طبیعی درختان و صخره‌های محوطه بدون سنگین‌شدن فایل SketchUp",
+    highlightsEn:
+      "Builds editable parametric assemblies, cornices, and railings along paths\nScatters high-poly vegetation with proxy rendering support",
+    tags: "sketchup,profile builder,skatter,extension warehouse,parametric",
+    featured: false,
+    sortOrder: 12,
+  },
+  {
+    slug: "tool-archilab-dynamo-ecosystem",
+    section: "TOOLS",
+    categoryFa: "پکیج‌های توسعه‌دهندگان Dynamo Packages",
+    categoryEn: "Dynamo BIM Package Ecosystem",
+    titleFa: "پکیج archi-lab.net و Clockwork (سایت مستقل توسعه‌دهندگان Revit)",
+    titleEn: "archi-lab.net & Clockwork (Dynamo Top Packages)",
+    summaryFa:
+      "پرکاربردترین پکیج‌های اکوسیستم DynamoPackages با صدها گره آماده برای کنترل کدهای View، دیوارها، رده‌بندی‌ها، کلش‌های سه‌بعدی و خروجی خودکار شیت‌ها در رویت.",
+    summaryEn:
+      "Most downloaded packages on DynamoPackages.com exposing hundreds of advanced Revit API nodes for view templates, schedules, and geometry ops.",
+    relatedSoftware: "Autodesk Revit · Dynamo BIM",
+    relatedSoftwareEn: "Revit · Dynamo Packages Registry",
+    isStandalone: false,
+    pricingModel: "OPEN_SOURCE",
+    priceNoteFa: "کاملاً رایگان و متن‌باز روی Dynamo Package Manager",
+    priceNoteEn: "100% Free & Open Source on DynamoPackages",
+    versionOrRelease: "2026+ Live Registry",
+    sourceName: "Dynamo Packages Registry",
+    sourceUrl: "https://dynamopackages.com/",
+    developerSite: "https://archi-lab.net",
+    sourceSlug: "dynamo-packages-registry",
+    originType: "ECOSYSTEM_SYNC",
+    availableInIran: "NA",
+    highlightsFa:
+      "دسترسی مستقیم به گره‌های حرفه‌ای تغییر دسته‌ای Visibility، رنگ‌آمیزی کلش و مدیریت Excel\nاتصال مستقیم به وب‌سایت آموزشی و مستندات توسعه‌دهنده",
+    highlightsEn:
+      "Exposes production Revit view filter, family, and Excel nodes in Dynamo\nBacked by comprehensive developer documentation at archi-lab.net",
+    tags: "dynamo,revit,archilab,clockwork,packages,bim",
+    featured: false,
+    sortOrder: 13,
+  },
+  {
+    slug: "tool-maket-finch-ai-planning",
+    section: "TOOLS",
+    categoryFa: "ابزارهای مستقل AI پلان و چیدمان فضایی",
+    categoryEn: "Independent AI Floorplan & Massing Web Apps",
+    titleFa: "پلتفرم‌های Finch3D و Maket.ai (طراحی مولد پلان تحت وب)",
+    titleEn: "Finch3D & Maket.ai Generative Floorplan Suites",
+    summaryFa:
+      "سایت‌ها و وب‌اپ‌های تخصصی هوش مصنوعی برای تولید فوری ده‌ها گراف چیدمان مسکونی، بهینه‌سازی نورگیری، کنترل ضوابط مساحت و اتصال به Rhino و Revit.",
+    summaryEn:
+      "Dedicated cloud AI architectural startups generating rule-checked apartment floorplans and spatial graphs synced to Rhino and Revit.",
+    relatedSoftware: "وب‌اپ مستقل + کانکتور Rhino / Revit",
+    relatedSoftwareEn: "Standalone Web AI + Rhino/Revit Sync",
+    isStandalone: true,
+    pricingModel: "FREEMIUM",
+    priceNoteFa: "حساب تست رایگان · پلن حرفه‌ای اشتراکی",
+    priceNoteEn: "Free trial tier · Paid monthly plans",
+    versionOrRelease: "Cloud AI 2026",
+    sourceName: "AEC+Tech · TAAFT AI Directory",
+    sourceUrl: "https://www.aecplustech.com/",
+    developerSite: "https://www.finch3d.com/",
+    sourceSlug: "aecplustech-directory",
+    originType: "CURATED",
+    availableInIran: "NA",
+    highlightsFa:
+      "تولید سریع چیدمان آپارتمان‌های مسکونی بر اساس متراژ، جهت نور و ضوابط همجواری\nمقایسه لحظه‌ای مساحت مفید، راهروها و کارایی پلان قبل از مدلسازی کامل",
+    highlightsEn:
+      "Tests dozens of residential unit layouts against daylight and circulation targets\nReports net-to-gross efficiency in real time before Revit detailing",
+    tags: "ai,floorplan,finch3d,maket,aecplustech,generative,standalone",
+    featured: false,
+    sortOrder: 14,
+  },
+  {
+    slug: "mat-microcement-polymeric-coating",
+    section: "MATERIALS",
+    categoryFa: "پوشش‌های یکپارچه بدون درز داخلی و نما",
+    categoryEn: "Seamless Polymeric Microcement Finishes",
+    titleFa: "میکروسمنت پلیمری و نانوپوشش یکپارچه (کف، دیوار، سرویس و نما)",
+    titleEn: "Polymeric Nano-Sealed Architectural Microcement",
+    summaryFa:
+      "ملات تزئینی فوق‌نازک پایه سیمان، رزین‌های پلیمری و رنگدانه‌های معدنی با ضخامت ۲ تا ۳ میلی‌متر؛ قابل اجرا بدون تخریب روی کاشی، سنگ، بتن و گچ با خاصیت ضدآب کامل.",
+    summaryEn:
+      "Ultra-thin 2–3 mm polymer-modified mineral coating creating jointless stone/concrete surfaces over tiles, drywall, or concrete slabs.",
+    relatedSoftware: "Blender / D5 PBR Textures · دیتیل کف‌سازی و عایق سرویس",
+    relatedSoftwareEn: "Blender / D5 PBR · Wet-Room Detailing",
+    isStandalone: false,
+    pricingModel: "OFFICIAL",
+    priceNoteFa: "تولید داخلی و اجرا در تمام شهرهای ایران (متری بر اساس نوع بافت)",
+    priceNoteEn: "Domestically manufactured & supplied across Iran",
+    versionOrRelease: "ضخامت 2–3 mm · ضدآب و ضدخش",
+    sourceName: "بازار مصالح نوین ایران · تاییدیه شیمی ساختمان",
+    sourceUrl: "https://microcementzarrin.com/",
+    developerSite: "https://microcement.ir/",
+    sourceSlug: "materialdistrict",
+    originType: "CURATED",
+    materialPropertiesFa:
+      "ضخامت نهایی: 2–3 میلی‌متر | چسبندگی کششی: > 1.8 MPa | مقاومت سایشی کف: تردد تجاری بالا | ضدآب با لاک پلی‌یورتان نانو (مناسب استخر، حمام و نما)",
+    materialPropertiesEn:
+      "System thickness: 2–3 mm | Bond strength: > 1.8 MPa | Traffic rating: Commercial floor grade | Sealed: 2K nano-polyurethane waterproof",
+    availableInIran: "AVAILABLE",
+    iranMarketNoteFa:
+      "به‌طور گسترده توسط تولیدکنندگان دانش‌بنیان و تخصصی داخلی در ایران تولید، رنگ‌سازی و با تیم‌های اجرایی مجرب در پروژه‌های ویلایی، تجاری و بازسازی عرضه می‌شود.",
+    iranMarketNoteEn:
+      "Widely formulated, tinted, and installed across Iran by established domestic decorative concrete manufacturers.",
+    supplierNameFa: "میکروسمنت زرین (تولیدکننده و تأمین‌کننده) · گروه میکروسمنت هایکا",
+    supplierNameEn: "Zarrin Microcement · Hika Microcement Group",
+    supplierCityFa: "تهران و ارسال به کل کشور (اصفهان، شیراز، شمال)",
+    supplierCityEn: "Tehran (Nationwide Delivery)",
+    supplierPhone: "021-77222040 · 09106007702 · 09127933694",
+    supplierWebsite: "https://microcementzarrin.com/",
+    supplierAddressFa: "تهران، خیابان هنگام، بالاتر از فرجام، پلاک ۱۸۵، واحد ۱۲ (زرین) · یوسف‌آباد، خ یازدهم، پلاک ۷ (هایکا)",
+    supplierAddressEn: "Tehran: Hengam St No.185 (Zarrin) · Yousef Abad 11th St No.7 (Hika)",
+    highlightsFa:
+      "حذف کامل درز و بندکشی در کف، پله‌ها، سرویس‌های لوکس و دیوارهای منحنی\nامکان اجرا روی سرامیک قدیمی در بازسازی بدون بار اضافه مرده به سازه",
+    highlightsEn:
+      "Zero grout joints on floors, monolithic stairs, and wet rooms\nApplies directly over existing tile in renovations with negligible dead load",
+    tags: "microcement,seamless,coating,interior,facade,iran,available,material",
+    featured: true,
+    sortOrder: 9,
   },
 ];

@@ -25,9 +25,13 @@ export type AdminSourceRow = {
   nameEn: string;
   url: string;
   feedUrl: string | null;
+  apiEndpoint: string | null;
   githubRepo: string | null;
   kind: string;
   domain: string;
+  ecosystemGroup: string;
+  catalogScaleFa: string | null;
+  catalogScaleEn: string | null;
   descriptionFa: string;
   descriptionEn: string;
   cadenceFa: string;
@@ -60,6 +64,7 @@ export type AdminItemRow = {
   versionOrRelease: string | null;
   sourceName: string;
   sourceUrl: string;
+  developerSite: string | null;
   sourceId: string | null;
   originType: string;
   materialPropertiesFa: string | null;
@@ -104,9 +109,13 @@ const EMPTY_SOURCE_FORM = {
   nameEn: "",
   url: "",
   feedUrl: "",
+  apiEndpoint: "",
   githubRepo: "",
   kind: "PORTAL",
   domain: "TOOLS",
+  ecosystemGroup: "PLUGIN_HUB",
+  catalogScaleFa: "",
+  catalogScaleEn: "",
   descriptionFa: "",
   descriptionEn: "",
   cadenceFa: "هفتگی / خودکار",
@@ -134,6 +143,7 @@ const EMPTY_ITEM_FORM = {
   versionOrRelease: "",
   sourceName: "",
   sourceUrl: "",
+  developerSite: "",
   sourceId: "",
   materialPropertiesFa: "",
   materialPropertiesEn: "",
@@ -193,7 +203,7 @@ export function QuickBankAdmin({
   const [sourceForm, setSourceForm] = React.useState<typeof EMPTY_SOURCE_FORM | null>(null);
 
   async function reloadData() {
-    const res = await fetch("/api/admin/quick-bank", { cache: "no-store" });
+    const res = await fetch("/api/admin/quick-bank/", { cache: "no-store" });
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.sources)) setSources(data.sources);
@@ -206,7 +216,7 @@ export function QuickBankAdmin({
     setSyncing(true);
     setFeedback(null);
     try {
-      const res = await fetch("/api/admin/quick-bank", {
+      const res = await fetch("/api/admin/quick-bank/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "sync" }),
@@ -239,6 +249,7 @@ export function QuickBankAdmin({
       const payload = {
         ...itemForm,
         id: itemForm.id || undefined,
+        developerSite: itemForm.developerSite || null,
         sourceId: itemForm.sourceId || null,
         priceNoteFa: itemForm.priceNoteFa || null,
         priceNoteEn: itemForm.priceNoteEn || null,
@@ -259,7 +270,7 @@ export function QuickBankAdmin({
         highlightsFa: itemForm.highlightsFa || null,
         highlightsEn: itemForm.highlightsEn || null,
       };
-      const res = await fetch("/api/admin/quick-bank", {
+      const res = await fetch("/api/admin/quick-bank/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: "item", payload }),
@@ -289,9 +300,12 @@ export function QuickBankAdmin({
         ...sourceForm,
         id: sourceForm.id || undefined,
         feedUrl: sourceForm.feedUrl || null,
+        apiEndpoint: sourceForm.apiEndpoint || null,
         githubRepo: sourceForm.githubRepo || null,
+        catalogScaleFa: sourceForm.catalogScaleFa || null,
+        catalogScaleEn: sourceForm.catalogScaleEn || null,
       };
-      const res = await fetch("/api/admin/quick-bank", {
+      const res = await fetch("/api/admin/quick-bank/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: "source", payload }),
@@ -317,7 +331,7 @@ export function QuickBankAdmin({
     setFeedback(null);
     try {
       const res = await fetch(
-        `/api/admin/quick-bank?kind=${encodeURIComponent(confirmDelete.kind)}&id=${encodeURIComponent(confirmDelete.id)}`,
+        `/api/admin/quick-bank/?kind=${encodeURIComponent(confirmDelete.kind)}&id=${encodeURIComponent(confirmDelete.id)}`,
         { method: "DELETE" },
       );
       if (res.ok) {
@@ -654,7 +668,19 @@ export function QuickBankAdmin({
               />
             </label>
 
-            <label className="space-y-1 sm:col-span-2">
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "وب‌سایت توسعه‌دهنده / سازنده" : "Developer Website (optional)"}</span>
+              <input
+                type="url"
+                dir="ltr"
+                value={itemForm.developerSite}
+                onChange={(e) => setItemForm({ ...itemForm, developerSite: e.target.value })}
+                placeholder="https://..."
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+
+            <label className="space-y-1">
               <span className="text-muted-foreground">{fa ? "اتصال به منبع ثبت‌شده (اختیاری)" : "Linked Registered Source"}</span>
               <select
                 value={itemForm.sourceId}
@@ -851,10 +877,30 @@ export function QuickBankAdmin({
                 onChange={(e) => setSourceForm({ ...sourceForm, kind: e.target.value })}
                 className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
               >
-                <option value="GITHUB">GITHUB (همگام‌سازی خودکار با گیت‌هاب)</option>
+                <option value="PORTAL">PORTAL (پرتال و مارکت‌پلیس جهانی)</option>
+                <option value="DYNAMO_PKG">DYNAMO_PKG (رجیستری DynamoPackages)</option>
+                <option value="BLENDER_EXT">BLENDER_EXT (مخزن Blender Extensions)</option>
+                <option value="NPM_REGISTRY">NPM_REGISTRY (پکیج‌های npm WebBIM)</option>
+                <option value="PYPI_JSON">PYPI_JSON (پکیج‌های پایتون PyPI)</option>
+                <option value="HF_SPACES">HF_SPACES (اپ‌های هوش مصنوعی HuggingFace)</option>
+                <option value="GITHUB_TOPIC">GITHUB_TOPIC (کشف موضوعی مخازن گیت‌هاب)</option>
+                <option value="GITHUB">GITHUB (مخزن مشخص گیت‌هاب)</option>
                 <option value="RSS">RSS (فید RSS/Atom خودکار)</option>
-                <option value="PORTAL">PORTAL (پرتال تخصصی)</option>
                 <option value="IR_REGISTRY">IR_REGISTRY (مرجع رسمی ایران)</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "گروه اکوسیستم" : "Ecosystem Group"}</span>
+              <select
+                value={sourceForm.ecosystemGroup}
+                onChange={(e) => setSourceForm({ ...sourceForm, ecosystemGroup: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              >
+                <option value="PLUGIN_HUB">PLUGIN_HUB (مارکت‌پلیس افزونه‌ها)</option>
+                <option value="CODE_AND_PACKAGES">CODE_AND_PACKAGES (کد، پکیج‌ها و سایت‌های مستقل)</option>
+                <option value="AI_DIRECTORY">AI_DIRECTORY (دایرکتوری‌های هوش مصنوعی)</option>
+                <option value="MATERIAL_DATABASE">MATERIAL_DATABASE (بانک‌های جهانی مصالح)</option>
+                <option value="CODES_AND_IR">CODES_AND_IR (استانداردها و مراجع ایران)</option>
               </select>
             </label>
             <label className="space-y-1">
@@ -902,6 +948,25 @@ export function QuickBankAdmin({
               />
             </label>
             <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "مقیاس کاتالوگ (فارسی)" : "Catalog Scale (FA)"}</span>
+              <input
+                value={sourceForm.catalogScaleFa}
+                onChange={(e) => setSourceForm({ ...sourceForm, catalogScaleFa: e.target.value })}
+                placeholder="مثلاً: ۳٬۱۰۰+ پکیج زنده"
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "مقیاس کاتالوگ (انگلیسی)" : "Catalog Scale (EN)"}</span>
+              <input
+                dir="ltr"
+                value={sourceForm.catalogScaleEn}
+                onChange={(e) => setSourceForm({ ...sourceForm, catalogScaleEn: e.target.value })}
+                placeholder="e.g. 3,100+ live packages"
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
               <span className="text-muted-foreground">{fa ? "مخزن GitHub (owner/repo)" : "GitHub Repo"}</span>
               <input
                 dir="ltr"
@@ -911,7 +976,17 @@ export function QuickBankAdmin({
                 className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
               />
             </label>
-            <label className="space-y-1 sm:col-span-2">
+            <label className="space-y-1">
+              <span className="text-muted-foreground">{fa ? "لینک API زنده (اختیاری)" : "API Endpoint (optional)"}</span>
+              <input
+                type="url"
+                dir="ltr"
+                value={sourceForm.apiEndpoint}
+                onChange={(e) => setSourceForm({ ...sourceForm, apiEndpoint: e.target.value })}
+                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+              />
+            </label>
+            <label className="space-y-1">
               <span className="text-muted-foreground">{fa ? "لینک فید RSS (هم‌دامنه)" : "RSS Feed URL"}</span>
               <input
                 dir="ltr"
@@ -1057,6 +1132,7 @@ export function QuickBankAdmin({
                             versionOrRelease: it.versionOrRelease ?? "",
                             sourceName: it.sourceName,
                             sourceUrl: it.sourceUrl,
+                            developerSite: it.developerSite ?? "",
                             sourceId: it.sourceId ?? "",
                             materialPropertiesFa: it.materialPropertiesFa ?? "",
                             materialPropertiesEn: it.materialPropertiesEn ?? "",
@@ -1115,6 +1191,8 @@ export function QuickBankAdmin({
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
                       <span className="font-semibold text-foreground">{src.kind}</span>
                       <span>·</span>
+                      <span>{src.ecosystemGroup}</span>
+                      <span>·</span>
                       <span>{src.domain}</span>
                       <span>·</span>
                       <span>{src.lastStatus}</span>
@@ -1151,9 +1229,13 @@ export function QuickBankAdmin({
                           nameEn: src.nameEn,
                           url: src.url,
                           feedUrl: src.feedUrl ?? "",
+                          apiEndpoint: src.apiEndpoint ?? "",
                           githubRepo: src.githubRepo ?? "",
                           kind: src.kind,
                           domain: src.domain,
+                          ecosystemGroup: src.ecosystemGroup,
+                          catalogScaleFa: src.catalogScaleFa ?? "",
+                          catalogScaleEn: src.catalogScaleEn ?? "",
                           descriptionFa: src.descriptionFa,
                           descriptionEn: src.descriptionEn,
                           cadenceFa: src.cadenceFa,

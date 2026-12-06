@@ -18,6 +18,13 @@ function run(cmd) {
 
 const hasDb = fs.existsSync(dbFile) && fs.statSync(dbFile).size > 4096;
 
+const localPrisma = path.join(root, "node_modules", ".bin", "prisma");
+const prismaBin = fs.existsSync(localPrisma) ? `"${localPrisma}"` : "npx --no-install prisma";
+
+if (!fs.existsSync(path.join(root, "node_modules", ".prisma"))) {
+  run(`${prismaBin} generate`);
+}
+
 if (!hasDb) {
   console.log("[ensure-db] Initializing missing SQLite database at db/custom.db...");
   fs.mkdirSync(dbDir, { recursive: true });
@@ -32,11 +39,7 @@ if (!hasDb) {
   })();
 
   const runner = hasBun ? "bun" : "npx tsx";
-  const prismaBin = hasBun ? "bunx prisma" : "npx prisma";
 
-  if (!fs.existsSync(path.join(root, "node_modules", ".prisma"))) {
-    run(`${prismaBin} generate`);
-  }
   run(`${prismaBin} db push --accept-data-loss`);
   run(`${runner} scripts/seed.ts`);
   run(`${runner} scripts/seed-courses.ts`);

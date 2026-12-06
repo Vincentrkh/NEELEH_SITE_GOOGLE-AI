@@ -14,7 +14,25 @@ async function requireStaff() {
 }
 
 const DOMAIN_ENUM = z.enum(["TOOLS", "MATERIALS", "STANDARDS", "LAWS", "INNOVATIONS"]);
-const SOURCE_KIND_ENUM = z.enum(["GITHUB", "RSS", "PORTAL", "IR_REGISTRY"]);
+const SOURCE_KIND_ENUM = z.enum([
+  "GITHUB",
+  "GITHUB_TOPIC",
+  "RSS",
+  "DYNAMO_PKG",
+  "BLENDER_EXT",
+  "NPM_REGISTRY",
+  "PYPI_JSON",
+  "HF_SPACES",
+  "PORTAL",
+  "IR_REGISTRY",
+]);
+const ECOSYSTEM_ENUM = z.enum([
+  "PLUGIN_HUB",
+  "CODE_AND_PACKAGES",
+  "AI_DIRECTORY",
+  "MATERIAL_DATABASE",
+  "CODES_AND_IR",
+]);
 const PRICING_ENUM = z.enum(["FREE", "OPEN_SOURCE", "FREEMIUM", "PAID", "OFFICIAL"]);
 const IRAN_STATUS_ENUM = z.enum(["AVAILABLE", "LIMITED_IMPORT", "NOT_IN_IRAN", "NA"]);
 
@@ -25,9 +43,13 @@ const sourceInputSchema = z.object({
   nameEn: z.string().min(2).max(160),
   url: z.string().url().refine((u) => isSafeExternalHttpUrl(u), "Unsafe URL"),
   feedUrl: z.string().optional().nullable(),
+  apiEndpoint: z.string().optional().nullable(),
   githubRepo: z.string().optional().nullable(),
   kind: SOURCE_KIND_ENUM.default("PORTAL"),
   domain: DOMAIN_ENUM.default("TOOLS"),
+  ecosystemGroup: ECOSYSTEM_ENUM.default("CODE_AND_PACKAGES"),
+  catalogScaleFa: z.string().max(160).optional().nullable(),
+  catalogScaleEn: z.string().max(160).optional().nullable(),
   descriptionFa: z.string().max(600).default(""),
   descriptionEn: z.string().max(600).default(""),
   cadenceFa: z.string().max(120).default("هفتگی / خودکار"),
@@ -55,6 +77,7 @@ const itemInputSchema = z.object({
   versionOrRelease: z.string().max(120).optional().nullable(),
   sourceName: z.string().min(2).max(160),
   sourceUrl: z.string().url().refine((u) => isSafeExternalHttpUrl(u), "Unsafe URL"),
+  developerSite: z.string().optional().nullable(),
   sourceId: z.string().optional().nullable(),
   materialPropertiesFa: z.string().max(1200).optional().nullable(),
   materialPropertiesEn: z.string().max(1200).optional().nullable(),
@@ -114,6 +137,10 @@ export async function POST(req: NextRequest) {
     if (feedUrl && !isSafeExternalHttpUrl(feedUrl)) {
       return NextResponse.json({ error: "Invalid feedUrl" }, { status: 400 });
     }
+    const apiEndpoint = d.apiEndpoint?.trim() ? d.apiEndpoint.trim() : null;
+    if (apiEndpoint && !isSafeExternalHttpUrl(apiEndpoint)) {
+      return NextResponse.json({ error: "Invalid apiEndpoint" }, { status: 400 });
+    }
     const githubRepo = d.githubRepo?.trim() ? d.githubRepo.trim() : null;
     if (
       githubRepo &&
@@ -123,15 +150,23 @@ export async function POST(req: NextRequest) {
     }
 
     const { id: sourceId, ...sourceFields } = d;
+    const cleanSourceData = {
+      ...sourceFields,
+      feedUrl,
+      apiEndpoint,
+      githubRepo,
+      catalogScaleFa: d.catalogScaleFa?.trim() || null,
+      catalogScaleEn: d.catalogScaleEn?.trim() || null,
+    };
     const created = sourceId
       ? await db.quickBankSource.update({
           where: { id: sourceId },
-          data: { ...sourceFields, feedUrl, githubRepo },
+          data: cleanSourceData,
         })
       : await db.quickBankSource.upsert({
           where: { slug: d.slug },
-          update: { ...sourceFields, feedUrl, githubRepo },
-          create: { ...sourceFields, feedUrl, githubRepo },
+          update: cleanSourceData,
+          create: cleanSourceData,
         });
 
     await db.auditLog.create({
@@ -152,6 +187,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid item" }, { status: 400 });
     }
     const d = parsed.data;
+    const developerSite = d.developerSite?.trim() ? d.developerSite.trim() : null;
+    if (developerSite && !isSafeExternalHttpUrl(developerSite)) {
+      return NextResponse.json({ error: "Invalid developerSite" }, { status: 400 });
+    }
     const supplierWebsite = d.supplierWebsite?.trim() ? d.supplierWebsite.trim() : null;
     if (supplierWebsite && !isSafeExternalHttpUrl(supplierWebsite)) {
       return NextResponse.json({ error: "Invalid supplierWebsite" }, { status: 400 });
@@ -175,6 +214,7 @@ export async function POST(req: NextRequest) {
       versionOrRelease: d.versionOrRelease ?? null,
       sourceName: d.sourceName,
       sourceUrl: d.sourceUrl,
+      developerSite,
       sourceId: d.sourceId || null,
       originType: "ADMIN",
       materialPropertiesFa: d.materialPropertiesFa ?? null,
