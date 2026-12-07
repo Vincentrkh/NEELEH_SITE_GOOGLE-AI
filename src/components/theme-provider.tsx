@@ -53,12 +53,12 @@ export function ThemeProvider({
   }, [storageKey]);
 
   const resolvedTheme = React.useMemo(() => {
-    if (theme === "system" && enableSystem && typeof window !== "undefined") {
+    if (hydrated && theme === "system" && enableSystem && typeof window !== "undefined") {
       return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     if (theme === "dark" || theme === "light") return theme;
     return defaultTheme === "dark" ? "dark" : "light";
-  }, [theme, enableSystem, defaultTheme]);
+  }, [hydrated, theme, enableSystem, defaultTheme]);
 
   React.useEffect(() => {
     if (!hydrated) return;

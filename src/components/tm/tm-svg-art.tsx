@@ -740,8 +740,8 @@ export function TmMilestoneSvg({ year }: { year: number }) {
                 key={idx}
                 x1="550"
                 y1="378"
-                x2={550 + k * 118}
-                y2={378 - Math.cos(k * 0.45) * 98}
+                x2={Number((550 + k * 118).toFixed(2))}
+                y2={Number((378 - Math.cos(k * 0.45) * 98).toFixed(2))}
                 strokeOpacity="0.52"
               />
             ))}

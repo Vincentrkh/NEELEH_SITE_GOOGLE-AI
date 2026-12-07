@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Crosshair,
   ExternalLink,
@@ -42,8 +43,8 @@ type WedgeGeometry = {
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
   return {
-    x: cx + radius * Math.cos(rad),
-    y: cy + radius * Math.sin(rad),
+    x: Number((cx + radius * Math.cos(rad)).toFixed(2)),
+    y: Number((cy + radius * Math.sin(rad)).toFixed(2)),
   };
 }
 
@@ -139,6 +140,11 @@ export function RadialStudioWheel({
   const [ringMode, setRingMode] = useState<WheelRingMode>(initialRingMode);
   const [hoveredTitle, setHoveredTitle] = useState<string | null>(null);
   const [hoveredSub, setHoveredSub] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -199,10 +205,9 @@ export function RadialStudioWheel({
   }, [navItems]);
 
   const utilities: UtilityAction[] = useMemo(() => {
-    const isDarkNow =
-      typeof document !== "undefined"
-        ? document.documentElement.classList.contains("dark")
-        : resolvedTheme === "dark";
+    const isDarkNow = mounted
+      ? document.documentElement.classList.contains("dark")
+      : resolvedTheme === "dark";
 
     return [
       {
@@ -254,9 +259,7 @@ export function RadialStudioWheel({
         },
       },
     ];
-  }, [resolvedTheme, setTheme, onToggleLang, onLogout, onClose, router]);
-
-  if (mode === "overlay" && !open) return null;
+  }, [mounted, resolvedTheme, setTheme, onToggleLang, onLogout, onClose, router]);
 
   const cx = 270;
   const cy = 270;
@@ -323,16 +326,37 @@ export function RadialStudioWheel({
         aria-label={fa ? "چرخ ابزار مفهومی مدیریت" : "Radial studio tool wheel"}
       >
         {/* Subtle drafting protractor rings & hairline crosshairs */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={258}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity={0.09}
-          strokeDasharray="3 6"
-          strokeWidth={1}
-        />
+        <g className="ds-wheel-protractor">
+          <circle
+            cx={cx}
+            cy={cy}
+            r={258}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity={0.09}
+            strokeDasharray="3 6"
+            strokeWidth={1}
+          />
+          {/* 12 Precision Degree Ticks */}
+          {Array.from({ length: 24 }).map((_, idx) => {
+            const deg = idx * 15;
+            const major = idx % 6 === 0;
+            const p0 = polarToCartesian(cx, cy, major ? 250 : 254, deg);
+            const p1 = polarToCartesian(cx, cy, 260, deg);
+            return (
+              <line
+                key={deg}
+                x1={p0.x}
+                y1={p0.y}
+                x2={p1.x}
+                y2={p1.y}
+                stroke="currentColor"
+                strokeOpacity={major ? 0.28 : 0.1}
+                strokeWidth={major ? 1.4 : 0.8}
+              />
+            );
+          })}
+        </g>
         <circle
           cx={cx}
           cy={cy}
@@ -341,28 +365,17 @@ export function RadialStudioWheel({
           stroke="currentColor"
           strokeOpacity={0.08}
           strokeWidth={1}
+          className="ds-wheel-ring-draw"
         />
-        {/* 12 Precision Degree Ticks */}
-        {Array.from({ length: 24 }).map((_, idx) => {
-          const deg = idx * 15;
-          const major = idx % 6 === 0;
-          const p0 = polarToCartesian(cx, cy, major ? 250 : 254, deg);
-          const p1 = polarToCartesian(cx, cy, 260, deg);
-          return (
-            <line
-              key={deg}
-              x1={p0.x}
-              y1={p0.y}
-              x2={p1.x}
-              y2={p1.y}
-              stroke="currentColor"
-              strokeOpacity={major ? 0.28 : 0.1}
-              strokeWidth={major ? 1.4 : 0.8}
-            />
-          );
-        })}
 
         {/* ─── OUTER RING: Either Active Sector Tools OR COPIC Pigment Wedges ─── */}
+        <motion.g
+          key={`${ringMode}-${ringMode === "pigments" ? "copic" : sector}`}
+          initial={{ opacity: 0, scale: 0.72, rotate: -14 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: "270px 270px" }}
+        >
         {ringMode === "pigments"
           ? STUDIO_PIGMENTS.map((p, idx) => {
               const startDeg = outerOffset + idx * outerStep;
@@ -372,7 +385,8 @@ export function RadialStudioWheel({
               return (
                 <g
                   key={p.id}
-                  className="cursor-pointer transition-transform duration-200 origin-center"
+                  style={{ animationDelay: `${200 + idx * 75}ms` }}
+                  className="ds-wheel-outer-wedge cursor-pointer"
                   onMouseEnter={() => {
                     setHoveredTitle(fa ? p.labelFa : p.labelEn);
                     setHoveredSub(`COPIC · ${p.code}`);
@@ -426,7 +440,8 @@ export function RadialStudioWheel({
                   role="button"
                   tabIndex={0}
                   aria-label={label}
-                  className="group cursor-pointer focus:outline-none"
+                  style={{ animationDelay: `${200 + idx * 75}ms` }}
+                  className="ds-wheel-outer-wedge group cursor-pointer focus:outline-none"
                   onMouseEnter={() => {
                     setHoveredTitle(label);
                     setHoveredSub(fa ? "اجرای سریع" : "Quick action");
@@ -449,8 +464,8 @@ export function RadialStudioWheel({
                     strokeWidth={1.25}
                   />
                   <foreignObject
-                    x={posX - 42}
-                    y={posY - 24}
+                    x={Number((posX - 42).toFixed(2))}
+                    y={Number((posY - 24).toFixed(2))}
                     width={84}
                     height={48}
                     className="pointer-events-none overflow-visible"
@@ -485,7 +500,8 @@ export function RadialStudioWheel({
                   role="button"
                   tabIndex={0}
                   aria-label={fullLabel}
-                  className="group cursor-pointer focus:outline-none"
+                  style={{ animationDelay: `${200 + idx * 75}ms` }}
+                  className="ds-wheel-outer-wedge group cursor-pointer focus:outline-none"
                   onMouseEnter={() => {
                     setHoveredTitle(fullLabel);
                     setHoveredSub(fa ? "کلیک برای ورود" : "Open module");
@@ -524,8 +540,8 @@ export function RadialStudioWheel({
                     strokeWidth={active ? 1.5 : 1.25}
                   />
                   <foreignObject
-                    x={posX - 42}
-                    y={posY - 24}
+                    x={Number((posX - 42).toFixed(2))}
+                    y={Number((posY - 24).toFixed(2))}
                     width={84}
                     height={48}
                     className="pointer-events-none overflow-visible"
@@ -548,6 +564,7 @@ export function RadialStudioWheel({
                 </g>
               );
             })}
+        </motion.g>
 
         {/* ─── INNER RING: Sector Selector Quadrants ─── */}
         {availableSectors.map((sec, idx) => {
@@ -566,7 +583,8 @@ export function RadialStudioWheel({
               role="button"
               tabIndex={0}
               aria-label={label}
-              className="group cursor-pointer focus:outline-none"
+              style={{ animationDelay: `${80 + idx * 85}ms` }}
+              className="ds-wheel-inner-wedge group cursor-pointer focus:outline-none"
               onMouseEnter={() => {
                 setHoveredTitle(label);
                 setHoveredSub(
@@ -612,8 +630,8 @@ export function RadialStudioWheel({
                 strokeWidth={isSelected ? 1.8 : 1.1}
               />
               <foreignObject
-                x={posX - 32}
-                y={posY - 19}
+                x={Number((posX - 32).toFixed(2))}
+                y={Number((posY - 19).toFixed(2))}
                 width={64}
                 height={38}
                 className="pointer-events-none overflow-visible"
@@ -638,66 +656,76 @@ export function RadialStudioWheel({
         })}
 
         {/* ─── CENTER HUB: Active Readout + COPIC Wheel Mode Switch ─── */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={58}
-          className="fill-background stroke-border"
-          strokeWidth={1.5}
-        />
-        <circle
-          cx={cx}
-          cy={cy}
-          r={52}
-          fill="none"
-          style={{ stroke: "var(--studio-accent, var(--foreground))" }}
-          strokeOpacity={0.35}
-          strokeWidth={1.5}
-          strokeDasharray={ringMode === "pigments" ? "none" : "4 4"}
-        />
+        <g className="ds-wheel-hub">
+          <circle
+            cx={cx}
+            cy={cy}
+            r={58}
+            className="fill-background stroke-border"
+            strokeWidth={1.5}
+          />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={52}
+            fill="none"
+            style={{ stroke: "var(--studio-accent, var(--foreground))" }}
+            strokeOpacity={0.35}
+            strokeWidth={1.5}
+            strokeDasharray={ringMode === "pigments" ? "none" : "4 4"}
+          />
 
-        <foreignObject x={cx - 48} y={cy - 48} width={96} height={96}>
-          <div className="w-full h-full flex flex-col items-center justify-center text-center px-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                setRingMode((prev) => (prev === "tools" ? "pigments" : "tools"))
-              }
-              title={
-                fa
-                  ? "تغییر حلقه بین ابزارها و پالت رنگ COPIC"
-                  : "Toggle between Tools & COPIC Pigment Ring"
-              }
-              className="group/hub mb-1 inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 hover:bg-secondary px-2 py-0.5 text-[9px] font-medium text-foreground transition-colors cursor-pointer"
-            >
-              <span
-                className="size-2 rounded-full shrink-0"
-                style={{ backgroundColor: "var(--studio-accent, #B85328)" }}
-              />
-              <span>
-                {ringMode === "pigments"
-                  ? fa
-                    ? "ابزارها"
-                    : "Tools"
-                  : "COPIC"}
-              </span>
-              <Palette className="size-2.5 text-muted-foreground group-hover/hub:text-foreground" />
-            </button>
-            <div className="text-[11px] font-semibold text-foreground leading-tight line-clamp-2 max-w-[84px]">
-              {centerTitle}
+          <foreignObject x={cx - 48} y={cy - 48} width={96} height={96}>
+            <div className="w-full h-full flex flex-col items-center justify-center text-center px-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setRingMode((prev) => (prev === "tools" ? "pigments" : "tools"))
+                }
+                title={
+                  fa
+                    ? "تغییر حلقه بین ابزارها و پالت رنگ COPIC"
+                    : "Toggle between Tools & COPIC Pigment Ring"
+                }
+                className="group/hub mb-1 inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 hover:bg-secondary px-2 py-0.5 text-[9px] font-medium text-foreground transition-colors cursor-pointer"
+              >
+                <span
+                  className="size-2 rounded-full shrink-0"
+                  style={{ backgroundColor: "var(--studio-accent, #B85328)" }}
+                />
+                <span>
+                  {ringMode === "pigments"
+                    ? fa
+                      ? "ابزارها"
+                      : "Tools"
+                    : "COPIC"}
+                </span>
+                <Palette className="size-2.5 text-muted-foreground group-hover/hub:text-foreground" />
+              </button>
+              <div className="text-[11px] font-semibold text-foreground leading-tight line-clamp-2 max-w-[84px]">
+                {centerTitle}
+              </div>
+              <div className="mt-0.5 text-[9px] text-muted-foreground truncate max-w-[84px]">
+                {centerSub}
+              </div>
             </div>
-            <div className="mt-0.5 text-[9px] text-muted-foreground truncate max-w-[84px]">
-              {centerSub}
-            </div>
-          </div>
-        </foreignObject>
+          </foreignObject>
+        </g>
       </svg>
     </div>
   );
 
   if (mode === "embedded") {
     return (
-      <div className="relative flex flex-col items-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.65, rotate: -14 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{
+          duration: 1,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className="relative flex flex-col items-center"
+      >
         {svgContent}
         {/* Subtle COPIC strip legend directly underneath the embedded wheel */}
         <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
@@ -725,73 +753,100 @@ export function RadialStudioWheel({
             {fa ? "پالت رنگ COPIC" : "COPIC Pigments"}
           </button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/75 backdrop-blur-md animate-[ds-fade_180ms_ease-out]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={fa ? "چرخ ابزار مدیریت نیله" : "Neeleh Radial Studio Wheel"}
-    >
-      <div className="relative flex flex-col items-center max-w-full">
-        {/* Top contextual bar inside radial modal */}
-        <div className="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {fa ? "چرخ ابزار معماری نیله" : "Concepts Studio Wheel"}
-          </span>
-          <span aria-hidden>·</span>
-          <span>
-            {ringMode === "pigments"
-              ? fa
-                ? "انتخاب رنگ نشانگر استودیو"
-                : "Pick studio drafting pigment"
-              : fa
-              ? "حلقه داخلی: بخش · حلقه بیرونی: ابزار"
-              : "Inner ring: Sector · Outer ring: Module"}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={fa ? "بستن چرخ ابزار" : "Close wheel"}
-            className="ms-2 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-secondary transition-colors cursor-pointer"
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="radial-wheel-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/75 backdrop-blur-md"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose?.();
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={fa ? "چرخ ابزار مدیریت نیله" : "Neeleh Radial Studio Wheel"}
+        >
+          <motion.div
+            key="radial-wheel-stage"
+            initial={{ opacity: 0, scale: 0.08, rotate: -28 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{
+              opacity: 0,
+              scale: 0.25,
+              rotate: 16,
+              transition: { duration: 0.28, ease: "easeIn" },
+            }}
+            transition={{
+              duration: 1,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            style={{ transformOrigin: "center center" }}
+            className="relative flex flex-col items-center max-w-full will-change-transform"
           >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        {svgContent}
-
-        {/* Quick bottom pigment dots inside overlay */}
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3 py-2">
-          <span className="text-[11px] text-muted-foreground me-1 whitespace-nowrap">
-            {fa ? "رنگ استودیو:" : "Pigment:"}
-          </span>
-          {STUDIO_PIGMENTS.map((p) => {
-            const active = p.id === pigment.id;
-            return (
+            {/* Top contextual bar inside radial modal */}
+            <div className="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">
+                {fa ? "چرخ ابزار معماری نیله" : "Concepts Studio Wheel"}
+              </span>
+              <span aria-hidden>·</span>
+              <span>
+                {ringMode === "pigments"
+                  ? fa
+                    ? "انتخاب رنگ نشانگر استودیو"
+                    : "Pick studio drafting pigment"
+                  : fa
+                  ? "حلقه داخلی: بخش · حلقه بیرونی: ابزار"
+                  : "Inner ring: Sector · Outer ring: Module"}
+              </span>
               <button
-                key={p.id}
                 type="button"
-                onClick={() => onSelectPigment(p)}
-                title={`${p.code} · ${fa ? p.labelFa : p.labelEn}`}
-                aria-label={`${p.code} ${fa ? p.labelFa : p.labelEn}`}
-                className={`relative size-6 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
-                  active ? "scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-card" : "hover:scale-105"
-                }`}
-                style={{ backgroundColor: p.hex }}
+                onClick={onClose}
+                aria-label={fa ? "بستن چرخ ابزار" : "Close wheel"}
+                className="ms-2 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-secondary transition-colors cursor-pointer"
               >
-                {active && <Check className="size-3 text-white" />}
+                <X className="size-4" />
               </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+            </div>
+
+            {svgContent}
+
+            {/* Quick bottom pigment dots inside overlay */}
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3 py-2">
+              <span className="text-[11px] text-muted-foreground me-1 whitespace-nowrap">
+                {fa ? "رنگ استودیو:" : "Pigment:"}
+              </span>
+              {STUDIO_PIGMENTS.map((p) => {
+                const active = p.id === pigment.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => onSelectPigment(p)}
+                    title={`${p.code} · ${fa ? p.labelFa : p.labelEn}`}
+                    aria-label={`${p.code} ${fa ? p.labelFa : p.labelEn}`}
+                    className={`relative size-6 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
+                      active
+                        ? "scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-card"
+                        : "hover:scale-105"
+                    }`}
+                    style={{ backgroundColor: p.hex }}
+                  >
+                    {active && <Check className="size-3 text-white" />}
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

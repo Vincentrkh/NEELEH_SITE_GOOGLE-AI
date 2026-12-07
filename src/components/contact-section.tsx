@@ -310,8 +310,8 @@ function VintageRotaryDial({
           const { holeAngleDeg } = dialDigitPhysics(digit);
           const rad = (holeAngleDeg * Math.PI) / 180;
           const rPct = 36.5;
-          const x = 50 + Math.cos(rad) * rPct;
-          const y = 50 + Math.sin(rad) * rPct;
+          const x = Number((50 + Math.cos(rad) * rPct).toFixed(2));
+          const y = Number((50 + Math.sin(rad) * rPct).toFixed(2));
           const isCurrent = activeDigit === digit;
 
           return (
