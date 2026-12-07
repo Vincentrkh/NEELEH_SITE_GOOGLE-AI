@@ -5,6 +5,7 @@ import { localeNumber, localeDate, postStatusLabel } from "@/lib/format";
 import { localizedPost } from "@/lib/content";
 import { dict, getServerLang } from "@/lib/i18n";
 import { Plus, ExternalLink, Newspaper } from "lucide-react";
+import { DashboardPostsToolbar } from "@/components/dashboard-posts-toolbar";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function DashboardPostsPage() {
   if (!isAdmin && !user?.permissions.includes("post.view")) {
     return <div className="p-8 text-center text-muted-foreground">{lang === "fa" ? "دسترسی مجاز نیست" : "Access denied"}</div>;
   }
-  const canCreate = isAdmin || user?.permissions.includes("post.create");
+  const canCreate = isAdmin || !!user?.permissions.includes("post.create");
   const t = dict[lang].dashboard;
 
   const [posts, publishedCount, draftCount] = await Promise.all([
@@ -38,29 +39,23 @@ export default async function DashboardPostsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
-            {t.postsEyebrow}
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
-            {t.postsTitle}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t.postsSummary
-              .replace("{count}", localeNumber(lang, posts.length))
-              .replace("{published}", localeNumber(lang, publishedCount))}
-          </p>
+      <div className="space-y-4">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+              {t.postsEyebrow}
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+              {t.postsTitle}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t.postsSummary
+                .replace("{count}", localeNumber(lang, posts.length))
+                .replace("{published}", localeNumber(lang, publishedCount))}
+            </p>
+          </div>
         </div>
-        {canCreate && (
-          <Link
-            href="/dashboard/posts/new"
-            className="flex min-h-[44px] items-center gap-2 bg-foreground text-background rounded-md px-5 text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Plus className="size-4" />
-            {t.postsNew}
-          </Link>
-        )}
+        <DashboardPostsToolbar canCreate={canCreate} newLabel={t.postsNew} />
       </div>
 
       {posts.length === 0 ? (

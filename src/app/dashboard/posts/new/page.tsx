@@ -8,12 +8,18 @@ import { PostEditor } from "@/components/post-editor";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewPostPage() {
+export default async function NewPostPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ai?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user?.permissions.includes("post.create")) {
     redirect("/dashboard/posts");
   }
   const lang = await getServerLang();
+  const sp = await searchParams;
+  const defaultAiOpen = sp?.ai === "1" || sp?.ai === "true";
 
   const [categories, tags] = await Promise.all([
     db.category.findMany({ select: { id: true, name: true, nameEn: true, slug: true }, orderBy: { name: "asc" } }),
@@ -38,7 +44,11 @@ export default async function NewPostPage() {
         </h1>
       </div>
 
-      <PostEditor categories={categories} tags={tags} />
+      <PostEditor
+        categories={categories}
+        tags={tags}
+        defaultAiOpen={defaultAiOpen}
+      />
     </div>
   );
 }
