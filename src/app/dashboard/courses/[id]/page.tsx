@@ -80,27 +80,27 @@ export default async function EditCoursePage({
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <Link
             href="/dashboard/courses"
-            className="inline-flex min-h-[44px] items-center gap-1 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors mb-4"
+            className="inline-flex h-7 min-h-0 items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors mb-1"
           >
-            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+            <ArrowRight className="size-3 rtl:-scale-x-100" />
             {lang === "fa" ? "بازگشت به دوره‌ها" : "Back to courses"}
           </Link>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
             [{lang === "fa" ? " ویرایش دوره " : " Edit course "}]
           </p>
-          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] line-clamp-2">
+          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em] line-clamp-2">
             {course.title}
           </h1>
         </div>
         <a
           href={`/courses/${course.slug}`}
           target="_blank"
-          className="flex min-h-[44px] items-center gap-2 border border-border rounded-md px-4 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+          className="flex h-8 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
         >
           <ExternalLink className="size-3.5" />
           {lang === "fa" ? "مشاهده در سایت" : "View on site"}

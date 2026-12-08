@@ -29,15 +29,15 @@ export default async function DashboardQuickBankPage() {
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {lang === "fa" ? "دفتر معماری نیله · بانک زنده" : "NEELEH OFFICE · LIVE REFERENCE BANK"}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {lang === "fa" ? "مدیریت بانک ابزار، مصالح و منابع" : "Tool, Material & Quick Bank Manager"}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
+        <p className="mt-0.5 text-xs text-muted-foreground max-w-2xl">
           {lang === "fa"
             ? "افزودن مخازن گیت‌هاب، فیدهای RSS، مصالح نوین به همراه تأمین‌کنندگان ایرانی و اجرای همگام‌سازی زنده."
             : "Manage curated GitHub repos, RSS feeds, global materials with Iranian supplier contacts, building codes, and live sync runs."}

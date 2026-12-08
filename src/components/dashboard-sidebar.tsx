@@ -94,15 +94,15 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
     <>
       {/* ─── Studio Top Command Rail (3-zone architectural header, zero static sidebar) ─── */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/88 backdrop-blur-md">
-        <div className="mx-auto max-w-[1400px] h-14 px-4 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1120px] h-11 px-3 sm:px-4 flex items-center justify-between gap-3">
           {/* Zone 1: Brand + Active Route Identity */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <BrandLogoGraphic
-                maxHeight={26}
+                maxHeight={22}
                 fallback={
                   <span
                     className="grid size-7 place-items-center rounded-md text-white dark:text-zinc-950 text-xs font-bold"
@@ -143,7 +143,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                   <button
                     type="button"
                     onClick={() => setOpenDropdown(isOpen ? null : g)}
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isGroupActive || isOpen
                         ? "bg-secondary text-foreground"
                         : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
@@ -162,8 +162,8 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                   </button>
 
                   {isOpen && (
-                    <div className="absolute top-full mt-2 start-0 min-w-[230px] rounded-lg border border-border bg-popover p-1.5 shadow-lg z-50">
-                      <div className="px-2.5 py-1.5 text-[10px] text-muted-foreground border-b border-border/70 mb-1 flex items-center justify-between">
+                    <div className="absolute top-full mt-1.5 start-0 min-w-[200px] rounded-lg border border-border bg-popover p-1 shadow-lg z-50">
+                      <div className="px-2 py-1 text-[10px] text-muted-foreground border-b border-border/70 mb-0.5 flex items-center justify-between">
                         <span>{fa ? NAV_GROUP_META[g].fa : NAV_GROUP_META[g].en}</span>
                         <button
                           type="button"
@@ -186,7 +186,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                               <Link
                                 href={item.href}
                                 onClick={() => setOpenDropdown(null)}
-                                className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs transition-colors ${
+                                className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
                                   itemActive
                                     ? "bg-secondary text-foreground font-medium"
                                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -222,7 +222,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
             <button
               type="button"
               onClick={() => openWheel({ ringMode: "tools" })}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               title={fa ? "باز کردن چرخ ابزار (Alt+M)" : "Open Radial Wheel (Alt+M)"}
             >
               <Compass
@@ -237,7 +237,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
           </div>
 
           {/* Zone 3: COPIC Pigment, Utilities & User Controls */}
-          <div className="flex items-center gap-1 whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-0.5 whitespace-nowrap shrink-0">
             {/* COPIC Pigment Ring quick button */}
             <button
               type="button"
@@ -248,7 +248,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                   : `Studio Pigment: ${pigment.labelEn} (${pigment.code})`
               }
               aria-label={fa ? "تغییر رنگ استودیو" : "Open COPIC studio pigment wheel"}
-              className="flex min-h-[36px] items-center gap-1.5 px-2.5 rounded-md border border-border/80 hover:bg-secondary/60 text-xs transition-colors cursor-pointer"
+              className="flex h-8 items-center gap-1.5 px-2 rounded-md border border-border/80 hover:bg-secondary/60 text-xs transition-colors cursor-pointer"
             >
               <span
                 className="size-2.5 rounded-full shrink-0"
@@ -264,27 +264,27 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
               href="/?inspector=1"
               title={fa ? "بازرس صحنه (زنده)" : "Live Scene Inspector"}
               aria-label={fa ? "بازرس صحنه" : "Live Scene Inspector"}
-              className="hidden sm:flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+              className="hidden sm:flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
             >
-              <Crosshair className="size-4 text-[#d92b2b]" aria-hidden />
+              <Crosshair className="size-3.5 text-[#d92b2b]" aria-hidden />
             </Link>
 
             <Link
               href="/"
               title={fa ? "مشاهده سایت" : "View site"}
               aria-label={fa ? "مشاهده سایت" : "View site"}
-              className="hidden sm:flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+              className="hidden sm:flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
             >
-              <ExternalLink className="size-4" aria-hidden />
+              <ExternalLink className="size-3.5" aria-hidden />
             </Link>
 
-            <ThemeToggle variant="academy" className="min-h-[36px] min-w-[36px]" />
+            <ThemeToggle variant="academy" className="size-8 min-h-0 min-w-0" />
 
             <button
               type="button"
               onClick={() => setLang(fa ? "en" : "fa")}
               aria-label={fa ? "Switch language to English" : "تغییر زبان به فارسی"}
-              className="flex min-h-[36px] px-2 items-center justify-center rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
+              className="flex h-8 px-1.5 items-center justify-center rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
             >
               {fa ? "EN" : "FA"}
             </button>
@@ -294,9 +294,9 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
               onClick={logout}
               title={fa ? "خروج" : "Sign out"}
               aria-label={fa ? "خروج" : "Sign out"}
-              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
+              className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
             >
-              <LogOut className="size-4" aria-hidden />
+              <LogOut className="size-3.5" aria-hidden />
             </button>
           </div>
         </div>
@@ -308,7 +308,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
         onClick={() => openWheel({ ringMode: "tools" })}
         aria-label={fa ? "باز کردن چرخ ابزار مدیریت" : "Open radial studio wheel"}
         title={fa ? "چرخ ابزار معماری (Alt+M)" : "Concepts Studio Wheel (Alt+M)"}
-        className="fixed bottom-5 end-5 z-40 group flex size-14 items-center justify-center rounded-full border border-border bg-card/95 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.5)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+        className="fixed bottom-3.5 end-3.5 z-40 group flex size-10 items-center justify-center rounded-full border border-border bg-card/95 backdrop-blur-md shadow-[0_8px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.45)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
       >
         {/* Outer architectural segmented ring SVG */}
         <svg
@@ -338,7 +338,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
           />
         </svg>
         <Compass
-          className="size-5 text-foreground transition-transform duration-300 group-hover:rotate-45"
+          className="size-4 text-foreground transition-transform duration-300 group-hover:rotate-45"
           aria-hidden
         />
       </button>

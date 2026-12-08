@@ -68,16 +68,16 @@ export function PageEditor({ initial }: { initial?: PageData }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-3">
+    <form onSubmit={onSubmit} className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-[1fr_210px]">
+        <div className="space-y-1.5">
           <input
             type="text"
             value={data.title}
             onChange={(e) => update("title", e.target.value)}
             placeholder="عنوان صفحه..."
             required
-            className="w-full bg-transparent border-b border-border py-3 text-2xl font-medium outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-transparent border-b border-border py-1.5 text-base sm:text-lg font-medium outline-none focus:border-foreground transition-colors"
           />
           <input
             type="text"
@@ -85,22 +85,22 @@ export function PageEditor({ initial }: { initial?: PageData }) {
             onChange={(e) => update("slug", e.target.value)}
             placeholder="slug (اختیاری — خودکار از عنوان)"
             dir="ltr"
-            className="w-full bg-transparent border-b border-border py-2 text-sm text-muted-foreground outline-none focus:border-foreground transition-colors min-h-[44px] text-start"
+            className="w-full max-w-sm bg-transparent border-b border-border py-1 text-xs text-muted-foreground outline-none focus:border-foreground transition-colors text-start"
           />
           <input
             type="text"
             value={data.excerpt}
             onChange={(e) => update("excerpt", e.target.value)}
             placeholder="خلاصه کوتاه (اختیاری)..."
-            className="w-full bg-transparent border-b border-border py-2 text-sm text-muted-foreground outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-transparent border-b border-border py-1 text-xs text-muted-foreground outline-none focus:border-foreground transition-colors"
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <select
             value={data.status}
             onChange={(e) => update("status", e.target.value as PageData["status"])}
-            className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="bg-card border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
           >
             <option value="DRAFT">پیش‌نویس</option>
             <option value="PUBLISHED">منتشر شده</option>
@@ -108,88 +108,88 @@ export function PageEditor({ initial }: { initial?: PageData }) {
           <button
             type="button"
             onClick={() => update("showInMenu", !data.showInMenu)}
-            className={`flex min-h-[44px] items-center gap-2 px-3 rounded-md border transition-colors ${
+            className={`flex h-8 items-center gap-2 px-2.5 rounded-md border transition-colors ${
               data.showInMenu
                 ? "border-foreground bg-secondary"
                 : "border-border hover:bg-secondary/40"
             }`}
           >
-            {data.showInMenu ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-            <span className="text-sm flex-1 text-start">
+            {data.showInMenu ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+            <span className="text-xs flex-1 text-start">
               {data.showInMenu ? "در منو ✓" : "نمایش در منو؟"}
             </span>
           </button>
-          <div>
-            <label className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              ترتیب
+          <div className="flex items-center gap-2">
+            <label className="text-[11px] text-muted-foreground">
+              ترتیب:
             </label>
             <input
               type="number"
               value={data.sortOrder}
               onChange={(e) => update("sortOrder", Number(e.target.value) || 0)}
               dir="ltr"
-              className="w-full bg-transparent border-b border-border py-2 text-sm tabular-nums outline-none focus:border-foreground transition-colors min-h-[44px]"
+              className="w-20 bg-background border border-border rounded-md px-2 py-1 text-xs tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0"
             />
           </div>
         </div>
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             محتوای صفحه (Markdown)
           </label>
           <button
             type="button"
             onClick={() => setPreview(!preview)}
-            className="flex min-h-[36px] items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="flex h-7 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             {preview ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
             {preview ? "ویرایش" : "پیش‌نمایش"}
           </button>
         </div>
         {preview ? (
-          <div className="min-h-[400px] rounded-md border border-border bg-card p-4 prose prose-sm max-w-none">
+          <div className="min-h-[260px] rounded-md border border-border bg-card p-3 prose prose-sm max-w-none">
             {data.content.split("\n\n").map((p, i) => {
               const t = p.trim();
               if (!t) return null;
-              if (t.startsWith("## ")) return <h2 key={i} className="text-xl font-medium mt-6 mb-3">{t.slice(3)}</h2>;
-              if (t.startsWith("# ")) return <h1 key={i} className="text-2xl font-medium mt-6 mb-3">{t.slice(2)}</h1>;
-              if (t.startsWith("> ")) return <blockquote key={i} className="border-e-4 border-foreground/30 ps-4 italic text-muted-foreground my-4">{t.slice(2)}</blockquote>;
+              if (t.startsWith("## ")) return <h2 key={i} className="text-base font-medium mt-4 mb-2">{t.slice(3)}</h2>;
+              if (t.startsWith("# ")) return <h1 key={i} className="text-lg font-medium mt-4 mb-2">{t.slice(2)}</h1>;
+              if (t.startsWith("> ")) return <blockquote key={i} className="border-e-4 border-foreground/30 ps-3 italic text-muted-foreground my-3">{t.slice(2)}</blockquote>;
               if (t.startsWith("- ") || t.startsWith("* ")) {
                 const items = t.split("\n").filter((l) => l.startsWith("- ") || l.startsWith("* "));
-                return <ul key={i} className="list-disc ps-5 my-4 space-y-1">{items.map((it, j) => <li key={j} className="text-sm leading-7">{it.slice(2)}</li>)}</ul>;
+                return <ul key={i} className="list-disc ps-5 my-3 space-y-0.5">{items.map((it, j) => <li key={j} className="text-xs leading-6">{it.slice(2)}</li>)}</ul>;
               }
-              return <p key={i} className="text-sm leading-7 mb-3">{t}</p>;
+              return <p key={i} className="text-xs leading-6 mb-2">{t}</p>;
             })}
-            {!data.content && <p className="text-muted-foreground text-sm">محتوایی برای پیش‌نمایش نیست.</p>}
+            {!data.content && <p className="text-muted-foreground text-xs">محتوایی برای پیش‌نمایش نیست.</p>}
           </div>
         ) : (
           <textarea
             value={data.content}
             onChange={(e) => update("content", e.target.value)}
-            rows={20}
+            rows={14}
             placeholder={"# عنوان بخش\n\nمتن پاراگراف...\n\n- آیتم لیست"}
-            className="w-full bg-card border border-border rounded-md p-4 text-sm font-mono outline-none focus:border-foreground transition-colors resize-y min-h-[400px]"
+            className="w-full bg-card border border-border rounded-md p-2.5 text-xs font-mono outline-none focus:border-foreground transition-colors resize-y min-h-[260px]"
             dir="rtl"
           />
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-3 sticky bottom-4 z-10">
+      <div className="flex items-center justify-end gap-2 sticky bottom-3 z-10">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex min-h-[44px] items-center px-5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex h-8 items-center px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           انصراف
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-[48px] items-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
           {isEdit ? "ذخیره تغییرات" : "ساخت صفحه"}
         </button>
       </div>

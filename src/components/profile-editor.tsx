@@ -91,77 +91,79 @@ export function ProfileEditor({ initial }: { initial: Profile }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-lg border border-border bg-card p-5 sm:p-6 space-y-5">
+    <form onSubmit={onSubmit} className="max-w-xl rounded-lg border border-border bg-card p-3 sm:p-3.5 space-y-2.5">
       <div>
-        <div className="text-[11px] font-medium text-muted-foreground mb-2">
+        <div className="text-[10.5px] font-medium text-muted-foreground mb-1.5">
           {fa ? "پروفایل من" : "My Profile"}
         </div>
-        <div className="flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-md bg-foreground text-background text-base font-bold uppercase shrink-0">
+        <div className="flex items-center gap-2.5">
+          <div className="grid size-8 place-items-center rounded-md bg-foreground text-background text-xs font-bold uppercase shrink-0">
             {data.name.charAt(0)}
           </div>
           <div className="min-w-0">
-            <div className="font-medium truncate">{data.name}</div>
-            <div dir="ltr" className="text-xs text-muted-foreground text-start truncate tabular-nums">
+            <div className="text-xs font-medium truncate">{data.name}</div>
+            <div dir="ltr" className="text-[11px] text-muted-foreground text-start truncate tabular-nums">
               {data.phone}
             </div>
           </div>
         </div>
       </div>
 
-      <FieldRow icon={User} label={fa ? "نام و نام خانوادگی" : "Full name"}>
-        <input
-          type="text"
-          value={data.name}
-          onChange={(e) => update("name", e.target.value)}
-          required
-          minLength={3}
-          className="w-full bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[42px]"
-        />
-      </FieldRow>
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2.5">
+        <FieldRow icon={User} label={fa ? "نام و نام خانوادگی" : "Full name"}>
+          <input
+            type="text"
+            value={data.name}
+            onChange={(e) => update("name", e.target.value)}
+            required
+            minLength={3}
+            className="w-[215px] bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
+          />
+        </FieldRow>
 
-      <FieldRow icon={Phone} label={fa ? "شماره موبایل" : "Mobile"}>
-        <input
-          type="tel"
-          value={data.phone}
-          disabled
-          dir="ltr"
-          className="w-full bg-transparent border-b border-border py-2 text-sm outline-none text-start min-h-[42px] disabled:opacity-60 tabular-nums"
-        />
-        <p className="text-[11px] text-muted-foreground mt-1">
-          {fa ? "شماره موبایل قابل تغییر نیست" : "Mobile phone cannot be changed"}
-        </p>
-      </FieldRow>
+        <FieldRow icon={Phone} label={fa ? "شماره موبایل" : "Mobile"}>
+          <input
+            type="tel"
+            value={data.phone}
+            disabled
+            dir="ltr"
+            className="w-[155px] bg-secondary/40 border border-border rounded-md px-2 py-1 text-xs outline-none text-start h-8 min-h-0 disabled:opacity-70 tabular-nums"
+          />
+          <p className="text-[10px] text-muted-foreground mt-0.5">
+            {fa ? "قابل تغییر نیست" : "Read-only"}
+          </p>
+        </FieldRow>
 
-      <FieldRow icon={Mail} label={fa ? "ایمیل" : "Email"}>
-        <input
-          type="email"
-          value={data.email ?? ""}
-          onChange={(e) => update("email", e.target.value)}
-          dir="ltr"
-          placeholder="you@example.com"
-          className="w-full bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors text-start min-h-[42px]"
-        />
-      </FieldRow>
+        <FieldRow icon={Mail} label={fa ? "ایمیل" : "Email"}>
+          <input
+            type="email"
+            value={data.email ?? ""}
+            onChange={(e) => update("email", e.target.value)}
+            dir="ltr"
+            placeholder="you@example.com"
+            className="w-[225px] bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors text-start h-8 min-h-0"
+          />
+        </FieldRow>
+      </div>
 
-      <div className="rounded-md border border-border bg-secondary/20 p-3.5 space-y-3">
+      <div className="rounded-md border border-border bg-secondary/20 p-2.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-            <MessageSquareShare className="size-3.5 text-muted-foreground" />
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
+            <MessageSquareShare className="size-3 text-muted-foreground" />
             <span>{fa ? "شبکه‌های اجتماعی *" : "Social Handles *"}</span>
           </div>
-          <span className={`text-[11px] ${hasSocial ? "text-emerald-700" : "text-amber-700"}`}>
+          <span className={`text-[10.5px] ${hasSocial ? "text-emerald-700" : "text-amber-700"}`}>
             {fa ? "حداقل ۱ مورد الزامی" : "Min 1 required"}
           </span>
         </div>
-        <div className="grid gap-2.5">
+        <div className="grid sm:grid-cols-2 gap-x-3 gap-y-1.5">
           {SOCIAL_PLATFORMS.map((platform) => {
             const meta = SOCIAL_PLATFORM_META[platform];
             return (
-              <div key={platform} className="grid grid-cols-[78px_1fr] items-center gap-2">
+              <div key={platform} className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-1.5">
                 <label
                   htmlFor={`profile-social-${platform}`}
-                  className="text-xs text-muted-foreground truncate"
+                  className="text-[11px] text-muted-foreground truncate"
                 >
                   {fa ? meta.labelFa : meta.labelEn}
                 </label>
@@ -172,7 +174,7 @@ export function ProfileEditor({ initial }: { initial: Profile }) {
                   value={data[platform] ?? ""}
                   onChange={(e) => update(platform, e.target.value)}
                   placeholder={fa ? meta.placeholderFa : meta.placeholderEn}
-                  className="bg-background border border-border rounded-md px-2.5 py-1.5 text-xs outline-none focus:border-foreground transition-colors text-start min-h-[36px]"
+                  className="bg-background border border-border rounded-md px-2 py-0.5 text-xs outline-none focus:border-foreground transition-colors text-start h-7 min-h-0"
                 />
               </div>
             );
@@ -180,44 +182,48 @@ export function ProfileEditor({ initial }: { initial: Profile }) {
         </div>
       </div>
 
-      <FieldRow icon={GraduationCap} label={fa ? "رشته تحصیلی" : "Academic Field"}>
-        <input
-          type="text"
-          value={data.field ?? ""}
-          onChange={(e) => update("field", e.target.value)}
-          placeholder={fa ? "مثلاً معماری" : "e.g. Architecture"}
-          className="w-full bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[42px]"
-        />
-      </FieldRow>
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2.5">
+        <FieldRow icon={GraduationCap} label={fa ? "رشته تحصیلی" : "Academic Field"}>
+          <input
+            type="text"
+            value={data.field ?? ""}
+            onChange={(e) => update("field", e.target.value)}
+            placeholder={fa ? "مثلاً معماری" : "e.g. Architecture"}
+            className="w-[215px] bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
+          />
+        </FieldRow>
 
-      <FieldRow icon={BookOpen} label={fa ? "سوابق تحصیلی" : "Education"}>
-        <input
-          type="text"
-          value={data.education ?? ""}
-          onChange={(e) => update("education", e.target.value)}
-          placeholder={fa ? "مثلاً کارشناسی معماری" : "e.g. B.Arch"}
-          className="w-full bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[42px]"
-        />
-      </FieldRow>
+        <FieldRow icon={BookOpen} label={fa ? "سوابق تحصیلی" : "Education"}>
+          <input
+            type="text"
+            value={data.education ?? ""}
+            onChange={(e) => update("education", e.target.value)}
+            placeholder={fa ? "مثلاً کارشناسی معماری" : "e.g. B.Arch"}
+            className="w-[225px] bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
+          />
+        </FieldRow>
+      </div>
 
       <FieldRow icon={FileText} label={fa ? "معرفی کوتاه" : "Short Bio"}>
         <textarea
           value={data.bio ?? ""}
           onChange={(e) => update("bio", e.target.value)}
-          rows={3}
+          rows={2}
           placeholder={fa ? "چند خط درباره خودتان..." : "A few lines about yourself…"}
-          className="w-full bg-transparent border border-border rounded-md p-3 text-sm outline-none focus:border-foreground transition-colors resize-y min-h-[42px]"
+          className="w-full max-w-xl bg-background border border-border rounded-md p-2 text-xs outline-none focus:border-foreground transition-colors resize-y min-h-[34px]"
         />
       </FieldRow>
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="w-full flex min-h-[44px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap"
-      >
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-        <span>{fa ? "ذخیره پروفایل" : "Save Profile"}</span>
-      </button>
+      <div className="pt-0.5">
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex h-8 items-center justify-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap"
+        >
+          {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+          <span>{fa ? "ذخیره پروفایل" : "Save Profile"}</span>
+        </button>
+      </div>
     </form>
   );
 }
@@ -233,8 +239,8 @@ function FieldRow({
 }) {
   return (
     <div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5">
-        <Icon className="size-3.5" />
+      <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-1">
+        <Icon className="size-3" />
         {label}
       </label>
       {children}

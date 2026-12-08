@@ -564,14 +564,14 @@ export function SystemUpdaterPanel({
   const cfg = data.config;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3.5">
       {/* Zero-Downtime & Data Preservation Banner */}
-      <div className="rounded-lg border border-rose-800/80 bg-blue-500 p-4 sm:p-5 text-rose-50 shadow-sm dark:border-rose-700/80 dark:bg-blue-500/95 flex items-start gap-3.5">
-        <div className="rounded-md bg-rose-400/15 border border-rose-400/30 p-2 shrink-0 mt-0.5">
+      <div className="rounded-lg border border-rose-800/80 bg-blue-500 p-3 sm:p-3.5 text-rose-50 shadow-sm dark:border-rose-700/80 dark:bg-blue-500/95 flex items-start gap-3">
+        <div className="rounded-md bg-rose-400/15 border border-rose-400/30 p-1.5 shrink-0 mt-0.5">
           <ShieldCheck className="size-4 text-rose-300" />
         </div>
-        <div className="space-y-2 text-xs leading-relaxed flex-1 min-w-0">
-          <div className="font-semibold text-sm text-white">
+        <div className="space-y-1.5 text-xs leading-relaxed flex-1 min-w-0">
+          <div className="font-semibold text-xs sm:text-sm text-white">
             {fa
               ? "تضمین حفظ ۱۰۰٪ داده‌ها و بدون قطعی برای کاربران"
               : "100% Data Preservation & Zero-Downtime Guarantee"}
@@ -598,7 +598,7 @@ export function SystemUpdaterPanel({
             )}
           </p>
           <div
-            className="inline-block rounded bg-indigo-500/60 border border-rose-800 px-2.5 py-1 font-mono text-[11px] text-rose-200"
+            className="inline-block rounded bg-indigo-500/60 border border-rose-800 px-2 py-0.5 font-mono text-[11px] text-rose-200"
             dir="ltr"
           >
             Protected paths: {cfg.preserveDataPaths}
@@ -607,29 +607,29 @@ export function SystemUpdaterPanel({
       </div>
 
       {/* Status Overview Strip */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="rounded-lg border border-border bg-card p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>{fa ? "نسخه / کامیت فعلی" : "Current Revision"}</span>
-            <GitBranch className="size-4" />
+            <GitBranch className="size-3.5" />
           </div>
-          <div className="text-lg font-medium font-mono truncate" dir="ltr">
+          <div className="text-base font-medium font-mono truncate" dir="ltr">
             {cfg.currentCommit || `v${data.environment.appVersion}`}
           </div>
-          <div className="mt-1 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 text-[11px] text-muted-foreground">
             {data.environment.dbEngine} · v{data.environment.appVersion}
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>{fa ? "آخرین وضعیت مخزن" : "Remote Head"}</span>
-            <RefreshCw className="size-4" />
+            <RefreshCw className="size-3.5" />
           </div>
-          <div className="text-lg font-medium font-mono truncate" dir="ltr">
+          <div className="text-base font-medium font-mono truncate" dir="ltr">
             {cfg.remoteCommit || (fa ? "بررسی نشده" : "Not checked")}
           </div>
-          <div className="mt-1 text-[11px] text-muted-foreground truncate">
+          <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
             {cfg.remoteCommitMessage ||
               (cfg.lastCheckedAt
                 ? localeDateTime(lang, cfg.lastCheckedAt)
@@ -639,15 +639,15 @@ export function SystemUpdaterPanel({
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>{fa ? "بروزرسانی در انتظار" : "Pending Updates"}</span>
-            <Rocket className="size-4" />
+            <Rocket className="size-3.5" />
           </div>
-          <div className="text-2xl font-medium tabular-nums">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, cfg.pendingUpdatesCount)}
           </div>
-          <div className="mt-1 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 text-[11px] text-muted-foreground">
             {cfg.pendingUpdatesCount > 0
               ? fa
                 ? "آماده اعمال امن"
@@ -658,10 +658,10 @@ export function SystemUpdaterPanel({
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>{fa ? "بکاپ و سلامت سیستم" : "Backup & Health"}</span>
-            <Database className="size-4" />
+            <Database className="size-3.5" />
           </div>
           <div
             className={`text-sm font-semibold flex items-center gap-1.5 ${
@@ -715,10 +715,10 @@ export function SystemUpdaterPanel({
       </div>
 
       {/* Primary Action Bar */}
-      <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-3 space-y-2.5">
         {data.environment.runtimeMode === "production" &&
           data.environment.isCloudRun && (
-          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2 leading-relaxed">
+          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2 leading-relaxed">
             <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
               {fa
@@ -729,7 +729,7 @@ export function SystemUpdaterPanel({
         )}
 
         {!repoUrl.trim() && (
-          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-300 flex items-center gap-2">
+          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-center gap-2">
             <AlertTriangle className="size-4 text-amber-600 shrink-0" />
             <span>
               {fa
@@ -741,7 +741,7 @@ export function SystemUpdaterPanel({
 
         {feedback && (
           <div
-            className={`rounded-md border px-3.5 py-3 text-xs flex items-start gap-2.5 leading-relaxed ${
+            className={`rounded-md border px-3 py-2 text-xs flex items-start gap-2 leading-relaxed ${
               feedback.kind === "error"
                 ? "border-rose-300 bg-rose-950/5 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200"
                 : feedback.kind === "warning"
@@ -756,7 +756,7 @@ export function SystemUpdaterPanel({
             ) : (
               <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
             )}
-            <div className="space-y-1 min-w-0">
+            <div className="space-y-0.5 min-w-0">
               <div className="font-semibold">{feedback.text}</div>
               {feedback.detail && (
                 <div className="opacity-90 break-words">{feedback.detail}</div>
@@ -766,8 +766,8 @@ export function SystemUpdaterPanel({
         )}
 
         {isPolling && (
-          <div className="rounded-md border border-sky-300 bg-sky-50/70 dark:bg-sky-950/30 px-3.5 py-2.5 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2.5">
-            <Loader2 className="size-4 animate-spin text-sky-600 shrink-0" />
+          <div className="rounded-md border border-sky-300 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
+            <Loader2 className="size-3.5 animate-spin text-sky-600 shrink-0" />
             <div className="min-w-0">
               <div className="font-semibold">
                 {reconnecting
@@ -787,17 +787,17 @@ export function SystemUpdaterPanel({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={Boolean(busyAction) || isPolling}
             onClick={() => void runAction("check")}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-border bg-background px-4 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
           >
             {busyAction === "check" ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <RefreshCw className="size-4" />
+              <RefreshCw className="size-3.5" />
             )}
             <span>{fa ? "بررسی بروزرسانی از مخزن" : "Check for Updates"}</span>
           </button>
@@ -806,12 +806,12 @@ export function SystemUpdaterPanel({
             type="button"
             disabled={Boolean(busyAction) || isPolling}
             onClick={() => void runAction("apply")}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-foreground text-background px-5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
           >
             {isUpdating ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Rocket className="size-4" />
+              <Rocket className="size-3.5" />
             )}
             <span>{fa ? "بروزرسانی امن و بدون قطعی" : "Apply Zero-Downtime Update"}</span>
           </button>
@@ -820,12 +820,12 @@ export function SystemUpdaterPanel({
             type="button"
             disabled={Boolean(busyAction) || isPolling}
             onClick={() => void runAction("snapshot")}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-border bg-background px-4 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
           >
             {busyAction === "snapshot" ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Archive className="size-4" />
+              <Archive className="size-3.5" />
             )}
             <span>{fa ? "گرفتن بکاپ فوری" : "Create Snapshot Now"}</span>
           </button>
@@ -835,22 +835,22 @@ export function SystemUpdaterPanel({
       {/* Repository & Periodic Schedule Form */}
       <form
         onSubmit={saveConfig}
-        className="rounded-lg border border-border bg-card p-5 sm:p-6 space-y-5"
+        className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3"
       >
         <div>
-          <h2 className="text-base font-semibold">
+          <h2 className="text-sm font-semibold">
             {fa ? "تنظیمات مخزن گیت و زمان‌بندی دوره‌ای" : "Git Repository & Periodic Schedule"}
           </h2>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {fa
               ? "مخزن GitHub، GitLab یا هر سرور گیت HTTPS را متصل کنید تا بروزرسانی خودکار یا با Webhook انجام شود."
               : "Connect any HTTPS Git repository for scheduled checks, webhooks, or manual safe updates."}
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="md:col-span-2 grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="min-w-[260px] flex-1 max-w-md grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa ? "آدرس HTTPS مخزن گیت" : "HTTPS Git Repository URL"}
             </label>
             <input
@@ -858,39 +858,37 @@ export function SystemUpdaterPanel({
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               placeholder="https://github.com/your-org/neeleh-academy"
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs font-mono outline-none focus:border-foreground"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs font-mono outline-none focus:border-foreground"
             />
           </div>
 
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">{fa ? "شاخه (Branch)" : "Branch"}</label>
+          <div className="w-[140px] grid gap-1">
+            <label className="text-[11px] text-muted-foreground">{fa ? "شاخه (Branch)" : "Branch"}</label>
             <input
               dir="ltr"
               value={branch}
               onChange={(e) => setBranch(e.target.value)}
               placeholder="main"
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs font-mono outline-none focus:border-foreground"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs font-mono outline-none focus:border-foreground"
             />
           </div>
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+          <div className="w-[180px] grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa ? "نوع دسترسی مخزن" : "Repository Access"}
             </label>
             <select
               value={authMethod}
               onChange={(e) => setAuthMethod(e.target.value as "PUBLIC" | "PAT")}
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
             >
               <option value="PUBLIC">{fa ? "عمومی (Public HTTPS)" : "Public HTTPS"}</option>
               <option value="PAT">{fa ? "خصوصی با توکن (Private PAT)" : "Private Token (PAT)"}</option>
             </select>
           </div>
 
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+          <div className="w-[210px] grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa
                 ? `توکن دسترسی گیت${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "ذخیره‌شده"})` : ""}`
                 : `Git PAT Token${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "Saved"})` : ""}`}
@@ -912,18 +910,18 @@ export function SystemUpdaterPanel({
                     ? "••••••••"
                     : "ghp_... / github_pat_..."
               }
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground disabled:opacity-55 disabled:bg-secondary/30"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground disabled:opacity-55 disabled:bg-secondary/30"
             />
           </div>
 
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+          <div className="w-[155px] grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa ? "بازه بررسی خودکار" : "Check Interval"}
             </label>
             <select
               value={checkIntervalMins}
               onChange={(e) => setCheckIntervalMins(Number(e.target.value))}
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
             >
               <option value={15}>{fa ? "هر ۱۵ دقیقه" : "Every 15 minutes"}</option>
               <option value={30}>{fa ? "هر ۳۰ دقیقه" : "Every 30 minutes"}</option>
@@ -935,7 +933,7 @@ export function SystemUpdaterPanel({
         </div>
 
         {authMethod === "PAT" && (
-          <div className="rounded-md border border-border bg-secondary/40 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-muted-foreground">
+          <div className="rounded-md border border-border bg-secondary/40 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
             {fa ? (
               <>
                 برای مخازن خصوصی (Private): در گیت‌هاب Fine-grained PAT با دسترسی{" "}
@@ -953,9 +951,9 @@ export function SystemUpdaterPanel({
           </div>
         )}
 
-        <div className="grid md:grid-cols-2 gap-4 pt-2 border-t border-border">
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+        <div className="grid md:grid-cols-2 gap-3 pt-2 border-t border-border">
+          <div className="grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa
                 ? `کلید امنیتی Webhook گیت‌هاب${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "تنظیم‌شده"})` : ""}`
                 : `Webhook HMAC Secret${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "Saved"})` : ""}`}
@@ -967,18 +965,18 @@ export function SystemUpdaterPanel({
               value={webhookSecret}
               onChange={(e) => setWebhookSecret(e.target.value)}
               placeholder={cfg.hasWebhookSecret ? "••••••••" : "whsec_..."}
-              className="min-h-[42px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground"
+              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
             />
           </div>
 
-          <div className="grid gap-1.5">
-            <label className="text-xs text-muted-foreground">
+          <div className="grid gap-1">
+            <label className="text-[11px] text-muted-foreground">
               {fa ? "آدرس Webhook (برای Push خودکار گیت‌هاب)" : "GitHub Push Webhook Endpoint"}
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <code
                 dir="ltr"
-                className="flex-1 min-h-[42px] flex items-center rounded-md border border-border bg-secondary/40 px-3 text-xs font-mono truncate"
+                className="flex-1 h-8 min-h-0 flex items-center rounded-md border border-border bg-secondary/40 px-2.5 text-xs font-mono truncate"
               >
                 {webhookPath}
               </code>
@@ -987,7 +985,7 @@ export function SystemUpdaterPanel({
                 onClick={() =>
                   copyText(`${window.location.origin}${webhookPath}`, fa ? "آدرس Webhook" : "Webhook URL")
                 }
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-secondary"
+                className="inline-flex h-8 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary"
               >
                 <Copy className="size-3.5" />
                 <span>{fa ? "کپی" : "Copy"}</span>
@@ -996,14 +994,14 @@ export function SystemUpdaterPanel({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <div className="flex flex-wrap gap-6 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap gap-4 text-xs">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={autoCheckEnabled}
                 onChange={(e) => setAutoCheckEnabled(e.target.checked)}
-                className="size-4 accent-foreground"
+                className="size-3.5 accent-foreground"
               />
               <span>{fa ? "بررسی دوره‌ای خودکار فعال باشد" : "Enable periodic update checks"}</span>
             </label>
@@ -1013,7 +1011,7 @@ export function SystemUpdaterPanel({
                 type="checkbox"
                 checked={autoApplyEnabled}
                 onChange={(e) => setAutoApplyEnabled(e.target.checked)}
-                className="size-4 accent-foreground"
+                className="size-3.5 accent-foreground"
               />
               <span>
                 {fa
@@ -1026,17 +1024,17 @@ export function SystemUpdaterPanel({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground text-background px-5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 disabled:opacity-50"
           >
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
             <span>{fa ? "ذخیره تنظیمات" : "Save Configuration"}</span>
           </button>
         </div>
       </form>
 
       {/* Zero-Downtime Server Rollout Scripts */}
-      <div className="rounded-lg border border-border bg-card p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-semibold">
+      <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5 space-y-2">
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
           <Terminal className="size-4 text-muted-foreground" />
           <span>
             {fa
@@ -1049,16 +1047,16 @@ export function SystemUpdaterPanel({
             ? "با اجرای سرور از طریق دستور npm run start (اسکریپت داخلی scripts/prod-server.mjs)، سایت بدون نیاز به PM2 به‌صورت خودکار پس از هر بروزرسانی با روش Blue-Green و بدون قطعی ریلود می‌شود. برای زمان‌بندی دوره‌ای روی سرور می‌توانید از اسکریپت ویندوز یا لینوکس زیر استفاده کنید:"
             : "Starting the app with `npm run start` activates the built-in Blue-Green supervisor (`scripts/prod-server.mjs`) for automatic zero-downtime reloads on Windows and Linux without requiring PM2:"}
         </p>
-        <div className="grid gap-2">
+        <div className="grid gap-1.5">
           <pre
             dir="ltr"
-            className="rounded-md bg-secondary/50 border border-border px-3.5 py-2.5 text-xs font-mono overflow-x-auto whitespace-pre-wrap"
+            className="rounded-md bg-secondary/50 border border-border px-3 py-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
           >
             {"# Windows PowerShell (Server start + periodic update script):\nnpm run start\npowershell -ExecutionPolicy Bypass -File scripts\\zero-downtime-update.ps1"}
           </pre>
           <pre
             dir="ltr"
-            className="rounded-md bg-secondary/50 border border-border px-3.5 py-2.5 text-xs font-mono overflow-x-auto whitespace-pre-wrap"
+            className="rounded-md bg-secondary/50 border border-border px-3 py-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
           >
             {"# Linux Cron (every 15 mins):\n*/15 * * * * bash /var/www/neeleh/scripts/zero-downtime-update.sh >> /var/log/neeleh-update.log 2>&1"}
           </pre>
@@ -1066,18 +1064,18 @@ export function SystemUpdaterPanel({
       </div>
 
       {/* Backup Archives List, Download & Restore */}
-      <section className="space-y-3" id="backup-archives">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="space-y-2.5" id="backup-archives">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
             <Archive className="size-4 text-muted-foreground" />
-            <h2 className="text-lg font-medium">
+            <h2 className="text-sm sm:text-base font-medium">
               {fa ? "فهرست بکاپ‌ها، دانلود و بازگردانی (Restore)" : "Backup Archives, Download & Restore"}
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <a
               href="/api/dashboard/backup"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
+              className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
             >
               <Download className="size-3.5" />
               <span>{fa ? "دانلود بکاپ کامل پروژه" : "Download Full ZIP"}</span>
@@ -1086,7 +1084,7 @@ export function SystemUpdaterPanel({
               type="button"
               disabled={Boolean(busyAction) || isPolling}
               onClick={() => void runAction("snapshot")}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
             >
               {busyAction === "snapshot" ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -1108,17 +1106,17 @@ export function SystemUpdaterPanel({
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
               <tr>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "نام فایل بکاپ" : "Archive Filename"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "منبع / محل" : "Origin / Path"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "حجم" : "Size"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "تاریخ ایجاد" : "Created At"}</th>
-                <th className="py-3 px-4 text-end font-medium">{fa ? "عملیات" : "Actions"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "نام فایل بکاپ" : "Archive Filename"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "منبع / محل" : "Origin / Path"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "حجم" : "Size"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "تاریخ ایجاد" : "Created At"}</th>
+                <th className="py-2 px-3 text-end font-medium">{fa ? "عملیات" : "Actions"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {(data.backups ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                  <td colSpan={5} className="py-6 text-center text-muted-foreground">
                     {fa
                       ? "هنوز آرشیو بکاپ ذخیره‌شده‌ای وجود ندارد. با کلیک روی «ایجاد بکاپ جدید در لیست» اولین بکاپ را بسازید."
                       : "No backup archives stored yet. Click Create Backup to save a restorable snapshot."}
@@ -1132,26 +1130,26 @@ export function SystemUpdaterPanel({
                   const askingDelete = confirmDeleteFile === b.filename;
                   return (
                     <tr key={b.filename}>
-                      <td className="py-3 px-4 font-mono" dir="ltr">
+                      <td className="py-2 px-3 font-mono" dir="ltr">
                         {b.filename}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground">
+                      <td className="py-2 px-3 text-muted-foreground">
                         {b.trigger ? `${b.trigger} · ` : ""}
                         {b.source === "backups" ? "backups/" : "tmp/"}
                         {b.commit ? ` · ${b.commit}` : ""}
                       </td>
-                      <td className="py-3 px-4 tabular-nums" dir="ltr">
+                      <td className="py-2 px-3 tabular-nums" dir="ltr">
                         {formatArchiveBytes(b.sizeBytes, fa)}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground tabular-nums">
+                      <td className="py-2 px-3 text-muted-foreground tabular-nums">
                         {localeDateTime(lang, b.modifiedAt)}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center justify-end gap-1.5">
                           <a
                             href={`/api/dashboard/updates/?download=${encodeURIComponent(b.filename)}`}
                             download={b.filename}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 text-[11px] font-medium hover:bg-secondary transition-colors whitespace-nowrap"
+                            className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary transition-colors whitespace-nowrap"
                           >
                             <Download className="size-3" />
                             <span>{fa ? "دانلود" : "Download"}</span>
@@ -1163,7 +1161,7 @@ export function SystemUpdaterPanel({
                                 type="button"
                                 disabled={Boolean(busyAction) || isPolling}
                                 onClick={() => void runAction("restore_file", b.filename)}
-                                className="inline-flex min-h-[32px] items-center gap-1 rounded bg-foreground text-background px-2.5 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                                className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
                               >
                                 {isRestoring && <Loader2 className="size-3 animate-spin" />}
                                 <span>{fa ? "تأیید ریستور" : "Confirm Restore"}</span>
@@ -1171,7 +1169,7 @@ export function SystemUpdaterPanel({
                               <button
                                 type="button"
                                 onClick={() => setConfirmRestoreFile(null)}
-                                className="inline-flex min-h-[32px] items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                                className="inline-flex h-7 min-h-0 items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
                               >
                                 {fa ? "لغو" : "Cancel"}
                               </button>
@@ -1184,7 +1182,7 @@ export function SystemUpdaterPanel({
                                 setConfirmDeleteFile(null);
                                 setConfirmRestoreFile(b.filename);
                               }}
-                              className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 text-[11px] font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
+                              className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
                             >
                               <RotateCcw className="size-3" />
                               <span>{fa ? "ریستور" : "Restore"}</span>
@@ -1197,7 +1195,7 @@ export function SystemUpdaterPanel({
                                 type="button"
                                 disabled={Boolean(busyAction) || isPolling}
                                 onClick={() => void runAction("delete_backup", b.filename)}
-                                className="inline-flex min-h-[32px] items-center gap-1 rounded bg-destructive text-white px-2.5 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                                className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-destructive text-white px-2 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
                               >
                                 {isDeleting && <Loader2 className="size-3 animate-spin" />}
                                 <span>{fa ? "حذف قطعی" : "Confirm"}</span>
@@ -1205,7 +1203,7 @@ export function SystemUpdaterPanel({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteFile(null)}
-                                className="inline-flex min-h-[32px] items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                                className="inline-flex h-7 min-h-0 items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
                               >
                                 {fa ? "لغو" : "Cancel"}
                               </button>
@@ -1219,7 +1217,7 @@ export function SystemUpdaterPanel({
                                 setConfirmDeleteFile(b.filename);
                               }}
                               aria-label={fa ? `حذف بکاپ ${b.filename}` : `Delete ${b.filename}`}
-                              className="inline-flex min-h-[32px] items-center justify-center rounded border border-border px-2 text-muted-foreground hover:text-destructive hover:bg-secondary disabled:opacity-50"
+                              className="inline-flex h-7 min-h-0 items-center justify-center rounded border border-border px-2 text-muted-foreground hover:text-destructive hover:bg-secondary disabled:opacity-50"
                             >
                               <Trash2 className="size-3.5" />
                             </button>
@@ -1236,10 +1234,10 @@ export function SystemUpdaterPanel({
       </section>
 
       {/* Update History & Rollback Table */}
-      <section className="space-y-3">
+      <section className="space-y-2.5">
         <div className="flex items-center gap-2">
           <History className="size-4 text-muted-foreground" />
-          <h2 className="text-lg font-medium">
+          <h2 className="text-sm sm:text-base font-medium">
             {fa ? "تاریخچه بروزرسانی‌ها و بازگردانی بکاپ" : "Update Logs & Snapshot Rollback"}
           </h2>
         </div>
@@ -1248,27 +1246,27 @@ export function SystemUpdaterPanel({
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
               <tr>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "منبع" : "Trigger"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "خلاصه تغییرات" : "Summary"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "کامیت" : "Revision"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "زمان" : "Date"}</th>
-                <th className="py-3 px-4 text-end font-medium">{fa ? "بازگردانی" : "Rollback"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "منبع" : "Trigger"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "خلاصه تغییرات" : "Summary"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "کامیت" : "Revision"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "زمان" : "Date"}</th>
+                <th className="py-2 px-3 text-end font-medium">{fa ? "بازگردانی" : "Rollback"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {data.logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-muted-foreground">
+                  <td colSpan={6} className="py-6 text-center text-muted-foreground">
                     {fa ? "هنوز رویدادی ثبت نشده است." : "No update events recorded yet."}
                   </td>
                 </tr>
               ) : (
                 data.logs.map((log) => (
                   <tr key={log.id}>
-                    <td className="py-3 px-4 font-mono">{log.trigger}</td>
+                    <td className="py-2 px-3 font-mono">{log.trigger}</td>
                     <td
-                      className={`py-3 px-4 font-medium ${
+                      className={`py-2 px-3 font-medium ${
                         log.status === "SUCCESS" || log.status === "UP_TO_DATE"
                           ? "text-emerald-700"
                           : log.status === "FAILED"
@@ -1285,25 +1283,25 @@ export function SystemUpdaterPanel({
                         <span>{log.status}</span>
                       </span>
                     </td>
-                    <td className="py-3 px-4 max-w-sm">
+                    <td className="py-2 px-3 max-w-sm">
                       <div>{log.summary || "—"}</div>
                       {log.errorMessage && (
                         <div className="text-rose-700 mt-0.5">{log.errorMessage}</div>
                       )}
                     </td>
-                    <td className="py-3 px-4 font-mono" dir="ltr">
+                    <td className="py-2 px-3 font-mono" dir="ltr">
                       {log.toCommit || log.fromCommit || "—"}
                     </td>
-                    <td className="py-3 px-4 text-muted-foreground tabular-nums">
+                    <td className="py-2 px-3 text-muted-foreground tabular-nums">
                       {localeDateTime(lang, log.createdAt)}
                     </td>
-                    <td className="py-3 px-4 text-end">
+                    <td className="py-2 px-3 text-end">
                       {log.hasBackup ? (
                         <button
                           type="button"
                           disabled={Boolean(busyAction) || isPolling}
                           onClick={() => void runAction("rollback", log.id)}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 text-[11px] font-medium hover:bg-secondary disabled:opacity-50"
+                          className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary disabled:opacity-50"
                         >
                           {busyAction === `rollback:${log.id}` ? (
                             <Loader2 className="size-3 animate-spin" />

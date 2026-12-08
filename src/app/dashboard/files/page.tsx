@@ -27,34 +27,34 @@ export default async function DashboardFilesPage() {
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {t.filesEyebrow}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {t.filesTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {t.filesSummary
             .replace("{count}", localeNumber(lang, files.length))
             .replace("{size}", localeFileSize(lang, totalSize))}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-2xl font-medium tabular-nums">{localeNumber(lang, files.length)}</div>
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">{localeNumber(lang, files.length)}</div>
           <div className="mt-0.5 text-xs text-muted-foreground">{lang === "en" ? "Uploaded files" : "فایل آپلودشده"}</div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-2xl font-medium tabular-nums">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, (totalSize / 1024 / 1024).toFixed(1))}
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">{lang === "en" ? "Total megabytes" : "مگابایت کل"}</div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-2xl font-medium tabular-nums">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, files.filter((f) => f._count.resources > 0).length)}
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">{lang === "en" ? "Files in use" : "فایل در حال استفاده"}</div>

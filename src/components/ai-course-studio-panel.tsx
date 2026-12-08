@@ -166,14 +166,14 @@ export function AiCourseStudioPanel({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-secondary/25 p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-md border border-border bg-card text-foreground">
-            <Sparkles className="size-4" aria-hidden />
+    <div className="rounded-lg border border-border bg-secondary/25 p-3 sm:p-3.5 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
+          <span className="grid size-7 place-items-center rounded-md border border-border bg-card text-foreground">
+            <Sparkles className="size-3.5" aria-hidden />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-foreground">
+            <h2 className="text-xs sm:text-sm font-semibold text-foreground">
               {mode === "edit"
                 ? fa
                   ? "ویرایش و تکمیل هوشمند دوره (AI Architect)"
@@ -182,7 +182,7 @@ export function AiCourseStudioPanel({
                   ? "تولید دوره کامل با هوش مصنوعی"
                   : "AI Course Generator"}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {mode === "edit"
                 ? fa
                   ? "دستور بدهید تا سرفصل‌ها، متن‌ها، خروجی‌ها، ظرفیت یا ترجمه انگلیسی دوره توسط هوش مصنوعی اصلاح شود."
@@ -197,35 +197,35 @@ export function AiCourseStudioPanel({
           <button
             type="button"
             onClick={onUndo}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary transition-colors"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary transition-colors"
           >
-            <RotateCcw className="size-3.5" aria-hidden />
+            <RotateCcw className="size-3" aria-hidden />
             {fa ? "بازگردانی به قبل از AI" : "Undo AI changes"}
           </button>
         )}
       </div>
 
       {/* Quick prompt chips */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {presets.map((p) => (
           <button
             key={p.label}
             type="button"
             disabled={busy}
             onClick={() => setPrompt(p.text)}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/35 transition-colors disabled:opacity-50"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/35 transition-colors disabled:opacity-50"
           >
             {p.label.includes("انگلیسی") || p.label.includes("English") ? (
-              <Languages className="size-3.5" aria-hidden />
+              <Languages className="size-3" aria-hidden />
             ) : (
-              <Wand2 className="size-3.5" aria-hidden />
+              <Wand2 className="size-3" aria-hidden />
             )}
             <span>{p.label}</span>
           </button>
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
@@ -240,10 +240,10 @@ export function AiCourseStudioPanel({
                 ? "مثلاً: دوره طراحی نما و مستندات اجرایی با Revit، ۴۰ ساعت، سطح متوسط، ظرفیت ۱۲ نفر..."
                 : "e.g. Architectural Revit facade documentation course, 40 hours, intermediate, capacity 12..."
           }
-          className="w-full rounded-md border border-border bg-background p-3 text-sm outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y"
+          className="w-full rounded-md border border-border bg-background p-2 text-xs outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="text-xs text-muted-foreground flex items-center gap-1.5">
             {lastInfo && (
               <>
@@ -252,13 +252,13 @@ export function AiCourseStudioPanel({
               </>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {onApplyDraft && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => runAi(false)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border bg-card px-4 text-xs font-medium hover:bg-secondary transition-colors disabled:opacity-50"
+                className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-secondary transition-colors disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
                 <span>
@@ -277,7 +277,7 @@ export function AiCourseStudioPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => runAi(true)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Wand2 className="size-3.5" />}
                 <span>

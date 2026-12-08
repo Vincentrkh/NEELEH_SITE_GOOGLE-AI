@@ -61,14 +61,14 @@ export function DashboardCoursesToolbar({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {canEdit && (
           <button
             type="button"
             onClick={handleSyncAll}
             disabled={syncing}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-border bg-card px-4 text-xs font-medium hover:bg-secondary transition-colors disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-secondary transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} aria-hidden />
             <span>
@@ -81,7 +81,7 @@ export function DashboardCoursesToolbar({
           <button
             type="button"
             onClick={() => setAiOpen((v) => !v)}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
               aiOpen
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card hover:bg-secondary"

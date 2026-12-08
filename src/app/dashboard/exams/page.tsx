@@ -51,15 +51,15 @@ export default async function DashboardExamsPage() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {fa ? "ارزیابی پایان دوره و صدور مدرک معتبر" : "Final Assessment & Accredited Certificates"}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {fa ? "آزمون و گواهینامه دوره‌ها" : "Course Exams & Certificates"}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {fa
             ? "طراحی آزمون پایان دوره، تولید سوال با هوش مصنوعی و مدیریت گواهینامه‌های رمزنگاری‌شده هنرآموزان."
             : "Configure final exams, draft syllabus-aligned questions with AI, and verify issued certificates."}

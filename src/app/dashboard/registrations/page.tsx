@@ -183,15 +183,15 @@ export default async function DashboardRegistrationsPage({
   const pendingCount = registrations.filter((r) => r.status === "PENDING").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {t.regsEyebrow}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {t.regsTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {t.regsSummary
             .replace("{count}", localeNumber(lang, registrations.length))
             .replace("{pending}", localeNumber(lang, pendingCount))}

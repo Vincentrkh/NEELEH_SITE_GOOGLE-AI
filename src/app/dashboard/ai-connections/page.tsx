@@ -37,15 +37,15 @@ export default async function DashboardAiConnectionsPage() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {fa ? "معماری امن اتصال مدل‌های هوشمند" : "Secure Multi-Provider AI Gateway"}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {fa ? "اتصال امن هوش مصنوعی" : "AI Connections & Routing"}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {fa
             ? "مدل‌های مختلف هوش مصنوعی را با ذخیره‌سازی رمزنگاری‌شده کلید به هر بخش سایت متصل و آزمایش کنید."
             : "Connect and test AI providers with encrypted credentials and route each section independently."}

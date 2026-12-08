@@ -27,19 +27,19 @@ export default async function NewPostPage({
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
         <Link
           href="/dashboard/posts"
-          className="inline-flex min-h-[44px] items-center gap-1 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors mb-4"
+          className="inline-flex h-7 min-h-0 items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors mb-1"
         >
-          <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+          <ArrowRight className="size-3 rtl:-scale-x-100" />
           {lang === "fa" ? "بازگشت به مقالات" : "Back to posts"}
         </Link>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           [{lang === "fa" ? " مقاله جدید " : " New post "}]
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {lang === "fa" ? "نوشتن مقاله" : "Write a post"}
         </h1>
       </div>

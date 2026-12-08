@@ -242,15 +242,15 @@ export function PostEditor({
   const hasEnglish = Boolean(data.titleEn?.trim() || data.contentEn?.trim());
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-3">
       {/* Top Studio Controls: Language Toggle + AI Assistant Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-secondary/25 px-4 py-2.5">
-        <div className="flex items-center gap-1.5">
-          <Languages className="size-4 text-muted-foreground me-1" aria-hidden />
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/25 px-3 py-2">
+        <div className="flex items-center gap-1">
+          <Languages className="size-3.5 text-muted-foreground me-1" aria-hidden />
           <button
             type="button"
             onClick={() => setEditLang("fa")}
-            className={`min-h-[34px] rounded-md px-3 text-xs font-medium transition-colors ${
+            className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors ${
               editLang === "fa"
                 ? "bg-foreground text-background"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -261,7 +261,7 @@ export function PostEditor({
           <button
             type="button"
             onClick={() => setEditLang("en")}
-            className={`min-h-[34px] rounded-md px-3 text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+            className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
               editLang === "en"
                 ? "bg-foreground text-background"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -277,7 +277,7 @@ export function PostEditor({
         <button
           type="button"
           onClick={() => setAiOpen((v) => !v)}
-          className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border px-3.5 text-xs font-medium transition-colors ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
             aiOpen
               ? "border-foreground bg-foreground text-background"
               : "border-border bg-card text-foreground hover:bg-secondary/60"
@@ -325,8 +325,8 @@ export function PostEditor({
       )}
 
       {/* Header with title + actions */}
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-[1fr_210px]">
+        <div className="space-y-1.5">
           <input
             type="text"
             dir={editLang === "en" ? "ltr" : "rtl"}
@@ -338,7 +338,7 @@ export function PostEditor({
               editLang === "en" ? "English article title..." : "عنوان مقاله..."
             }
             required={editLang === "fa"}
-            className="w-full bg-transparent border-b border-border py-3 text-2xl font-medium outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-transparent border-b border-border py-1.5 text-base sm:text-lg font-medium outline-none focus:border-foreground transition-colors"
           />
           <input
             type="text"
@@ -352,15 +352,15 @@ export function PostEditor({
                 ? "Short English summary (for article cards)..."
                 : "خلاصه کوتاه (برای کارت مقاله)..."
             }
-            className="w-full bg-transparent border-b border-border py-2 text-sm text-muted-foreground outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-transparent border-b border-border py-1 text-xs text-muted-foreground outline-none focus:border-foreground transition-colors"
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <select
             value={data.status}
             onChange={(e) => update("status", e.target.value as PostData["status"])}
-            className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="bg-card border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
           >
             <option value="DRAFT">{fa ? "پیش‌نویس" : "Draft"}</option>
             <option value="PUBLISHED">{fa ? "منتشر شده" : "Published"}</option>
@@ -369,14 +369,14 @@ export function PostEditor({
           <button
             type="button"
             onClick={() => update("featured", !data.featured)}
-            className={`flex min-h-[44px] items-center gap-2 px-3 rounded-md border transition-colors ${
+            className={`flex h-8 items-center gap-2 px-2.5 rounded-md border transition-colors ${
               data.featured
                 ? "border-foreground bg-secondary"
                 : "border-border hover:bg-secondary/40"
             }`}
           >
-            <Eye className="size-4" />
-            <span className="text-sm flex-1 text-start">
+            <Eye className="size-3.5" />
+            <span className="text-xs flex-1 text-start">
               {data.featured
                 ? fa
                   ? "برجسته ✓"
@@ -389,11 +389,11 @@ export function PostEditor({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-3 lg:grid-cols-[1fr_210px]">
         {/* Content editor */}
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               {editLang === "en"
                 ? "English Content (Markdown)"
                 : "محتوای مقاله (Markdown)"}
@@ -401,7 +401,7 @@ export function PostEditor({
             <button
               type="button"
               onClick={() => setPreview(!preview)}
-              className="flex min-h-[36px] items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex h-7 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               {preview ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
               {preview
@@ -416,20 +416,20 @@ export function PostEditor({
           {preview ? (
             <div
               dir={editLang === "en" ? "ltr" : "rtl"}
-              className="min-h-[400px] rounded-md border border-border bg-card p-4 prose prose-sm max-w-none"
+              className="min-h-[280px] rounded-md border border-border bg-card p-3 prose prose-sm max-w-none"
             >
               {activeContent.split("\n\n").map((p, i) => {
                 const t = p.trim();
                 if (!t) return null;
                 if (t.startsWith("## "))
                   return (
-                    <h2 key={i} className="text-xl font-medium mt-6 mb-3">
+                    <h2 key={i} className="text-base font-medium mt-4 mb-2">
                       {t.slice(3)}
                     </h2>
                   );
                 if (t.startsWith("# "))
                   return (
-                    <h1 key={i} className="text-2xl font-medium mt-6 mb-3">
+                    <h1 key={i} className="text-lg font-medium mt-4 mb-2">
                       {t.slice(2)}
                     </h1>
                   );
@@ -437,7 +437,7 @@ export function PostEditor({
                   return (
                     <blockquote
                       key={i}
-                      className="border-s-4 border-foreground/30 ps-4 italic text-muted-foreground my-4"
+                      className="border-s-4 border-foreground/30 ps-3 italic text-muted-foreground my-3"
                     >
                       {t.slice(2)}
                     </blockquote>
@@ -447,9 +447,9 @@ export function PostEditor({
                     .split("\n")
                     .filter((l) => l.startsWith("- ") || l.startsWith("* "));
                   return (
-                    <ul key={i} className="list-disc ps-5 my-4 space-y-1">
+                    <ul key={i} className="list-disc ps-5 my-3 space-y-0.5">
                       {items.map((it, j) => (
-                        <li key={j} className="text-sm leading-7">
+                        <li key={j} className="text-xs leading-6">
                           {it.slice(2)}
                         </li>
                       ))}
@@ -457,13 +457,13 @@ export function PostEditor({
                   );
                 }
                 return (
-                  <p key={i} className="text-sm leading-7 mb-3">
+                  <p key={i} className="text-xs leading-6 mb-2">
                     {t}
                   </p>
                 );
               })}
               {!activeContent && (
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground text-xs">
                   {fa ? "محتوایی برای پیش‌نمایش نیست." : "Nothing to preview yet."}
                 </p>
               )}
@@ -474,22 +474,22 @@ export function PostEditor({
               onChange={(e) =>
                 update(editLang === "en" ? "contentEn" : "content", e.target.value)
               }
-              rows={20}
+              rows={14}
               placeholder={
                 editLang === "en"
                   ? "# Title\n\n## Section\n\nMarkdown paragraphs...\n\n- Bullet item\n\n> Studio quote"
                   : "عنوان با # شروع می‌شود\n\nزیرعنوان با ## \n\nمتن پاراگراف...\n\n- آیتم لیست\n- آیتم دیگر\n\n> نقل قول"
               }
-              className="w-full bg-card border border-border rounded-md p-4 text-sm font-mono outline-none focus:border-foreground transition-colors resize-y min-h-[400px]"
+              className="w-full bg-card border border-border rounded-md p-2.5 text-xs font-mono outline-none focus:border-foreground transition-colors resize-y min-h-[280px]"
               dir={editLang === "en" ? "ltr" : "rtl"}
             />
           )}
         </div>
 
         {/* Sidebar: cover, reading, categories, tags */}
-        <div className="space-y-5">
+        <div className="space-y-3">
           <div>
-            <label className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+            <label className="block text-[11px] text-muted-foreground mb-1">
               {fa ? "تصویر کاور (URL)" : "Cover Image (URL)"}
             </label>
             <input
@@ -498,18 +498,18 @@ export function PostEditor({
               onChange={(e) => update("coverUrl", e.target.value)}
               dir="ltr"
               placeholder="/uploads/image.jpg"
-              className="w-full bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px] text-start"
+              className="w-full bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0 text-start"
             />
             {data.coverUrl && (
-              <div className="mt-2 h-24 rounded-md overflow-hidden border border-border bg-secondary/40">
+              <div className="mt-1.5 h-16 rounded-md overflow-hidden border border-border bg-secondary/40">
                 <img src={data.coverUrl} alt="" className="size-full object-cover" />
               </div>
             )}
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-[11px] text-muted-foreground">
                 {fa ? "زمان مطالعه (دقیقه)" : "Reading time (mins)"}
               </label>
               <button
@@ -517,7 +517,7 @@ export function PostEditor({
                 onClick={() =>
                   update("readingMins", estimateReadingMinutes(data.content || data.contentEn || ""))
                 }
-                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground transition-colors"
                 title={fa ? "محاسبه خودکار از متن" : "Estimate from text"}
               >
                 <Clock className="size-3" aria-hidden />
@@ -529,24 +529,24 @@ export function PostEditor({
               value={data.readingMins}
               onChange={(e) => update("readingMins", Number(e.target.value) || 0)}
               dir="ltr"
-              className="w-full bg-transparent border-b border-border py-2 text-sm tabular-nums outline-none focus:border-foreground transition-colors min-h-[44px]"
+              className="w-20 bg-background border border-border rounded-md px-2 py-1 text-xs tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0"
             />
           </div>
 
           {categories.length > 0 && (
             <div>
-              <label className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+              <label className="block text-[11px] text-muted-foreground mb-1">
                 {fa ? "دسته‌بندی‌ها" : "Categories"}
               </label>
-              <div className="space-y-1 max-h-32 overflow-y-auto">
+              <div className="space-y-0.5 max-h-28 overflow-y-auto">
                 {categories.map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => toggleCategory(c.id)}
-                    className={`flex min-h-[36px] w-full items-center gap-2 px-2 py-1 rounded text-sm transition-colors ${
+                    className={`flex h-7 w-full items-center gap-2 px-2 py-0.5 rounded text-xs transition-colors ${
                       data.categoryIds.includes(c.id)
-                        ? "bg-secondary"
+                        ? "bg-secondary font-medium"
                         : "hover:bg-secondary/40"
                     }`}
                   >
@@ -564,7 +564,7 @@ export function PostEditor({
 
           {tags.length > 0 && (
             <div>
-              <label className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+              <label className="block text-[11px] text-muted-foreground mb-1">
                 {fa ? "برچسب‌ها" : "Tags"}
               </label>
               <div className="flex flex-wrap gap-1">
@@ -573,7 +573,7 @@ export function PostEditor({
                     key={t.id}
                     type="button"
                     onClick={() => toggleTag(t.id)}
-                    className={`text-xs px-2 py-1 rounded border transition-colors ${
+                    className={`text-[11px] px-1.5 py-0.5 rounded border transition-colors ${
                       data.tagIds.includes(t.id)
                         ? "border-foreground bg-secondary"
                         : "border-border hover:bg-secondary/40"
@@ -589,20 +589,20 @@ export function PostEditor({
       </div>
 
       {/* Submit */}
-      <div className="flex items-center justify-end gap-3 sticky bottom-4 z-10 bg-background/80 backdrop-blur py-3 -mx-2 px-2 rounded">
+      <div className="flex items-center justify-end gap-2 sticky bottom-3 z-10 bg-background/85 backdrop-blur py-1.5 -mx-2 px-2 rounded">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex min-h-[44px] items-center px-5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex h-8 items-center px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           {fa ? "انصراف" : "Cancel"}
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-[48px] items-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
           {isEdit
             ? fa
               ? "ذخیره تغییرات"

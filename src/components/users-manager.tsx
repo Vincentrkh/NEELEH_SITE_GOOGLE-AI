@@ -116,15 +116,15 @@ export function UsersManager({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="relative">
-        <Search className="size-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground pointer-events-none" />
+    <div className="space-y-3">
+      <div className="relative max-w-xs">
+        <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="جستجو در نام، موبایل یا ایمیل..."
-          className="w-full bg-card border border-border rounded-md py-2.5 ps-10 pe-3 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+          className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
         />
       </div>
 
@@ -133,13 +133,13 @@ export function UsersManager({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <User className="size-8 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">کاربری یافت نشد.</p>
+        <div className="rounded-lg border border-dashed border-border p-6 text-center">
+          <User className="size-6 mx-auto text-muted-foreground mb-1.5" />
+          <p className="text-xs text-muted-foreground">کاربری یافت نشد.</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <div className="hidden md:grid grid-cols-12 gap-3 border-b border-border bg-secondary/40 px-4 py-3 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="hidden md:grid grid-cols-12 gap-2.5 border-b border-border bg-secondary/40 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
             <div className="col-span-4">کاربر</div>
             <div className="col-span-3">نقش‌ها</div>
             <div className="col-span-3 text-center">آمار</div>
@@ -149,24 +149,24 @@ export function UsersManager({
             {filtered.map((u) => {
               const isExpanded = expanded === u.id;
               return (
-                <li key={u.id} className="px-4 py-4 hover:bg-secondary/20 transition-colors">
-                  <div className="grid grid-cols-12 gap-3 items-center">
+                <li key={u.id} className="px-3 py-2 hover:bg-secondary/20 transition-colors">
+                  <div className="grid grid-cols-12 gap-2.5 items-center">
                     <button
                       type="button"
                       onClick={() => setExpanded(isExpanded ? null : u.id)}
-                      className="col-span-12 md:col-span-4 flex items-center gap-3 min-h-[44px] text-start"
+                      className="col-span-12 md:col-span-4 flex items-center gap-2 min-h-[30px] text-start"
                     >
-                      <div className="grid size-9 place-items-center rounded-full bg-foreground text-background text-xs font-bold shrink-0">
+                      <div className="grid size-7 place-items-center rounded-full bg-foreground text-background text-[11px] font-bold shrink-0">
                         {u.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-medium truncate">
+                        <div className="text-xs sm:text-sm font-medium truncate">
                           {u.name}
                           {u.isSelf && (
-                            <span className="ms-2 text-[10px] text-muted-foreground">(شما)</span>
+                            <span className="ms-1.5 text-[10px] text-muted-foreground">(شما)</span>
                           )}
                         </div>
-                        <div dir="ltr" className="text-xs text-muted-foreground text-start truncate">
+                        <div dir="ltr" className="text-[11px] text-muted-foreground text-start truncate tabular-nums">
                           {u.phone}
                         </div>
                       </div>
@@ -188,7 +188,7 @@ export function UsersManager({
                       )}
                     </div>
 
-                    <div className="col-span-6 md:col-span-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
+                    <div className="col-span-6 md:col-span-3 flex items-center justify-center gap-2.5 text-xs text-muted-foreground tabular-nums">
                       <span className="flex items-center gap-1" title="ثبت‌نام‌ها">
                         <BookOpen className="size-3" />
                         {faNumber(u.registrationCount)}
@@ -204,20 +204,20 @@ export function UsersManager({
                     </div>
 
                     <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         {faDate(u.createdAt)}
                       </span>
-                      {busy === u.id && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                      {busy === u.id && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
                     </div>
                   </div>
 
                   {/* Expanded — role assignment */}
                   {isExpanded && canUpdate && (
-                    <div className="mt-4 pt-4 border-t border-border">
-                      <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-3">
+                    <div className="mt-2 pt-2 border-t border-border">
+                      <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
                         نقش‌های کاربر
                       </div>
-                      <div className="flex flex-wrap gap-2 mb-4">
+                      <div className="flex flex-wrap gap-1.5 mb-2">
                         {roles.map((r) => {
                           const has = u.rolesArray.some((ur) => ur.id === r.id);
                           return (
@@ -225,7 +225,7 @@ export function UsersManager({
                               key={r.id}
                               type="button"
                               onClick={() => toggleRole(u.id, r.id, has)}
-                              className={`flex min-h-[44px] items-center gap-2 px-3 rounded-md border text-sm transition-colors ${
+                              className={`flex h-7 min-h-0 items-center gap-1.5 px-2 rounded-md border text-xs transition-colors ${
                                 has
                                   ? "border-foreground bg-secondary"
                                   : "border-border hover:bg-secondary/40"
@@ -245,9 +245,9 @@ export function UsersManager({
                         <button
                           type="button"
                           onClick={() => deleteUser(u.id)}
-                          className="flex min-h-[44px] items-center gap-2 text-sm text-destructive hover:bg-destructive/5 rounded-md px-3 transition-colors"
+                          className="flex h-7 min-h-0 items-center gap-1 text-xs text-destructive hover:bg-destructive/5 rounded-md px-2 transition-colors"
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-3" />
                           حذف کاربر
                         </button>
                       )}

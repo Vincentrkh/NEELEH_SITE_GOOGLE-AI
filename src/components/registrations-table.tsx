@@ -527,9 +527,9 @@ export function RegistrationsTable({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         <StatBox label={fa ? "کل ثبت‌نام‌ها" : "Total"} value={localeNumber(lang, stats.total)} />
         <StatBox label={fa ? "در انتظار تایید" : "Pending"} value={localeNumber(lang, stats.pending)} tone="amber" />
         <StatBox label={fa ? "تایید شده" : "Confirmed"} value={localeNumber(lang, stats.confirmed)} tone="emerald" />
@@ -542,7 +542,7 @@ export function RegistrationsTable({
       </div>
 
       {/* Workspace Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <TabButton
             active={tab === "registrations"}
@@ -572,7 +572,7 @@ export function RegistrationsTable({
           <button
             type="button"
             onClick={openComposerForCohort}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
             <Send className="size-3.5" aria-hidden />
             <span>{fa ? "ارسال پیام جمعی / کارتابل" : "Send Group Message"}</span>
@@ -581,7 +581,7 @@ export function RegistrationsTable({
       </div>
 
       {/* Single-Room & Single-Instructor Master Timetable Banner */}
-      <div className="rounded-lg border border-border bg-card px-4 py-3 text-xs space-y-3">
+      <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-foreground font-medium">
             <Clock className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
@@ -639,28 +639,28 @@ export function RegistrationsTable({
 
       {/* TAB 1: REGISTRATIONS */}
       {tab === "registrations" && (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {/* Filter Bar */}
-          <div className="grid gap-2.5 md:grid-cols-[1fr_auto_auto_auto_auto_auto]">
-            <div className="relative min-w-[200px]">
-              <Search className="size-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground pointer-events-none" />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="relative w-full sm:w-64">
+              <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={
                   fa
-                    ? "جستجو در نام، موبایل، کد رهگیری، دوره یا آیدی اجتماعی..."
-                    : "Search name, phone, tracking code, course, social…"
+                    ? "جستجو در نام، موبایل، کد رهگیری..."
+                    : "Search name, phone, tracking code…"
                 }
-                className="w-full bg-card border border-border rounded-md py-2 ps-9 pe-3 text-sm outline-none focus:border-foreground transition-colors min-h-[40px]"
+                className="w-full h-8 min-h-0 bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors"
               />
             </div>
 
             <select
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="bg-card border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-foreground min-h-[40px]"
+              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
             >
               <option value="">{fa ? "همه دوره‌ها" : "All courses"}</option>
               {courses.map((c) => (
@@ -673,7 +673,7 @@ export function RegistrationsTable({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-card border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-foreground min-h-[40px]"
+              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
             >
               <option value="">{fa ? "همه وضعیت‌ها" : "All statuses"}</option>
               <option value="PENDING">{regLabel(lang, "PENDING")}</option>
@@ -684,7 +684,7 @@ export function RegistrationsTable({
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="bg-card border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-foreground min-h-[40px]"
+              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
             >
               <option value="">{fa ? "همه پرداخت‌ها" : "All payments"}</option>
               <option value="UNPAID">{paymentLabel(lang, "UNPAID")}</option>
@@ -694,7 +694,7 @@ export function RegistrationsTable({
             <select
               value={socialFilter}
               onChange={(e) => setSocialFilter(e.target.value as "" | SocialPlatform)}
-              className="bg-card border border-border rounded-md px-3 py-2 text-xs outline-none focus:border-foreground min-h-[40px]"
+              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
             >
               <option value="">{fa ? "همه پیام‌رسان‌ها" : "All socials"}</option>
               {SOCIAL_PLATFORMS.map((p) => (
@@ -708,7 +708,7 @@ export function RegistrationsTable({
               <a
                 href="/api/dashboard/registrations/export"
                 download
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-border bg-card rounded-md px-3.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex h-8 min-h-0 items-center justify-center gap-1.5 border border-border bg-card rounded-md px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="size-3.5" aria-hidden />
                 <span>{fa ? "خروجی CSV" : "Export CSV"}</span>
@@ -749,7 +749,7 @@ export function RegistrationsTable({
                 <button
                   type="button"
                   onClick={openComposerForSelected}
-                  className="inline-flex min-h-[30px] items-center gap-1 rounded bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 whitespace-nowrap"
+                  className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-xs font-medium hover:opacity-90 whitespace-nowrap"
                 >
                   <Send className="size-3" />
                   <span>{fa ? "ارسال پیام به انتخاب‌شده‌ها" : "Message selected"}</span>
@@ -758,7 +758,7 @@ export function RegistrationsTable({
                   type="button"
                   disabled={busyId === "bulk"}
                   onClick={bulkConfirmSelected}
-                  className="inline-flex min-h-[30px] items-center gap-1 rounded border border-border px-2.5 text-xs hover:bg-secondary whitespace-nowrap"
+                  className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary whitespace-nowrap"
                 >
                   <CheckCircle2 className="size-3 text-emerald-600" />
                   <span>{fa ? "تایید گروهی" : "Confirm selected"}</span>
@@ -776,9 +776,9 @@ export function RegistrationsTable({
 
           {/* Registrations Table */}
           {filtered.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-12 text-center">
-              <FileText className="size-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground">
+            <div className="rounded-lg border border-dashed border-border p-6 text-center">
+              <FileText className="size-6 mx-auto text-muted-foreground mb-2" />
+              <p className="text-xs text-muted-foreground">
                 {registrations.length === 0
                   ? fa
                     ? "هنوز ثبت‌نامی ثبت نشده است."
@@ -790,8 +790,8 @@ export function RegistrationsTable({
             </div>
           ) : (
             <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <div className="hidden lg:grid grid-cols-12 gap-3 border-b border-border bg-secondary/40 px-4 py-3 text-[11px] font-medium text-muted-foreground items-center">
-                <div className="col-span-3 flex items-center gap-2.5">
+              <div className="hidden lg:grid grid-cols-12 gap-2.5 border-b border-border bg-secondary/40 px-3 py-2 text-[11px] font-medium text-muted-foreground items-center">
+                <div className="col-span-3 flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={allFilteredSelected}
@@ -818,13 +818,13 @@ export function RegistrationsTable({
                   return (
                     <li
                       key={r.id}
-                      className={`px-4 py-3.5 transition-colors ${
+                      className={`px-3 py-2 transition-colors ${
                         isSelected ? "bg-secondary/30" : "hover:bg-secondary/15"
                       }`}
                     >
-                      <div className="grid grid-cols-12 gap-3 items-center">
+                      <div className="grid grid-cols-12 gap-2.5 items-center">
                         {/* Student + Checkbox */}
-                        <div className="col-span-12 lg:col-span-3 flex items-center gap-2.5 min-w-0">
+                        <div className="col-span-12 lg:col-span-3 flex items-center gap-2 min-w-0">
                           <input
                             type="checkbox"
                             checked={isSelected}
@@ -835,13 +835,13 @@ export function RegistrationsTable({
                           <button
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : r.id)}
-                            className="flex items-center gap-2.5 min-w-0 flex-1 text-start py-1"
+                            className="flex items-center gap-2 min-w-0 flex-1 text-start py-0.5"
                           >
-                            <div className="grid size-8 place-items-center rounded-md bg-secondary text-xs font-semibold shrink-0">
+                            <div className="grid size-7 place-items-center rounded-md bg-secondary text-xs font-semibold shrink-0">
                               {r.student.name.charAt(0)}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-sm font-medium truncate">{r.student.name}</div>
+                              <div className="text-xs sm:text-sm font-medium truncate">{r.student.name}</div>
                               <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums truncate">
                                 <span dir="ltr">{r.student.phone}</span>
                                 {r.trackingCode && (
@@ -958,30 +958,30 @@ export function RegistrationsTable({
                         </div>
 
                         {/* Row Actions */}
-                        <div className="col-span-6 lg:col-span-2 flex items-center justify-end gap-1">
+                        <div className="col-span-6 lg:col-span-2 flex items-center justify-end gap-0.5">
                           {busyId === r.id && (
-                            <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                            <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
                           )}
                           {canUpdate && r.status !== "CONFIRMED" && (
                             <button
                               type="button"
                               onClick={() => updateReg(r.id, { status: "CONFIRMED" })}
-                              className="flex size-9 items-center justify-center text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors"
+                              className="flex size-7 min-h-0 items-center justify-center text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors"
                               title={fa ? "تایید ثبت‌نام" : "Confirm"}
                               aria-label={fa ? "تایید ثبت‌نام" : "Confirm"}
                             >
-                              <CheckCircle2 className="size-4" />
+                              <CheckCircle2 className="size-3.5" />
                             </button>
                           )}
                           {canUpdate && r.status !== "CANCELLED" && (
                             <button
                               type="button"
                               onClick={() => updateReg(r.id, { status: "CANCELLED" })}
-                              className="flex size-9 items-center justify-center text-amber-600 hover:bg-amber-50 rounded-md transition-colors"
+                              className="flex size-7 min-h-0 items-center justify-center text-amber-600 hover:bg-amber-50 rounded-md transition-colors"
                               title={fa ? "لغو ثبت‌نام" : "Cancel"}
                               aria-label={fa ? "لغو ثبت‌نام" : "Cancel"}
                             >
-                              <XCircle className="size-4" />
+                              <XCircle className="size-3.5" />
                             </button>
                           )}
                           {canUpdate && (
@@ -992,7 +992,7 @@ export function RegistrationsTable({
                                   paymentStatus: r.paymentStatus === "PAID" ? "UNPAID" : "PAID",
                                 })
                               }
-                              className={`flex size-9 items-center justify-center rounded-md transition-colors ${
+                              className={`flex size-7 min-h-0 items-center justify-center rounded-md transition-colors ${
                                 r.paymentStatus === "PAID"
                                   ? "text-emerald-700 bg-emerald-50"
                                   : "text-muted-foreground hover:bg-secondary"
@@ -1000,42 +1000,42 @@ export function RegistrationsTable({
                               title={fa ? "تغییر وضعیت پرداخت" : "Toggle payment"}
                               aria-label={fa ? "تغییر وضعیت پرداخت" : "Toggle payment"}
                             >
-                              <FileText className="size-4" />
+                              <FileText className="size-3.5" />
                             </button>
                           )}
                           {canUpdate && (
                             <button
                               type="button"
                               onClick={() => openComposerForSingle(r)}
-                              className="flex size-9 items-center justify-center text-foreground/80 hover:bg-secondary rounded-md transition-colors"
+                              className="flex size-7 min-h-0 items-center justify-center text-foreground/80 hover:bg-secondary rounded-md transition-colors"
                               title={fa ? "ارسال پیام به کارتابل و پیام‌رسان" : "Message student"}
                               aria-label={fa ? "ارسال پیام" : "Message student"}
                             >
-                              <Send className="size-4" />
+                              <Send className="size-3.5" />
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : r.id)}
-                            className="flex size-9 items-center justify-center text-muted-foreground hover:bg-secondary rounded-md transition-colors"
+                            className="flex size-7 min-h-0 items-center justify-center text-muted-foreground hover:bg-secondary rounded-md transition-colors"
                             title={fa ? "پرونده و گانت پیشرفت" : "Details & Gantt"}
                             aria-label={fa ? "پرونده و گانت پیشرفت" : "Details & Gantt"}
                           >
                             {isExpanded ? (
-                              <ChevronUp className="size-4" />
+                              <ChevronUp className="size-3.5" />
                             ) : (
-                              <ChevronDown className="size-4" />
+                              <ChevronDown className="size-3.5" />
                             )}
                           </button>
                           {canDelete && (
                             <button
                               type="button"
                               onClick={() => deleteReg(r.id)}
-                              className="flex size-9 items-center justify-center text-destructive hover:bg-destructive/5 rounded-md transition-colors"
+                              className="flex size-7 min-h-0 items-center justify-center text-destructive hover:bg-destructive/5 rounded-md transition-colors"
                               title={fa ? "حذف ثبت‌نام" : "Delete"}
                               aria-label={fa ? "حذف ثبت‌نام" : "Delete"}
                             >
-                              <Trash2 className="size-4" />
+                              <Trash2 className="size-3.5" />
                             </button>
                           )}
                         </div>
@@ -1043,10 +1043,10 @@ export function RegistrationsTable({
 
                       {/* Expanded Dossier + GitHub Progress Gantt */}
                       {isExpanded && (
-                        <div className="mt-4 pt-4 border-t border-border space-y-5">
-                          <div className="grid md:grid-cols-2 gap-4 text-sm">
+                        <div className="mt-2.5 pt-2.5 border-t border-border space-y-3">
+                          <div className="grid md:grid-cols-2 gap-3 text-xs">
                             {/* Student Dossier & Socials */}
-                            <div className="rounded-md border border-border bg-secondary/15 p-4 space-y-2.5">
+                            <div className="rounded-md border border-border bg-secondary/15 p-3 space-y-2">
                               <div className="text-xs font-medium text-muted-foreground">
                                 {fa ? "پروفایل و راه‌های ارتباطی هنرجو" : "Student Profile & Socials"}
                               </div>
@@ -1094,7 +1094,7 @@ export function RegistrationsTable({
                             </div>
 
                             {/* Registration & Admin Note */}
-                            <div className="rounded-md border border-border bg-secondary/15 p-4 space-y-2.5">
+                            <div className="rounded-md border border-border bg-secondary/15 p-3 space-y-2">
                               <div className="flex items-center justify-between text-xs text-muted-foreground">
                                 <span>{fa ? "جزئیات ثبت‌نام و یادداشت" : "Enrollment & Admin Note"}</span>
                                 <span className="tabular-nums">{localePrice(lang, r.course.price)}</span>
@@ -1109,14 +1109,14 @@ export function RegistrationsTable({
                                   placeholder={
                                     fa ? "یادداشت داخلی مدیر یا توضیحات..." : "Admin note..."
                                   }
-                                  className="flex-1 bg-background border border-border rounded-md p-2.5 text-xs outline-none focus:border-foreground resize-y"
+                                  className="flex-1 bg-background border border-border rounded-md p-2 text-xs outline-none focus:border-foreground resize-y"
                                 />
                                   {canUpdate && (
                                     <button
                                       type="button"
                                       disabled={busyId === r.id}
                                       onClick={() => updateReg(r.id, { note: noteDraft })}
-                                      className="inline-flex items-center gap-1 self-start rounded-md border border-border bg-background px-3 min-h-[36px] text-xs font-medium hover:bg-secondary whitespace-nowrap"
+                                      className="inline-flex items-center gap-1 self-start rounded-md border border-border bg-background px-2.5 h-8 min-h-0 text-xs font-medium hover:bg-secondary whitespace-nowrap"
                                     >
                                       <Save className="size-3.5" />
                                       <span>{fa ? "ذخیره" : "Save"}</span>
@@ -1150,7 +1150,7 @@ export function RegistrationsTable({
                                       <Link
                                         href={`/certificates/${encodeURIComponent(r.certificateCode)}/`}
                                         target="_blank"
-                                        className="inline-flex min-h-[32px] items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100"
+                                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100"
                                       >
                                         <span>{fa ? "گواهینامه" : "Certificate"}</span>
                                         <ExternalLink className="size-3" />
@@ -1163,7 +1163,7 @@ export function RegistrationsTable({
                                         onClick={() =>
                                           updateReg(r.id, { examUnlocked: !r.examUnlocked })
                                         }
-                                        className={`inline-flex min-h-[32px] items-center gap-1 rounded border px-2.5 text-[11px] font-medium transition-colors ${
+                                        className={`inline-flex h-7 min-h-0 items-center gap-1 rounded border px-2 text-[11px] font-medium transition-colors ${
                                           r.examUnlocked
                                             ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
                                             : "border-border bg-background hover:bg-secondary"
@@ -1215,17 +1215,17 @@ export function RegistrationsTable({
 
       {/* TAB 2: STUDENT LEAVE NOTICES (DECLARED ABSENCES) */}
       {tab === "leaves" && (
-        <div className="space-y-4">
-          <div className="rounded-md border border-border bg-secondary/20 px-4 py-3 text-xs text-muted-foreground">
+        <div className="space-y-3">
+          <div className="rounded-md border border-border bg-secondary/20 px-3 py-2 text-xs text-muted-foreground">
             {fa
               ? "غیبت‌هایی که هنرآموزان از طریق گانت خود برای روزهای جاری یا آینده اعلام کرده‌اند در اینجا نمایش داده می‌شوند. لغو غیبت فقط با مدیر است."
               : "Upcoming or active absence notices declared by students via their Gantt. Only administrators can cancel a declared absence."}
           </div>
 
           {declaredLeaveItems.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-12 text-center">
-              <CalendarDays className="size-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground">
+            <div className="rounded-lg border border-dashed border-border p-6 text-center">
+              <CalendarDays className="size-6 mx-auto text-muted-foreground mb-2" />
+              <p className="text-xs text-muted-foreground">
                 {fa
                   ? "در حال حاضر هیچ اعلام غیبت در انتظار یا قفل‌شده‌ای ثبت نشده است."
                   : "No declared absence notices at the moment."}
@@ -1238,9 +1238,9 @@ export function RegistrationsTable({
                   const key = `${item.reg.id}:${item.dateKey}`;
                   const busy = busyId === key;
                   return (
-                    <li key={key} className="p-4 flex flex-wrap items-center justify-between gap-4">
+                    <li key={key} className="p-3 flex flex-wrap items-center justify-between gap-2.5">
                       <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium">
                           <span>{item.reg.student.name}</span>
                           <span className="text-muted-foreground" aria-hidden>·</span>
                           <span className="text-xs text-muted-foreground">
@@ -1267,13 +1267,13 @@ export function RegistrationsTable({
                           )}
                         </div>
                         {item.studentNote && (
-                          <div className="text-xs text-foreground/90 bg-secondary/30 rounded px-2.5 py-1.5 inline-block">
+                          <div className="text-xs text-foreground/90 bg-secondary/30 rounded px-2 py-1 inline-block">
                             {item.studentNote}
                           </div>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {canUpdate && (
                           <>
                             <button
@@ -1282,9 +1282,9 @@ export function RegistrationsTable({
                               onClick={() =>
                                 handleLeaveDecision(item.reg.id, item.dateKey, "CANCEL_LEAVE")
                               }
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-sky-600 text-white px-3 text-xs font-medium hover:bg-sky-700 disabled:opacity-50 whitespace-nowrap"
+                              className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-sky-600 text-white px-2.5 text-xs font-medium hover:bg-sky-700 disabled:opacity-50 whitespace-nowrap"
                             >
-                              <RotateCcw className="size-3.5" />
+                              <RotateCcw className="size-3" />
                               <span>{fa ? "لغو غیبت ارسالی" : "Cancel Leave"}</span>
                             </button>
                             <button
@@ -1293,9 +1293,9 @@ export function RegistrationsTable({
                               onClick={() =>
                                 handleLeaveDecision(item.reg.id, item.dateKey, "MARK_ABSENT")
                               }
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
+                              className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
                             >
-                              <XCircle className="size-3.5 text-rose-600" />
+                              <XCircle className="size-3 text-rose-600" />
                               <span>{fa ? "تایید غیبت" : "Mark Absent"}</span>
                             </button>
                           </>
@@ -1306,7 +1306,7 @@ export function RegistrationsTable({
                             setTab("registrations");
                             setExpandedId(item.reg.id);
                           }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-secondary whitespace-nowrap"
+                          className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary whitespace-nowrap"
                         >
                           <span>{fa ? "باز کردن گانت" : "Open Gantt"}</span>
                         </button>
@@ -1322,11 +1322,11 @@ export function RegistrationsTable({
 
       {/* TAB 3: CARTABLE & DISPATCH LOG */}
       {tab === "messages" && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {messages.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-12 text-center">
-              <MessageSquare className="size-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-sm text-muted-foreground mb-4">
+            <div className="rounded-lg border border-dashed border-border p-6 text-center">
+              <MessageSquare className="size-6 mx-auto text-muted-foreground mb-2" />
+              <p className="text-xs text-muted-foreground mb-3">
                 {fa
                   ? "هنوز پیامی به کارتابل هنرآموزان ارسال نشده است."
                   : "No messages sent to students yet."}
@@ -1335,7 +1335,7 @@ export function RegistrationsTable({
                 <button
                   type="button"
                   onClick={openComposerForCohort}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium"
+                  className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium"
                 >
                   <Send className="size-3.5" />
                   <span>{fa ? "ارسال اولین پیام" : "Send First Message"}</span>
@@ -1343,7 +1343,7 @@ export function RegistrationsTable({
               )}
             </div>
           ) : (
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {messages.map((m) => {
                 const courseLabel = m.course
                   ? fa
@@ -1351,7 +1351,7 @@ export function RegistrationsTable({
                     : m.course.titleEn ?? m.course.title
                   : null;
                 return (
-                  <li key={m.id} className="rounded-lg border border-border bg-card p-5 space-y-3">
+                  <li key={m.id} className="rounded-lg border border-border bg-card p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -1467,10 +1467,10 @@ export function RegistrationsTable({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl max-h-[90svh] overflow-y-auto rounded-lg border border-border bg-card p-5 sm:p-6 space-y-5">
-            <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+          <div className="w-full max-w-xl max-h-[90svh] overflow-y-auto rounded-lg border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
               <div>
-                <h2 className="text-base font-semibold">
+                <h2 className="text-sm font-semibold">
                   {fa ? "ارسال پیام به کارتابل، ایمیل و پیام‌رسان‌ها" : "Send Message to Cartable, Email & Messengers"}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -1486,7 +1486,7 @@ export function RegistrationsTable({
               <button
                 type="button"
                 onClick={() => setComposerOpen(false)}
-                className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+                className="flex size-8 items-center justify-center rounded-md border border-border hover:bg-secondary"
                 aria-label={fa ? "بستن" : "Close"}
               >
                 <X className="size-4" />
@@ -1494,7 +1494,7 @@ export function RegistrationsTable({
             </div>
 
             {composerTarget.kind === "cohort" && (
-              <div className="grid sm:grid-cols-2 gap-3 rounded-md border border-border bg-secondary/20 p-3.5">
+              <div className="grid sm:grid-cols-2 gap-2.5 rounded-md border border-border bg-secondary/20 p-3">
                 <div className="grid gap-1">
                   <label className="text-xs text-muted-foreground">
                     {fa ? "فیلتر دوره" : "Course cohort"}
@@ -1504,7 +1504,7 @@ export function RegistrationsTable({
                     onChange={(e) =>
                       setComposerTarget({ ...composerTarget, courseId: e.target.value })
                     }
-                    className="bg-background border border-border rounded-md px-3 py-2 text-xs min-h-[38px]"
+                    className="h-8 min-h-0 bg-background border border-border rounded-md px-2.5 py-1 text-xs"
                   >
                     <option value="">{fa ? "همه دوره‌ها" : "All courses"}</option>
                     {courses.map((c) => (
@@ -1523,7 +1523,7 @@ export function RegistrationsTable({
                     onChange={(e) =>
                       setComposerTarget({ ...composerTarget, statusFilter: e.target.value })
                     }
-                    className="bg-background border border-border rounded-md px-3 py-2 text-xs min-h-[38px]"
+                    className="h-8 min-h-0 bg-background border border-border rounded-md px-2.5 py-1 text-xs"
                   >
                     <option value="">{fa ? "همه فعال‌ها (بجز لغوشده)" : "All active"}</option>
                     <option value="CONFIRMED">{regLabel(lang, "CONFIRMED")}</option>
@@ -1533,13 +1533,13 @@ export function RegistrationsTable({
               </div>
             )}
 
-            <form onSubmit={sendComposedMessage} className="space-y-4">
+            <form onSubmit={sendComposedMessage} className="space-y-3">
               {/* Channels */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="text-xs font-medium text-muted-foreground">
                   {fa ? "کانال‌های ارسال" : "Delivery Channels"}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {(
                     [
                       { id: "CARTABLE", label: fa ? "کارتابل داخلی (ثابت)" : "Student Cartable (always)" },
@@ -1556,7 +1556,7 @@ export function RegistrationsTable({
                         key={ch.id}
                         type="button"
                         onClick={() => toggleChannel(ch.id)}
-                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md border px-3 text-xs transition-colors whitespace-nowrap ${
+                        className={`inline-flex h-7 min-h-0 items-center gap-1 rounded-md border px-2.5 text-xs transition-colors whitespace-nowrap ${
                           checked
                             ? "border-foreground bg-foreground text-background font-medium"
                             : "border-border bg-background hover:bg-secondary"
@@ -1615,7 +1615,7 @@ export function RegistrationsTable({
                 ))}
               </div>
 
-              <div className="grid gap-1.5">
+              <div className="grid gap-1">
                 <label className="text-xs text-muted-foreground">
                   {fa ? "عنوان پیام *" : "Subject *"}
                 </label>
@@ -1627,11 +1627,11 @@ export function RegistrationsTable({
                   value={msgTitle}
                   onChange={(e) => setMsgTitle(e.target.value)}
                   placeholder={fa ? "مثلاً: یادآوری جلسه اول دوره رویت" : "Subject line…"}
-                  className="bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[42px]"
+                  className="h-8 min-h-0 bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
                 />
               </div>
 
-              <div className="grid gap-1.5">
+              <div className="grid gap-1">
                 <label className="text-xs text-muted-foreground">
                   {fa ? "متن پیام *" : "Message body *"}
                 </label>
@@ -1639,11 +1639,11 @@ export function RegistrationsTable({
                   required
                   minLength={2}
                   maxLength={4000}
-                  rows={4}
+                  rows={3}
                   value={msgBody}
                   onChange={(e) => setMsgBody(e.target.value)}
                   placeholder={fa ? "متن اطلاعیه یا پیام خود را بنویسید..." : "Write your message…"}
-                  className="bg-background border border-border rounded-md p-3 text-sm outline-none focus:border-foreground resize-y"
+                  className="bg-background border border-border rounded-md p-2 text-xs outline-none focus:border-foreground resize-y"
                 />
               </div>
 
@@ -1651,14 +1651,14 @@ export function RegistrationsTable({
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
-                  className="min-h-[40px] rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary"
+                  className="h-8 min-h-0 rounded-md border border-border px-3 text-xs font-medium hover:bg-secondary"
                 >
                   {fa ? "بستن" : "Close"}
                 </button>
                 <button
                   type="submit"
                   disabled={sendingMsg}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground text-background px-5 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
                 >
                   {sendingMsg ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
                   <span>{fa ? "ثبت در کارتابل و آماده‌سازی ارسال" : "Send to Cartable & Dispatch"}</span>
@@ -1668,7 +1668,7 @@ export function RegistrationsTable({
 
             {/* Immediate Post-Send Messenger & Email Dispatch Queue */}
             {lastDispatch && (
-              <div className="rounded-md border border-emerald-300 bg-emerald-50/50 p-4 space-y-3">
+              <div className="rounded-md border border-emerald-300 bg-emerald-50/50 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-emerald-900">
                     {fa
@@ -1741,8 +1741,8 @@ function StatBox({
         ? "text-emerald-700"
         : "text-foreground";
   return (
-    <div className="rounded-lg border border-border bg-card p-3.5">
-      <div className={`text-xl sm:text-2xl font-medium tabular-nums ${cls}`}>{value}</div>
+    <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+      <div className={`text-lg sm:text-xl font-medium tabular-nums ${cls}`}>{value}</div>
       <div className="mt-0.5 text-xs text-muted-foreground truncate">{label}</div>
     </div>
   );
@@ -1767,7 +1767,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+      className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-card text-foreground hover:bg-secondary"

@@ -103,22 +103,22 @@ export function LeadsTable({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="size-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground pointer-events-none" />
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative w-full sm:w-64">
+          <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="جستجو در نام، موبایل یا پیام..."
-            className="w-full bg-card border border-border rounded-md py-2.5 ps-10 pe-3 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
           />
         </div>
         <select
           value={divisionFilter}
           onChange={(e) => setDivisionFilter(e.target.value as "" | SectionDivision)}
-          className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+          className="bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
         >
           <option value="">همه بخش‌ها</option>
           <option value="office">دفتر نیله (پروژه‌ها)</option>
@@ -127,7 +127,7 @@ export function LeadsTable({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+          className="bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
         >
           <option value="">همه وضعیت‌ها</option>
           <option value="NEW">جدید</option>
@@ -136,20 +136,20 @@ export function LeadsTable({
         </select>
       </div>
 
-      <div className="text-xs text-muted-foreground">
+      <div className="text-xs text-muted-foreground tabular-nums">
         {faDateTime(null) ? "" : ""}
         {filtered.length} از {leads.length} درخواست
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <Inbox className="size-8 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border p-6 text-center">
+          <Inbox className="size-6 mx-auto text-muted-foreground mb-1.5" />
+          <p className="text-xs text-muted-foreground">
             {leads.length === 0 ? "هنوز درخواستی ثبت نشده است." : "موردی یافت نشد."}
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {filtered.map((l) => {
             const isExpanded = expanded === l.id;
             const division = parseLeadDivision(l.message);
@@ -159,27 +159,27 @@ export function LeadsTable({
                 key={l.id}
                 className="rounded-lg border border-border bg-card overflow-hidden"
               >
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-start gap-3">
+                <div className="p-3">
+                  <div className="flex items-start gap-2.5">
                     <div
-                      className={`grid size-10 place-items-center rounded-full text-sm font-medium shrink-0 ${
+                      className={`grid size-7 place-items-center rounded-full text-xs font-medium shrink-0 ${
                         isOffice
                           ? "bg-rose-100 text-rose-700"
                           : "bg-amber-100 text-amber-700"
                       }`}
                     >
-                      {isOffice ? <Building2 className="size-4" /> : <GraduationCap className="size-4" />}
+                      {isOffice ? <Building2 className="size-3.5" /> : <GraduationCap className="size-3.5" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <button
                         type="button"
                         onClick={() => setExpanded(isExpanded ? null : l.id)}
-                        className="block text-start w-full min-h-[44px]"
+                        className="block text-start w-full min-h-[28px]"
                       >
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium">{l.name}</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs sm:text-sm font-medium">{l.name}</span>
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${
                               isOffice
                                 ? "bg-rose-100 text-rose-800"
                                 : "bg-zinc-100 text-zinc-800"
@@ -187,15 +187,15 @@ export function LeadsTable({
                           >
                             {isOffice ? "دفتر نیله" : "آکادمی نیله"}
                           </span>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] ${STATUS_BADGE[l.status]}`}>
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] ${STATUS_BADGE[l.status]}`}>
                             {LEAD_STATUS_LABEL[l.status]}
                           </span>
                         </div>
-                        <div className="text-xs text-muted-foreground mt-1" dir="ltr">
+                        <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums" dir="ltr">
                           {l.phone}
                         </div>
                       </button>
-                      <p className="mt-2 text-sm text-muted-foreground line-clamp-2 whitespace-pre-line">
+                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2 whitespace-pre-line">
                         {l.message || "—"}
                       </p>
                     </div>
@@ -206,17 +206,17 @@ export function LeadsTable({
                           day: "numeric",
                         }).format(new Date(l.createdAt))}
                       </span>
-                      {busy === l.id && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                      {busy === l.id && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-3 flex items-center gap-1 flex-wrap">
+                  <div className="mt-2 flex items-center gap-1 flex-wrap">
                     {canUpdate && l.status !== "CONTACTED" && l.status !== "CONVERTED" && (
                       <button
                         type="button"
                         onClick={() => updateStatus(l.id, "CONTACTED")}
-                        className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-secondary transition-colors"
+                        className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary transition-colors"
                       >
                         <Phone className="size-3" />
                         تماس گرفتم
@@ -226,7 +226,7 @@ export function LeadsTable({
                       <button
                         type="button"
                         onClick={() => updateStatus(l.id, "CONVERTED")}
-                        className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
+                        className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
                       >
                         <UserPlus className="size-3" />
                         {isOffice ? "تبدیل به قرارداد / پروژه" : "تبدیل به هنرجو"}
@@ -236,7 +236,7 @@ export function LeadsTable({
                       <button
                         type="button"
                         onClick={() => deleteLead(l.id)}
-                        className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs text-destructive hover:bg-destructive/5 transition-colors ms-auto"
+                        className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs text-destructive hover:bg-destructive/5 transition-colors ms-auto"
                       >
                         <Trash2 className="size-3" />
                         حذف
@@ -246,8 +246,8 @@ export function LeadsTable({
 
                   {/* Expanded details */}
                   {isExpanded && (
-                    <div className="mt-4 pt-4 border-t border-border grid sm:grid-cols-2 gap-4 text-sm">
-                      <div className="space-y-2">
+                    <div className="mt-2.5 pt-2.5 border-t border-border grid sm:grid-cols-2 gap-3 text-xs">
+                      <div className="space-y-1.5">
                         <div className="flex items-center gap-2">
                           <Phone className="size-3 text-muted-foreground" />
                           <a href={`tel:${l.phone}`} dir="ltr" className="text-start hover:text-foreground">
@@ -264,10 +264,10 @@ export function LeadsTable({
                         )}
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">
+                        <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-0.5">
                           پیام کامل
                         </div>
-                        <p className="text-sm leading-relaxed whitespace-pre-line">{l.message || "—"}</p>
+                        <p className="text-xs leading-relaxed whitespace-pre-line">{l.message || "—"}</p>
                       </div>
                     </div>
                   )}

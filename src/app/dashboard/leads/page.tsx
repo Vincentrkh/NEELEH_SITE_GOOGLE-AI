@@ -25,22 +25,22 @@ export default async function DashboardLeadsPage() {
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {t.leadsEyebrow}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
           {t.leadsTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {t.leadsSummary
             .replace("{count}", localeNumber(lang, leads.length))
             .replace("{new}", localeNumber(lang, newCount))}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
         <StatBox label={t.commonAll} value={localeNumber(lang, leads.length)} />
         <StatBox label={leadStatusLabel(lang, "NEW")} value={localeNumber(lang, newCount)} color="amber" />
         <StatBox label={leadStatusLabel(lang, "CONTACTED")} value={localeNumber(lang, contactedCount)} />
@@ -71,8 +71,8 @@ function StatBox({
   const colorClass =
     color === "amber" ? "text-amber-700" : color === "emerald" ? "text-emerald-700" : "";
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <div className={`text-2xl font-medium tabular-nums ${colorClass}`}>{value}</div>
+    <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+      <div className={`text-lg sm:text-xl font-medium tabular-nums ${colorClass}`}>{value}</div>
       <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
     </div>
   );

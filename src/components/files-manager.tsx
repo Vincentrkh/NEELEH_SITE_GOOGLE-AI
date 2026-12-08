@@ -138,7 +138,7 @@ export function FilesManager({
   const totalSize = files.reduce((sum, f) => sum + f.size, 0);
 
   return (
-    <div className="space-y-6" onPaste={onPaste} tabIndex={0}>
+    <div className="space-y-3" onPaste={onPaste} tabIndex={0}>
       {/* Upload zone */}
       <div
         onDragOver={(e) => {
@@ -148,7 +148,7 @@ export function FilesManager({
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className={`rounded-lg border-2 border-dashed p-8 sm:p-12 text-center cursor-pointer transition-colors ${
+        className={`rounded-lg border border-dashed p-3.5 sm:p-4 text-center cursor-pointer transition-colors ${
           dragOver
             ? "border-foreground bg-secondary"
             : "border-border hover:border-foreground/50 hover:bg-secondary/30"
@@ -161,38 +161,37 @@ export function FilesManager({
           onChange={onInputChange}
           className="hidden"
         />
-        {busy ? (
-          <Loader2 className="size-8 mx-auto animate-spin text-muted-foreground mb-3" />
-        ) : (
-          <Upload className="size-8 mx-auto text-muted-foreground mb-3" />
-        )}
-        <p className="text-sm font-medium">
-          {busy ? "در حال آپلود..." : "فایل‌ها را اینجا رها کنید یا کلیک کنید"}
-        </p>
-        <p className="text-xs text-muted-foreground mt-1">
-          حداکثر ۵۰ مگابایت — تصویر، PDF، ZIP، ویدیو، صدا، اسناد آفیس
-        </p>
-        <p className="text-[10px] text-muted-foreground/60 mt-2">
-          یا Ctrl+V برای جای‌گذاری از کلیپ‌بورد
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {busy ? (
+            <Loader2 className="size-4 animate-spin text-muted-foreground" />
+          ) : (
+            <Upload className="size-4 text-muted-foreground" />
+          )}
+          <span className="text-xs font-medium">
+            {busy ? "در حال آپلود..." : "فایل‌ها را اینجا رها کنید یا کلیک کنید"}
+          </span>
+          <span className="text-[11px] text-muted-foreground">
+            (حداکثر ۵۰ مگابایت · تصویر، PDF، ZIP، ویدیو، اسناد · Ctrl+V)
+          </span>
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
         <span>{files.length} فایل</span>
         <span>مجموع حجم: {formatFileSize(totalSize)}</span>
       </div>
 
       {/* Files grid */}
       {files.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <FileIcon className="size-8 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border p-6 text-center">
+          <FileIcon className="size-6 mx-auto text-muted-foreground mb-2" />
+          <p className="text-xs text-muted-foreground">
             هنوز فایلی آپلود نشده است.
           </p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
           {files.map((f) => {
             const Icon = iconForMime(f.mimeType);
             const isImage = f.mimeType.startsWith("image/");
@@ -202,7 +201,7 @@ export function FilesManager({
                 className="rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/30 transition-colors"
               >
                 {/* Preview */}
-                <div className="h-32 bg-secondary/40 relative overflow-hidden">
+                <div className="h-24 bg-secondary/40 relative overflow-hidden">
                   {isImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -212,33 +211,33 @@ export function FilesManager({
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <Icon className="size-10 text-muted-foreground" />
+                      <Icon className="size-7 text-muted-foreground" />
                     </div>
                   )}
                   {f.usedCount > 0 && (
-                    <span className="absolute top-2 end-2 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">
+                    <span className="absolute top-1.5 end-1.5 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
                       {f.usedCount} استفاده
                     </span>
                   )}
                 </div>
 
                 {/* Info */}
-                <div className="p-3">
-                  <div className="text-sm font-medium truncate" title={f.filename}>
+                <div className="p-2.5">
+                  <div className="text-xs font-medium truncate" title={f.filename}>
                     {f.filename}
                   </div>
-                  <div className="text-[10px] text-muted-foreground mt-1 flex items-center justify-between">
+                  <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center justify-between">
                     <span>{formatFileSize(f.size)}</span>
                     <span>{faDateTime(f.createdAt)}</span>
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-3 flex items-center gap-1">
+                  <div className="mt-2 flex items-center gap-1">
                     <a
                       href={f.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center gap-1.5 rounded-md border border-border text-xs hover:bg-secondary transition-colors"
+                      className="flex h-7 flex-1 items-center justify-center gap-1 rounded border border-border text-[11px] hover:bg-secondary transition-colors"
                     >
                       <FileIcon className="size-3" />
                       باز کردن
@@ -246,23 +245,23 @@ export function FilesManager({
                     <button
                       type="button"
                       onClick={() => copyUrl(f.url, f.id)}
-                      className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                      className="flex size-7 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
                       aria-label="کپی URL"
                     >
-                      {copiedId === f.id ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
+                      {copiedId === f.id ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
                     </button>
                     {canDelete && (
                       <button
                         type="button"
                         onClick={() => deleteFile(f.id)}
                         disabled={deleteBusy === f.id}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center text-destructive hover:bg-destructive/5 rounded-md transition-colors disabled:opacity-50"
+                        className="flex size-7 items-center justify-center text-destructive hover:bg-destructive/5 rounded transition-colors disabled:opacity-50"
                         aria-label="حذف فایل"
                       >
                         {deleteBusy === f.id ? (
-                          <Loader2 className="size-4 animate-spin" />
+                          <Loader2 className="size-3.5 animate-spin" />
                         ) : (
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-3.5" />
                         )}
                       </button>
                     )}

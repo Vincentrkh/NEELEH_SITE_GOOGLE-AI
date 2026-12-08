@@ -215,11 +215,11 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
   const officeCount = items.filter((i) => i.location === "office_header" || i.location === "office_footer").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Division Switcher + Slot Tabs */}
-      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-md border border-border p-1 bg-background">
+      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
             <button
               type="button"
               onClick={() => {
@@ -227,7 +227,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                 setEditingId(null);
                 setConfirmReset(false);
               }}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded transition-colors ${
+              className={`inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium rounded transition-colors ${
                 division === "academy"
                   ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
@@ -244,7 +244,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                 setEditingId(null);
                 setConfirmReset(false);
               }}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded transition-colors ${
+              className={`inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium rounded transition-colors ${
                 division === "office"
                   ? "bg-[#e41613] text-white"
                   : "text-muted-foreground hover:text-foreground"
@@ -256,9 +256,9 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {confirmReset ? (
-              <div className="inline-flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs">
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-xs">
                 <span className="text-destructive font-medium">
                   {fa
                     ? `بازنشانی منوی ${division === "academy" ? "آکادمی" : "دفتر"}؟`
@@ -268,14 +268,14 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                   type="button"
                   onClick={resetDivisionDefaults}
                   disabled={busy}
-                  className="rounded bg-destructive px-2.5 py-1 text-white font-medium hover:opacity-90 disabled:opacity-50"
+                  className="rounded bg-destructive px-2 py-0.5 text-white font-medium hover:opacity-90 disabled:opacity-50"
                 >
                   {fa ? "بله، بازنشانی" : "Confirm"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                  className="rounded border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
                 >
                   {fa ? "لغو" : "Cancel"}
                 </button>
@@ -285,17 +285,17 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                 type="button"
                 onClick={() => setConfirmReset(true)}
                 disabled={busy}
-                className="inline-flex min-h-[38px] items-center gap-2 border border-border rounded-md px-3.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex h-8 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcw className="size-3" />
                 {fa ? "بازنشانی پیش‌فرض این بخش" : "Reset section defaults"}
               </button>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-          <div className="inline-flex rounded-md border border-border p-1 bg-background">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+          <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
             {(["header", "footer"] as const).map((s) => (
               <button
                 key={s}
@@ -304,7 +304,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                   setSlot(s);
                   setEditingId(null);
                 }}
-                className={`px-4 py-1.5 text-xs uppercase tracking-[0.1em] rounded transition-colors ${
+                className={`px-3 py-1 text-[11px] uppercase tracking-[0.08em] rounded transition-colors ${
                   slot === s
                     ? "bg-secondary text-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground"
@@ -314,7 +314,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {division === "academy"
               ? slot === "header"
                 ? fa
@@ -335,23 +335,23 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
       </div>
 
       {/* Add item */}
-      <form onSubmit={addItem} className="rounded-lg border border-border bg-card p-5 space-y-4">
-        <div className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+      <form onSubmit={addItem} className="rounded-lg border border-border bg-card p-3 space-y-2.5">
+        <div className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
           {fa ? "افزودن آیتم جدید به این جایگاه" : "Add menu item to current slot"}
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <input
             value={labelFa}
             onChange={(e) => setLabelFa(e.target.value)}
             placeholder={fa ? "عنوان فارسی" : "Persian label"}
-            className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
           />
           <input
             value={labelEn}
             onChange={(e) => setLabelEn(e.target.value)}
             placeholder="English label"
             dir="ltr"
-            className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
           />
           <input
             value={href}
@@ -359,23 +359,23 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
             placeholder="/courses or #work"
             dir="ltr"
             required
-            className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {isHeaderSlot && (
               <>
                 <input
                   type="color"
                   value={bgColor}
                   onChange={(e) => setBgColor(e.target.value)}
-                  className="h-9 w-12 rounded border border-border bg-background p-0.5 cursor-pointer"
+                  className="h-8 w-10 rounded border border-border bg-background p-0.5 cursor-pointer"
                   aria-label="Block color"
                 />
                 {division === "academy" && (
                   <select
                     value={kind}
                     onChange={(e) => setKind(e.target.value as "block" | "archive")}
-                    className="rounded-md border border-border bg-background px-2 py-2 text-xs"
+                    className="h-8 min-h-0 rounded-md border border-border bg-background px-2 py-1 text-xs"
                   >
                     <option value="block">block</option>
                     <option value="archive">archive</option>
@@ -386,7 +386,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
             <button
               type="submit"
               disabled={busy}
-              className="flex-1 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+              className="flex-1 inline-flex h-8 items-center justify-center gap-1 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
             >
               {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
               {fa ? "افزودن" : "Add"}
@@ -398,7 +398,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
       {/* Items table */}
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">
+          <div className="p-6 text-center text-xs text-muted-foreground">
             {fa ? "آیتمی در این جایگاه وجود ندارد." : "No menu items in this location."}
           </div>
         ) : (
@@ -406,73 +406,73 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
             {filtered.map((item, idx) => {
               const isEditing = editingId === item.id;
               return (
-                <li key={item.id} className="px-4 py-3 space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                <li key={item.id} className="px-3 py-2 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {isHeaderSlot && (
                         <span
-                          className="size-4 rounded border border-border shrink-0"
+                          className="size-3.5 rounded border border-border shrink-0"
                           style={{ backgroundColor: item.bgColor }}
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="text-sm font-medium truncate">
+                        <div className="text-xs font-medium truncate">
                           {fa ? item.labelFa : item.labelEn}{" "}
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[11px] text-muted-foreground">
                             ({fa ? item.labelEn : item.labelFa})
                           </span>
                         </div>
-                        <div className="text-xs text-muted-foreground" dir="ltr">
+                        <div className="text-[11px] text-muted-foreground" dir="ltr">
                           {item.href}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => (isEditing ? setEditingId(null) : startEdit(item))}
-                        className="p-2 text-muted-foreground hover:text-foreground"
+                        className="p-1.5 text-muted-foreground hover:text-foreground"
                         aria-label={fa ? "ویرایش" : "Edit"}
                       >
-                        {isEditing ? <X className="size-4" /> : <Pencil className="size-4" />}
+                        {isEditing ? <X className="size-3.5" /> : <Pencil className="size-3.5" />}
                       </button>
                       <button
                         type="button"
                         onClick={() => move(idx, -1)}
                         disabled={idx === 0}
-                        className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label="Move up"
                       >
-                        <ArrowUp className="size-4" />
+                        <ArrowUp className="size-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => move(idx, 1)}
                         disabled={idx === filtered.length - 1}
-                        className="p-2 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label="Move down"
                       >
-                        <ArrowDown className="size-4" />
+                        <ArrowDown className="size-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => toggleActive(item)}
-                        className="p-2 text-muted-foreground hover:text-foreground"
+                        className="p-1.5 text-muted-foreground hover:text-foreground"
                         aria-label={t.menusColVisible}
                       >
                         {item.isActive ? (
-                          <Eye className="size-4 text-emerald-600 dark:text-emerald-400" />
+                          <Eye className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <EyeOff className="size-4" />
+                          <EyeOff className="size-3.5" />
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteItem(item.id)}
-                        className="p-2 text-muted-foreground hover:text-destructive"
+                        className="p-1.5 text-muted-foreground hover:text-destructive"
                         aria-label="Delete"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -483,30 +483,30 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                         value={editFa}
                         onChange={(e) => setEditFa(e.target.value)}
                         placeholder={fa ? "عنوان فارسی" : "Persian label"}
-                        className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
                       />
                       <input
                         value={editEn}
                         onChange={(e) => setEditEn(e.target.value)}
                         placeholder="English label"
                         dir="ltr"
-                        className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
                       />
                       <input
                         value={editHref}
                         onChange={(e) => setEditHref(e.target.value)}
                         placeholder="/courses"
                         dir="ltr"
-                        className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
                       />
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         {isHeaderSlot && (
                           <>
                             <input
                               type="color"
                               value={editBgColor}
                               onChange={(e) => setEditBgColor(e.target.value)}
-                              className="h-8 w-10 rounded border border-border bg-background p-0.5 cursor-pointer"
+                              className="h-8 w-9 rounded border border-border bg-background p-0.5 cursor-pointer"
                             />
                             {division === "academy" && (
                               <select
@@ -514,7 +514,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                                 onChange={(e) =>
                                   setEditKind(e.target.value as "block" | "archive")
                                 }
-                                className="rounded-md border border-border bg-background px-2 py-1.5 text-xs"
+                                className="h-8 min-h-0 rounded-md border border-border bg-background px-2 py-1 text-xs"
                               >
                                 <option value="block">block</option>
                                 <option value="archive">archive</option>
@@ -526,7 +526,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                           type="button"
                           onClick={() => saveEdit(item.id)}
                           disabled={busy}
-                          className="flex-1 inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                          className="flex-1 inline-flex h-8 items-center justify-center gap-1 rounded-md bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
                         >
                           <Check className="size-3.5" />
                           {fa ? "ذخیره" : "Save"}

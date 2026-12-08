@@ -300,50 +300,50 @@ export function AiConnectionsManager({
       : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3.5">
       {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-0.5">
             <span>{fa ? "درگاه‌های فعال" : "Active Providers"}</span>
-            <Server className="size-4" />
+            <Server className="size-3.5" />
           </div>
-          <div className="text-2xl font-medium tabular-nums">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, activeProvidersCount)} / {localeNumber(lang, providers.length)}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-0.5">
             <span>{fa ? "بخش‌های متصل" : "Routed Sections"}</span>
-            <Sliders className="size-4" />
+            <Sliders className="size-3.5" />
           </div>
-          <div className="text-2xl font-medium tabular-nums">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, activeSectionsCount)} / {localeNumber(lang, sections.length)}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-0.5">
             <span>{fa ? "درخواست‌های اخیر" : "Recent AI Calls"}</span>
-            <Activity className="size-4" />
+            <Activity className="size-3.5" />
           </div>
-          <div className="text-2xl font-medium tabular-nums">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, usage.length)}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-0.5">
             <span>{fa ? "میانگین تاخیر پاسخ" : "Avg Latency"}</span>
-            <Cpu className="size-4" />
+            <Cpu className="size-3.5" />
           </div>
-          <div className="text-2xl font-medium tabular-nums">
+          <div className="text-lg sm:text-xl font-medium tabular-nums">
             {localeNumber(lang, avgLatency)} <span className="text-xs text-muted-foreground">ms</span>
           </div>
         </div>
       </div>
 
       {/* Security Note */}
-      <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900 flex items-start gap-3">
-        <ShieldCheck className="size-4 text-emerald-700 shrink-0 mt-0.5" />
+      <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900 flex items-start gap-2">
+        <ShieldCheck className="size-3.5 text-emerald-700 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           {fa
             ? "تمام کلیدهای API خارجی با رمزنگاری AES-256-GCM در سرور ذخیره می‌شوند و هرگز به مرورگر ارسال نمی‌گردند. آدرس‌های سرورهای خارجی برای جلوگیری از نفوذ شبکه داخلی (SSRF) بررسی می‌شوند و درگاه رسمی Gemini مستقیماً از کلید امن محیط سرور استفاده می‌کند."
@@ -352,10 +352,10 @@ export function AiConnectionsManager({
       </div>
 
       {/* Providers Section */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h2 className="text-lg font-medium">
+            <h2 className="text-sm sm:text-base font-medium">
               {fa ? "سرویس‌دهنده‌های هوش مصنوعی" : "AI Provider Connections"}
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -367,20 +367,20 @@ export function AiConnectionsManager({
           <button
             type="button"
             onClick={openNewProvider}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90"
           >
-            <Plus className="size-4" />
+            <Plus className="size-3.5" />
             <span>{fa ? "افزودن سرویس‌دهنده جدید" : "Add AI Provider"}</span>
           </button>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-2 gap-2.5">
           {providers.map((p) => {
             const isGeminiEnv = p.providerType === "GEMINI_ENV";
             return (
               <div
                 key={p.id}
-                className="rounded-lg border border-border bg-card p-5 flex flex-col justify-between gap-4"
+                className="rounded-lg border border-border bg-card p-3 flex flex-col justify-between gap-2.5"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">
@@ -459,18 +459,18 @@ export function AiConnectionsManager({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       disabled={testingId === p.id}
                       onClick={() => void testProvider(p.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {testingId === p.id ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                        <Loader2 className="size-3 animate-spin" />
                       ) : (
-                        <Activity className="size-3.5" />
+                        <Activity className="size-3" />
                       )}
                       <span>{fa ? "تست اتصال" : "Test"}</span>
                     </button>
@@ -478,9 +478,9 @@ export function AiConnectionsManager({
                     <button
                       type="button"
                       onClick={() => openEditProvider(p)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs hover:bg-secondary"
+                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary"
                     >
-                      <Wrench className="size-3.5" />
+                      <Wrench className="size-3" />
                       <span>{fa ? "تنظیم" : "Edit"}</span>
                     </button>
                   </div>
@@ -489,9 +489,9 @@ export function AiConnectionsManager({
                     <button
                       type="button"
                       onClick={() => void deleteProvider(p.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1 text-xs text-destructive hover:underline px-2"
+                      className="inline-flex h-7 min-h-0 items-center gap-1 text-xs text-destructive hover:underline px-2"
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-3" />
                       <span>{fa ? "حذف" : "Delete"}</span>
                     </button>
                   )}
@@ -503,9 +503,9 @@ export function AiConnectionsManager({
       </section>
 
       {/* Section Routing Matrix */}
-      <section className="space-y-4">
+      <section className="space-y-2.5">
         <div>
-          <h2 className="text-lg font-medium">
+          <h2 className="text-sm sm:text-base font-medium">
             {fa ? "تخصیص هوش مصنوعی به هر بخش" : "Per-Section AI Routing"}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -515,7 +515,7 @@ export function AiConnectionsManager({
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {sections.map((sec) => {
             const edit = sectionEdits[sec.sectionKey] ?? {
               providerId: sec.providerId ?? "",
@@ -528,24 +528,24 @@ export function AiConnectionsManager({
             return (
               <div
                 key={sec.id}
-                className="rounded-lg border border-border bg-card p-5 space-y-4"
+                className="rounded-lg border border-border bg-card p-3 space-y-2.5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold">
+                      <h3 className="text-xs sm:text-sm font-semibold">
                         {fa ? sec.labelFa : sec.labelEn}
                       </h3>
                       <span dir="ltr" className="text-[11px] font-mono text-muted-foreground">
                         {sec.sectionKey}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       {fa ? sec.descriptionFa : sec.descriptionEn}
                     </p>
                   </div>
 
-                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
                     <input
                       type="checkbox"
                       checked={edit.enabled}
@@ -555,14 +555,14 @@ export function AiConnectionsManager({
                           [sec.sectionKey]: { ...edit, enabled: e.target.checked },
                         }))
                       }
-                      className="size-4 accent-foreground"
+                      className="size-3.5 accent-foreground"
                     />
                     <span>{edit.enabled ? (fa ? "فعال" : "Enabled") : fa ? "غیرفعال" : "Disabled"}</span>
                   </label>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-3">
-                  <div className="grid gap-1.5">
+                <div className="flex flex-wrap items-end gap-2.5">
+                  <div className="grid gap-1 w-full sm:w-64">
                     <label className="text-xs text-muted-foreground">
                       {fa ? "سرویس‌دهنده متصل" : "Assigned Provider"}
                     </label>
@@ -574,7 +574,7 @@ export function AiConnectionsManager({
                           [sec.sectionKey]: { ...edit, providerId: e.target.value },
                         }))
                       }
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground"
+                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
                     >
                       <option value="">{fa ? "انتخاب سرویس‌دهنده..." : "Select provider..."}</option>
                       {providers.map((p) => (
@@ -585,9 +585,9 @@ export function AiConnectionsManager({
                     </select>
                   </div>
 
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-1 w-full sm:w-52">
                     <label className="text-xs text-muted-foreground">
-                      {fa ? "مدل اختصاصی این بخش (اختیاری)" : "Model Override (Optional)"}
+                      {fa ? "مدل اختصاصی (اختیاری)" : "Model Override"}
                     </label>
                     <input
                       value={edit.modelOverride}
@@ -598,13 +598,13 @@ export function AiConnectionsManager({
                         }))
                       }
                       dir="ltr"
-                      placeholder={fa ? "خالی = مدل پیش‌فرض سرویس‌دهنده" : "Default provider model"}
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none focus:border-foreground"
+                      placeholder={fa ? "پیش‌فرض سرویس‌دهنده" : "Provider default"}
+                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
                     />
                   </div>
                 </div>
 
-                <div className="grid gap-1.5">
+                <div className="grid gap-1 max-w-2xl">
                   <label className="text-xs text-muted-foreground">
                     {fa ? "دستورالعمل سیستمی (System Prompt)" : "System Prompt"}
                   </label>
@@ -617,7 +617,7 @@ export function AiConnectionsManager({
                         [sec.sectionKey]: { ...edit, systemPrompt: e.target.value },
                       }))
                     }
-                    className="rounded-md border border-border bg-background p-2.5 text-xs outline-none focus:border-foreground resize-y"
+                    className="rounded-md border border-border bg-background p-2 text-xs outline-none focus:border-foreground resize-y"
                   />
                 </div>
 
@@ -626,7 +626,7 @@ export function AiConnectionsManager({
                     type="button"
                     disabled={saving}
                     onClick={() => void saveSection(sec.sectionKey)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
                   >
                     {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
                     <span>{fa ? "ذخیره اتصال بخش" : "Save Routing"}</span>
@@ -639,44 +639,44 @@ export function AiConnectionsManager({
       </section>
 
       {/* Usage Ledger */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium">
+      <section className="space-y-2.5">
+        <h2 className="text-sm sm:text-base font-medium">
           {fa ? "گزارش مصرف اخیر هوش مصنوعی" : "Recent AI Execution Ledger"}
         </h2>
         <div className="overflow-x-auto rounded-lg border border-border bg-card">
           <table className="w-full text-xs">
             <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
               <tr>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "بخش" : "Section"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "سرویس" : "Provider"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "مدل" : "Model"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "تاخیر" : "Latency"}</th>
-                <th className="py-3 px-4 text-start font-medium">{fa ? "زمان" : "Timestamp"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "بخش" : "Section"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "سرویس" : "Provider"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "مدل" : "Model"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "تاخیر" : "Latency"}</th>
+                <th className="py-2 px-3 text-start font-medium">{fa ? "زمان" : "Timestamp"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {usage.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-muted-foreground">
+                  <td colSpan={6} className="py-6 text-center text-muted-foreground">
                     {fa ? "هنوز درخواستی ثبت نشده است." : "No AI requests logged yet."}
                   </td>
                 </tr>
               ) : (
                 usage.map((u) => (
                   <tr key={u.id}>
-                    <td className="py-2.5 px-4 font-mono">{u.feature}</td>
-                    <td className="py-2.5 px-4 font-mono">{u.provider}</td>
-                    <td className="py-2.5 px-4 font-mono">{u.model}</td>
+                    <td className="py-2 px-3 font-mono">{u.feature}</td>
+                    <td className="py-2 px-3 font-mono">{u.provider}</td>
+                    <td className="py-2 px-3 font-mono">{u.model}</td>
                     <td
-                      className={`py-2.5 px-4 font-medium ${
+                      className={`py-2 px-3 font-medium ${
                         u.status === "SUCCESS" ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
                       {u.status}
                     </td>
-                    <td className="py-2.5 px-4 tabular-nums">{localeNumber(lang, u.latencyMs)} ms</td>
-                    <td className="py-2.5 px-4 text-muted-foreground tabular-nums">
+                    <td className="py-2 px-3 tabular-nums">{localeNumber(lang, u.latencyMs)} ms</td>
+                    <td className="py-2 px-3 text-muted-foreground tabular-nums">
                       {localeDateTime(lang, u.createdAt)}
                     </td>
                   </tr>
@@ -696,10 +696,10 @@ export function AiConnectionsManager({
         >
           <form
             onSubmit={saveProvider}
-            className="w-full max-w-lg rounded-lg border border-border bg-card p-6 space-y-4"
+            className="w-full max-w-lg rounded-lg border border-border bg-card p-4 space-y-3"
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-base font-semibold">
+            <div className="flex items-center justify-between border-b border-border pb-2.5">
+              <h3 className="text-sm font-semibold">
                 {draft.id
                   ? fa
                     ? "ویرایش سرویس‌دهنده هوش مصنوعی"
@@ -711,14 +711,14 @@ export function AiConnectionsManager({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="flex size-8 items-center justify-center rounded border border-border hover:bg-secondary"
+                className="flex size-7 items-center justify-center rounded border border-border hover:bg-secondary"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </button>
             </div>
 
             {!draft.id && (
-              <div className="grid gap-1.5">
+              <div className="grid gap-1">
                 <label className="text-xs text-muted-foreground">
                   {fa ? "نوع پروتکل اتصال" : "Protocol Type"}
                 </label>
@@ -736,7 +736,7 @@ export function AiConnectionsManager({
                       defaultModel: t === "OLLAMA_LOCAL" ? "qwen2.5:14b" : "gpt-4o-mini",
                     }));
                   }}
-                  className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                  className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                 >
                   <option value="OPENAI_COMPAT">OpenAI-Compatible (OpenAI / OpenRouter / DeepSeek / Groq)</option>
                   <option value="OLLAMA_LOCAL">Local Ollama (127.0.0.1:11434)</option>
@@ -745,18 +745,18 @@ export function AiConnectionsManager({
               </div>
             )}
 
-            <div className="grid sm:grid-cols-2 gap-3">
-              <div className="grid gap-1.5">
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <div className="grid gap-1">
                 <label className="text-xs text-muted-foreground">{fa ? "نام نمایشی" : "Display Name"}</label>
                 <input
                   required
                   value={draft.name}
                   onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                   placeholder={fa ? "مثلاً: OpenRouter معماری" : "e.g. OpenRouter Pro"}
-                  className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                  className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                 />
               </div>
-              <div className="grid gap-1.5">
+              <div className="grid gap-1">
                 <label className="text-xs text-muted-foreground">{fa ? "مدل پیش‌فرض" : "Default Model"}</label>
                 <input
                   required
@@ -764,14 +764,14 @@ export function AiConnectionsManager({
                   value={draft.defaultModel}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultModel: e.target.value }))}
                   placeholder="gpt-4o-mini"
-                  className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                  className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                 />
               </div>
             </div>
 
             {draft.providerType !== "GEMINI_ENV" && (
               <>
-                <div className="grid gap-1.5">
+                <div className="grid gap-1">
                   <label className="text-xs text-muted-foreground">{fa ? "آدرس پایه (Base URL)" : "Base URL"}</label>
                   <input
                     required
@@ -779,11 +779,11 @@ export function AiConnectionsManager({
                     value={draft.baseUrl}
                     onChange={(e) => setDraft((d) => ({ ...d, baseUrl: e.target.value }))}
                     placeholder="https://api.openai.com/v1"
-                    className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                    className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                   />
                 </div>
 
-                <div className="grid gap-1.5">
+                <div className="grid gap-1">
                   <label className="text-xs text-muted-foreground">
                     {fa
                       ? draft.id
@@ -798,7 +798,7 @@ export function AiConnectionsManager({
                     value={draft.apiKey}
                     onChange={(e) => setDraft((d) => ({ ...d, apiKey: e.target.value }))}
                     placeholder={draft.id ? "••••••••" : "sk-..."}
-                    className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                    className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                   />
                 </div>
               </>
@@ -809,7 +809,7 @@ export function AiConnectionsManager({
                 type="checkbox"
                 checked={draft.enabled}
                 onChange={(e) => setDraft((d) => ({ ...d, enabled: e.target.checked }))}
-                className="size-4 accent-foreground"
+                className="size-3.5 accent-foreground"
               />
               <span>{fa ? "این سرویس‌دهنده فعال باشد" : "Enable this provider"}</span>
             </label>
@@ -818,14 +818,14 @@ export function AiConnectionsManager({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-h-[40px] rounded-md border border-border px-4 text-xs hover:bg-secondary"
+                className="h-8 min-h-0 rounded-md border border-border px-3 text-xs hover:bg-secondary"
               >
                 {fa ? "انصراف" : "Cancel"}
               </button>
               <button
                 type="submit"
                 disabled={savingProvider}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
               >
                 {savingProvider && <Loader2 className="size-3.5 animate-spin" />}
                 <span>{fa ? "ذخیره سرویس‌دهنده" : "Save Provider"}</span>

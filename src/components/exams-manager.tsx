@@ -406,13 +406,13 @@ export function ExamsManager({
   }, [certificates, certSearch]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
         <button
           type="button"
           onClick={() => setTab("exams")}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-md px-4 text-xs font-medium transition-colors ${
+          className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
             tab === "exams"
               ? "bg-foreground text-background"
               : "border border-border bg-card text-muted-foreground hover:text-foreground"
@@ -425,7 +425,7 @@ export function ExamsManager({
         <button
           type="button"
           onClick={() => setTab("certificates")}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-md px-4 text-xs font-medium transition-colors ${
+          className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
             tab === "certificates"
               ? "bg-foreground text-background"
               : "border border-border bg-card text-muted-foreground hover:text-foreground"
@@ -441,13 +441,13 @@ export function ExamsManager({
 
       {/* TAB 1: EXAMS EDITOR */}
       {tab === "exams" && (
-        <div className="grid lg:grid-cols-[290px_1fr] gap-6">
+        <div className="grid lg:grid-cols-[215px_1fr] gap-3">
           {/* Course List */}
           <aside className="rounded-lg border border-border bg-card overflow-hidden self-start">
-            <div className="px-4 py-3 border-b border-border text-xs font-medium text-muted-foreground">
+            <div className="px-3 py-2 border-b border-border text-xs font-medium text-muted-foreground">
               {fa ? "انتخاب دوره" : "Select Course"}
             </div>
-            <ul className="divide-y divide-border max-h-[600px] overflow-y-auto">
+            <ul className="divide-y divide-border max-h-[520px] overflow-y-auto">
               {courses.map((c) => {
                 const active = selectedCourse?.id === c.id;
                 const qCount = c.exam?.questions.length ?? 0;
@@ -456,14 +456,14 @@ export function ExamsManager({
                     <button
                       type="button"
                       onClick={() => selectCourse(c)}
-                      className={`w-full text-start px-4 py-3 transition-colors ${
+                      className={`w-full text-start px-3 py-2 transition-colors ${
                         active ? "bg-secondary text-foreground" : "hover:bg-secondary/40"
                       }`}
                     >
-                      <div className="text-sm font-medium truncate">
+                      <div className="text-xs font-medium truncate">
                         {fa ? c.title : c.titleEn || c.title}
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                         <span>
                           {localeNumber(lang, qCount)} {fa ? "سوال" : "questions"}
                         </span>
@@ -486,12 +486,12 @@ export function ExamsManager({
 
           {/* Exam Settings + Question Bank */}
           {selectedCourse && (
-            <div className="space-y-6 min-w-0">
+            <div className="space-y-3 min-w-0">
               <form
                 onSubmit={saveExamSettings}
-                className="rounded-lg border border-border bg-card p-5 space-y-4"
+                className="rounded-lg border border-border bg-card p-3 space-y-2.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2">
                   <div>
                     <h2 className="text-base font-semibold">
                       {fa ? selectedCourse.title : selectedCourse.titleEn || selectedCourse.title}
@@ -516,29 +516,29 @@ export function ExamsManager({
                   </label>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="grid gap-1.5">
+                <div className="grid sm:grid-cols-2 gap-2.5 max-w-2xl">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "عنوان آزمون (فارسی)" : "Title (FA)"}</label>
                     <input
                       required
                       value={examForm.title}
                       onChange={(e) => setExamForm((f) => ({ ...f, title: e.target.value }))}
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
                     />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "عنوان انگلیسی (برای گواهینامه)" : "Title (EN)"}</label>
                     <input
                       dir="ltr"
                       value={examForm.titleEn}
                       onChange={(e) => setExamForm((f) => ({ ...f, titleEn: e.target.value }))}
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="grid gap-1.5">
+                <div className="flex flex-wrap items-end gap-2.5">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "حدنصاب قبولی (٪)" : "Passing Score (%)"}</label>
                     <input
                       type="number"
@@ -548,10 +548,10 @@ export function ExamsManager({
                       onChange={(e) =>
                         setExamForm((f) => ({ ...f, passingScore: Number(e.target.value) }))
                       }
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs tabular-nums outline-none"
+                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
                     />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "زمان آزمون (دقیقه)" : "Duration (min)"}</label>
                     <input
                       type="number"
@@ -561,10 +561,10 @@ export function ExamsManager({
                       onChange={(e) =>
                         setExamForm((f) => ({ ...f, durationMins: Number(e.target.value) }))
                       }
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs tabular-nums outline-none"
+                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
                     />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "حداکثر دفعات مجاز" : "Max Attempts"}</label>
                     <input
                       type="number"
@@ -574,10 +574,10 @@ export function ExamsManager({
                       onChange={(e) =>
                         setExamForm((f) => ({ ...f, maxAttempts: Number(e.target.value) }))
                       }
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs tabular-nums outline-none"
+                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
                     />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-1">
                     <label className="text-xs text-muted-foreground">{fa ? "حداقل پیشرفت گانت (٪)" : "Min Gantt Progress (%)"}</label>
                     <input
                       type="number"
@@ -590,12 +590,12 @@ export function ExamsManager({
                           minProgressPercent: Number(e.target.value),
                         }))
                       }
-                      className="min-h-[40px] rounded-md border border-border bg-background px-3 text-xs tabular-nums outline-none"
+                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
                   <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
                     <input
                       type="checkbox"
@@ -606,7 +606,7 @@ export function ExamsManager({
                           requireCourseCompletion: e.target.checked,
                         }))
                       }
-                      className="size-4 accent-foreground"
+                      className="size-3.5 accent-foreground"
                     />
                     <span>
                       {fa
@@ -618,7 +618,7 @@ export function ExamsManager({
                   <button
                     type="submit"
                     disabled={savingSettings}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
                   >
                     {savingSettings ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -631,8 +631,8 @@ export function ExamsManager({
               </form>
 
               {/* Question Bank */}
-              <div className="rounded-lg border border-border bg-card p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-lg border border-border bg-card p-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div>
                     <h3 className="text-sm font-semibold">
                       {fa ? "بانک سوالات آزمون" : "Exam Question Bank"}
@@ -643,12 +643,12 @@ export function ExamsManager({
                         : "Correct options are stripped before sending to students and graded canonically on the server."}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       disabled={aiDrafting}
                       onClick={() => void draftWithAI()}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-border bg-secondary/40 px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-secondary/40 px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {aiDrafting ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -661,7 +661,7 @@ export function ExamsManager({
                     <button
                       type="button"
                       onClick={openNewQuestion}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90"
+                      className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90"
                     >
                       <Plus className="size-3.5" />
                       <span>{fa ? "افزودن سوال دستی" : "Add Question"}</span>
@@ -673,9 +673,9 @@ export function ExamsManager({
                 {qEditorOpen && (
                   <form
                     onSubmit={saveQuestion}
-                    className="rounded-md border border-foreground/25 bg-secondary/20 p-4 space-y-3"
+                    className="rounded-md border border-foreground/25 bg-secondary/20 p-3 space-y-2.5"
                   >
-                    <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="grid sm:grid-cols-2 gap-2.5">
                       <div className="grid gap-1">
                         <label className="text-xs text-muted-foreground">{fa ? "متن سوال (فارسی)" : "Prompt (FA)"}</label>
                         <textarea
@@ -683,7 +683,7 @@ export function ExamsManager({
                           rows={2}
                           value={qDraft.prompt}
                           onChange={(e) => setQDraft((d) => ({ ...d, prompt: e.target.value }))}
-                          className="rounded-md border border-border bg-background p-2.5 text-xs outline-none"
+                          className="rounded-md border border-border bg-background p-2 text-xs outline-none"
                         />
                       </div>
                       <div className="grid gap-1">
@@ -693,7 +693,7 @@ export function ExamsManager({
                           dir="ltr"
                           value={qDraft.promptEn}
                           onChange={(e) => setQDraft((d) => ({ ...d, promptEn: e.target.value }))}
-                          className="rounded-md border border-border bg-background p-2.5 text-xs outline-none"
+                          className="rounded-md border border-border bg-background p-2 text-xs outline-none"
                         />
                       </div>
                     </div>
@@ -753,8 +753,8 @@ export function ExamsManager({
                       ))}
                     </div>
 
-                    <div className="grid sm:grid-cols-3 gap-3">
-                      <div className="sm:col-span-2 grid gap-1">
+                    <div className="flex flex-wrap items-end gap-2.5">
+                      <div className="flex-1 min-w-[200px] max-w-md grid gap-1">
                         <label className="text-xs text-muted-foreground">
                           {fa ? "توضیح آموزشی پس از پاسخ" : "Explanation after submission"}
                         </label>
@@ -763,7 +763,7 @@ export function ExamsManager({
                           onChange={(e) =>
                             setQDraft((d) => ({ ...d, explanation: e.target.value }))
                           }
-                          className="min-h-[38px] rounded-md border border-border bg-background px-3 text-xs outline-none"
+                          className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                         />
                       </div>
                       <div className="grid gap-1">
@@ -776,7 +776,7 @@ export function ExamsManager({
                           onChange={(e) =>
                             setQDraft((d) => ({ ...d, points: Number(e.target.value) }))
                           }
-                          className="min-h-[38px] rounded-md border border-border bg-background px-3 text-xs tabular-nums outline-none"
+                          className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none"
                         />
                       </div>
                     </div>
@@ -785,14 +785,14 @@ export function ExamsManager({
                       <button
                         type="button"
                         onClick={() => setQEditorOpen(false)}
-                        className="min-h-[36px] rounded-md border border-border px-3 text-xs hover:bg-secondary"
+                        className="h-8 min-h-0 rounded-md border border-border px-3 text-xs hover:bg-secondary"
                       >
                         {fa ? "انصراف" : "Cancel"}
                       </button>
                       <button
                         type="submit"
                         disabled={savingQ}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium disabled:opacity-50"
+                        className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium disabled:opacity-50"
                       >
                         {savingQ && <Loader2 className="size-3.5 animate-spin" />}
                         <span>{fa ? "ذخیره سوال" : "Save Question"}</span>
@@ -803,16 +803,16 @@ export function ExamsManager({
 
                 {/* Questions List */}
                 {(selectedCourse.exam?.questions.length ?? 0) === 0 ? (
-                  <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-md">
+                  <div className="py-6 text-center text-xs text-muted-foreground border border-dashed border-border rounded-md">
                     {fa ? "هنوز سوالی برای این آزمون ثبت نشده است." : "No questions yet."}
                   </div>
                 ) : (
                   <ul className="divide-y divide-border border border-border rounded-md">
                     {selectedCourse.exam!.questions.map((q, idx) => (
-                      <li key={q.id} className="p-4 space-y-2">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="text-sm font-medium">
-                            <span className="text-muted-foreground me-2 tabular-nums">
+                      <li key={q.id} className="p-3 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="text-xs sm:text-sm font-medium">
+                            <span className="text-muted-foreground me-1.5 tabular-nums">
                               {localeNumber(lang, idx + 1)}.
                             </span>
                             {fa ? q.prompt : q.promptEn || q.prompt}
@@ -821,18 +821,18 @@ export function ExamsManager({
                             <button
                               type="button"
                               onClick={() => openEditQuestion(q)}
-                              className="flex size-8 items-center justify-center rounded border border-border hover:bg-secondary"
+                              className="flex size-7 items-center justify-center rounded border border-border hover:bg-secondary"
                               title={fa ? "ویرایش" : "Edit"}
                             >
-                              <Edit3 className="size-3.5" />
+                              <Edit3 className="size-3" />
                             </button>
                             <button
                               type="button"
                               onClick={() => void deleteQuestion(q.id)}
-                              className="flex size-8 items-center justify-center rounded border border-border text-destructive hover:bg-destructive/5"
+                              className="flex size-7 items-center justify-center rounded border border-border text-destructive hover:bg-destructive/5"
                               title={fa ? "حذف" : "Delete"}
                             >
-                              <Trash2 className="size-3.5" />
+                              <Trash2 className="size-3" />
                             </button>
                           </div>
                         </div>
@@ -840,7 +840,7 @@ export function ExamsManager({
                           {q.options.map((opt) => (
                             <div
                               key={opt.id}
-                              className={`rounded px-2.5 py-1.5 border ${
+                              className={`rounded px-2 py-1 border ${
                                 opt.id === q.correctOptionId
                                   ? "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-medium"
                                   : "border-border/70 text-muted-foreground"
@@ -863,14 +863,14 @@ export function ExamsManager({
 
       {/* TAB 2: ISSUED CERTIFICATES */}
       {tab === "certificates" && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 max-w-md rounded-md border border-border bg-card px-3">
-            <Search className="size-4 text-muted-foreground shrink-0" />
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 max-w-xs h-8 rounded-md border border-border bg-card px-2.5">
+            <Search className="size-3.5 text-muted-foreground shrink-0" />
             <input
               value={certSearch}
               onChange={(e) => setCertSearch(e.target.value)}
               placeholder={fa ? "جستجو با کد گواهینامه، نام هنرجو یا دوره..." : "Search serial, student, or course..."}
-              className="w-full min-h-[40px] bg-transparent text-xs outline-none"
+              className="w-full h-8 min-h-0 bg-transparent text-xs outline-none"
             />
           </div>
 
@@ -878,45 +878,45 @@ export function ExamsManager({
             <table className="w-full text-xs">
               <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
                 <tr>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "کد گواهینامه" : "Certificate Code"}</th>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "هنرجو" : "Student"}</th>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "دوره" : "Course"}</th>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "نمره" : "Score"}</th>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "تاریخ صدور" : "Issued"}</th>
-                  <th className="py-3 px-4 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
-                  <th className="py-3 px-4 text-end font-medium">{fa ? "اقدام" : "Actions"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "کد گواهینامه" : "Certificate Code"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "هنرجو" : "Student"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "دوره" : "Course"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "نمره" : "Score"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "تاریخ صدور" : "Issued"}</th>
+                  <th className="py-2 px-3 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
+                  <th className="py-2 px-3 text-end font-medium">{fa ? "اقدام" : "Actions"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredCertificates.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 text-center text-muted-foreground">
+                    <td colSpan={7} className="py-6 text-center text-muted-foreground">
                       {fa ? "هنوز گواهینامه‌ای صادر نشده است." : "No certificates issued yet."}
                     </td>
                   </tr>
                 ) : (
                   filteredCertificates.map((c) => (
                     <tr key={c.id}>
-                      <td className="py-3 px-4 font-mono" dir="ltr">
+                      <td className="py-2 px-3 font-mono" dir="ltr">
                         {c.certificateCode}
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-2 px-3">
                         <div className="font-medium">{c.studentName}</div>
                         <div className="text-[11px] text-muted-foreground" dir="ltr">
                           {c.studentPhone}
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-2 px-3">
                         {fa ? c.courseTitle : c.courseTitleEn || c.courseTitle}
                       </td>
-                      <td className="py-3 px-4 tabular-nums font-medium">
+                      <td className="py-2 px-3 tabular-nums font-medium">
                         {localeNumber(lang, c.scorePercent)}
                         {fa ? "٪" : "%"}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground tabular-nums">
+                      <td className="py-2 px-3 text-muted-foreground tabular-nums">
                         {localeDate(lang, c.issuedAt)}
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-2 px-3">
                         {c.revokedAt ? (
                           <span className="inline-flex items-center gap-1 text-rose-700 font-medium">
                             <XCircle className="size-3.5" />
@@ -929,12 +929,12 @@ export function ExamsManager({
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-end">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="py-2 px-3 text-end">
+                        <div className="inline-flex items-center gap-1.5">
                           <Link
                             href={`/certificates/${encodeURIComponent(c.certificateCode)}/`}
                             target="_blank"
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 hover:bg-secondary"
+                            className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 hover:bg-secondary"
                           >
                             <span>{fa ? "مشاهده" : "View"}</span>
                             <ExternalLink className="size-3" />
@@ -943,7 +943,7 @@ export function ExamsManager({
                             type="button"
                             disabled={busyCertId === c.id}
                             onClick={() => void toggleCertificateRevoke(c)}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded border border-border px-2.5 hover:bg-secondary disabled:opacity-50"
+                            className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 hover:bg-secondary disabled:opacity-50"
                           >
                             {busyCertId === c.id ? (
                               <Loader2 className="size-3 animate-spin" />

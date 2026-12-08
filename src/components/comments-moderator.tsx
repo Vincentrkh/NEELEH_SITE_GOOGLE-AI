@@ -94,22 +94,22 @@ export function CommentsModerator({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="size-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground pointer-events-none" />
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative w-full sm:w-64">
+          <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="جستجو در نام، متن یا مقاله..."
-            className="w-full bg-card border border-border rounded-md py-2.5 ps-10 pe-3 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+            className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+          className="bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
         >
           <option value="">همه وضعیت‌ها</option>
           <option value="PENDING">در انتظار</option>
@@ -120,32 +120,32 @@ export function CommentsModerator({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-12 text-center">
-          <MessageSquare className="size-8 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border p-6 text-center">
+          <MessageSquare className="size-6 mx-auto text-muted-foreground mb-1.5" />
+          <p className="text-xs text-muted-foreground">
             {comments.length === 0 ? "هنوز نظری ثبت نشده است." : "موردی یافت نشد."}
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {filtered.map((c) => (
             <li
               key={c.id}
-              className="rounded-lg border border-border bg-card p-4 sm:p-5"
+              className="rounded-lg border border-border bg-card p-3"
             >
-              <div className="flex items-start gap-3">
-                <div className="grid size-9 place-items-center rounded-full bg-secondary text-xs font-medium shrink-0">
+              <div className="flex items-start gap-2.5">
+                <div className="grid size-7 place-items-center rounded-full bg-secondary text-xs font-medium shrink-0">
                   {c.name.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium">{c.name}</span>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] ${STATUS_BADGE[c.status]}`}>
+                    <span className="text-xs sm:text-sm font-medium">{c.name}</span>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] ${STATUS_BADGE[c.status]}`}>
                       {COMMENT_STATUS_LABEL[c.status]}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed">{c.content}</p>
-                  <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                  <p className="mt-1 text-xs sm:text-sm leading-relaxed">{c.content}</p>
+                  <div className="mt-2 flex items-center gap-2.5 text-[11px] text-muted-foreground flex-wrap">
                     <Link
                       href={`/blog/${c.post.slug}`}
                       className="hover:text-foreground transition-colors truncate"
@@ -156,15 +156,15 @@ export function CommentsModerator({
                     <span>{faDateTime(c.createdAt)}</span>
                   </div>
                 </div>
-                {busy === c.id && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                {busy === c.id && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
               </div>
 
-              <div className="mt-3 flex items-center gap-1 flex-wrap">
+              <div className="mt-2 flex items-center gap-1 flex-wrap">
                 {c.status !== "APPROVED" && (
                   <button
                     type="button"
                     onClick={() => updateStatus(c.id, "APPROVED")}
-                    className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
+                    className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
                   >
                     <Check className="size-3" />
                     تأیید
@@ -174,7 +174,7 @@ export function CommentsModerator({
                   <button
                     type="button"
                     onClick={() => updateStatus(c.id, "SPAM")}
-                    className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3 text-xs text-rose-800 hover:bg-rose-100 transition-colors"
+                    className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2.5 text-xs text-rose-800 hover:bg-rose-100 transition-colors"
                   >
                     <X className="size-3" />
                     اسپم
@@ -183,7 +183,7 @@ export function CommentsModerator({
                 <button
                   type="button"
                   onClick={() => deleteComment(c.id)}
-                  className="flex min-h-[36px] items-center gap-1.5 rounded-md border border-border px-3 text-xs text-destructive hover:bg-destructive/5 transition-colors ms-auto"
+                  className="flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs text-destructive hover:bg-destructive/5 transition-colors ms-auto"
                 >
                   <Trash2 className="size-3" />
                   حذف

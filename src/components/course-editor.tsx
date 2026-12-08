@@ -297,72 +297,72 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-8">
+    <form onSubmit={onSubmit} className="space-y-3">
       {/* Live synchronized enrollment telemetry card */}
       {isEdit && data.id && data.metrics && (
-        <section className="rounded-lg border border-border bg-card p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="rounded-lg border border-border bg-card p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 همگام‌سازی خودکار با بخش ثبت‌نام‌ها
               </p>
-              <h2 className="text-sm font-medium mt-1">
+              <h2 className="text-xs font-medium mt-0.5">
                 آمار زنده ظرفیت و وضعیت این دوره: {regStatusLabel("fa", data.metrics.derivedRegStatus)}
               </h2>
             </div>
             <Link
               href={`/dashboard/registrations?courseId=${data.id}`}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-border px-3.5 text-xs font-medium hover:bg-secondary transition-colors"
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-[11px] font-medium hover:bg-secondary transition-colors"
             >
               <span>مشاهده ثبت‌نام‌های این دوره</span>
-              <ExternalLink className="size-3.5" aria-hidden />
+              <ExternalLink className="size-3" aria-hidden />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Users className="size-3.5" aria-hidden />
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div className="rounded border border-border/80 bg-secondary/25 p-2">
+              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                <Users className="size-3" aria-hidden />
                 <span>ثبت‌نام فعال</span>
               </div>
-              <div className="text-lg font-medium tabular-nums mt-1">
+              <div className="text-sm font-medium tabular-nums mt-0.5">
                 {localeNumber("fa", data.metrics.activeCount)} / {localeNumber("fa", data.capacity)}
               </div>
             </div>
-            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <CheckCircle2 className="size-3.5 text-emerald-600" aria-hidden />
+            <div className="rounded border border-border/80 bg-secondary/25 p-2">
+              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                <CheckCircle2 className="size-3 text-emerald-600" aria-hidden />
                 <span>تایید شده</span>
               </div>
-              <div className="text-lg font-medium tabular-nums mt-1">
+              <div className="text-sm font-medium tabular-nums mt-0.5">
                 {localeNumber("fa", data.metrics.confirmedCount)}
               </div>
             </div>
-            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Clock className="size-3.5 text-amber-600" aria-hidden />
+            <div className="rounded border border-border/80 bg-secondary/25 p-2">
+              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                <Clock className="size-3 text-amber-600" aria-hidden />
                 <span>در انتظار تایید</span>
               </div>
-              <div className="text-lg font-medium tabular-nums mt-1">
+              <div className="text-sm font-medium tabular-nums mt-0.5">
                 {localeNumber("fa", data.metrics.pendingCount)}
               </div>
             </div>
-            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
-              <div className="text-[11px] text-muted-foreground">صندلی باقیمانده</div>
-              <div className="text-lg font-medium tabular-nums mt-1 text-emerald-700 dark:text-emerald-400">
+            <div className="rounded border border-border/80 bg-secondary/25 p-2">
+              <div className="text-[10.5px] text-muted-foreground">صندلی باقیمانده</div>
+              <div className="text-sm font-medium tabular-nums mt-0.5 text-emerald-700 dark:text-emerald-400">
                 {localeNumber("fa", Math.max(0, data.capacity - data.metrics.activeCount))}
               </div>
             </div>
-            <div className="rounded-md border border-border/80 bg-secondary/25 p-3">
-              <div className="text-[11px] text-muted-foreground">درآمد وصول‌شده</div>
-              <div className="text-base font-medium tabular-nums mt-1">
+            <div className="rounded border border-border/80 bg-secondary/25 p-2">
+              <div className="text-[10.5px] text-muted-foreground">درآمد وصول‌شده</div>
+              <div className="text-xs font-medium tabular-nums mt-0.5">
                 {data.metrics.paidRevenue > 0
                   ? localePrice("fa", data.metrics.paidRevenue)
                   : "۰ تومان"}
               </div>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[10.5px] text-muted-foreground">
             با تغییر ظرفیت دوره یا تایید/لغو ثبت‌نام در جدول ثبت‌نام‌ها، وضعیت «ثبت‌نام فعال / تکمیل ظرفیت» و نمایش کارت‌های سایت به‌صورت خودکار به‌روزرسانی می‌شود.
           </p>
         </section>
@@ -409,22 +409,22 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
       />
 
       {/* Section: Basic info */}
-      <fieldset className="space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6">
+      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             اطلاعات پایه
           </legend>
           <button
             type="button"
             onClick={() => setShowEnglish((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           >
-            <Languages className="size-3.5" aria-hidden />
+            <Languages className="size-3" aria-hidden />
             <span>{showEnglish ? "بستن فیلدهای انگلیسی" : "نمایش/ویرایش نسخه انگلیسی (EN)"}</span>
           </button>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="عنوان دوره *">
             <Input
               value={data.title}
@@ -443,7 +443,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
         </div>
 
         {showEnglish && (
-          <div className="grid gap-5 sm:grid-cols-2 rounded-md border border-dashed border-border p-4 bg-secondary/15">
+          <div className="grid gap-3 sm:grid-cols-2 rounded-md border border-dashed border-border p-2.5 bg-secondary/15">
             <Field label="English Title">
               <Input
                 value={data.titleEn}
@@ -463,7 +463,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           </div>
         )}
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="سطح دوره">
             <Select
               value={data.tier}
@@ -532,65 +532,20 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
 
         {/* Tags */}
         <Field label="برچسب‌ها">
-          <div className="flex flex-wrap gap-2 mb-2">
-            {data.tags.map((t) => (
-              <span
-                key={t}
-                className="inline-flex items-center gap-1 border border-border px-2 py-1 text-xs"
-              >
-                {t}
-                <button
-                  type="button"
-                  onClick={() => removeTag(t)}
-                  className="text-muted-foreground hover:text-foreground min-h-[28px] min-w-[28px] flex items-center"
-                  aria-label={`حذف ${t}`}
-                >
-                  <X className="size-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTag();
-                }
-              }}
-              placeholder="مثلاً: پروژه‌محور، حضوری"
-              className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
-            />
-            <button
-              type="button"
-              onClick={addTag}
-              className="flex min-h-[44px] items-center gap-1 border border-border px-3 text-xs hover:bg-secondary transition-colors"
-            >
-              <Plus className="size-3" />
-              افزودن
-            </button>
-          </div>
-        </Field>
-
-        {showEnglish && (
-          <Field label="English Tags">
-            <div className="flex flex-wrap gap-2 mb-2">
-              {data.tagsEn.map((t) => (
+            <div className="flex flex-wrap gap-1.5 mb-1.5">
+              {data.tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 border border-border px-2 py-1 text-xs"
+                  className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[11px]"
                 >
                   {t}
                   <button
                     type="button"
-                    onClick={() => removeTagEn(t)}
-                    className="text-muted-foreground hover:text-foreground min-h-[28px] min-w-[28px] flex items-center"
-                    aria-label={`Remove ${t}`}
+                    onClick={() => removeTag(t)}
+                    className="text-muted-foreground hover:text-foreground size-4 flex items-center justify-center"
+                    aria-label={`حذف ${t}`}
                   >
-                    <X className="size-3" />
+                    <X className="size-2.5" />
                   </button>
                 </span>
               ))}
@@ -598,60 +553,109 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             <div className="flex gap-2">
               <input
                 type="text"
-                dir="ltr"
-                value={tagEnInput}
-                onChange={(e) => setTagEnInput(e.target.value)}
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    addTagEn();
+                    addTag();
                   }
                 }}
-                placeholder="e.g. Project-Based, BIM"
-                className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
+                placeholder="مثلاً: پروژه‌محور، حضوری"
+                className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
               />
               <button
                 type="button"
-                onClick={addTagEn}
-                className="flex min-h-[44px] items-center gap-1 border border-border px-3 text-xs hover:bg-secondary transition-colors"
+                onClick={addTag}
+                className="flex h-7 items-center gap-1 rounded border border-border px-2.5 text-[11px] hover:bg-secondary transition-colors"
               >
                 <Plus className="size-3" />
-                Add
+                افزودن
               </button>
             </div>
           </Field>
-        )}
+
+          {showEnglish && (
+            <Field label="English Tags">
+              <div className="flex flex-wrap gap-1.5 mb-1.5">
+                {data.tagsEn.map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[11px]"
+                  >
+                    {t}
+                    <button
+                      type="button"
+                      onClick={() => removeTagEn(t)}
+                      className="text-muted-foreground hover:text-foreground size-4 flex items-center justify-center"
+                      aria-label={`Remove ${t}`}
+                    >
+                      <X className="size-2.5" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={tagEnInput}
+                  onChange={(e) => setTagEnInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTagEn();
+                    }
+                  }}
+                  placeholder="e.g. Project-Based, BIM"
+                  className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={addTagEn}
+                  className="flex h-7 items-center gap-1 rounded border border-border px-2.5 text-[11px] hover:bg-secondary transition-colors"
+                >
+                  <Plus className="size-3" />
+                  Add
+                </button>
+              </div>
+            </Field>
+          )}
       </fieldset>
 
       {/* Section: Logistics */}
-      <fieldset className="space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
+        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           جزئیات ظرفیت، زمان‌بندی و نمایش
         </legend>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="مجموع ساعات دوره">
+        <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          <Field label="ساعات دوره">
             <NumberInput value={data.durationHrs} onChange={(v) => update("durationHrs", v)} />
           </Field>
-          <Field label="مدت هر جلسه (ساعت)">
+          <Field label="مدت جلسه (ساعت)">
             <NumberInput
               value={data.sessionDurationHrs}
               onChange={(v) => update("sessionDurationHrs", Math.max(1, v))}
             />
           </Field>
-          <Field label="تعداد جلسه در هفته">
+          <Field label="جلسه در هفته">
             <NumberInput
               value={data.sessionsPerWeek}
               onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(6, v)))}
             />
           </Field>
-          <Field label="قیمت (تومان)">
-            <NumberInput value={data.price} onChange={(v) => update("price", v)} />
-          </Field>
-          <Field label="ظرفیت کل (نفر)">
+          <Field label="ظرفیت (نفر)">
             <NumberInput value={data.capacity} onChange={(v) => update("capacity", Math.max(1, v))} />
           </Field>
           <Field label="ترتیب نمایش">
             <NumberInput value={data.sortOrder} onChange={(v) => update("sortOrder", v)} />
+          </Field>
+          <Field label="قیمت (تومان)">
+            <NumberInput
+              value={data.price}
+              onChange={(v) => update("price", v)}
+              className="w-full max-w-[155px]"
+            />
           </Field>
         </div>
 
@@ -685,7 +689,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           </Field>
         )}
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="آدرس کاور SVG / تصویر">
             <Input
               value={data.bannerUrl}
@@ -715,7 +719,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           </Field>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Toggle
             label="دوره برجسته (نمایش در صفحه اصلی)"
             value={data.featured}
@@ -730,24 +734,24 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
       </fieldset>
 
       {/* Section: Outputs */}
-      <fieldset className="space-y-3 rounded-lg border border-border bg-card p-5 sm:p-6">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
+        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           خروجی‌های دوره
         </legend>
         {data.outputs.map((o, i) => (
-          <div key={i} className="flex gap-2 items-start">
-            <span className="text-xs text-muted-foreground pt-3 tabular-nums">{i + 1}.</span>
+          <div key={i} className="flex gap-2 items-center">
+            <span className="text-[11px] text-muted-foreground tabular-nums">{i + 1}.</span>
             <input
               type="text"
               value={o}
               onChange={(e) => updateOutput(i, e.target.value)}
               placeholder="مثلاً: پکیج کامل فاز ۲ یک ساختمان مسکونی"
-              className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
+              className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
             />
             <button
               type="button"
               onClick={() => removeOutput(i)}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+              className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
               aria-label="حذف"
             >
               <Trash2 className="size-3.5" />
@@ -757,30 +761,30 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
         <button
           type="button"
           onClick={addOutput}
-          className="flex min-h-[44px] items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <Plus className="size-3.5" />
           افزودن خروجی
         </button>
 
         {showEnglish && (
-          <div className="pt-4 mt-4 border-t border-border space-y-2">
-            <div className="text-xs text-muted-foreground">English Course Outputs</div>
+          <div className="pt-2.5 mt-2.5 border-t border-border space-y-1.5">
+            <div className="text-[11px] text-muted-foreground">English Course Outputs</div>
             {data.outputsEn.map((o, i) => (
-              <div key={i} className="flex gap-2 items-start">
-                <span className="text-xs text-muted-foreground pt-3 tabular-nums">{i + 1}.</span>
+              <div key={i} className="flex gap-2 items-center">
+                <span className="text-[11px] text-muted-foreground tabular-nums">{i + 1}.</span>
                 <input
                   type="text"
                   dir="ltr"
                   value={o}
                   onChange={(e) => updateOutputEn(i, e.target.value)}
                   placeholder="English deliverable item"
-                  className="flex-1 bg-transparent border-b border-border py-2 text-sm outline-none focus:border-foreground transition-colors"
+                  className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => removeOutputEn(i)}
-                  className="flex min-h-[40px] min-w-[40px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                  className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
                   aria-label="Remove"
                 >
                   <Trash2 className="size-3.5" />
@@ -790,7 +794,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             <button
               type="button"
               onClick={addOutputEn}
-              className="flex min-h-[40px] items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Plus className="size-3.5" />
               Add English Output
@@ -800,8 +804,8 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
       </fieldset>
 
       {/* Section: Sections */}
-      <fieldset className="space-y-3 rounded-lg border border-border bg-card p-5 sm:p-6">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
+        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           سرفصل‌های دوره
         </legend>
         {data.sections.map((s, si) => {
@@ -809,28 +813,28 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
           return (
             <div key={si} className="rounded-md border border-border bg-background/50">
               {/* Section header */}
-              <div className="flex items-center gap-2 p-3">
+              <div className="flex items-center gap-1.5 p-2">
                 <button
                   type="button"
                   onClick={() => setOpenSection(open ? null : si)}
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-foreground"
+                  className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground"
                   aria-label={open ? "جمع کردن" : "باز کردن"}
                 >
-                  {open ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4 rotate-90" />}
+                  {open ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5 rotate-90" />}
                 </button>
                 <input
                   type="text"
                   value={s.title}
                   onChange={(e) => updateSectionTitle(si, e.target.value)}
                   placeholder={`فصل ${si + 1} — عنوان`}
-                  className="flex-1 bg-transparent border-b border-border py-3 text-sm font-medium outline-none focus:border-foreground transition-colors min-h-[44px]"
+                  className="flex-1 bg-transparent border-b border-border py-1 text-xs font-medium outline-none focus:border-foreground transition-colors"
                 />
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => moveSection(si, -1)}
                     disabled={si === 0}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
+                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
                     aria-label="بالا"
                   >
                     <ChevronUp className="size-3.5" />
@@ -839,7 +843,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                     type="button"
                     onClick={() => moveSection(si, 1)}
                     disabled={si === data.sections.length - 1}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
+                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
                     aria-label="پایین"
                   >
                     <ChevronDown className="size-3.5" />
@@ -847,7 +851,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                   <button
                     type="button"
                     onClick={() => removeSection(si)}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
                     aria-label="حذف فصل"
                   >
                     <Trash2 className="size-3.5" />
@@ -856,21 +860,21 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
               </div>
               {/* Items list */}
               {open && (
-                <div className="px-3 pb-3 space-y-2">
+                <div className="px-2.5 pb-2.5 space-y-1.5">
                   {s.items.map((item, ii) => (
-                    <div key={ii} className="flex gap-2 items-start">
-                      <span className="text-xs text-muted-foreground pt-3">—</span>
+                    <div key={ii} className="flex gap-2 items-center">
+                      <span className="text-[11px] text-muted-foreground">—</span>
                       <input
                         type="text"
                         value={item}
                         onChange={(e) => updateSectionItem(si, ii, e.target.value)}
                         placeholder={`سرفصل ${ii + 1}`}
-                        className="flex-1 bg-transparent border-b border-border py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+                        className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => removeSectionItem(si, ii)}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                        className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
                         aria-label="حذف"
                       >
                         <X className="size-3" />
@@ -880,7 +884,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                   <button
                     type="button"
                     onClick={() => addSectionItem(si)}
-                    className="flex min-h-[44px] items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Plus className="size-3" />
                     افزودن سرفصل
@@ -893,7 +897,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
         <button
           type="button"
           onClick={addSection}
-          className="flex min-h-[44px] items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <Plus className="size-3.5" />
           افزودن فصل جدید
@@ -908,23 +912,23 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
       )}
 
       {/* Submit */}
-      <div className="flex items-center justify-end gap-3 sticky bottom-4 z-10">
+      <div className="flex items-center justify-end gap-2 sticky bottom-3 z-10">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex min-h-[44px] items-center px-5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex h-8 items-center px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           انصراف
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-[48px] items-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           {busy ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-3.5 animate-spin" />
           ) : (
-            <Save className="size-4" />
+            <Save className="size-3.5" />
           )}
           {isEdit ? "ذخیره و همگام‌سازی" : "ساخت دوره"}
         </button>
@@ -938,7 +942,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+      <label className="block text-[11px] text-muted-foreground mb-1">
         {label}
       </label>
       {children}
@@ -952,12 +956,14 @@ function Input({
   placeholder,
   required,
   dir,
+  className = "w-full",
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   required?: boolean;
   dir?: "ltr" | "rtl";
+  className?: string;
 }) {
   return (
     <input
@@ -967,7 +973,7 @@ function Input({
       placeholder={placeholder}
       required={required}
       dir={dir}
-      className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 min-h-[44px]"
+      className={`${className} bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 h-8 min-h-0`}
     />
   );
 }
@@ -992,7 +998,7 @@ function Textarea({
       rows={rows}
       placeholder={placeholder}
       dir={dir}
-      className="w-full bg-transparent border border-border rounded-md p-3 text-sm outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y min-h-[44px]"
+      className="w-full bg-background border border-border rounded-md px-2 py-1.5 text-xs outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y min-h-[34px]"
     />
   );
 }
@@ -1000,16 +1006,18 @@ function Textarea({
 function NumberInput({
   value,
   onChange,
+  className = "w-20",
 }: {
   value: number;
   onChange: (v: number) => void;
+  className?: string;
 }) {
   return (
     <input
       type="number"
       value={value}
       onChange={(e) => onChange(Number(e.target.value) || 0)}
-      className="w-full bg-transparent border-b border-border py-3 text-sm tabular-nums outline-none focus:border-foreground transition-colors min-h-[44px]"
+      className={`${className} bg-background border border-border rounded-md px-2 py-1 text-xs tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0`}
       dir="ltr"
     />
   );
@@ -1028,7 +1036,7 @@ function Select({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+      className="w-full max-w-xs bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -1052,20 +1060,20 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!value)}
-      className="flex min-h-[44px] items-center gap-3 px-3 py-2 text-start hover:bg-secondary/40 rounded-md transition-colors"
+      className="flex min-h-[34px] items-center gap-2.5 px-2.5 py-1 text-start hover:bg-secondary/40 rounded-md transition-colors"
     >
       <span
-        className={`relative inline-block w-10 h-5 rounded-full transition-colors ${
+        className={`relative inline-block w-9 h-4.5 rounded-full transition-colors ${
           value ? "bg-foreground" : "bg-border"
         }`}
       >
         <span
-          className={`absolute top-0.5 size-4 rounded-full bg-background transition-transform ${
-            value ? "translate-x-0.5 rtl:-translate-x-[1.125rem] translate-x-[1.125rem]" : "translate-x-0.5 rtl:-translate-x-0.5"
+          className={`absolute top-0.5 size-3.5 rounded-full bg-background transition-transform ${
+            value ? "translate-x-0.5 rtl:-translate-x-[1rem] translate-x-[1rem]" : "translate-x-0.5 rtl:-translate-x-0.5"
           }`}
         />
       </span>
-      <span className="text-sm flex-1">{label}</span>
+      <span className="text-xs flex-1">{label}</span>
     </button>
   );
 }

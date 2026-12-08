@@ -360,14 +360,14 @@ export function QuickBankAdmin({
   }, [items, sectionFilter, search]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setTab("items")}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
               tab === "items"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card text-foreground hover:bg-secondary"
@@ -382,7 +382,7 @@ export function QuickBankAdmin({
           <button
             type="button"
             onClick={() => setTab("sources")}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
               tab === "sources"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card text-foreground hover:bg-secondary"
@@ -397,7 +397,7 @@ export function QuickBankAdmin({
           <button
             type="button"
             onClick={() => setTab("logs")}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
               tab === "logs"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-card text-foreground hover:bg-secondary"
@@ -408,12 +408,12 @@ export function QuickBankAdmin({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={runSyncNow}
             disabled={syncing}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border bg-card px-4 text-xs font-medium hover:bg-secondary disabled:opacity-60 transition-colors"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-secondary disabled:opacity-60 transition-colors"
           >
             <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} aria-hidden />
             <span>{syncing ? (fa ? "در حال همگام‌سازی..." : "Syncing...") : (fa ? "همگام‌سازی زنده منابع" : "Sync Live Sources")}</span>
@@ -426,7 +426,7 @@ export function QuickBankAdmin({
               setSourceForm(null);
               setItemForm({ ...EMPTY_ITEM_FORM });
             }}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground px-3 text-xs font-medium text-background hover:opacity-90 transition-opacity"
           >
             <Plus className="size-3.5" aria-hidden />
             <span>{fa ? "افزودن ابزار / مصالح" : "Add Entry"}</span>
@@ -439,7 +439,7 @@ export function QuickBankAdmin({
               setItemForm(null);
               setSourceForm({ ...EMPTY_SOURCE_FORM });
             }}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border px-4 text-xs font-medium hover:bg-secondary transition-colors"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-secondary transition-colors"
           >
             <Plus className="size-3.5" aria-hidden />
             <span>{fa ? "افزودن منبع جدید" : "Add Source"}</span>
@@ -448,7 +448,7 @@ export function QuickBankAdmin({
           <Link
             href="/tool-bank"
             target="_blank"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <span>{fa ? "مشاهده صفحه عمومی" : "Public View"}</span>
             <ExternalLink className="size-3.5" aria-hidden />
@@ -458,7 +458,7 @@ export function QuickBankAdmin({
 
       {feedback && (
         <div
-          className={`rounded-md border px-4 py-3 text-xs ${
+          className={`rounded-md border px-3 py-2 text-xs ${
             feedback.ok
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
               : "border-destructive/40 bg-destructive/10 text-destructive"
@@ -469,25 +469,25 @@ export function QuickBankAdmin({
       )}
 
       {confirmDelete && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <span>
             {fa
               ? `آیا از حذف «${confirmDelete.label}» مطمئن هستید؟`
               : `Confirm permanently deleting "${confirmDelete.label}"?`}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={performDelete}
               disabled={saving}
-              className="rounded bg-destructive px-3 py-1.5 font-medium text-white hover:opacity-90"
+              className="rounded bg-destructive px-2.5 py-1 font-medium text-white hover:opacity-90"
             >
               {fa ? "بله، حذف شود" : "Delete"}
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(null)}
-              className="rounded border border-border bg-background px-3 py-1.5"
+              className="rounded border border-border bg-background px-2.5 py-1"
             >
               {fa ? "انصراف" : "Cancel"}
             </button>
@@ -497,9 +497,9 @@ export function QuickBankAdmin({
 
       {/* ── Item Add / Edit Form ── */}
       {itemForm && (
-        <form onSubmit={saveItem} className="rounded-lg border border-border bg-card p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 className="text-base font-semibold">
+        <form onSubmit={saveItem} className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h2 className="text-sm font-semibold">
               {itemForm.id
                 ? fa ? "ویرایش رکورد بانک سریع" : "Edit Quick Bank Entry"
                 : fa ? "افزودن ابزار، مصالح یا استاندارد جدید" : "New Quick Bank Entry"}
@@ -509,13 +509,13 @@ export function QuickBankAdmin({
             </button>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
             <label className="space-y-1">
               <span className="text-muted-foreground">{fa ? "بخش" : "Section"}</span>
               <select
                 value={itemForm.section}
                 onChange={(e) => setItemForm({ ...itemForm, section: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="TOOLS">{fa ? "ابزار جدید" : "Tools"}</option>
                 <option value="MATERIALS">{fa ? "مصالح نوین + بازار ایران" : "Materials"}</option>
@@ -534,7 +534,7 @@ export function QuickBankAdmin({
                 value={itemForm.slug}
                 onChange={(e) => setItemForm({ ...itemForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
                 placeholder="e.g. my-new-tool"
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -544,7 +544,7 @@ export function QuickBankAdmin({
                 required
                 value={itemForm.categoryFa}
                 onChange={(e) => setItemForm({ ...itemForm, categoryFa: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -555,7 +555,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={itemForm.categoryEn}
                 onChange={(e) => setItemForm({ ...itemForm, categoryEn: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -565,7 +565,7 @@ export function QuickBankAdmin({
                 required
                 value={itemForm.titleFa}
                 onChange={(e) => setItemForm({ ...itemForm, titleFa: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -576,7 +576,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={itemForm.titleEn}
                 onChange={(e) => setItemForm({ ...itemForm, titleEn: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -606,7 +606,7 @@ export function QuickBankAdmin({
               <input
                 value={itemForm.relatedSoftware}
                 onChange={(e) => setItemForm({ ...itemForm, relatedSoftware: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -616,7 +616,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={itemForm.relatedSoftwareEn}
                 onChange={(e) => setItemForm({ ...itemForm, relatedSoftwareEn: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -625,7 +625,7 @@ export function QuickBankAdmin({
               <select
                 value={itemForm.pricingModel}
                 onChange={(e) => setItemForm({ ...itemForm, pricingModel: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="OPEN_SOURCE">OPEN_SOURCE (رایگان متن‌باز)</option>
                 <option value="FREE">FREE (رایگان)</option>
@@ -642,7 +642,7 @@ export function QuickBankAdmin({
                 value={itemForm.versionOrRelease}
                 onChange={(e) => setItemForm({ ...itemForm, versionOrRelease: e.target.value })}
                 placeholder="v1.0.0"
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -652,7 +652,7 @@ export function QuickBankAdmin({
                 required
                 value={itemForm.sourceName}
                 onChange={(e) => setItemForm({ ...itemForm, sourceName: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -664,7 +664,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={itemForm.sourceUrl}
                 onChange={(e) => setItemForm({ ...itemForm, sourceUrl: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -676,7 +676,7 @@ export function QuickBankAdmin({
                 value={itemForm.developerSite}
                 onChange={(e) => setItemForm({ ...itemForm, developerSite: e.target.value })}
                 placeholder="https://..."
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
 
@@ -685,7 +685,7 @@ export function QuickBankAdmin({
               <select
                 value={itemForm.sourceId}
                 onChange={(e) => setItemForm({ ...itemForm, sourceId: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="">{fa ? "— بدون اتصال خودکار —" : "— Unlinked —"}</option>
                 {sources.map((s) => (
@@ -699,18 +699,18 @@ export function QuickBankAdmin({
 
           {/* Material + Iran Supplier Sub-Section */}
           {itemForm.section === "MATERIALS" && (
-            <div className="rounded-md border border-border bg-secondary/20 p-4 space-y-4">
+            <div className="rounded-md border border-border bg-secondary/20 p-3 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <Building2 className="size-4" aria-hidden />
                 <span>{fa ? "مشخصات مصالح، وضعیت بازار ایران و اطلاعات تأمین‌کننده" : "Material Specs, Iran Availability & Supplier"}</span>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
                 <label className="space-y-1">
                   <span className="text-muted-foreground">{fa ? "وضعیت در بازار ایران" : "Iran Market Availability"}</span>
                   <select
                     value={itemForm.availableInIran}
                     onChange={(e) => setItemForm({ ...itemForm, availableInIran: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   >
                     <option value="AVAILABLE">AVAILABLE (موجود در ایران)</option>
                     <option value="LIMITED_IMPORT">LIMITED_IMPORT (واردات محدود / سفارشی)</option>
@@ -725,7 +725,7 @@ export function QuickBankAdmin({
                     value={itemForm.materialPropertiesFa}
                     onChange={(e) => setItemForm({ ...itemForm, materialPropertiesFa: e.target.value })}
                     placeholder="مقاومت خمشی بالا | وزن کم | ضدحریق کلاس A1"
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -734,7 +734,7 @@ export function QuickBankAdmin({
                   <input
                     value={itemForm.iranMarketNoteFa}
                     onChange={(e) => setItemForm({ ...itemForm, iranMarketNoteFa: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -743,7 +743,7 @@ export function QuickBankAdmin({
                   <input
                     value={itemForm.supplierNameFa}
                     onChange={(e) => setItemForm({ ...itemForm, supplierNameFa: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -752,7 +752,7 @@ export function QuickBankAdmin({
                   <input
                     value={itemForm.supplierCityFa}
                     onChange={(e) => setItemForm({ ...itemForm, supplierCityFa: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -762,7 +762,7 @@ export function QuickBankAdmin({
                     dir="ltr"
                     value={itemForm.supplierPhone}
                     onChange={(e) => setItemForm({ ...itemForm, supplierPhone: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -772,7 +772,7 @@ export function QuickBankAdmin({
                     dir="ltr"
                     value={itemForm.supplierWebsite}
                     onChange={(e) => setItemForm({ ...itemForm, supplierWebsite: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -782,7 +782,7 @@ export function QuickBankAdmin({
                     dir="ltr"
                     value={itemForm.supplierEmail}
                     onChange={(e) => setItemForm({ ...itemForm, supplierEmail: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
 
@@ -791,14 +791,14 @@ export function QuickBankAdmin({
                   <input
                     value={itemForm.supplierAddressFa}
                     onChange={(e) => setItemForm({ ...itemForm, supplierAddressFa: e.target.value })}
-                    className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                    className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
               </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-6 text-xs">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -825,18 +825,18 @@ export function QuickBankAdmin({
             </label>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
+              className="h-8 min-h-0 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
             >
               {saving ? (fa ? "در حال ذخیره..." : "Saving...") : (fa ? "ذخیره رکورد" : "Save Entry")}
             </button>
             <button
               type="button"
               onClick={() => setItemForm(null)}
-              className="rounded-md border border-border px-4 py-2.5 text-xs"
+              className="h-8 min-h-0 rounded-md border border-border px-3 text-xs"
             >
               {fa ? "انصراف" : "Cancel"}
             </button>
@@ -846,9 +846,9 @@ export function QuickBankAdmin({
 
       {/* ── Source Add / Edit Form ── */}
       {sourceForm && (
-        <form onSubmit={saveSource} className="rounded-lg border border-border bg-card p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 className="text-base font-semibold">
+        <form onSubmit={saveSource} className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h2 className="text-sm font-semibold">
               {sourceForm.id
                 ? fa ? "ویرایش منبع پایش" : "Edit Reference Source"
                 : fa ? "افزودن سایت یا مخزن گیت‌هاب جدید" : "Add New Source / Repository"}
@@ -858,7 +858,7 @@ export function QuickBankAdmin({
             </button>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
             <label className="space-y-1">
               <span className="text-muted-foreground">{fa ? "شناسه یکتا (Slug)" : "Slug"}</span>
               <input
@@ -867,7 +867,7 @@ export function QuickBankAdmin({
                 pattern="^[a-z0-9-]+$"
                 value={sourceForm.slug}
                 onChange={(e) => setSourceForm({ ...sourceForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -875,7 +875,7 @@ export function QuickBankAdmin({
               <select
                 value={sourceForm.kind}
                 onChange={(e) => setSourceForm({ ...sourceForm, kind: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="PORTAL">PORTAL (پرتال و مارکت‌پلیس جهانی)</option>
                 <option value="DYNAMO_PKG">DYNAMO_PKG (رجیستری DynamoPackages)</option>
@@ -894,7 +894,7 @@ export function QuickBankAdmin({
               <select
                 value={sourceForm.ecosystemGroup}
                 onChange={(e) => setSourceForm({ ...sourceForm, ecosystemGroup: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="PLUGIN_HUB">PLUGIN_HUB (مارکت‌پلیس افزونه‌ها)</option>
                 <option value="CODE_AND_PACKAGES">CODE_AND_PACKAGES (کد، پکیج‌ها و سایت‌های مستقل)</option>
@@ -908,7 +908,7 @@ export function QuickBankAdmin({
               <select
                 value={sourceForm.domain}
                 onChange={(e) => setSourceForm({ ...sourceForm, domain: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
                 <option value="TOOLS">TOOLS</option>
                 <option value="MATERIALS">MATERIALS</option>
@@ -923,7 +923,7 @@ export function QuickBankAdmin({
                 required
                 value={sourceForm.nameFa}
                 onChange={(e) => setSourceForm({ ...sourceForm, nameFa: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -933,7 +933,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={sourceForm.nameEn}
                 onChange={(e) => setSourceForm({ ...sourceForm, nameEn: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -944,7 +944,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={sourceForm.url}
                 onChange={(e) => setSourceForm({ ...sourceForm, url: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -953,7 +953,7 @@ export function QuickBankAdmin({
                 value={sourceForm.catalogScaleFa}
                 onChange={(e) => setSourceForm({ ...sourceForm, catalogScaleFa: e.target.value })}
                 placeholder="مثلاً: ۳٬۱۰۰+ پکیج زنده"
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -963,7 +963,7 @@ export function QuickBankAdmin({
                 value={sourceForm.catalogScaleEn}
                 onChange={(e) => setSourceForm({ ...sourceForm, catalogScaleEn: e.target.value })}
                 placeholder="e.g. 3,100+ live packages"
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -973,7 +973,7 @@ export function QuickBankAdmin({
                 value={sourceForm.githubRepo}
                 onChange={(e) => setSourceForm({ ...sourceForm, githubRepo: e.target.value })}
                 placeholder="IfcOpenShell/IfcOpenShell"
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -983,7 +983,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={sourceForm.apiEndpoint}
                 onChange={(e) => setSourceForm({ ...sourceForm, apiEndpoint: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1">
@@ -992,7 +992,7 @@ export function QuickBankAdmin({
                 dir="ltr"
                 value={sourceForm.feedUrl}
                 onChange={(e) => setSourceForm({ ...sourceForm, feedUrl: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
             <label className="space-y-1 sm:col-span-3">
@@ -1000,12 +1000,12 @@ export function QuickBankAdmin({
               <input
                 value={sourceForm.descriptionFa}
                 onChange={(e) => setSourceForm({ ...sourceForm, descriptionFa: e.target.value })}
-                className="w-full min-h-[38px] rounded border border-border bg-background px-2.5"
+                className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -1024,18 +1024,18 @@ export function QuickBankAdmin({
             </label>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
+              className="h-8 min-h-0 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 disabled:opacity-60"
             >
               {saving ? (fa ? "در حال ذخیره..." : "Saving...") : (fa ? "ذخیره منبع" : "Save Source")}
             </button>
             <button
               type="button"
               onClick={() => setSourceForm(null)}
-              className="rounded-md border border-border px-4 py-2.5 text-xs"
+              className="h-8 min-h-0 rounded-md border border-border px-3 text-xs"
             >
               {fa ? "انصراف" : "Cancel"}
             </button>
@@ -1045,19 +1045,19 @@ export function QuickBankAdmin({
 
       {/* ── Tab 1: Items Table ── */}
       {tab === "items" && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={fa ? "جستجو در عنوان، ابزار یا تأمین‌کننده..." : "Search title, software, supplier..."}
-              className="min-w-[240px] flex-1 min-h-[40px] rounded-md border border-border bg-card px-3 text-xs"
+              className="min-w-[220px] flex-1 max-w-sm h-8 min-h-0 rounded-md border border-border bg-card px-2.5 text-xs"
             />
             <select
               value={sectionFilter}
               onChange={(e) => setSectionFilter(e.target.value)}
-              className="min-h-[40px] rounded-md border border-border bg-card px-3 text-xs"
+              className="h-8 min-h-0 rounded-md border border-border bg-card px-2.5 text-xs"
             >
               <option value="ALL">{fa ? "همه بخش‌ها" : "All Sections"}</option>
               <option value="TOOLS">{fa ? "ابزارهای جدید" : "Tools"}</option>
@@ -1073,7 +1073,7 @@ export function QuickBankAdmin({
               {filteredItems.map((it) => {
                 const safeSrc = sanitizeSafeHref(it.sourceUrl);
                 return (
-                  <li key={it.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/20 transition-colors">
+                  <li key={it.id} className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-secondary/20 transition-colors">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                         <span className="font-semibold text-foreground">
@@ -1155,9 +1155,9 @@ export function QuickBankAdmin({
                             published: it.published,
                           })
                         }
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs hover:bg-secondary"
+                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary"
                       >
-                        <Pencil className="size-3.5" aria-hidden />
+                        <Pencil className="size-3" aria-hidden />
                         <span>{fa ? "ویرایش" : "Edit"}</span>
                       </button>
 
@@ -1166,9 +1166,9 @@ export function QuickBankAdmin({
                         onClick={() =>
                           setConfirmDelete({ kind: "item", id: it.id, label: fa ? it.titleFa : it.titleEn })
                         }
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs text-destructive hover:bg-destructive/10"
                       >
-                        <Trash2 className="size-3.5" aria-hidden />
+                        <Trash2 className="size-3" aria-hidden />
                       </button>
                     </div>
                   </li>
@@ -1186,8 +1186,8 @@ export function QuickBankAdmin({
             {sources.map((src) => {
               const safeUrl = sanitizeSafeHref(src.url);
               return (
-                <li key={src.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-secondary/20">
-                  <div className="min-w-0 space-y-1">
+                <li key={src.id} className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-secondary/20">
+                  <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
                       <span className="font-semibold text-foreground">{src.kind}</span>
                       <span>·</span>
@@ -1209,7 +1209,7 @@ export function QuickBankAdmin({
                         </>
                       )}
                     </div>
-                    <div className="text-sm font-medium">{fa ? src.nameFa : src.nameEn}</div>
+                    <div className="text-xs sm:text-sm font-medium">{fa ? src.nameFa : src.nameEn}</div>
                     {safeUrl && (
                       <a href={safeUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-xs text-muted-foreground underline hover:text-foreground inline-block truncate max-w-md">
                         {safeUrl}
@@ -1218,7 +1218,7 @@ export function QuickBankAdmin({
                     {src.lastError && <p className="text-xs text-destructive">{src.lastError}</p>}
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() =>
@@ -1244,9 +1244,9 @@ export function QuickBankAdmin({
                           isActive: src.isActive,
                         })
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs hover:bg-secondary"
+                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary"
                     >
-                      <Pencil className="size-3.5" aria-hidden />
+                      <Pencil className="size-3" aria-hidden />
                       <span>{fa ? "ویرایش" : "Edit"}</span>
                     </button>
                     <button
@@ -1254,9 +1254,9 @@ export function QuickBankAdmin({
                       onClick={() =>
                         setConfirmDelete({ kind: "source", id: src.id, label: fa ? src.nameFa : src.nameEn })
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs text-destructive hover:bg-destructive/10"
                     >
-                      <Trash2 className="size-3.5" aria-hidden />
+                      <Trash2 className="size-3" aria-hidden />
                     </button>
                   </div>
                 </li>
@@ -1271,13 +1271,13 @@ export function QuickBankAdmin({
         <div className="overflow-hidden rounded-lg border border-border bg-card">
           <ul className="divide-y divide-border text-xs">
             {logs.length === 0 ? (
-              <li className="p-8 text-center text-muted-foreground">
+              <li className="p-6 text-center text-muted-foreground">
                 {fa ? "هنوز لاگی ثبت نشده است." : "No sync logs recorded yet."}
               </li>
             ) : (
               logs.map((lg) => (
-                <li key={lg.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-1">
+                <li key={lg.id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
                     <div className="flex items-center gap-2 font-medium">
                       <span>{lg.trigger}</span>
                       <span>·</span>

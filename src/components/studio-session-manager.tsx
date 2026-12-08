@@ -238,14 +238,14 @@ export function StudioSessionManager({
   }
 
   return (
-    <fieldset className="space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6">
+    <fieldset className="space-y-3 rounded-lg border border-border bg-card p-3 sm:p-3.5">
       <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         {fa
           ? "برنامه زمانی و سانس‌های کلاس (ظرفیت یک کلاس و یک مربی)"
           : "Class Schedule & Studio Slots (Single Room / Instructor Lock)"}
       </legend>
 
-      <div className="rounded-md border border-border bg-secondary/30 px-4 py-3 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
         <span>
           {fa
             ? "سیستم به‌صورت خودکار مانع ثبت دو کلاس هم‌زمان در کل آکادمی می‌شود. ساعت‌های قرمز توسط دوره‌های دیگر اشغال شده‌اند."
@@ -263,7 +263,7 @@ export function StudioSessionManager({
       </div>
 
       {showMaster && (
-        <div className="rounded-md border border-border bg-background/70 p-4 space-y-2 max-h-64 overflow-y-auto">
+        <div className="rounded-md border border-border bg-background/70 p-3 space-y-1.5 max-h-56 overflow-y-auto">
           <div className="text-xs font-medium text-foreground mb-2">
             {fa ? "کلاس‌های فعال ثبت‌شده در فضای آموزشی واحد:" : "Active sessions across all courses:"}
           </div>
@@ -321,13 +321,13 @@ export function StudioSessionManager({
             return (
               <div
                 key={s.id}
-                className="p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="font-medium text-sm text-foreground flex items-center gap-2 flex-wrap">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="font-medium text-xs sm:text-sm text-foreground flex items-center gap-2 flex-wrap">
                     <span>{s.title}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] ${
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                         isCancelled
                           ? "bg-muted text-muted-foreground"
                           : "bg-emerald-500/15 text-emerald-700"
@@ -336,11 +336,11 @@ export function StudioSessionManager({
                       {s.status}
                     </span>
                   </div>
-                  <div className="text-muted-foreground flex flex-wrap items-center gap-2 tabular-nums">
-                    <CalendarDays className="size-3.5" aria-hidden />
+                  <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 tabular-nums text-[11px]">
+                    <CalendarDays className="size-3" aria-hidden />
                     <span>{dateStr}</span>
                     <span aria-hidden>·</span>
-                    <Clock className="size-3.5" aria-hidden />
+                    <Clock className="size-3" aria-hidden />
                     <span>{rangeStr}</span>
                     {s._count && (
                       <>
@@ -355,12 +355,12 @@ export function StudioSessionManager({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => toggleStatus(s, isCancelled ? "OPEN" : "CANCELLED")}
-                    className="min-h-[34px] rounded border border-border px-2.5 text-xs hover:bg-secondary transition-colors"
+                    className="h-7 min-h-0 rounded border border-border px-2 text-xs hover:bg-secondary transition-colors"
                   >
                     {isCancelled
                       ? fa ? "بازگشایی" : "Reopen"
@@ -370,7 +370,7 @@ export function StudioSessionManager({
                     type="button"
                     disabled={busy}
                     onClick={() => removeSession(s.id)}
-                    className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded border border-border text-muted-foreground hover:text-destructive transition-colors"
+                    className="size-7 min-h-0 inline-flex items-center justify-center rounded border border-border text-muted-foreground hover:text-destructive transition-colors"
                     aria-label={fa ? "حذف سانس" : "Delete session"}
                   >
                     <Trash2 className="size-3.5" />
@@ -381,7 +381,7 @@ export function StudioSessionManager({
           })}
         </div>
       ) : (
-        <div className="text-xs text-muted-foreground rounded-md border border-dashed border-border p-4">
+        <div className="text-xs text-muted-foreground rounded-md border border-dashed border-border p-3">
           {fa
             ? "هنوز سانس مشخصی برای این دوره ثبت نشده است؛ از کادر زیر اولین سانس را بدون تداخل اضافه کنید."
             : "No sessions scheduled for this course yet."}
@@ -389,14 +389,14 @@ export function StudioSessionManager({
       )}
 
       {/* Add new non-overlapping session */}
-      <div className="rounded-md border border-border bg-background/50 p-4 space-y-4">
+      <div className="rounded-md border border-border bg-background/50 p-3 space-y-2.5">
         <div className="text-xs font-semibold text-foreground">
           {fa ? "افزودن جلسه یا نوبت جدید" : "Schedule new session / cohort"}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2">
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="min-w-[200px] flex-1 max-w-xs">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "عنوان جلسه / گروه *" : "Session / Cohort title *"}
             </label>
             <input
@@ -404,12 +404,12 @@ export function StudioSessionManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={fa ? "مثلاً: گروه پاییز — سانس عصر" : "e.g. Fall Cohort — Afternoon"}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
 
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+          <div className="w-[155px]">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "تاریخ برگزاری (میلادی)" : "Date"}
             </label>
             <input
@@ -417,18 +417,18 @@ export function StudioSessionManager({
               dir="ltr"
               value={dateKey}
               onChange={(e) => setDateKey(e.target.value)}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
 
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+          <div className="w-[175px]">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "شیوه برگزاری" : "Format"}
             </label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             >
               <option value="IN_PERSON">{fa ? "حضوری — فضای آموزشی" : "In person"}</option>
               <option value="HYBRID">{fa ? "ترکیبی (حضوری + آنلاین)" : "Hybrid"}</option>
@@ -438,18 +438,18 @@ export function StudioSessionManager({
         </div>
 
         {/* Standard daily slot picker showing busy vs free */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="text-[11px] text-muted-foreground">
             {fa
               ? `وضعیت بازه‌های استاندارد استودیو در روز ${formatTehranDateHeader(dateKey, "fa")}:`
               : `Studio availability on ${formatTehranDateHeader(dateKey, "en")}:`}
           </div>
           {daySlots.length === 0 ? (
-            <div className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/30 rounded px-3 py-2">
+            <div className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/30 rounded px-2.5 py-1.5">
               {fa ? "جمعه استودیو تعطیل است (امکان انتخاب روز دیگر را دارید)." : "Studio is closed on Fridays."}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {daySlots.map((slot) => {
                 const isBusy = slot.status !== "AVAILABLE";
                 const isSelected =
@@ -463,7 +463,7 @@ export function StudioSessionManager({
                       setStartTime(slot.startTimeEn);
                       setEndTime(slot.endTimeEn);
                     }}
-                    className={`min-h-[38px] rounded-md border px-3 py-1.5 text-xs flex items-center gap-1.5 transition-colors ${
+                    className={`min-h-[30px] rounded-md border px-2.5 py-1 text-xs flex items-center gap-1.5 transition-colors ${
                       isBusy
                         ? "border-destructive/30 bg-destructive/10 text-destructive cursor-not-allowed"
                         : isSelected
@@ -498,9 +498,9 @@ export function StudioSessionManager({
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="w-[125px]">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "ساعت شروع" : "Start time"}
             </label>
             <input
@@ -508,11 +508,11 @@ export function StudioSessionManager({
               dir="ltr"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+          <div className="w-[125px]">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "ساعت پایان" : "End time"}
             </label>
             <input
@@ -520,12 +520,12 @@ export function StudioSessionManager({
               dir="ltr"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
-              {fa ? "ظرفیت اختصاصی (اختیاری)" : "Capacity override"}
+          <div className="w-[115px]">
+            <label className="block text-[10px] text-muted-foreground mb-1">
+              {fa ? "ظرفیت اختصاصی" : "Capacity"}
             </label>
             <input
               type="number"
@@ -534,11 +534,11 @@ export function StudioSessionManager({
               value={capacityInput}
               onChange={(e) => setCapacityInput(e.target.value)}
               placeholder="12"
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
-          <div>
-            <label className="block text-[11px] text-muted-foreground mb-1.5">
+          <div className="min-w-[180px] flex-1 max-w-xs">
+            <label className="block text-[10px] text-muted-foreground mb-1">
               {fa ? "مکان / لینک کلاس" : "Room / Platform"}
             </label>
             <input
@@ -546,14 +546,14 @@ export function StudioSessionManager({
               value={locationOrPlatform}
               onChange={(e) => setLocationOrPlatform(e.target.value)}
               placeholder={fa ? "کلاس اصلی دفتر نیله" : "Main studio room"}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm outline-none focus:border-foreground min-h-[40px]"
+              className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
         </div>
 
         {liveConflict && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive flex items-start gap-2">
-            <AlertTriangle className="size-4 shrink-0 mt-0.5" aria-hidden />
+          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive flex items-start gap-2">
+            <AlertTriangle className="size-3.5 shrink-0 mt-0.5" aria-hidden />
             <span>
               {fa
                 ? `تداخل زمانی! در این ساعت کلاس «${liveConflict.courseTitle}» (${liveConflict.timeRangeFa}) فعال است و امکان برگزاری هم‌زمان وجود ندارد.`
@@ -567,7 +567,7 @@ export function StudioSessionManager({
             type="button"
             disabled={busy || Boolean(liveConflict)}
             onClick={addSession}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
             <span>{fa ? "ثبت سانس بدون تداخل" : "Add non-conflicting session"}</span>

@@ -32,13 +32,13 @@ export default async function DashboardCommentsPage() {
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
           {t.commentsEyebrow}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">{t.commentsTitle}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">{t.commentsTitle}</h1>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {t.commentsSummary
             .replace("{count}", localeNumber(lang, comments.length))
             .replace("{pending}", localeNumber(lang, pendingCount))}

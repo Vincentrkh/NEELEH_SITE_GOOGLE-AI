@@ -69,17 +69,17 @@ export default async function DashboardCoursesPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3.5">
       {/* Header */}
-      <div className="flex items-end justify-between gap-4 flex-wrap">
+      <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
             {t.coursesEyebrow}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
             {t.coursesTitle}
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {t.coursesSummary
               .replace("{count}", localeNumber(lang, courses.length))
               .replace("{published}", localeNumber(lang, courses.filter((c) => c.published).length))}
@@ -88,51 +88,51 @@ export default async function DashboardCoursesPage() {
         {canCreate && (
           <Link
             href="/dashboard/courses/new"
-            className="flex min-h-[44px] items-center gap-2 bg-foreground text-background rounded-md px-5 text-sm font-medium hover:opacity-90 transition-opacity"
+            className="flex h-8 min-h-0 items-center gap-1.5 bg-foreground text-background rounded-md px-3 text-xs font-medium hover:opacity-90 transition-opacity"
           >
-            <Plus className="size-4" aria-hidden />
+            <Plus className="size-3.5" aria-hidden />
             {t.coursesNew}
           </Link>
         )}
       </div>
 
       {/* Live Registration-Synced KPI Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-border bg-card p-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
           <div className="text-xs text-muted-foreground">
             {fa ? "کل ثبت‌نام‌های فعال" : "Active registrations"}
           </div>
-          <div className="text-2xl font-medium tabular-nums mt-1">
+          <div className="text-lg sm:text-xl font-medium tabular-nums mt-0.5">
             {localeNumber(lang, totalActiveRegs)}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+          <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
             {fa
               ? `${localeNumber(lang, totalConfirmedRegs)} تایید · ${localeNumber(lang, totalPendingRegs)} انتظار`
               : `${totalConfirmedRegs} confirmed · ${totalPendingRegs} pending`}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
           <div className="text-xs text-muted-foreground">
             {fa ? "دوره‌های تکمیل‌ظرفیت" : "Full cohorts"}
           </div>
-          <div className="text-2xl font-medium tabular-nums mt-1">
+          <div className="text-lg sm:text-xl font-medium tabular-nums mt-0.5">
             {localeNumber(lang, totalFullCourses)} / {localeNumber(lang, courses.length)}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="text-[11px] text-muted-foreground mt-0.5">
             {fa ? "تشخیص خودکار از ظرفیت و ثبت‌نام‌ها" : "Auto-derived from registrations"}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
           <div className="text-xs text-muted-foreground">
             {fa ? "ظرفیت کل صندلی‌ها" : "Total seat capacity"}
           </div>
-          <div className="text-2xl font-medium tabular-nums mt-1">
+          <div className="text-lg sm:text-xl font-medium tabular-nums mt-0.5">
             {localeNumber(
               lang,
               courses.reduce((sum, c) => sum + c.capacity, 0),
             )}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1 tabular-nums">
+          <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
             {fa
               ? `${localeNumber(
                   lang,
@@ -141,14 +141,14 @@ export default async function DashboardCoursesPage() {
               : `${courses.reduce((sum, c) => sum + c.metrics.remainingSeats, 0)} remaining`}
           </div>
         </div>
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
           <div className="text-xs text-muted-foreground">
             {fa ? "درآمد تایید و پرداخت‌شده" : "Paid tuition revenue"}
           </div>
-          <div className="text-xl font-medium tabular-nums mt-1">
+          <div className="text-base sm:text-lg font-medium tabular-nums mt-0.5">
             {totalRevenue > 0 ? localePrice(lang, totalRevenue) : fa ? "۰ تومان" : "0 Toman"}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="text-[11px] text-muted-foreground mt-0.5">
             {fa ? "محاسبه مستقیم از رکوردهای پرداخت" : "Derived from paid registrations"}
           </div>
         </div>
@@ -162,8 +162,8 @@ export default async function DashboardCoursesPage() {
         if (list.length === 0) return null;
         return (
           <section key={tier}>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="inline-flex items-center gap-1.5 border border-border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="inline-flex items-center gap-1 border border-border px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 {tierLabel(lang, tier)}
               </span>
               <span className="text-xs text-muted-foreground">
@@ -172,28 +172,28 @@ export default async function DashboardCoursesPage() {
             </div>
 
             <div className="overflow-hidden rounded-lg border border-border bg-card overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
+              <table className="w-full border-collapse text-xs">
                 <thead className="hidden md:table-header-group">
                   <tr className="border-b border-border bg-secondary/40">
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 w-12">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-3 py-2 w-10">
                       {t.coursesColIndex}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 min-w-[200px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-3 py-2 min-w-[180px]">
                       {t.coursesColTitle}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-4 py-3 w-[130px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-start px-3 py-2 w-[120px]">
                       {t.coursesColCategory}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-40">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-2 w-36">
                       {fa ? "آمار ثبت‌نام / ظرفیت" : "Enrolled / Cap"}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-end px-4 py-3 w-[150px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-end px-3 py-2 w-[135px]">
                       {t.coursesColPrice}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-[120px]">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-2.5 py-2 w-[110px]">
                       {t.coursesColStatus}
                     </th>
-                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-3 py-3 w-24">
+                    <th className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-medium text-center px-2.5 py-2 w-20">
                       {t.coursesColActions}
                     </th>
                   </tr>
@@ -206,20 +206,20 @@ export default async function DashboardCoursesPage() {
                     const lc = localizedCourse(lang, c);
                     return (
                       <tr key={c.id} className="hover:bg-secondary/30 transition-colors align-middle">
-                        <td className="text-xs text-muted-foreground tabular-nums px-4 py-4 align-middle hidden md:table-cell">
+                        <td className="text-xs text-muted-foreground tabular-nums px-3 py-2 align-middle hidden md:table-cell">
                           {localeNumber(lang, String(i + 1).padStart(2, "0"))}
                         </td>
-                        <td className="px-4 py-4 align-middle min-w-0">
+                        <td className="px-3 py-2 align-middle min-w-0">
                           <Link
                             href={`/dashboard/courses/${c.id}`}
-                            className="block text-sm font-medium hover:text-foreground transition-colors"
+                            className="block text-xs sm:text-sm font-medium hover:text-foreground transition-colors"
                             title={lc.title}
                           >
                             <span className="block truncate max-w-[280px]">
                               <bdi>{lc.title}</bdi>
                             </span>
                           </Link>
-                          <div className="md:hidden text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-2">
+                          <div className="md:hidden text-xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-2">
                             <span className="truncate"><bdi>{lc.category}</bdi></span>
                             <span>•</span>
                             <span className="tabular-nums">
@@ -229,12 +229,12 @@ export default async function DashboardCoursesPage() {
                             <span className="tabular-nums whitespace-nowrap">{price.num} {price.unit}</span>
                           </div>
                         </td>
-                        <td className="hidden md:table-cell text-sm text-muted-foreground px-4 py-4 align-middle">
-                          <span className="block truncate max-w-[130px]">
+                        <td className="hidden md:table-cell text-xs text-muted-foreground px-3 py-2 align-middle">
+                          <span className="block truncate max-w-[120px]">
                             <bdi>{lc.category}</bdi>
                           </span>
                         </td>
-                        <td className="hidden md:table-cell px-3 py-3 align-middle">
+                        <td className="hidden md:table-cell px-2.5 py-1.5 align-middle">
                           <Link
                             href={`/dashboard/registrations?courseId=${c.id}`}
                             className="block rounded-md px-2 py-1 hover:bg-secondary transition-colors"
@@ -257,26 +257,26 @@ export default async function DashboardCoursesPage() {
                                 style={{ width: `${c.metrics.occupancyPercent}%` }}
                               />
                             </div>
-                            <div className="text-[10px] text-muted-foreground mt-1 tabular-nums">
+                            <div className="text-[10px] text-muted-foreground mt-0.5 tabular-nums">
                               {fa
                                 ? `${localeNumber(lang, c.metrics.confirmedCount)} تایید · ${localeNumber(lang, c.metrics.pendingCount)} انتظار`
                                 : `${c.metrics.confirmedCount} conf · ${c.metrics.pendingCount} pend`}
                             </div>
                           </Link>
                         </td>
-                        <td className="hidden md:table-cell text-sm text-end px-4 py-4 align-middle">
+                        <td className="hidden md:table-cell text-xs text-end px-3 py-2 align-middle">
                           {price.num ? (
                             <span className="tabular-nums whitespace-nowrap">
                               <span className="font-medium text-foreground">{price.num}</span>{" "}
-                              <span className="text-muted-foreground text-xs">{price.unit}</span>
+                              <span className="text-muted-foreground">{price.unit}</span>
                             </span>
                           ) : (
-                            <span className="text-muted-foreground text-xs">{price.unit}</span>
+                            <span className="text-muted-foreground">{price.unit}</span>
                           )}
                         </td>
-                        <td className="hidden md:table-cell text-center px-3 py-4 align-middle">
+                        <td className="hidden md:table-cell text-center px-2.5 py-2 align-middle">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
                               derivedStatus === "OPEN"
                                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                                 : derivedStatus === "FULL"
@@ -287,12 +287,12 @@ export default async function DashboardCoursesPage() {
                             {t[statusKey]}
                           </span>
                         </td>
-                        <td className="px-3 py-4 align-middle">
-                          <div className="flex items-center justify-center gap-1">
+                        <td className="px-2.5 py-2 align-middle">
+                          <div className="flex items-center justify-center gap-0.5">
                             {canEdit && (
                               <Link
                                 href={`/dashboard/courses/${c.id}`}
-                                className="flex min-h-[36px] min-w-[36px] items-center justify-center text-muted-foreground hover:text-foreground transition-colors rounded-md"
+                                className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground transition-colors rounded-md"
                                 aria-label={t.coursesActionEdit}
                                 title={t.coursesActionEdit}
                               >
@@ -302,7 +302,7 @@ export default async function DashboardCoursesPage() {
                             <Link
                               href={`/courses/${c.slug}`}
                               target="_blank"
-                              className="flex min-h-[36px] min-w-[36px] items-center justify-center text-muted-foreground hover:text-foreground transition-colors rounded-md"
+                              className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground transition-colors rounded-md"
                               aria-label={t.coursesActionView}
                               title={t.coursesActionView}
                             >
@@ -326,16 +326,16 @@ export default async function DashboardCoursesPage() {
       })}
 
       {courses.length === 0 && (
-        <div className="rounded-lg border border-border bg-card p-12 text-center">
-          <p className="text-sm text-muted-foreground">
+        <div className="rounded-lg border border-border bg-card p-6 text-center">
+          <p className="text-xs text-muted-foreground">
             {t.coursesEmpty}
           </p>
           {canCreate && (
             <Link
               href="/dashboard/courses/new"
-              className="inline-flex mt-4 items-center gap-2 bg-foreground text-background rounded-md px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity"
+              className="inline-flex mt-3 h-8 min-h-0 items-center gap-1.5 bg-foreground text-background rounded-md px-3 text-xs font-medium hover:opacity-90 transition-opacity"
             >
-              <Plus className="size-4" />
+              <Plus className="size-3.5" />
               {t.coursesCreateFirst}
             </Link>
           )}

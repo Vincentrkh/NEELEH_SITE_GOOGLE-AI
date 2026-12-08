@@ -325,18 +325,18 @@ export function AiPostStudioPanel({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card/85 p-5 space-y-4 shadow-sm">
+    <div className="rounded-lg border border-border bg-card/85 p-3 sm:p-3.5 space-y-2.5 shadow-sm">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
           <span
-            className="grid size-9 place-items-center rounded-lg border border-border bg-secondary/70 text-foreground"
+            className="grid size-7 place-items-center rounded-md border border-border bg-secondary/70 text-foreground"
             style={{ borderColor: "color-mix(in oklab, var(--studio-accent, currentColor) 35%, transparent)" }}
           >
-            <Sparkles className="size-4" aria-hidden />
+            <Sparkles className="size-3.5" aria-hidden />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-foreground">
+            <h2 className="text-xs sm:text-sm font-semibold text-foreground">
               {mode === "generate"
                 ? fa
                   ? "تولید مقاله جدید با هوش مصنوعی"
@@ -345,7 +345,7 @@ export function AiPostStudioPanel({
                   ? "استودیو نگارش و سئو مقاله (AI Editorial Studio)"
                   : "AI Editorial & SEO Studio"}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {mode === "generate"
                 ? fa
                   ? "موضوع یا ایده را بنویسید تا مقاله دوزبانه، خلاصه، زمان مطالعه، دسته‌بندی و لینک‌های مرتبط با دوره‌ها ساخته شود."
@@ -361,16 +361,16 @@ export function AiPostStudioPanel({
           <button
             type="button"
             onClick={onUndo}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary transition-colors"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary transition-colors"
           >
-            <RotateCcw className="size-3.5" aria-hidden />
+            <RotateCcw className="size-3" aria-hidden />
             {fa ? "بازگردانی به قبل از AI" : "Undo AI changes"}
           </button>
         )}
       </div>
 
       {/* Mode Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-border/70 pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-border/70 pb-2">
         {actions.map((tab) => {
           const Icon = tab.icon;
           const active = action === tab.key;
@@ -380,13 +380,13 @@ export function AiPostStudioPanel({
               type="button"
               disabled={busy}
               onClick={() => setAction(tab.key)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex h-7 min-h-0 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition-colors ${
                 active
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-background/60 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
               }`}
             >
-              <Icon className="size-3.5" aria-hidden />
+              <Icon className="size-3" aria-hidden />
               <span>{tab.label}</span>
             </button>
           );
@@ -394,14 +394,14 @@ export function AiPostStudioPanel({
       </div>
 
       {/* Quick Presets */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {presetsByAction[action].map((preset) => (
           <button
             key={preset.label}
             type="button"
             disabled={busy}
             onClick={() => setPrompt(preset.text)}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-border bg-secondary/35 px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/35 transition-colors disabled:opacity-50"
+            className="inline-flex min-h-[26px] items-center gap-1 rounded-md border border-border bg-secondary/35 px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/35 transition-colors disabled:opacity-50"
           >
             <Wand2 className="size-3" aria-hidden />
             <span>{preset.label}</span>
@@ -410,10 +410,10 @@ export function AiPostStudioPanel({
       </div>
 
       {/* Prompt + Tone/Length controls */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {(action === "draft" || action === "improve") && (
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <label className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/60 px-3 py-1.5 text-xs">
+          <div className="flex flex-wrap gap-2">
+            <label className="flex items-center gap-2 rounded-md border border-border bg-background/60 px-2.5 py-1 text-xs h-8">
               <span className="text-muted-foreground shrink-0">
                 {fa ? "لحن نگارش:" : "Tone:"}
               </span>
@@ -435,7 +435,7 @@ export function AiPostStudioPanel({
               </select>
             </label>
 
-            <label className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/60 px-3 py-1.5 text-xs">
+            <label className="flex items-center gap-2 rounded-md border border-border bg-background/60 px-2.5 py-1 text-xs h-8">
               <span className="text-muted-foreground shrink-0">
                 {fa ? "طول هدف:" : "Length:"}
               </span>
@@ -485,14 +485,14 @@ export function AiPostStudioPanel({
                       ? "اختیاری: تمرکز سئو یا کلیدواژه هدف را بنویسید..."
                       : "Optional SEO focus keyword..."
           }
-          className="w-full rounded-md border border-border bg-background p-3 text-sm outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y"
+          className="w-full rounded-md border border-border bg-background p-2 text-xs outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 resize-y"
         />
 
         {/* Error banner */}
         {errorMsg && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0" aria-hidden />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
+            <div className="flex items-center gap-1.5">
+              <AlertCircle className="size-3.5 shrink-0" aria-hidden />
               <span>{errorMsg.text}</span>
             </div>
             {(errorMsg.code === "CONFIG_REQUIRED" || errorMsg.code === "DISABLED") && (
@@ -507,7 +507,7 @@ export function AiPostStudioPanel({
         )}
 
         {/* Action buttons & status */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="text-xs text-muted-foreground flex items-center gap-1.5">
             {lastInfo && (
               <>
@@ -517,13 +517,13 @@ export function AiPostStudioPanel({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {onApplyDraft && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => runAi(false)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-border bg-secondary px-4 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors disabled:opacity-50"
+                className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors disabled:opacity-50"
               >
                 {busy ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -551,7 +551,7 @@ export function AiPostStudioPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => runAi(true)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {busy ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -571,7 +571,7 @@ export function AiPostStudioPanel({
 
       {/* Grounded Internal Links suggestions */}
       {suggestedLinks.length > 0 && (
-        <div className="border-t border-border/70 pt-3 space-y-2">
+        <div className="border-t border-border/70 pt-2.5 space-y-1.5">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <Link2 className="size-3.5" aria-hidden />
             <span>
@@ -580,11 +580,11 @@ export function AiPostStudioPanel({
                 : "Suggested internal academy links:"}
             </span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-1.5 sm:grid-cols-2">
             {suggestedLinks.map((lnk) => (
               <div
                 key={lnk.url}
-                className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/70 px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/70 px-2.5 py-1.5 text-xs"
               >
                 <div className="min-w-0">
                   <p className="font-medium truncate text-foreground">{lnk.title}</p>
@@ -596,7 +596,7 @@ export function AiPostStudioPanel({
                   <button
                     type="button"
                     onClick={() => onInsertLink(lnk)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-1 text-[11px] hover:bg-secondary transition-colors"
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] hover:bg-secondary transition-colors"
                   >
                     <Plus className="size-3" aria-hidden />
                     {fa ? "درج در متن" : "Insert"}
