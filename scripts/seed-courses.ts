@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
 import {
   findNextAvailableStudioSlot,
@@ -15,7 +16,11 @@ import {
   type ScheduledSessionLike,
 } from "../src/lib/domain/schedule-conflict";
 
-const db = new PrismaClient();
+let cliDb: PrismaClient | null = null;
+function getDb(): PrismaClient {
+  if (!cliDb) cliDb = new PrismaClient();
+  return cliDb;
+}
 
 type CatalogRow = {
   code: string;
@@ -64,8 +69,21 @@ type CurriculumJson = {
   tritier: Record<string, TriTierRow[]>;
 };
 
+function resolveCurriculumSeedPath(): string {
+  const cwdCandidate = path.join(process.cwd(), "scripts", "data", "curriculum-seed.json");
+  if (fs.existsSync(cwdCandidate)) return cwdCandidate;
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const relCandidate = path.join(dir, "data", "curriculum-seed.json");
+    if (fs.existsSync(relCandidate)) return relCandidate;
+  } catch {
+    // fallback if CJS transpile
+  }
+  return path.resolve(__dirname, "data", "curriculum-seed.json");
+}
+
 const rawCurriculum = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "scripts/data/curriculum-seed.json"), "utf8"),
+  fs.readFileSync(resolveCurriculumSeedPath(), "utf8"),
 ) as CurriculumJson;
 
 type CourseMeta = {
@@ -475,7 +493,7 @@ function groupModulesIntoSections(
   });
 }
 
-const DEPRECATED_SLUGS = [
+export const DEPRECATED_SLUGS = [
   "3dsmax-architecture",
   "vray-rendering",
   "corona-renderer",
@@ -484,7 +502,7 @@ const DEPRECATED_SLUGS = [
   "navisworks-coordination",
 ];
 
-type CourseRecord = {
+export type CourseRecord = {
   slug: string;
   blogPostSlug: string;
   title: string;
@@ -515,7 +533,7 @@ type CourseRecord = {
   sections: { title: string; items: string[] }[];
 };
 
-const COMPLEMENTARY_COURSES: CourseRecord[] = [
+export const COMPLEMENTARY_COURSES: CourseRecord[] = [
   {
     slug: "excel-smart-takeoff",
     blogPostSlug: "smart-quantity-takeoff-excel",
@@ -652,7 +670,7 @@ const COMPLEMENTARY_COURSES: CourseRecord[] = [
   },
 ];
 
-function buildCatalogCourses(): CourseRecord[] {
+export function buildCatalogCourses(): CourseRecord[] {
   return rawCurriculum.catalog.map((row) => {
     const meta = CODE_TO_META[row.code];
     if (!meta) {
@@ -716,6 +734,7 @@ function buildCatalogCourses(): CourseRecord[] {
 }
 
 async function main() {
+  const db = getDb();
   console.log("🌱 شروع seed کاتالوگ ۲۷ دوره AI-Ready آکادمی نیله (تک‌مدرس، تک‌فضا، ظرفیت ۵–۶ نفر، ش–چ ۰۸:۳۰–۱۳:۳۰)...\n");
 
   const primaryInstructor = await db.user.findFirst({
@@ -887,11 +906,13 @@ async function main() {
   );
 }
 
-main()
-  .catch((e) => {
-    console.error("seed error:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await db.$disconnect();
-  });
+if (path.basename(process.argv[1] || "") === "seed-courses.ts") {
+  main()
+    .catch((e) => {
+      console.error("seed error:", e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await cliDb?.$disconnect();
+    });
+}

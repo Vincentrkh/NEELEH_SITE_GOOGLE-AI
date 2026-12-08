@@ -22,8 +22,10 @@ import {
   resolveAppRoot,
   restoreBackupByFilename,
   rollbackDatabaseFromLog,
+  runManualCatalogSync,
   startBackgroundUpdate,
 } from "@/lib/system-updater";
+import { normalizeCatalogSyncMode } from "@/lib/seed-fingerprint";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +127,8 @@ export async function PUT(req: NextRequest) {
       autoApplyEnabled?: boolean;
       checkIntervalMins?: number;
       clearToken?: boolean;
+      autoSyncSeedData?: boolean;
+      catalogSyncMode?: string;
     };
     try {
       body = (await req.json()) as typeof body;
@@ -164,6 +168,12 @@ export async function PUT(req: NextRequest) {
       autoCheckEnabled: Boolean(body.autoCheckEnabled),
       autoApplyEnabled: Boolean(body.autoApplyEnabled),
       checkIntervalMins: interval,
+      ...(typeof body.autoSyncSeedData === "boolean"
+        ? { autoSyncSeedData: body.autoSyncSeedData }
+        : {}),
+      ...(typeof body.catalogSyncMode === "string"
+        ? { catalogSyncMode: normalizeCatalogSyncMode(body.catalogSyncMode) }
+        : {}),
     };
 
     const rawPat = (body.gitToken ?? "")
@@ -209,9 +219,17 @@ export async function POST(req: NextRequest) {
     }
 
     const body = (await req.json().catch(() => ({}))) as {
-      action?: "check" | "apply" | "snapshot" | "rollback" | "restore_file" | "delete_backup";
+      action?:
+        | "check"
+        | "apply"
+        | "sync_content"
+        | "snapshot"
+        | "rollback"
+        | "restore_file"
+        | "delete_backup";
       logId?: string;
       filename?: string;
+      mode?: string;
     };
 
     if (body.action === "check") {
@@ -232,6 +250,22 @@ export async function POST(req: NextRequest) {
           }
         },
       });
+      const status = await getSafeUpdateStatus();
+      return NextResponse.json({ ...res, ...status }, { status: res.ok ? 200 : 400 });
+    }
+
+    if (body.action === "sync_content") {
+      const res = await runManualCatalogSync({
+        actorId: admin.id,
+        mode: body.mode ? normalizeCatalogSyncMode(body.mode) : undefined,
+      });
+      if (res.ok) {
+        try {
+          revalidatePath("/", "layout");
+        } catch {
+          // ignore outside request cache
+        }
+      }
       const status = await getSafeUpdateStatus();
       return NextResponse.json({ ...res, ...status }, { status: res.ok ? 200 : 400 });
     }

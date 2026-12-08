@@ -29,6 +29,11 @@ import {
   resolveProductionBuildAndReloadPlan,
   resolveSystemdReloadAction,
 } from "@/lib/updater-runtime-plan";
+import {
+  type CatalogSyncMode,
+  computeSeedFingerprint,
+  normalizeCatalogSyncMode,
+} from "@/lib/seed-fingerprint";
 
 const execFileAsync = promisify(execFile);
 
@@ -137,6 +142,9 @@ export async function getSafeUpdateStatus() {
     }
   }
 
+  const currentSeedHash = computeSeedFingerprint(root);
+  const seedInSync = Boolean(cfg.lastSyncedSeedHash && cfg.lastSyncedSeedHash === currentSeedHash);
+
   return {
     config: {
       repoUrl: cfg.repoUrl,
@@ -160,6 +168,10 @@ export async function getSafeUpdateStatus() {
       lastUpdatedAt: cfg.lastUpdatedAt?.toISOString() ?? null,
       lastStatus: cfg.lastStatus,
       lastError: cfg.lastError,
+      autoSyncSeedData: cfg.autoSyncSeedData,
+      catalogSyncMode: cfg.catalogSyncMode,
+      lastCatalogSyncAt: cfg.lastCatalogSyncAt?.toISOString() ?? null,
+      lastCatalogSyncSummary: cfg.lastCatalogSyncSummary,
     },
     environment: {
       hasGitDir,
@@ -170,6 +182,7 @@ export async function getSafeUpdateStatus() {
       hasPm2,
       hasSupervisor,
       platform: process.platform,
+      seedInSync,
     },
     logs: logs.map((l) => ({
       id: l.id,
@@ -1259,6 +1272,31 @@ export async function applyZeroDowntimeUpdate(params: {
       await runPrisma(["generate"], 60_000).catch(() => {});
     }
 
+    // Step 3C: Sync repository catalog/seed data (courses, EN, articles, quick bank, exams)
+    // Run in a fresh subprocess so newly pulled scripts/ & seed JSON are read from disk before build.
+    let catalogSyncSummary = "";
+    const latestCfgForSeed = await db.systemUpdateConfig.findUnique({
+      where: { id: freshCfg.id },
+      select: { autoSyncSeedData: true, catalogSyncMode: true },
+    });
+    const effectiveSyncMode = normalizeCatalogSyncMode(latestCfgForSeed?.catalogSyncMode);
+    if ((latestCfgForSeed?.autoSyncSeedData ?? true) && effectiveSyncMode !== "NONE") {
+      await updateStageLog(
+        activeLogId,
+        "۳/۴ در حال همگام‌سازی خودکار دوره‌ها و محتوای سایت...",
+      );
+      const syncResult = await runCatalogSyncSubprocess(root, {
+        mode: effectiveSyncMode,
+        ifChanged: true,
+      });
+      if (!syncResult.ok) {
+        throw new Error(syncResult.error || "Catalog content sync failed");
+      }
+      if (!syncResult.skipped && syncResult.summaryFa) {
+        catalogSyncSummary = syncResult.summaryFa;
+      }
+    }
+
     // Step 4: Production build & zero-downtime reload handling
     let built = false;
     let reloaded = false;
@@ -1409,6 +1447,10 @@ export async function applyZeroDowntimeUpdate(params: {
       userMessage = `${changedCount} فایل با موفقیت از مخزن روی محیط توسعه اعمال شد. صفحه سایت اصلی را رفرش کامل (Ctrl+F5) کنید.`;
     }
 
+    const syncNote = catalogSyncSummary ? ` — ${catalogSyncSummary}` : "";
+    const finalSummary = `${summary}${syncNote}`.slice(0, 350);
+    const finalUserMessage = `${userMessage}${syncNote}`;
+
     await db.systemUpdateConfig.update({
       where: { id: freshCfg.id },
       data: {
@@ -1427,7 +1469,7 @@ export async function applyZeroDowntimeUpdate(params: {
         fromCommit: freshCfg.currentCommit,
         toCommit: targetCommit,
         backupPath,
-        summary: summary.slice(0, 350),
+        summary: finalSummary,
         durationMs: Date.now() - startedAt,
       },
     });
@@ -1470,7 +1512,7 @@ export async function applyZeroDowntimeUpdate(params: {
       reloadMethod,
       needsRestart,
       isCloudRun,
-      message: userMessage,
+      message: finalUserMessage,
     };
   } catch (err) {
     const rawMsg = err instanceof Error ? err.message : "Update failed";
@@ -1687,6 +1729,121 @@ export async function restoreBackupByFilename(filename: string, actorId: string)
     const msg = err instanceof Error ? err.message : "Restore failed";
     return { ok: false, error: msg, errorEn: msg };
   }
+}
+
+export type CatalogSubprocessResult = {
+  ok: boolean;
+  skipped?: boolean;
+  mode?: CatalogSyncMode;
+  summaryFa?: string;
+  summaryEn?: string;
+  error?: string;
+};
+
+export async function runCatalogSyncSubprocess(
+  root: string,
+  options?: { mode?: CatalogSyncMode; ifChanged?: boolean; force?: boolean },
+): Promise<CatalogSubprocessResult> {
+  const runnerPath = path.join(root, "scripts", "sync-catalog-runner.mjs");
+  if (!fs.existsSync(runnerPath)) {
+    return {
+      ok: false,
+      error: "اسکریپت همگام‌سازی کاتالوگ (scripts/sync-catalog-runner.mjs) یافت نشد.",
+    };
+  }
+
+  const args = [runnerPath, `--root=${root}`, "--json"];
+  if (options?.mode) args.push(`--mode=${options.mode}`);
+  if (options?.ifChanged) args.push("--if-changed");
+  if (options?.force) args.push("--force");
+
+  try {
+    const { stdout } = await execFileAsync(process.execPath, args, {
+      cwd: root,
+      timeout: 120_000,
+      maxBuffer: 4 * 1024 * 1024,
+      env: createSanitizedEnv(process.env),
+    });
+    const lines = stdout
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      if (lines[i].startsWith("{")) {
+        try {
+          return JSON.parse(lines[i]) as CatalogSubprocessResult;
+        } catch {
+          // continue scanning
+        }
+      }
+    }
+    return { ok: true, skipped: false, summaryFa: "همگام‌سازی محتوا و دوره‌ها انجام شد." };
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : String(err ?? "Catalog sync failed");
+    return { ok: false, error: raw.slice(0, 260) };
+  }
+}
+
+export async function runManualCatalogSync(params?: {
+  actorId?: string | null;
+  mode?: CatalogSyncMode;
+}) {
+  const root = resolveAppRoot();
+  const cfg = await ensureUpdateConfig();
+  const configuredMode = normalizeCatalogSyncMode(cfg.catalogSyncMode);
+  const targetMode: CatalogSyncMode =
+    params?.mode && params.mode !== "NONE"
+      ? params.mode
+      : configuredMode === "NONE"
+        ? "FULL_CATALOG"
+        : configuredMode;
+
+  const startedAt = Date.now();
+  const res = await runCatalogSyncSubprocess(root, {
+    mode: targetMode,
+    force: true,
+  });
+
+  if (!res.ok) {
+    const errMsg = res.error || "خطا در همگام‌سازی محتوای سایت";
+    await db.systemUpdateLog
+      .create({
+        data: {
+          trigger: "MANUAL",
+          status: "FAILED",
+          fromCommit: cfg.currentCommit,
+          toCommit: cfg.currentCommit,
+          summary: "همگام‌سازی محتوا و دوره‌ها متوقف شد.",
+          errorMessage: errMsg.slice(0, 240),
+          durationMs: Date.now() - startedAt,
+          actorId: params?.actorId ?? null,
+        },
+      })
+      .catch(() => {});
+    return { ok: false, error: errMsg, errorEn: errMsg };
+  }
+
+  const summary =
+    res.summaryFa || "محتوا، دوره‌ها، ترجمه‌ها و مقالات سایت با موفقیت همگام‌سازی شدند.";
+  await db.systemUpdateLog
+    .create({
+      data: {
+        trigger: "MANUAL",
+        status: "SUCCESS",
+        fromCommit: cfg.currentCommit,
+        toCommit: cfg.currentCommit,
+        summary: summary.slice(0, 350),
+        durationMs: Date.now() - startedAt,
+        actorId: params?.actorId ?? null,
+      },
+    })
+    .catch(() => {});
+
+  return {
+    ok: true,
+    message: summary,
+    summaryEn: res.summaryEn,
+  };
 }
 
 export async function deleteBackupByFilename(filename: string) {

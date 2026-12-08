@@ -2,11 +2,10 @@
  * Seed ترجمه‌های انگلیسی محتوا — ۲۷ دوره کاتالوگ AI-Ready نیله، دسته‌بندی‌ها و برچسب‌ها
  * اجرا: bun scripts/seed-en-translations.ts   (idempotent — فقط فیلدهای *En را آپدیت می‌کند)
  */
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
-const db = new PrismaClient();
-
-type CourseEnSeed = {
+export type CourseEnSeed = {
   slug: string;
   titleEn: string;
   categoryEn: string;
@@ -17,7 +16,7 @@ type CourseEnSeed = {
   prereqsEn: string;
 };
 
-const COURSE_EN: CourseEnSeed[] = [
+export const COURSE_EN: CourseEnSeed[] = [
   {
     slug: "architecture-for-life-studio",
     titleEn: "Architecture for Life Design Studio (Site, Human Scale & Spatial Experience)",
@@ -411,72 +410,75 @@ const COURSE_EN: CourseEnSeed[] = [
   },
 ];
 
+export const FA_TO_EN_CATEGORIES: Record<string, string> = {
+  "معماری، زندگی و بستر": "Architecture, Life & Context",
+  "ترسیم و مستندسازی فنی": "Drafting & Technical Documentation",
+  "BIM، هماهنگی و OpenBIM": "BIM, Coordination & OpenBIM",
+  "مدل‌سازی، Blender و تجسم فضایی": "Spatial Modeling, Blender & Visualization",
+  "طراحی محاسباتی، اتوماسیون و AI": "Computational Design, Automation & AI",
+  "مدیریت پروژه و تحویل حرفه‌ای": "Practice & Project Delivery Management",
+  "آموزش": "Training",
+  "صنعت": "Industry",
+  "ابزارها": "Tools",
+  "هوش مصنوعی": "AI",
+};
+
 async function main() {
-  console.log("🌱 شروع seed ترجمه‌های انگلیسی (۲۷ دوره کاتالوگ جدید)...\n");
+  const db = new PrismaClient();
+  try {
+    console.log("🌱 شروع seed ترجمه‌های انگلیسی (۲۷ دوره کاتالوگ جدید)...\n");
 
-  let coursesUpdated = 0;
-  for (const c of COURSE_EN) {
-    const existing = await db.course.findUnique({ where: { slug: c.slug } });
-    if (!existing) {
-      console.log(`  ⚠ دوره پیدا نشد: ${c.slug}`);
-      continue;
+    let coursesUpdated = 0;
+    for (const c of COURSE_EN) {
+      const existing = await db.course.findUnique({ where: { slug: c.slug } });
+      if (!existing) {
+        console.log(`  ⚠ دوره پیدا نشد: ${c.slug}`);
+        continue;
+      }
+      await db.course.update({
+        where: { slug: c.slug },
+        data: {
+          titleEn: c.titleEn,
+          categoryEn: c.categoryEn,
+          tagsEn: c.tagsEn.join(","),
+          descriptionEn: c.descriptionEn,
+          aboutEn: c.aboutEn,
+          outputsEn: c.outputsEn.join("\n"),
+          prereqsEn: c.prereqsEn,
+        },
+      });
+      coursesUpdated++;
+      console.log(`  ✓ EN آپدیت شد: ${c.slug}`);
     }
-    await db.course.update({
-      where: { slug: c.slug },
-      data: {
-        titleEn: c.titleEn,
-        categoryEn: c.categoryEn,
-        tagsEn: c.tagsEn.join(","),
-        descriptionEn: c.descriptionEn,
-        aboutEn: c.aboutEn,
-        outputsEn: c.outputsEn.join("\n"),
-        prereqsEn: c.prereqsEn,
-      },
-    });
-    coursesUpdated++;
-    console.log(`  ✓ EN آپدیت شد: ${c.slug}`);
-  }
 
-  const faToEnCat: Record<string, string> = {
-    "معماری، زندگی و بستر": "Architecture, Life & Context",
-    "ترسیم و مستندسازی فنی": "Drafting & Technical Documentation",
-    "BIM، هماهنگی و OpenBIM": "BIM, Coordination & OpenBIM",
-    "مدل‌سازی، Blender و تجسم فضایی": "Spatial Modeling, Blender & Visualization",
-    "طراحی محاسباتی، اتوماسیون و AI": "Computational Design, Automation & AI",
-    "مدیریت پروژه و تحویل حرفه‌ای": "Practice & Project Delivery Management",
-    "آموزش": "Training",
-    "صنعت": "Industry",
-    "ابزارها": "Tools",
-    "هوش مصنوعی": "AI",
-  };
-
-  const categories = await db.category.findMany();
-  let catsUpdated = 0;
-  for (const cat of categories) {
-    const en = faToEnCat[cat.name];
-    if (en && cat.nameEn !== en) {
-      await db.category.update({ where: { id: cat.id }, data: { nameEn: en } });
-      catsUpdated++;
+    const categories = await db.category.findMany();
+    let catsUpdated = 0;
+    for (const cat of categories) {
+      const en = FA_TO_EN_CATEGORIES[cat.name];
+      if (en && cat.nameEn !== en) {
+        await db.category.update({ where: { id: cat.id }, data: { nameEn: en } });
+        catsUpdated++;
+      }
     }
-  }
 
-  const tags = await db.tag.findMany();
-  let tagsUpdated = 0;
-  for (const tag of tags) {
-    if (!tag.nameEn && /^[A-Za-z0-9\s/.-]+$/.test(tag.name)) {
-      await db.tag.update({ where: { id: tag.id }, data: { nameEn: tag.name } });
-      tagsUpdated++;
+    const tags = await db.tag.findMany();
+    let tagsUpdated = 0;
+    for (const tag of tags) {
+      if (!tag.nameEn && /^[A-Za-z0-9\s/.-]+$/.test(tag.name)) {
+        await db.tag.update({ where: { id: tag.id }, data: { nameEn: tag.name } });
+        tagsUpdated++;
+      }
     }
-  }
 
-  console.log(`\n✅ seed ترجمه‌ها کامل شد: ${coursesUpdated} دوره، ${catsUpdated} دسته، ${tagsUpdated} تگ.`);
+    console.log(`\n✅ seed ترجمه‌ها کامل شد: ${coursesUpdated} دوره، ${catsUpdated} دسته، ${tagsUpdated} تگ.`);
+  } finally {
+    await db.$disconnect();
+  }
 }
 
-main()
-  .catch((e) => {
+if (path.basename(process.argv[1] || "") === "seed-en-translations.ts") {
+  main().catch((e) => {
     console.error("seed error:", e);
     process.exit(1);
-  })
-  .finally(async () => {
-    await db.$disconnect();
   });
+}

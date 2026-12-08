@@ -3,11 +3,10 @@
  * هر مقاله بر کاربرد عملی در معماری و شهرسازی تمرکز دارد و به منابع رسمی، استانداردهای بین‌المللی و مقالات داوری‌شده استناد می‌کند.
  * اجرا: bun scripts/seed-course-articles.ts   (idempotent — بر اساس slug آپسرت می‌کند)
  */
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
-const db = new PrismaClient();
-
-type ArticleSeed = {
+export type ArticleSeed = {
   slug: string;
   courseSlug: string;
   categorySlug: string;
@@ -22,14 +21,14 @@ type ArticleSeed = {
   contentEn: string;
 };
 
-const CATEGORIES = [
+export const CATEGORIES = [
   { name: "آموزش", nameEn: "Training", slug: "training", description: "راهنماهای کاربردی نرم‌افزارها و روش‌های طراحی در دفتر معماری" },
   { name: "صنعت", nameEn: "Industry", slug: "industry", description: "تحلیل استانداردهای بین‌المللی ساخت، OpenBIM و مدیریت دفتر" },
   { name: "ابزارها", nameEn: "Tools", slug: "tools", description: "بررسی عمیق اکوسیستم Blender، CAD/BIM، پارامتریک و شبیه‌سازی" },
   { name: "هوش مصنوعی", nameEn: "AI", slug: "ai", description: "کاربرد مسئولانه، علمی و کنترل‌پذیر AI در گردش کار معماری" },
 ];
 
-const TAGS: Array<[string, string, string]> = [
+export const TAGS: Array<[string, string, string]> = [
   ["AutoCAD", "AutoCAD", "autocad"],
   ["GstarCAD", "GstarCAD", "gstarcad"],
   ["نقشه‌کشی اجرایی", "Executive Drafting", "executive-drafting"],
@@ -1360,8 +1359,40 @@ Resilient B2B practices standardize templates before writing scripts: locked Aut
   },
 ];
 
+export const STATIC_PAGES = [
+  {
+    slug: "about",
+    title: "درباره آکادمی نیله",
+    titleEn: "About Neeleh Academy",
+    showInMenu: true,
+    excerpt: "آکادمی تخصصی آموزش معماری برای زندگی، Blender-first، OpenBIM و هوش مصنوعی در معماری.",
+    content: `آکادمی نیله برای بستن فاصله میان آموزش ابزارمحور نرم‌افزارها و واقعیت مهندسی دفاتر معماری شکل گرفته است.\n\n## رویکرد آموزشی نیله: Blender-first و AI-Ready\n\nتمام ۲۷ دوره نیله در شش مسیر تخصصی (معماری و زندگی، ترسیم فنی، BIM و OpenBIM، Blender و تجسم، طراحی محاسباتی، و مدیریت پروژه) از تصمیم معماری آغاز می‌شوند و به پروژه قابل دفاع و استاندارد دفتر می‌رسند.\n\n> ما فقط کلیدهای نرم‌افزار یاد نمی‌دهیم؛ شایستگی ماندگار طراحی، داده، عملکرد و تحویل حرفه‌ای می‌آموزیم.`,
+    contentEn: `Neeleh Academy bridges the gap between fragmented software tutorials and real architectural studio practice.\n\n## Neeleh's Approach: Architecture for Life, Blender-First & AI-Ready\n\nAcross 27 structured courses in 6 tracks (Architecture & Context, Technical Documentation, BIM & OpenBIM, Blender & Visualization, Computational Design, and Practice Management), every module begins with architectural intent and finishes with an auditable deliverable.\n\n> Tools evolve; architectural thinking, clean data, and buildable rigor endure.`,
+  },
+  {
+    slug: "terms",
+    title: "قوانین و مقررات ثبت‌نام",
+    titleEn: "Registration Terms & Conditions",
+    showInMenu: false,
+    excerpt: "شرایط ثبت‌نام، لغو و جابه‌جایی دوره‌ها و مقررات کلاس‌های آکادمی نیله.",
+    content: `ثبت‌نام در دوره‌های آکادمی نیله به معنای پذیرش شرایط شفاف زیر است:\n\n- ظرفیت هر کارگاه محدود به ۵ تا ۶ هنرجوست و پس از تایید کارشناس قطعی می‌شود.\n- امکان لغو تا یک هفته پیش از شروع دوره با بازگشت کامل وجه فراهم است.\n- دسترسی به فایل‌های تمرین، پروژه‌های الگو و ویدئوهای مرور در پنل هنرجو محفوظ می‌ماند.`,
+    contentEn: `Enrolling at Neeleh Academy follows transparent terms:\n\n- Each cohort is capped at 5–6 seats and finalized upon advisor confirmation.\n- Full refunds apply for cancellations up to 7 days before cohort start.\n- Exercise files, templates, and recorded session archives remain accessible in your student portal.`,
+  },
+  {
+    slug: "faq",
+    title: "سوالات متداول",
+    titleEn: "Frequently Asked Questions",
+    showInMenu: false,
+    excerpt: "پاسخ پرسش‌های متداول درباره مسیرهای جدید Blender، OpenBIM، پیش‌نیازها و گواهی پایان دوره.",
+    content: `## آیا برای دوره‌های جدید پیش‌نیاز نرم‌افزاری لازم است؟\n\nدوره‌های استودیویی (مانند معماری برای زندگی، طراحی داخلی و اقلیم) و سطح اول دوره‌های تخصصی از پایه آغاز می‌شوند و پیش‌نیاز در صفحه هر دوره به‌دقت ذکر شده است.\n\n## چرا جایگاه ویژه‌ای به Blender و OpenBIM داده شده است؟\n\nبه دلیل استقلال از قفل نرم‌افزارهای بسته، امکان اجرای تمام زنجیره مدل‌سازی تا Geometry Nodes، Cycles و IFC در یک بستر رایگان و حرفه‌ای.`,
+    contentEn: `## Do I need prior software knowledge?\n\nOur foundational studio courses and Tier-1 technical courses start from zero, with exact prerequisites stated on every course page.\n\n## Why does Neeleh emphasize Blender and OpenBIM?\n\nTo free architects from proprietary lock-in while unifying modeling, Geometry Nodes, Cycles lighting, Python scripting, and open IFC/IDS/BCF coordination.`,
+  },
+];
+
 async function main() {
-  console.log("🌱 شروع seed ۲۷ مقاله تخصصی مرجع‌محور (FA + EN)...\n");
+  const db = new PrismaClient();
+  try {
+    console.log("🌱 شروع seed ۲۷ مقاله تخصصی مرجع‌محور (FA + EN)...\n");
 
   const admin = await db.user.findFirst({ orderBy: { createdAt: "asc" } });
   if (!admin) {
@@ -1454,37 +1485,7 @@ async function main() {
   }
 
   // Static pages (About, Terms, FAQ) — ensure bilingual & up-to-date
-  const pages = [
-    {
-      slug: "about",
-      title: "درباره آکادمی نیله",
-      titleEn: "About Neeleh Academy",
-      showInMenu: true,
-      excerpt: "آکادمی تخصصی آموزش معماری برای زندگی، Blender-first، OpenBIM و هوش مصنوعی در معماری.",
-      content: `آکادمی نیله برای بستن فاصله میان آموزش ابزارمحور نرم‌افزارها و واقعیت مهندسی دفاتر معماری شکل گرفته است.\n\n## رویکرد آموزشی نیله: Blender-first و AI-Ready\n\nتمام ۲۷ دوره نیله در شش مسیر تخصصی (معماری و زندگی، ترسیم فنی، BIM و OpenBIM، Blender و تجسم، طراحی محاسباتی، و مدیریت پروژه) از تصمیم معماری آغاز می‌شوند و به پروژه قابل دفاع و استاندارد دفتر می‌رسند.\n\n> ما فقط کلیدهای نرم‌افزار یاد نمی‌دهیم؛ شایستگی ماندگار طراحی، داده، عملکرد و تحویل حرفه‌ای می‌آموزیم.`,
-      contentEn: `Neeleh Academy bridges the gap between fragmented software tutorials and real architectural studio practice.\n\n## Neeleh's Approach: Architecture for Life, Blender-First & AI-Ready\n\nAcross 27 structured courses in 6 tracks (Architecture & Context, Technical Documentation, BIM & OpenBIM, Blender & Visualization, Computational Design, and Practice Management), every module begins with architectural intent and finishes with an auditable deliverable.\n\n> Tools evolve; architectural thinking, clean data, and buildable rigor endure.`,
-    },
-    {
-      slug: "terms",
-      title: "قوانین و مقررات ثبت‌نام",
-      titleEn: "Registration Terms & Conditions",
-      showInMenu: false,
-      excerpt: "شرایط ثبت‌نام، لغو و جابه‌جایی دوره‌ها و مقررات کلاس‌های آکادمی نیله.",
-      content: `ثبت‌نام در دوره‌های آکادمی نیله به معنای پذیرش شرایط شفاف زیر است:\n\n- ظرفیت هر کارگاه محدود به ۸ تا ۱۴ هنرجوست و پس از تایید کارشناس قطعی می‌شود.\n- امکان لغو تا یک هفته پیش از شروع دوره با بازگشت کامل وجه فراهم است.\n- دسترسی به فایل‌های تمرین، پروژه‌های الگو و ویدئوهای مرور در پنل هنرجو محفوظ می‌ماند.`,
-      contentEn: `Enrolling at Neeleh Academy follows transparent terms:\n\n- Each cohort is capped at 8–14 seats and finalized upon advisor confirmation.\n- Full refunds apply for cancellations up to 7 days before cohort start.\n- Exercise files, templates, and recorded session archives remain accessible in your student portal.`,
-    },
-    {
-      slug: "faq",
-      title: "سوالات متداول",
-      titleEn: "Frequently Asked Questions",
-      showInMenu: false,
-      excerpt: "پاسخ پرسش‌های متداول درباره مسیرهای جدید Blender، OpenBIM، پیش‌نیازها و گواهی پایان دوره.",
-      content: `## آیا برای دوره‌های جدید پیش‌نیاز نرم‌افزاری لازم است؟\n\nدوره‌های استودیویی (مانند معماری برای زندگی، طراحی داخلی و اقلیم) و سطح اول دوره‌های تخصصی از پایه آغاز می‌شوند و پیش‌نیاز در صفحه هر دوره به‌دقت ذکر شده است.\n\n## چرا جایگاه ویژه‌ای به Blender و OpenBIM داده شده است؟\n\nبه دلیل استقلال از قفل نرم‌افزارهای بسته، امکان اجرای تمام زنجیره مدل‌سازی تا Geometry Nodes، Cycles و IFC در یک بستر رایگان و حرفه‌ای.`,
-      contentEn: `## Do I need prior software knowledge?\n\nOur foundational studio courses and Tier-1 technical courses start from zero, with exact prerequisites stated on every course page.\n\n## Why does Neeleh emphasize Blender and OpenBIM?\n\nTo free architects from proprietary lock-in while unifying modeling, Geometry Nodes, Cycles lighting, Python scripting, and open IFC/IDS/BCF coordination.`,
-    },
-  ];
-
-  for (const pg of pages) {
+  for (const pg of STATIC_PAGES) {
     await db.staticPage.upsert({
       where: { slug: pg.slug },
       update: {
@@ -1510,13 +1511,14 @@ async function main() {
   }
 
   console.log(`\n✅ seed بلاگ کامل شد: ${created} مقاله ساخته، ${updated} مقاله آپدیت شد (مجموع ${COURSE_ARTICLES.length} مقاله).`);
+  } finally {
+    await db.$disconnect();
+  }
 }
 
-main()
-  .catch((e) => {
+if (path.basename(process.argv[1] || "") === "seed-course-articles.ts") {
+  main().catch((e) => {
     console.error("seed articles error:", e);
     process.exit(1);
-  })
-  .finally(async () => {
-    await db.$disconnect();
   });
+}
