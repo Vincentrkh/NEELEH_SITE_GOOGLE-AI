@@ -293,6 +293,7 @@ export function CourseSoftwareArtwork({
   return (
     <div
       ref={containerRef}
+      dir="ltr"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       aria-label={resolvedSlug}
@@ -304,6 +305,7 @@ export function CourseSoftwareArtwork({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full block"
+        style={{ direction: "ltr" }}
         animate={reduced ? undefined : { y: [0, -2, 0] }}
         transition={reduced ? undefined : { duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -705,7 +707,7 @@ export function CourseSoftwareArtwork({
           let xCursor = 0;
           const chips = items.map((logoId) => {
             const spec = SOFTWARE_LOGOS[logoId];
-            const w = Math.max(66, 30 + Math.ceil(spec.shortLabel.length * 4.7) + 10);
+            const w = Math.max(70, 31 + Math.ceil(spec.shortLabel.length * 5.0) + 9);
             const chipX = xCursor;
             xCursor += w + gap;
             return { logoId, spec, w, chipX };
@@ -730,8 +732,12 @@ export function CourseSoftwareArtwork({
                       <SoftwareEmblem id={logoId} />
                     </g>
                     <text
-                      x="29"
+                      x="31"
                       y="17.5"
+                      textAnchor="start"
+                      direction="ltr"
+                      unicodeBidi="embed"
+                      style={{ direction: "ltr", unicodeBidi: "embed" }}
                       fill="currentColor"
                       fontSize="7.4"
                       fontFamily="system-ui, -apple-system, sans-serif"

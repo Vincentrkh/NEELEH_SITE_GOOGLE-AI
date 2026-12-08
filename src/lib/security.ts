@@ -158,15 +158,25 @@ export function sanitizeThemeCustomCss(raw: string): string {
 }
 
 /**
- * Verifies a Cloudflare Turnstile challenge response when TURNSTILE_SECRET_KEY is set.
- * When unconfigured (local preview/dev without Turnstile keys), returns `{ ok: true, skipped: true }`.
+ * Checks whether a Cloudflare Turnstile sitekey or secret key matches Cloudflare's key format
+ * (`0x...` live keys or `1x`/`2x`/`3x` test keys), rejecting unconfigured placeholders or UUIDs.
+ */
+export function isValidTurnstileKey(key: string | null | undefined): boolean {
+  const trimmed = String(key ?? "").trim();
+  return /^[0-3]x[0-9A-Za-z_-]{16,}$/.test(trimmed);
+}
+
+/**
+ * Verifies a Cloudflare Turnstile challenge response when valid Turnstile keys are configured.
+ * When unconfigured or populated with non-Turnstile placeholders (e.g. preview env IDs), returns `{ ok: true, skipped: true }`.
  */
 export async function verifyTurnstileToken(
   token: string | null | undefined,
   remoteIp?: string,
 ): Promise<{ ok: boolean; skipped: boolean }> {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secret) {
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  if (!isValidTurnstileKey(secret) || (siteKey && !isValidTurnstileKey(siteKey))) {
     return { ok: true, skipped: true };
   }
 
