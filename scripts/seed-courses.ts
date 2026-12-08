@@ -6,6 +6,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
+import {
+  findNextAvailableStudioSlot,
+  formatTehranDateHeader,
+  formatTehranTimeRange,
+  getTehranDateKey,
+  toPersianDigits,
+  type ScheduledSessionLike,
+} from "../src/lib/domain/schedule-conflict";
 
 const db = new PrismaClient();
 
@@ -85,7 +93,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 5500000,
-    capacity: 14,
+    capacity: 6,
     featured: true,
     sortOrder: 1,
     tags: ["هویت نیله", "معماری برای زندگی", "P1", "سه سطحی"],
@@ -99,7 +107,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 6500000,
-    capacity: 12,
+    capacity: 6,
     featured: true,
     sortOrder: 2,
     tags: ["سه سطحی", "فاز دو", "P1", "AutoCAD"],
@@ -113,7 +121,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 7800000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 3,
     tags: ["سه سطحی", "فاز دو", "دیتیل اجرایی", "P2"],
@@ -127,7 +135,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 8500000,
-    capacity: 10,
+    capacity: 6,
     featured: true,
     sortOrder: 4,
     tags: ["سه سطحی", "BIM", "P1", "محصول محوری"],
@@ -141,7 +149,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 11200000,
-    capacity: 10,
+    capacity: 5,
     featured: true,
     sortOrder: 5,
     tags: ["OpenBIM", "IFC & IDS", "BCF", "P2"],
@@ -155,7 +163,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 8800000,
-    capacity: 10,
+    capacity: 5,
     featured: false,
     sortOrder: 6,
     tags: ["سه سطحی", "BIM سازه", "شاپ‌دراوینگ", "P3"],
@@ -169,7 +177,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 9800000,
-    capacity: 10,
+    capacity: 5,
     featured: false,
     sortOrder: 7,
     tags: ["سه سطحی", "اتوماسیون BIM", "Dynamo", "P3"],
@@ -183,7 +191,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 8200000,
-    capacity: 10,
+    capacity: 6,
     featured: false,
     sortOrder: 8,
     tags: ["سه سطحی", "Archicad", "BIM", "P3"],
@@ -197,7 +205,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 7800000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 9,
     tags: ["سه سطحی", "طراحی داخلی", "P1", "پروژه‌محور"],
@@ -211,7 +219,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 6800000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 10,
     tags: ["طراحی پایدار", "اقلیم و آسایش", "P2", "تمایز نیله"],
@@ -225,7 +233,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 6800000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 11,
     tags: ["طراحی منظر", "میکرواقلیم", "P2", "سه سطحی"],
@@ -239,7 +247,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 7200000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 12,
     tags: ["طراحی شهری", "فضای عمومی", "P2", "هویت استودیو"],
@@ -253,7 +261,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 8400000,
-    capacity: 10,
+    capacity: 5,
     featured: false,
     sortOrder: 13,
     tags: ["مرمت", "بازآفرینی تطبیقی", "P2", "تخصص متمایز"],
@@ -267,7 +275,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 4500000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 14,
     tags: ["سه سطحی", "مدل‌سازی سه‌بعدی", "P1", "SketchUp"],
@@ -281,7 +289,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 9200000,
-    capacity: 12,
+    capacity: 6,
     featured: true,
     sortOrder: 15,
     tags: ["محصول محوری", "Blender-first", "۱۲ ماژول", "P1"],
@@ -295,7 +303,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 3,
     sessionsPerWeek: 1,
     price: 3400000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 16,
     tags: ["کارگاه تکمیلی", "مهاجرت به Blender", "Cycles", "P3"],
@@ -309,7 +317,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 10800000,
-    capacity: 10,
+    capacity: 5,
     featured: false,
     sortOrder: 17,
     tags: ["تحلیل عملکرد", "Ladybug & Honeybee", "P2", "انرژی و نور روز"],
@@ -323,7 +331,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 8900000,
-    capacity: 12,
+    capacity: 6,
     featured: true,
     sortOrder: 18,
     tags: ["کانسپت معماری", "AI Workflow", "ComfyUI", "P2"],
@@ -337,7 +345,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 6200000,
-    capacity: 12,
+    capacity: 6,
     featured: false,
     sortOrder: 19,
     tags: ["سه سطحی", "Lumion", "رندر محوطه", "P2"],
@@ -351,7 +359,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 9400000,
-    capacity: 10,
+    capacity: 5,
     featured: false,
     sortOrder: 20,
     tags: ["روایت سینمایی", "ویدئوی AI", "Blender VSE", "P3"],
@@ -365,7 +373,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 4200000,
-    capacity: 14,
+    capacity: 6,
     featured: false,
     sortOrder: 21,
     tags: ["سه سطحی", "پست‌پروداکشن", "گرافیک شیت", "P2"],
@@ -379,7 +387,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 8200000,
-    capacity: 12,
+    capacity: 6,
     featured: true,
     sortOrder: 22,
     tags: ["سه سطحی", "NURBS", "VisualARQ", "P2"],
@@ -393,7 +401,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 11500000,
-    capacity: 10,
+    capacity: 5,
     featured: true,
     sortOrder: 23,
     tags: ["سه سطحی", "طراحی پارامتریک", "۱۱ ماژول", "P2"],
@@ -407,7 +415,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2.5,
     sessionsPerWeek: 2,
     price: 14500000,
-    capacity: 10,
+    capacity: 5,
     featured: true,
     sortOrder: 24,
     tags: ["AI Workflow", "سواد هوش مصنوعی", "Agent محدود", "P2"],
@@ -421,7 +429,7 @@ const CODE_TO_META: Record<string, CourseMeta> = {
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 9600000,
-    capacity: 12,
+    capacity: 5,
     featured: false,
     sortOrder: 25,
     tags: ["مدیریت دفتر", "کسب‌وکار معماری", "P2", "تحویل پروژه"],
@@ -542,7 +550,7 @@ const COMPLEMENTARY_COURSES: CourseRecord[] = [
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 5200000,
-    capacity: 14,
+    capacity: 6,
     regStatus: "OPEN",
     featured: false,
     published: true,
@@ -609,7 +617,7 @@ const COMPLEMENTARY_COURSES: CourseRecord[] = [
     sessionDurationHrs: 2,
     sessionsPerWeek: 2,
     price: 9000000,
-    capacity: 8,
+    capacity: 5,
     regStatus: "OPEN",
     featured: false,
     published: true,
@@ -708,17 +716,37 @@ function buildCatalogCourses(): CourseRecord[] {
 }
 
 async function main() {
-  console.log("🌱 شروع seed کاتالوگ ۲۷ دوره AI-Ready آکادمی نیله...\n");
+  console.log("🌱 شروع seed کاتالوگ ۲۷ دوره AI-Ready آکادمی نیله (تک‌مدرس، تک‌فضا، ظرفیت ۵–۶ نفر، ش–چ ۰۸:۳۰–۱۳:۳۰)...\n");
+
+  const primaryInstructor = await db.user.findFirst({
+    where: {
+      OR: [
+        { userRoles: { some: { role: { name: "ADMIN" } } } },
+        { coursesTaught: { some: {} } },
+      ],
+    },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true },
+  });
+
+  if (primaryInstructor) {
+    console.log(`👤 مدرس واحد آکادمی: ${primaryInstructor.name} (${primaryInstructor.id})`);
+  }
 
   const allCourses: CourseRecord[] = [...buildCatalogCourses(), ...COMPLEMENTARY_COURSES];
   let created = 0;
   let updated = 0;
+  const savedCourses: { id: string; slug: string; title: string; sessionDurationHrs: number; capacity: number }[] = [];
 
   for (const c of allCourses) {
     const { sections, ...courseData } = c;
+    const payload = {
+      ...courseData,
+      instructorId: primaryInstructor?.id ?? null,
+    };
     const existing = await db.course.findUnique({ where: { slug: c.slug } });
     if (existing) {
-      await db.course.update({ where: { slug: c.slug }, data: courseData });
+      await db.course.update({ where: { slug: c.slug }, data: payload });
       await db.courseSection.deleteMany({ where: { courseId: existing.id } });
       await db.courseSection.createMany({
         data: sections.map((s, i) => ({
@@ -728,12 +756,19 @@ async function main() {
           order: i,
         })),
       });
+      savedCourses.push({
+        id: existing.id,
+        slug: c.slug,
+        title: c.title,
+        sessionDurationHrs: c.sessionDurationHrs,
+        capacity: c.capacity,
+      });
       updated++;
-      console.log(`  ↻ آپدیت شد: ${c.slug} (${sections.length} بخش)`);
+      console.log(`  ↻ آپدیت شد: ${c.slug} (${sections.length} بخش · ظرفیت ${c.capacity} نفر)`);
     } else {
       const course = await db.course.create({
         data: {
-          ...courseData,
+          ...payload,
           sections: {
             create: sections.map((s, i) => ({
               title: s.title,
@@ -743,8 +778,15 @@ async function main() {
           },
         },
       });
+      savedCourses.push({
+        id: course.id,
+        slug: c.slug,
+        title: c.title,
+        sessionDurationHrs: c.sessionDurationHrs,
+        capacity: c.capacity,
+      });
       created++;
-      console.log(`  ✓ ساخته شد: ${course.slug} (${sections.length} بخش)`);
+      console.log(`  ✓ ساخته شد: ${course.slug} (${sections.length} بخش · ظرفیت ${c.capacity} نفر)`);
     }
   }
 
@@ -754,9 +796,94 @@ async function main() {
     data: { published: false, featured: false },
   });
 
+  // همگام‌سازی تنظیمات ساعت کلاس و تک‌مدرس بودن آکادمی
+  const settingUpdates = [
+    { key: "contact.hours", value: "شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰", label: "ساعات کاری" },
+    { key: "contact.hoursEn", value: "Saturday to Wednesday, 08:30 to 13:30", label: "ساعات کاری (انگلیسی)" },
+    { key: "stats.courses", value: "۲۷", label: "آمار: تعداد دوره" },
+    { key: "stats.instructors", value: "۱", label: "آمار: تعداد مدرس" },
+  ];
+  for (const s of settingUpdates) {
+    await db.setting.upsert({
+      where: { key: s.key },
+      update: { value: s.value },
+      create: s,
+    });
+  }
+
+  // پاک‌سازی سانس‌های بدون ثبت‌نام قدیمی و زمان‌بندی یکپارچه بدون تداخل در بازه ش–چ ۰۸:۳۰ تا ۱۳:۳۰
+  await db.courseSession.deleteMany({
+    where: {
+      registrations: { none: {} },
+    },
+  });
+
+  const preservedSessions = await db.courseSession.findMany({
+    where: { status: { notIn: ["CANCELLED", "COMPLETED"] } },
+    include: { course: { select: { sessionDurationHrs: true } } },
+  });
+
+  const occupied: ScheduledSessionLike[] = preservedSessions.map((s) => ({
+    id: s.id,
+    courseId: s.courseId,
+    title: s.title,
+    startAt: s.startAt,
+    date: s.date,
+    endAt: s.endAt,
+    sessionDurationHrs: s.course.sessionDurationHrs,
+    status: s.status,
+  }));
+
+  const coursesWithPreserved = new Set(preservedSessions.map((s) => s.courseId));
+  let sessionsScheduled = 0;
+
+  // شروع برنامه‌ریزی از فردا تا کل سانس‌ها در روزهای کاری شنبه–چهارشنبه پیش رو چیده شوند
+  const anchor = new Date(Date.now() + 24 * 3600_000);
+
+  for (const c of savedCourses) {
+    if (coursesWithPreserved.has(c.id)) continue;
+    const slot = findNextAvailableStudioSlot({
+      fromDate: anchor,
+      durationHrs: c.sessionDurationHrs,
+      occupiedSessions: occupied,
+      currentCourseId: c.id,
+      maxDaysScan: 60,
+    });
+    if (!slot) continue;
+
+    const dKey = getTehranDateKey(slot.startAt);
+    const title = `نوبت افتتاحیه · ${formatTehranDateHeader(dKey, "fa")} (${formatTehranTimeRange(slot.startAt, slot.endAt, "fa")}) · ظرفیت ${toPersianDigits(c.capacity)} نفر`;
+
+    const createdSess = await db.courseSession.create({
+      data: {
+        courseId: c.id,
+        title,
+        date: slot.startAt,
+        startAt: slot.startAt,
+        endAt: slot.endAt,
+        format: "IN_PERSON",
+        capacity: c.capacity,
+        locationOrPlatform: "کلاس اصلی استودیو نیله (تک‌فضای آموزشی)",
+        status: "OPEN",
+        order: 0,
+      },
+    });
+
+    occupied.push({
+      id: createdSess.id,
+      courseId: c.id,
+      title: createdSess.title,
+      startAt: createdSess.startAt,
+      endAt: createdSess.endAt,
+      sessionDurationHrs: c.sessionDurationHrs,
+      status: "OPEN",
+    });
+    sessionsScheduled++;
+  }
+
   const totalPublished = await db.course.count({ where: { published: true } });
   console.log(
-    `\n✅ seed دوره‌ها کامل شد: ${created} ساخته، ${updated} آپدیت، ${deprecatedRes.count} دوره قدیمی غیرمنتشر، مجموع ${totalPublished} دوره منتشرشده.`,
+    `\n✅ seed دوره‌ها کامل شد: ${created} ساخته، ${updated} آپدیت، ${deprecatedRes.count} دوره قدیمی غیرمنتشر، ${sessionsScheduled} سانس بدون تداخل در بازه ش–چ ۰۸:۳۰–۱۳:۳۰ زمان‌بندی شد (مجموع ${totalPublished} دوره منتشرشده).`,
   );
 }
 

@@ -145,6 +145,65 @@ function parseSessionToken(token: string): { uid: string; iat: number } | null {
   }
 }
 
+const MAGIC_TTL_MS = 15 * 60 * 1000;
+const globalUsedMagicStore = globalThis as unknown as {
+  __neelehUsedMagicTokens?: Map<string, number>;
+};
+
+export function createMagicLoginToken(userId: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid: userId,
+      exp: Date.now() + MAGIC_TTL_MS,
+      jti: randomBytes(16).toString("hex"),
+      purpose: "magic",
+    }),
+  ).toString("base64url");
+  return `${payload}.${sign(payload)}`;
+}
+
+export function consumeMagicLoginToken(token: string): string | null {
+  const parts = String(token ?? "").trim().split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+  const expected = sign(payload);
+  if (
+    sig.length !== expected.length ||
+    !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))
+  ) {
+    return null;
+  }
+
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+      uid?: string;
+      exp?: number;
+      jti?: string;
+      purpose?: string;
+    };
+    const now = Date.now();
+    if (data.purpose !== "magic" || !data.uid || !data.jti || !data.exp || now > data.exp) {
+      return null;
+    }
+
+    if (!globalUsedMagicStore.__neelehUsedMagicTokens) {
+      globalUsedMagicStore.__neelehUsedMagicTokens = new Map<string, number>();
+    }
+    const used = globalUsedMagicStore.__neelehUsedMagicTokens;
+    if (used.size > 1000) {
+      for (const [k, exp] of used.entries()) {
+        if (exp < now) used.delete(k);
+      }
+    }
+    if (used.has(data.jti)) return null;
+    used.set(data.jti, data.exp);
+    return data.uid;
+  } catch {
+    return null;
+  }
+}
+
 // ── کوکی ──
 
 async function detectHttpsRequest(): Promise<boolean> {

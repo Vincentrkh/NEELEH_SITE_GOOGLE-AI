@@ -105,7 +105,7 @@ async function loadTmData(): Promise<TmData> {
       : "Damghan — Neeleh Office Main Studio (plus nationwide collaboration)",
     phone: "023-35230050 · 09120738211",
     email: "hello@neeleh.academy",
-    hours: fa ? "شنبه تا چهارشنبه، ۹ تا ۱۸" : "Sat–Wed, 9:00–18:00",
+    hours: fa ? "شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰" : "Sat–Wed, 08:30–13:30",
     instructors: [],
   };
 

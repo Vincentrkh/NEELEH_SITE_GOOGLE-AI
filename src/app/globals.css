@@ -120,6 +120,11 @@
     @apply border-border outline-ring/50;
   }
 
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -570,5 +575,9 @@ body[data-menu-open="true"] .brush-panel {
   .page-content,
   .page-content > * {
     animation: none !important;
+  }
+  .link-underline,
+  .brush-panel {
+    transition: none !important;
   }
 }

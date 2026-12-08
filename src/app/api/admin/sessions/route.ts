@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
-import { clampSessionDurationHrs, toValidDate } from "@/lib/domain/schedule-conflict";
+import {
+  clampSessionDurationHrs,
+  toValidDate,
+  validateStudioOperatingWindow,
+} from "@/lib/domain/schedule-conflict";
+import { clampStudioClassCapacity } from "@/lib/domain/course-stats";
 import {
   checkSessionSlotConflict,
   getStudioMasterTimetable,
@@ -132,6 +137,16 @@ export async function POST(req: NextRequest) {
     ? toValidDate(body.registrationDeadline)
     : null;
 
+  if (status !== "CANCELLED" && status !== "COMPLETED") {
+    const windowCheck = validateStudioOperatingWindow(startAt, endAt);
+    if (!windowCheck.ok) {
+      return NextResponse.json(
+        { error: await apiMsg(windowCheck.messageFa, windowCheck.messageEn) },
+        { status: 400 },
+      );
+    }
+  }
+
   const txResult = await db.$transaction(async (tx) => {
     if (status !== "CANCELLED" && status !== "COMPLETED") {
       const check = await checkSessionSlotConflict({
@@ -157,7 +172,7 @@ export async function POST(req: NextRequest) {
         endAt,
         capacity:
           typeof body.capacity === "number" && body.capacity > 0
-            ? Math.floor(body.capacity)
+            ? clampStudioClassCapacity(body.capacity)
             : null,
         priceAmount:
           typeof body.priceAmount === "number" && body.priceAmount >= 0

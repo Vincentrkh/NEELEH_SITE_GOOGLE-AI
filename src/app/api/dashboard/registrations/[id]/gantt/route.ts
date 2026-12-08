@@ -120,7 +120,7 @@ export async function PATCH(
       }
     }
     if (body.sessionsPerWeek !== undefined) {
-      updateData.sessionsPerWeek = Math.max(1, Math.min(6, Math.round(Number(body.sessionsPerWeek))));
+      updateData.sessionsPerWeek = Math.max(1, Math.min(5, Math.round(Number(body.sessionsPerWeek))));
     }
     if (body.sessionHours !== undefined) {
       updateData.sessionHours = Math.max(1, Math.min(12, Number(body.sessionHours)));

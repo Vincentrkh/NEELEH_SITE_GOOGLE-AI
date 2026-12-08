@@ -161,6 +161,11 @@ export default async function DashboardHome() {
       ? [{ key: "posts", href: "/dashboard/posts", label: t.quickWritePost }]
       : []),
     {
+      key: "analytics",
+      href: "/dashboard/analytics",
+      label: fa ? "آمار بازدید صفحات" : "Page Analytics",
+    },
+    {
       key: "quickBank",
       href: "/dashboard/quick-bank",
       label: fa ? "بانک ابزار و مصالح" : "Tool & Quick Bank",

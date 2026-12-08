@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { apiMsg } from "@/lib/i18n";
-import { clampSessionDurationHrs, toValidDate } from "@/lib/domain/schedule-conflict";
+import {
+  clampSessionDurationHrs,
+  toValidDate,
+  validateStudioOperatingWindow,
+} from "@/lib/domain/schedule-conflict";
+import { clampStudioClassCapacity } from "@/lib/domain/course-stats";
 import { checkSessionSlotConflict } from "@/lib/studio-schedule";
 import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
@@ -97,6 +102,16 @@ export async function PATCH(
       ? body.format.trim()
       : existing.format ?? "IN_PERSON";
 
+  if (nextStatus !== "CANCELLED" && nextStatus !== "COMPLETED") {
+    const windowCheck = validateStudioOperatingWindow(nextStart, nextEnd);
+    if (!windowCheck.ok) {
+      return NextResponse.json(
+        { error: await apiMsg(windowCheck.messageFa, windowCheck.messageEn) },
+        { status: 400 },
+      );
+    }
+  }
+
   const txResult = await db.$transaction(async (tx) => {
     if (nextStatus !== "CANCELLED" && nextStatus !== "COMPLETED") {
       const check = await checkSessionSlotConflict({
@@ -125,7 +140,7 @@ export async function PATCH(
           ? {
               capacity:
                 typeof body.capacity === "number" && body.capacity > 0
-                  ? Math.floor(body.capacity)
+                  ? clampStudioClassCapacity(body.capacity)
                   : null,
             }
           : {}),

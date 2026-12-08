@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getServerLang } from "@/lib/i18n";
@@ -8,12 +9,33 @@ import { getSkin } from "@/lib/skin";
 import { TmServices } from "@/components/tm/tm-services";
 import { mapTierToOfficeScope } from "@/config/office-services";
 import { OfficePageShell, PublicShell } from "@/components/public-shell";
+import { JsonLd } from "@/components/json-ld";
+import { buildBreadcrumbSchema, buildCourseCatalogSchema } from "@/lib/seo";
 import {
   CoursesCatalogClient,
   type CatalogCourseItem,
 } from "@/components/courses-catalog-client";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const fa = lang === "fa";
+  const title = fa
+    ? "کاتالوگ دوره‌های تخصصی معماری | آکادمی نیله"
+    : "Specialized Architecture Courses Catalog | Neeleh Academy";
+  const description = fa
+    ? "دوره‌های حضوری و آنلاین معماری در ۳ سطح: اتوکد فاز ۲، رویت BIM، راینو، گرس‌هاپر و هوش مصنوعی با گروه‌های ۵ تا ۶ نفره."
+    : "Architectural courses across 3 tiers: AutoCAD Phase-2, Revit BIM, Rhino, Grasshopper & AI workflows in 5–6 seat studio cohorts.";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/courses/" },
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function CoursesPage({
   searchParams,
@@ -81,8 +103,15 @@ export default async function CoursesPage({
     };
   });
 
+  const breadcrumbJsonLd = buildBreadcrumbSchema([
+    { name: fa ? "خانه" : "Home", path: "/" },
+    { name: fa ? "دوره‌های آموزشی" : "Courses", path: "/courses/" },
+  ]);
+  const catalogJsonLd = buildCourseCatalogSchema(catalogItems, lang);
+
   return (
     <PublicShell>
+      <JsonLd data={[breadcrumbJsonLd, catalogJsonLd]} />
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="mb-10 sm:mb-14">
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">

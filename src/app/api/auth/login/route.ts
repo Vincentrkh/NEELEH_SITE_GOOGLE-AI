@@ -10,6 +10,22 @@ type Body = { phone?: string; password?: string };
 export async function POST(req: NextRequest) {
   try {
     const ip = extractClientIp(req.headers);
+    const ipBurst = checkSlidingRateLimit("login-ip-1m", ip, 6, 60 * 1000);
+    if (!ipBurst.allowed) {
+      return NextResponse.json(
+        {
+          error: await apiMsg(
+            "تعداد تلاش‌های ورود در دقیقه بیش از حد مجاز است. دقایقی بعد دوباره تلاش کنید.",
+            "Too many login attempts per minute. Please try again shortly.",
+          ),
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(ipBurst.retryAfterSec) },
+        },
+      );
+    }
+
     const ipLimit = checkSlidingRateLimit("login-ip", ip, 12, 10 * 60 * 1000);
     if (!ipLimit.allowed) {
       return NextResponse.json(

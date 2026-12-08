@@ -89,7 +89,7 @@ const EMPTY_COURSE: CourseData = {
   sessionDurationHrs: 2,
   sessionsPerWeek: 2,
   price: 0,
-  capacity: 12,
+  capacity: 6,
   regStatus: "OPEN",
   featured: false,
   published: true,
@@ -656,17 +656,27 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             <Field label="مدت جلسه (ساعت)">
               <NumberInput
                 value={data.sessionDurationHrs}
-                onChange={(v) => update("sessionDurationHrs", Math.max(1, v))}
+                min={1}
+                max={5}
+                step={0.5}
+                onChange={(v) => update("sessionDurationHrs", Math.max(1, Math.min(5, v)))}
               />
             </Field>
-            <Field label="جلسه در هفته">
+            <Field label="جلسه در هفته (ش–چ)">
               <NumberInput
                 value={data.sessionsPerWeek}
-                onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(6, v)))}
+                min={1}
+                max={5}
+                onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(5, v)))}
               />
             </Field>
-            <Field label="ظرفیت (نفر)">
-              <NumberInput value={data.capacity} onChange={(v) => update("capacity", Math.max(1, v))} />
+            <Field label="ظرفیت (۵ تا ۶ نفر)">
+              <NumberInput
+                value={data.capacity}
+                min={1}
+                max={6}
+                onChange={(v) => update("capacity", Math.max(1, Math.min(6, v)))}
+              />
             </Field>
             <Field label="ترتیب نمایش">
               <NumberInput value={data.sortOrder} onChange={(v) => update("sortOrder", v)} />
@@ -1011,16 +1021,25 @@ function Textarea({
 function NumberInput({
   value,
   onChange,
+  min,
+  max,
+  step,
   className = "w-20",
 }: {
   value: number;
   onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
   className?: string;
 }) {
   return (
     <input
       type="number"
       value={value}
+      min={min}
+      max={max}
+      step={step}
       onChange={(e) => onChange(Number(e.target.value) || 0)}
       className={`${className} bg-background border border-border rounded-md px-2 py-1 text-xs tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0`}
       dir="ltr"

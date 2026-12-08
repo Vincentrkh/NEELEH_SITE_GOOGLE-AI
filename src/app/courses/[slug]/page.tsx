@@ -18,7 +18,8 @@ import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { CourseSoftwareLinks } from "@/components/course-software-links";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
-import { safeJsonLd } from "@/lib/security";
+import { JsonLd } from "@/components/json-ld";
+import { buildBreadcrumbSchema, buildCanonicalUrl } from "@/lib/seo";
 import { deriveCourseEnrollmentMetrics } from "@/lib/domain/course-stats";
 import { getGlossaryTermsForCourse } from "@/lib/glossary";
 import {
@@ -78,6 +79,7 @@ export async function generateMetadata({
   return {
     title,
     description: courseDesc,
+    alternates: { canonical: `/courses/${slug}/` },
     openGraph: {
       title,
       description: courseDesc,
@@ -162,23 +164,55 @@ export default async function CoursePage({
   const glossaryLinker = createGlossaryLinkerContext({ maxLinks: 7 });
   const courseGlossaryTerms = getGlossaryTermsForCourse(course.slug);
 
+  const instructorDisplayName =
+    course.instructor?.trim() || (fa ? "مدیر آکادمی نیله" : "Neeleh Academy Director");
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
     name: lc.title,
     description: lc.description,
+    url: buildCanonicalUrl(`/courses/${course.slug}/`),
+    inLanguage: fa ? "fa-IR" : "en-US",
     provider: {
       "@type": "Organization",
       name: getSectionBrandName(skin, lang),
     },
+    ...(course.price > 0
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: course.price,
+            priceCurrency: "IRR",
+            availability: isOpen
+              ? "https://schema.org/InStock"
+              : "https://schema.org/SoldOut",
+          },
+        }
+      : {}),
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: ["onsite", "online"],
+      location: {
+        "@type": "Place",
+        name: fa ? "آکادمی معماری نیله — دامغان" : "Neeleh Architecture Academy — Damghan",
+      },
+      instructor: {
+        "@type": "Person",
+        name: instructorDisplayName,
+      },
+    },
   };
+
+  const breadcrumbJsonLd = buildBreadcrumbSchema([
+    { name: fa ? "خانه" : "Home", path: "/" },
+    { name: fa ? "دوره‌های آموزشی" : "Courses", path: "/courses/" },
+    { name: lc.title, path: `/courses/${course.slug}/` },
+  ]);
 
   return (
     <PublicShell>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={[breadcrumbJsonLd, jsonLd]} />
 
       {/* Breadcrumb bar */}
       <div className="border-b border-border bg-secondary/20">
@@ -509,6 +543,63 @@ export default async function CoursePage({
               </section>
             )}
 
+            {/* Lead Instructor & Industry Standards Credentials */}
+            <section className="pt-8 border-t border-border space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-foreground">
+                  {fa ? "مدرس دوره و استانداردهای مرجع" : "Lead Instructor & Studio Standards"}
+                </h2>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {fa ? "ظرفیت کنترل‌شده ۵ تا ۶ نفر در هر نوبت" : "Controlled 5–6 seat studio cohorts"}
+                </span>
+              </div>
+
+              <div className="rounded-lg border border-border bg-card p-5 space-y-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-md bg-foreground text-background text-sm font-semibold">
+                    {instructorDisplayName.charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-foreground">
+                      <bdi>{instructorDisplayName}</bdi>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {fa
+                        ? "مدرس تخصصی و راهبر فنی آکادمی و دفتر معماری نیله · بیش از ۱۴ سال تجربه اجرایی BIM، فاز ۲ و سیستم‌های محاسباتی"
+                        : "Principal Instructor & Technical Lead at Neeleh Academy & Office · 14+ years in BIM, Phase-2 drafting & computational workflows"}
+                    </div>
+                  </div>
+                </div>
+
+                <dl className="grid sm:grid-cols-3 gap-3 pt-3 border-t border-border text-xs">
+                  <div>
+                    <dt className="text-muted-foreground mb-0.5">
+                      {fa ? "بازبینی مستندات" : "Documentation Review"}
+                    </dt>
+                    <dd className="font-medium text-foreground">
+                      {fa ? "مبتنی بر پروژه‌های اجرایی دفتر نیله" : "Real studio deliverables"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground mb-0.5">
+                      {fa ? "استاندارد بین‌المللی" : "Open Standards"}
+                    </dt>
+                    <dd className="font-medium text-foreground">
+                      buildingSMART IFC / ISO 19650
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground mb-0.5">
+                      {fa ? "انطباق مقررات" : "Building Codes"}
+                    </dt>
+                    <dd className="font-medium text-foreground">
+                      {fa ? "مقررات ملی ساختمان ایران" : "Iranian National Building Codes"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
             {/* Related Architectural Glossary Terms (Internal SEO Hub) */}
             {courseGlossaryTerms.length > 0 && (
               <section className="pt-8 border-t border-border space-y-3">
@@ -668,9 +759,9 @@ export default async function CoursePage({
               <div className="flex items-start gap-3">
                 <Calendar className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
                 <div>
-                  <div>{fa ? "شنبه تا چهارشنبه" : "Saturday to Wednesday"}</div>
+                  <div>{fa ? "شنبه تا چهارشنبه · تک‌مدرس و تک‌کلاس" : "Sat–Wed · Single Instructor & Room"}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    {fa ? "ساعات ۹ تا ۱۸" : "09:00 to 18:00"}
+                    {fa ? "۰۸:۳۰ تا ۱۳:۳۰ (گروه‌های ۵ تا ۶ نفره)" : "08:30 to 13:30 (5–6 seats per class)"}
                   </div>
                 </div>
               </div>

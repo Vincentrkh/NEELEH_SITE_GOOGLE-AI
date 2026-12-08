@@ -4,7 +4,10 @@ import { requirePermission } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { apiMsg } from "@/lib/i18n";
 import { sanitizeSafeMediaUrl } from "@/lib/security";
-import { deriveCourseEnrollmentMetrics, normalizeCourseCapacity } from "@/lib/domain/course-stats";
+import {
+  clampStudioClassCapacity,
+  deriveCourseEnrollmentMetrics,
+} from "@/lib/domain/course-stats";
 import { clampSessionDurationHrs } from "@/lib/domain/schedule-conflict";
 import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
@@ -161,13 +164,13 @@ export async function PUT(
           ? { sessionDurationHrs: clampSessionDurationHrs(Number(body.sessionDurationHrs) || 2) }
           : {}),
         ...(body.sessionsPerWeek !== undefined
-          ? { sessionsPerWeek: Math.max(1, Math.min(6, Math.round(Number(body.sessionsPerWeek) || 2))) }
+          ? { sessionsPerWeek: Math.max(1, Math.min(5, Math.round(Number(body.sessionsPerWeek) || 2))) }
           : {}),
         ...(body.price !== undefined
           ? { price: Math.max(0, Math.round(Number(body.price) || 0)) }
           : {}),
         ...(body.capacity !== undefined
-          ? { capacity: normalizeCourseCapacity(Number(body.capacity)) }
+          ? { capacity: clampStudioClassCapacity(Number(body.capacity)) }
           : {}),
         ...(body.regStatus && ["OPEN", "FULL", "CLOSED"].includes(body.regStatus)
           ? { regStatus: body.regStatus }

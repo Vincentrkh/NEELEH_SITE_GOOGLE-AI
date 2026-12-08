@@ -7,6 +7,7 @@ import { CourseGuideDrawer } from "@/components/course-guide-drawer";
 import { CourseSoftwareLinks } from "@/components/course-software-links";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { resolveCourseCoverUrl } from "@/lib/course-cover";
+import { trackClientEvent } from "@/lib/track-client";
 import {
   HERO_CATEGORY_KEYWORDS,
   matchesCourseCategoryFilter,
@@ -225,6 +226,13 @@ export function CoursesCatalogClient({
               >
                 <Link
                   href={`/courses/${c.slug}`}
+                  onClick={() =>
+                    trackClientEvent("course_view", {
+                      label: c.slug,
+                      path: `/courses/${c.slug}/`,
+                      lang,
+                    })
+                  }
                   className="block aspect-[1200/660] relative border-b border-border bg-[#F6F4EF] dark:bg-[#17191E] overflow-hidden"
                 >
                   <ThemedSvgImg
@@ -268,7 +276,17 @@ export function CoursesCatalogClient({
                     )}
                   </div>
 
-                  <Link href={`/courses/${c.slug}`} className="block space-y-3 pt-4 border-t border-border">
+                  <Link
+                    href={`/courses/${c.slug}`}
+                    onClick={() =>
+                      trackClientEvent("course_view", {
+                        label: c.slug,
+                        path: `/courses/${c.slug}/`,
+                        lang,
+                      })
+                    }
+                    className="block space-y-3 pt-4 border-t border-border"
+                  >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                         <span>
@@ -296,26 +314,35 @@ export function CoursesCatalogClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <dl className="flex items-center justify-between text-xs text-muted-foreground">
                       <div className="flex items-center gap-3 tabular-nums">
                         {c.durationHrs > 0 && (
-                          <span className="flex items-center gap-1">
-                            <Clock className="size-3.5" aria-hidden />
-                            {localeNumber(lang, c.durationHrs)} {fa ? "ساعت" : "hrs"}
-                          </span>
+                          <div className="flex items-center gap-1">
+                            <dt className="sr-only">{fa ? "مدت دوره" : "Duration"}</dt>
+                            <dd className="flex items-center gap-1">
+                              <Clock className="size-3.5" aria-hidden />
+                              {localeNumber(lang, c.durationHrs)} {fa ? "ساعت" : "hrs"}
+                            </dd>
+                          </div>
                         )}
-                        <span className="flex items-center gap-1">
-                          <Users className="size-3.5" aria-hidden />
-                          {localeNumber(lang, c.takenCount)}/{localeNumber(lang, c.capacity)}
-                        </span>
+                        <div className="flex items-center gap-1">
+                          <dt className="sr-only">{fa ? "ظرفیت و ثبت‌نام" : "Enrolled vs Capacity"}</dt>
+                          <dd className="flex items-center gap-1">
+                            <Users className="size-3.5" aria-hidden />
+                            {localeNumber(lang, c.takenCount)}/{localeNumber(lang, c.capacity)}
+                          </dd>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground tabular-nums">
-                        <span>
-                          {c.price > 0 ? localePrice(lang, c.price) : fa ? "تماس" : "Contact"}
-                        </span>
-                        <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      <div>
+                        <dt className="sr-only">{fa ? "شهریه" : "Tuition"}</dt>
+                        <dd className="flex items-center gap-1.5 text-sm font-medium text-foreground tabular-nums">
+                          <span>
+                            {c.price > 0 ? localePrice(lang, c.price) : fa ? "تماس" : "Contact"}
+                          </span>
+                          <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                        </dd>
                       </div>
-                    </div>
+                    </dl>
                   </Link>
                 </div>
               </article>

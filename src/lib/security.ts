@@ -156,3 +156,67 @@ export function sanitizeThemeCustomCss(raw: string): string {
     .replace(/vbscript\s*:/gi, "/* blocked */:")
     .slice(0, 32_000);
 }
+
+/**
+ * Verifies a Cloudflare Turnstile challenge response when TURNSTILE_SECRET_KEY is set.
+ * When unconfigured (local preview/dev without Turnstile keys), returns `{ ok: true, skipped: true }`.
+ */
+export async function verifyTurnstileToken(
+  token: string | null | undefined,
+  remoteIp?: string,
+): Promise<{ ok: boolean; skipped: boolean }> {
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) {
+    return { ok: true, skipped: true };
+  }
+
+  const trimmed = String(token ?? "").trim();
+  if (!trimmed || trimmed.length > 4096) {
+    return { ok: false, skipped: false };
+  }
+
+  try {
+    const params = new URLSearchParams({
+      secret,
+      response: trimmed,
+    });
+    if (remoteIp && remoteIp !== "unknown") {
+      params.set("remoteip", remoteIp);
+    }
+
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString(),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) {
+      return { ok: false, skipped: false };
+    }
+    const payload = (await res.json()) as { success?: boolean };
+    return { ok: Boolean(payload.success), skipped: false };
+  } catch {
+    return { ok: false, skipped: false };
+  }
+}
+
+/**
+ * Forwards submitted consultation or B2B leads to an external CRM webhook when configured via CRM_WEBHOOK_URL (HTTPS only).
+ */
+export async function forwardLeadToCrmWebhook(payload: Record<string, unknown>): Promise<void> {
+  const rawUrl = process.env.CRM_WEBHOOK_URL?.trim();
+  if (!rawUrl) return;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return;
+    await fetch(parsed.toString(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => {});
+  } catch {
+    // Ignore invalid CRM webhook URL
+  }
+}
+

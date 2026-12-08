@@ -307,8 +307,8 @@ export function RegisterForm({
 
           <p className="text-xs text-muted-foreground leading-relaxed">
             {fa
-              ? "به دلیل تدریس تک‌استاد و وجود یک فضای آموزشی، کلاس‌ها بدون تداخل ساعت برگزار می‌شوند و ساعت‌های اشغال‌شده به‌طور خودکار قفل هستند."
-              : "Because we operate one classroom with one instructor, booked studio hours are locked automatically so no two classes run simultaneously."}
+              ? "به دلیل تدریس تک‌استاد، یک فضای آموزشی و ظرفیت محدود ۵ تا ۶ نفره، کلاس‌ها شنبه تا چهارشنبه بین ۰۸:۳۰ تا ۱۳:۳۰ بدون تداخل برگزار می‌شوند و ساعت‌های اشغال‌شده قفل هستند."
+              : "With one instructor, one studio classroom, and 5–6 seats per class, courses run Saturday–Wednesday (08:30–13:30) with occupied hours automatically locked."}
           </p>
 
           {scheduleMode === "session" && sessions.length > 0 && (

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Calendar } from "lucide-react";
 import { SplitText } from "@/components/split-text";
 import { useLang } from "@/components/language-provider";
 import { CourseGuideDrawer } from "@/components/course-guide-drawer";
@@ -10,6 +10,7 @@ import { toFaDigits } from "@/lib/i18n";
 import { HeroBlockEntrance } from "@/components/block-reveal";
 import { HERO_CATEGORY_KEYWORDS } from "@/lib/domain/academy-rules";
 import { scrollPageTo } from "@/hooks/use-lenis";
+import { trackClientEvent } from "@/lib/track-client";
 
 type AcademyParticleHeroProps = {
   sceneCount?: number;
@@ -167,10 +168,11 @@ export function AcademyParticleHero({
           </div>
 
           {/* Right / End focal action */}
-          <HeroBlockEntrance delay={0.18} className="col-span-12 lg:col-span-4 space-y-4">
+          <HeroBlockEntrance delay={0.18} className="col-span-12 lg:col-span-4 space-y-3">
             <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
               <Link
                 href="/courses"
+                onClick={() => trackClientEvent("cta_click", { label: "hero_explore_courses", lang })}
                 className="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md bg-foreground text-background px-2.5 sm:px-5 py-2.5 text-[11px] sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap min-w-0"
               >
                 <span className="truncate">
@@ -185,6 +187,20 @@ export function AcademyParticleHero({
                 triggerLabel={fa ? "راهنمای انتخاب مسیر" : "Course Path Guide"}
                 triggerClassName="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-border bg-card/90 px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm font-medium text-foreground hover:border-foreground transition-colors whitespace-nowrap min-w-0"
               />
+            </div>
+            <div>
+              <Link
+                href="/calendar"
+                onClick={() => trackClientEvent("cta_click", { label: "hero_calendar", lang })}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Calendar className="size-3.5 shrink-0" aria-hidden />
+                <span>
+                  {fa
+                    ? "برنامه نوبت‌های باز (شنبه تا چهارشنبه · ۰۸:۳۰ تا ۱۳:۳۰)"
+                    : "View open cohorts (Sat–Wed · 08:30–13:30)"}
+                </span>
+              </Link>
             </div>
           </HeroBlockEntrance>
         </div>

@@ -9,6 +9,8 @@ import { getServerLang } from "@/lib/i18n";
 import { getCurrentUser, getPortalRole } from "@/lib/auth";
 import { listLivePublishedCourses } from "@/lib/public-courses";
 import { TmHome } from "@/components/tm/tm-home";
+import { JsonLd } from "@/components/json-ld";
+import { buildCourseCatalogSchema } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,7 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <JsonLd data={buildCourseCatalogSchema(liveCourses, lang)} />
       <HomeInteractive
         menu={headerMenu}
         initialPortalRole={initialPortalRole}

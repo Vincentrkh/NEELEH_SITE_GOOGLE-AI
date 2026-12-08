@@ -14,6 +14,7 @@ import {
   Users,
   Wrench,
   Check,
+  BarChart3,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { CountUp } from "@/components/count-up";
@@ -72,6 +73,7 @@ const SHORTCUT_ICONS: Record<string, React.ComponentType<{ className?: string }>
   courses: BookOpen,
   registrations: ClipboardList,
   posts: Newspaper,
+  analytics: BarChart3,
   quickBank: Wrench,
   theme: FileText,
 };
@@ -258,7 +260,11 @@ export function DashboardStudioOverview({
               <h2 className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-1">
                 {sectionLabels.shortcuts}
               </h2>
-              <div className="ds-stagger grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <div
+                className={`ds-stagger grid grid-cols-2 gap-1.5 ${
+                  shortcuts.length >= 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"
+                }`}
+              >
                 {shortcuts.map((sc) => {
                   const Icon = SHORTCUT_ICONS[sc.key] ?? FileText;
                   return (

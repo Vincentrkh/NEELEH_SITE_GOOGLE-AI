@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { localeNumber, localeDate, POST_STATUS_LABEL } from "@/lib/format";
@@ -8,8 +9,29 @@ import { getSkin } from "@/lib/skin";
 import { PublicShell } from "@/components/public-shell";
 import { resolvePostCoverUrl } from "@/lib/post-cover";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
+import { JsonLd } from "@/components/json-ld";
+import { buildBreadcrumbSchema, buildCanonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const fa = lang === "fa";
+  const title = fa
+    ? "مقالات و پژوهش‌های معماری، BIM و هوش مصنوعی | آکادمی نیله"
+    : "Architecture, BIM & AI Articles | Neeleh Journal";
+  const description = fa
+    ? "یادداشت‌های تخصصی، راهنمای گردش‌کار BIM، طراحی پارامتریک و کاربرد هوش مصنوعی در دفاتر معماری."
+    : "Technical essays, BIM workflow guides, computational design notes, and AI architecture practices.";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/blog/" },
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function BlogPage({
   searchParams,
@@ -53,8 +75,31 @@ export default async function BlogPage({
   const featuredPosts = isFiltered ? [] : posts.filter((p) => p.featured);
   const regularPosts = isFiltered ? posts : posts.filter((p) => !p.featured);
 
+  const fa = lang === "fa";
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: fa ? "مجله آکادمی نیله" : "Neeleh Academy Journal",
+    url: buildCanonicalUrl("/blog/"),
+    blogPost: posts.slice(0, 20).map((p) => {
+      const lp = localizedPost(lang, p);
+      return {
+        "@type": "BlogPosting",
+        headline: lp.title,
+        description: lp.excerpt,
+        url: buildCanonicalUrl(`/blog/${p.slug}/`),
+        ...(p.publishedAt ? { datePublished: p.publishedAt.toISOString() } : {}),
+      };
+    }),
+  };
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: fa ? "خانه" : "Home", path: "/" },
+    { name: fa ? "مجله و مقالات" : "Blog", path: "/blog/" },
+  ]);
+
   return (
     <PublicShell>
+      <JsonLd data={[breadcrumbSchema, blogSchema]} />
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="mb-12">
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-3">

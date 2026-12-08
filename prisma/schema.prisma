@@ -1087,3 +1087,45 @@ model QuickBankSyncLog {
   @@index([createdAt])
 }
 
+// ─────────────────────── آمار بازدید صفحات ───────────────────────
+
+model PageVisit {
+  id           String   @id @default(cuid())
+  path         String
+  fromPath     String?
+  referrerUrl  String?
+  referrerHost String?
+  sessionKey   String?
+  hourOfDay    Int
+  dateKey      String
+  deviceType   String   @default("desktop") // desktop | mobile | tablet
+  lang         String   @default("fa")
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([dateKey])
+  @@index([path])
+  @@index([fromPath])
+  @@index([hourOfDay])
+  @@index([sessionKey])
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  eventName  String
+  label      String   @default("")
+  path       String   @default("/")
+  meta       String?
+  sessionKey String?
+  deviceType String   @default("desktop")
+  lang       String   @default("fa")
+  dateKey    String
+  createdAt  DateTime @default(now())
+
+  @@index([eventName])
+  @@index([createdAt])
+  @@index([dateKey])
+}
+
+
+

@@ -13,6 +13,11 @@ const AdminLiveInspector = dynamic(
   { ssr: false },
 );
 
+const VisitTracker = dynamic(
+  () => import("@/components/visit-tracker").then((m) => m.VisitTracker),
+  { ssr: false },
+);
+
 export function LazyGlobalWidgets({
   initialIsAdmin,
   initialRules,
@@ -22,6 +27,7 @@ export function LazyGlobalWidgets({
 }) {
   return (
     <>
+      <VisitTracker />
       <SmartSearchDialog />
       {initialIsAdmin ? (
         <AdminLiveInspector

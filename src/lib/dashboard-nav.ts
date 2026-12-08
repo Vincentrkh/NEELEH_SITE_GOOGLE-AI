@@ -16,6 +16,7 @@ import {
   Cpu,
   RefreshCw,
   Wrench,
+  BarChart3,
 } from "lucide-react";
 
 export type NavGroup = "main" | "content" | "system";
@@ -139,6 +140,16 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     shortLabel: "لیدها",
     shortLabelEn: "Leads",
     icon: Inbox,
+    roles: ["ADMIN", "EDITOR"],
+    group: "main",
+  },
+  {
+    href: "/dashboard/analytics",
+    label: "آمار بازدید",
+    labelEn: "Analytics",
+    shortLabel: "آمار بازدید",
+    shortLabelEn: "Analytics",
+    icon: BarChart3,
     roles: ["ADMIN", "EDITOR"],
     group: "main",
   },

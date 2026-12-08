@@ -20,39 +20,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const staticRoutes = [
-    "",
-    "/services",
-    "/tool-bank",
-    "/paths",
-    "/courses",
-    "/calendar",
-    "/resources",
-    "/ai-lab",
-    "/blog",
-    "/glossary",
-    "/search",
-    "/about",
-    "/faq",
-    "/contact",
-    "/privacy",
-    "/terms",
+    "/",
+    "/services/",
+    "/tool-bank/",
+    "/paths/",
+    "/courses/",
+    "/calendar/",
+    "/resources/",
+    "/ai-lab/",
+    "/ai-native-architect/",
+    "/b2b/",
+    "/blog/",
+    "/glossary/",
+    "/search/",
+    "/about/",
+    "/faq/",
+    "/contact/",
+    "/privacy/",
+    "/terms/",
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: now,
   }));
 
   const courseRoutes = courses.map((c) => ({
-    url: `${baseUrl}/courses/${c.slug}`,
+    url: `${baseUrl}/courses/${c.slug}/`,
     lastModified: c.updatedAt,
   }));
 
   const postRoutes = posts.map((p) => ({
-    url: `${baseUrl}/blog/${p.slug}`,
+    url: `${baseUrl}/blog/${p.slug}/`,
     lastModified: p.updatedAt,
   }));
 
   const glossaryRoutes = ARCHITECTURE_GLOSSARY.map((t) => ({
-    url: `${baseUrl}/glossary/${t.slug}`,
+    url: `${baseUrl}/glossary/${t.slug}/`,
     lastModified: now,
   }));
 

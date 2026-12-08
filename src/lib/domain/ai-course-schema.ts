@@ -221,9 +221,9 @@ export function sanitizeAiCourseDraft(
         ? raw.sessionDurationHrs
         : fallback?.sessionDurationHrs ?? 2,
     ),
-    sessionsPerWeek: cleanInt(raw.sessionsPerWeek, 1, 6, fallback?.sessionsPerWeek ?? 2),
+    sessionsPerWeek: cleanInt(raw.sessionsPerWeek, 1, 5, fallback?.sessionsPerWeek ?? 2),
     price: cleanInt(raw.price, 0, 500_000_000, fallback?.price ?? 0),
-    capacity: cleanInt(raw.capacity, 1, 500, fallback?.capacity ?? 12),
+    capacity: cleanInt(raw.capacity, 1, 6, fallback?.capacity ?? 6),
     bannerUrl: pickSafeCourseSvgCover(raw.bannerUrl ?? fallback?.bannerUrl, title, tools, category),
     sections: cleanSections.length > 0 ? cleanSections : fallback?.sections ?? [],
   };

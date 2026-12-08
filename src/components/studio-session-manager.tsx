@@ -54,11 +54,18 @@ export function StudioSessionManager({
   const [timetable, setTimetable] = useState<StudioMasterItem[]>([]);
   const [showMaster, setShowMaster] = useState(false);
 
+  const defaultEndStr = useMemo(() => {
+    const endMin = Math.min(13 * 60 + 30, 8 * 60 + 30 + Math.round(sessionDurationHrs * 60));
+    const eh = String(Math.floor(endMin / 60)).padStart(2, "0");
+    const em = String(endMin % 60).padStart(2, "0");
+    return `${eh}:${em}`;
+  }, [sessionDurationHrs]);
+
   // Add-session form state
   const [title, setTitle] = useState("");
   const [dateKey, setDateKey] = useState(() => getTehranDateKey());
-  const [startTime, setStartTime] = useState("14:00");
-  const [endTime, setEndTime] = useState("16:00");
+  const [startTime, setStartTime] = useState("08:30");
+  const [endTime, setEndTime] = useState(defaultEndStr);
   const [format, setFormat] = useState("IN_PERSON");
   const [locationOrPlatform, setLocationOrPlatform] = useState("");
   const [capacityInput, setCapacityInput] = useState("");
@@ -241,8 +248,8 @@ export function StudioSessionManager({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
         <span className="text-[11px] font-medium text-muted-foreground">
           {fa
-            ? "سانس‌های کلاس (قفل خودکار تداخل در فضای آموزشی)"
-            : "Class Schedule & Studio Slots"}
+            ? "سانس‌های کلاس (شنبه تا چهارشنبه ۰۸:۳۰–۱۳:۳۰ · تک‌مدرس و تک‌فضا · ظرفیت ۵–۶ نفر)"
+            : "Class Schedule (Sat–Wed 08:30–13:30 · 1 Instructor & 1 Studio · 5–6 seats)"}
         </span>
         <button
           type="button"
@@ -420,7 +427,9 @@ export function StudioSessionManager({
           </div>
           {daySlots.length === 0 ? (
             <div className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/30 rounded px-2.5 py-1.5">
-              {fa ? "جمعه استودیو تعطیل است (امکان انتخاب روز دیگر را دارید)." : "Studio is closed on Fridays."}
+              {fa
+                ? "پنج‌شنبه و جمعه کلاس برگزار نمی‌شود (ساعات فعالیت: شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰)."
+                : "Studio is closed Thursdays & Fridays (open Sat–Wed, 08:30–13:30)."}
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
@@ -497,17 +506,18 @@ export function StudioSessionManager({
               className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>
-          <div className="w-[115px]">
+          <div className="w-[125px]">
             <label className="block text-[10px] text-muted-foreground mb-1">
-              {fa ? "ظرفیت اختصاصی" : "Capacity"}
+              {fa ? "ظرفیت (حداکثر ۶)" : "Capacity (max 6)"}
             </label>
             <input
               type="number"
               dir="ltr"
               min={1}
+              max={6}
               value={capacityInput}
               onChange={(e) => setCapacityInput(e.target.value)}
-              placeholder="12"
+              placeholder="6"
               className="w-full bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground h-8 min-h-0"
             />
           </div>

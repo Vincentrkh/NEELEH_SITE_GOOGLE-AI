@@ -601,7 +601,14 @@ export function RegistrationsTable({
 
       {/* Collapsible Master Timetable Drawer */}
       {showStudioSchedule && (
-        <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs divide-y divide-border max-h-44 overflow-y-auto">
+        <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs divide-y divide-border max-h-48 overflow-y-auto">
+          <div className="pb-1.5 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {fa
+                ? "برنامه یکپارچه تک‌مدرس و تک‌فضا — شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰ (ظرفیت هر کلاس: ۵ تا ۶ نفر)"
+                : "Single instructor & single classroom — Sat–Wed, 08:30–13:30 (5–6 seats/class)"}
+            </span>
+          </div>
           {studioTimetable.length === 0 ? (
             <div className="text-muted-foreground py-2">
               {fa ? "هنوز هیچ سانس فعالی ثبت نشده است." : "No active studio sessions yet."}

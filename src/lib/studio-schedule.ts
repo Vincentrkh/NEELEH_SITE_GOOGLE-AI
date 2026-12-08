@@ -301,7 +301,7 @@ export async function buildUpcomingStudioDays(params: {
       occupiedSessions: occupied,
       now,
     });
-    if (slots.length === 0) continue; // Skips Fridays or days with no future slots left
+    if (slots.length === 0) continue; // Skips Thu/Fri or days with no future slots left
     views.push({
       dateKey: key,
       dateLabelFa: formatTehranDateHeader(key, "fa"),
@@ -384,6 +384,7 @@ export async function resolveNextNonConflictingStart(
     durationHrs,
     occupiedSessions: occupied,
     currentCourseId: courseId,
+    maxDaysScan: 60,
   });
   if (slot) return slot;
   const fallbackStart = new Date();

@@ -131,9 +131,10 @@ describe("AI course draft sanitization", () => {
     const draft = sanitizeAiCourseDraft(raw!);
     expect(draft.tier).toBe("PRO");
     expect(draft.durationHrs).toBe(600);
-    expect(draft.sessionsPerWeek).toBe(6);
+    expect(draft.sessionsPerWeek).toBe(5);
     expect(draft.price).toBe(0);
     expect(draft.capacity).toBe(1);
+    expect(sanitizeAiCourseDraft({ capacity: 14 }).capacity).toBe(6);
     expect(draft.bannerUrl).toBe("/images/courses/grasshopper-parametric.svg");
     expect(draft.sections).toHaveLength(1);
     expect(draft.tags).toEqual(["پارامتریک", "راینو"]);

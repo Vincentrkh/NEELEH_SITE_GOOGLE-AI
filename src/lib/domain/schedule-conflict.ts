@@ -14,8 +14,13 @@ export type StudioSlotWindow = {
 };
 
 export const DEFAULT_STUDIO_HOURS = {
-  openHour: 9,
-  closeHour: 20,
+  openHour: 8,
+  openMinute: 30,
+  closeHour: 13,
+  closeMinute: 30,
+  openMinuteOfDay: 8 * 60 + 30,
+  closeMinuteOfDay: 13 * 60 + 30,
+  closedWeekdays: [4, 5] as readonly number[], // Thursday & Friday closed (Sat–Wed active)
 } as const;
 
 export type ScheduledSessionLike = {
@@ -145,10 +150,69 @@ export function addDaysToTehranDateKey(dateKey: string, days: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
-/** 0 = Sunday .. 6 = Saturday (5 = Friday) */
+/** 0 = Sunday .. 6 = Saturday (4 = Thursday, 5 = Friday) */
 export function getTehranWeekdayIndex(dateKey: string): number {
   const [y, m, d] = dateKey.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+}
+
+export function isStudioClosedWeekday(weekdayIndex: number): boolean {
+  return weekdayIndex === 4 || weekdayIndex === 5;
+}
+
+export function validateStudioOperatingWindow(
+  startAt: Date,
+  endAt: Date,
+):
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "INVALID_RANGE" | "MULTI_DAY" | "CLOSED_DAY" | "OUTSIDE_HOURS";
+      messageFa: string;
+      messageEn: string;
+    } {
+  if (endAt.getTime() <= startAt.getTime()) {
+    return {
+      ok: false,
+      reason: "INVALID_RANGE",
+      messageFa: "ساعت پایان باید بعد از ساعت شروع باشد.",
+      messageEn: "End time must be after start time.",
+    };
+  }
+  const s = getTehranTimeParts(startAt);
+  const e = getTehranTimeParts(endAt);
+  if (s.dateKey !== e.dateKey) {
+    return {
+      ok: false,
+      reason: "MULTI_DAY",
+      messageFa: "هر جلسه باید در همان روز و در بازه ۰۸:۳۰ تا ۱۳:۳۰ پایان یابد.",
+      messageEn: "Each class session must finish on the same day within 08:30–13:30.",
+    };
+  }
+  if (isStudioClosedWeekday(s.weekdayIndex)) {
+    return {
+      ok: false,
+      reason: "CLOSED_DAY",
+      messageFa:
+        "روزهای پنج‌شنبه و جمعه کلاس برگزار نمی‌شود (ایام فعالیت: شنبه تا چهارشنبه).",
+      messageEn:
+        "Classes are not held on Thursdays or Fridays (operating days: Saturday–Wednesday).",
+    };
+  }
+  const startMin = s.hour * 60 + s.minute;
+  const endMin = e.hour * 60 + e.minute;
+  if (
+    startMin < DEFAULT_STUDIO_HOURS.openMinuteOfDay ||
+    endMin > DEFAULT_STUDIO_HOURS.closeMinuteOfDay
+  ) {
+    return {
+      ok: false,
+      reason: "OUTSIDE_HOURS",
+      messageFa: "ساعت کلاس باید در بازه کاری استودیو (۰۸:۳۰ تا ۱۳:۳۰) باشد.",
+      messageEn: "Class hours must fall within studio operating hours (08:30–13:30).",
+    };
+  }
+  return { ok: true };
 }
 
 export function isValidTehranDateKey(dateKey: string): boolean {
@@ -340,7 +404,7 @@ export function formatTehranDateHeader(
 }
 
 /**
- * Generates clean studio time blocks for a given Tehran date (`09:00`..`20:00`),
+ * Generates clean studio time blocks for a given Tehran date (`08:30`..`13:30`, Sat–Wed),
  * marking each block as AVAILABLE, SAME_COURSE_OPEN (existing open slot of the same course),
  * or BUSY_OTHER_COURSE (locked because single room + single instructor is occupied).
  */
@@ -353,19 +417,19 @@ export function buildDailyStudioAvailability(params: {
 }): DailyStudioSlot[] {
   const { dateKey, currentCourseId, occupiedSessions } = params;
   if (!isValidTehranDateKey(dateKey)) return [];
-  if (getTehranWeekdayIndex(dateKey) === 5) return []; // Friday closed
+  if (isStudioClosedWeekday(getTehranWeekdayIndex(dateKey))) return []; // Thursday & Friday closed
 
   const dur = clampSessionDurationHrs(params.durationHrs);
   const durMinutes = Math.round(dur * 60);
   const nowMs = (params.now ?? new Date()).getTime();
 
-  // Standard clean studio start hours avoiding awkward 13:00–14:00 lunch overlap when possible
-  const candidateStarts = [9 * 60, 11 * 60, 14 * 60, 16 * 60, 18 * 60];
+  // Single-instructor / single-classroom daily morning window: 08:30 to 13:30 (Sat–Wed)
+  const candidateStarts = [8 * 60 + 30, 11 * 60];
   const slots: DailyStudioSlot[] = [];
 
   for (const startMin of candidateStarts) {
     const endMin = startMin + durMinutes;
-    if (endMin > 21 * 60) continue; // Studio closes by 21:00
+    if (endMin > DEFAULT_STUDIO_HOURS.closeMinuteOfDay) continue; // Studio closes at 13:30
 
     const sh = Math.floor(startMin / 60);
     const sm = startMin % 60;

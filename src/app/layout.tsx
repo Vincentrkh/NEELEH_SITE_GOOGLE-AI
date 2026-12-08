@@ -16,6 +16,12 @@ import { getSkin } from "@/lib/skin";
 import { getServerLang } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
+import { JsonLd } from "@/components/json-ld";
+import {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  getSiteBaseUrl,
+} from "@/lib/seo";
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans-display",
@@ -70,8 +76,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const m = lang === "fa" ? FA_META : EN_META;
   const customIcon = settings["brand.logoUrl"]?.trim();
   return {
+    metadataBase: new URL(getSiteBaseUrl()),
     title: m.title,
     description: m.description,
+    alternates: {
+      canonical: "./",
+    },
     keywords: [
       "آکادمی نیله",
       "دفتر معماری نیله",
@@ -91,6 +101,12 @@ export async function generateMetadata(): Promise<Metadata> {
       title: m.title,
       description: m.description,
       type: "website",
+      locale: lang === "fa" ? "fa_IR" : "en_US",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: m.title,
+      description: m.description,
     },
   };
 }
@@ -125,6 +141,7 @@ export default async function RootLayout({
     <html lang={lang} dir={lang === "fa" ? "rtl" : "ltr"} suppressHydrationWarning data-skin={skin}>
       <head>
         <ThemeStyleInjector />
+        <JsonLd data={[buildOrganizationSchema(lang), buildWebSiteSchema(lang)]} />
       </head>
       <body
         className={`${jakartaSans.variable} ${jetbrainsMono.variable} ${frauncesSerif.variable} ${tmSerifFont.variable} antialiased bg-background text-foreground`}

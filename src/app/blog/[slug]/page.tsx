@@ -13,6 +13,8 @@ import { resolvePostCoverUrl } from "@/lib/post-cover";
 import { ThemedSvgImg } from "@/components/themed-svg-img";
 import { CourseSoftwareLinks } from "@/components/course-software-links";
 import { getGlossaryTermsForPost } from "@/lib/glossary";
+import { JsonLd } from "@/components/json-ld";
+import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo";
 import {
   createGlossaryLinkerContext,
   linkGlossaryTermsInText,
@@ -50,6 +52,7 @@ export async function generateMetadata({
   return {
     title,
     description: postDesc,
+    alternates: { canonical: `/blog/${slug}/` },
     openGraph: {
       title,
       description: postDesc,
@@ -212,9 +215,27 @@ export default async function BlogPostPage({
 
   const glossaryLinker = createGlossaryLinkerContext({ maxLinks: 7 });
   const postGlossaryTerms = getGlossaryTermsForPost(post.slug);
+  const authorName =
+    lang === "en" ? post.author?.nameEn || post.author?.name || "Neeleh" : post.author?.name || "نیله";
+  const articleJsonLd = buildArticleSchema({
+    slug: post.slug,
+    title: lp.title,
+    description: lp.excerpt,
+    authorName,
+    publishedAt: post.publishedAt,
+    updatedAt: post.updatedAt,
+    imageUrl: coverSrc,
+    lang,
+  });
+  const breadcrumbJsonLd = buildBreadcrumbSchema([
+    { name: fa ? "خانه" : "Home", path: "/" },
+    { name: fa ? "مقالات" : "Blog", path: "/blog/" },
+    { name: lp.title, path: `/blog/${post.slug}/` },
+  ]);
 
   return (
     <PublicShell>
+      <JsonLd data={[breadcrumbJsonLd, articleJsonLd]} />
       <div className="border-b border-border bg-secondary/20">
         <div className="mx-auto max-w-4xl px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
           <Link

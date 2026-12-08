@@ -185,7 +185,7 @@ ${JSON.stringify(baseline).slice(0, 3000)}
 Rules:
 - Keep accurate fields intact unless the instruction asks to improve, expand, rewrite, or translate them.
 - Populate BOTH Persian (title, category, description, about, tags, outputs, prereqs) and English (*En) fields naturally and technically.
-- Keep realistic capacity (default 8–20), durationHrs (12–160), sessionDurationHrs (2 or 3), sessionsPerWeek (1–3), and price in Iranian Toman (e.g., 3500000 to 15000000, or 0 for free/corporate).
+- Keep realistic capacity for a single-instructor / single-classroom studio (strictly 5 to 6 seats), durationHrs (12–160), sessionDurationHrs (2 or 2.5 or 3, fitting Sat–Wed 08:30–13:30), sessionsPerWeek (1–3), and price in Iranian Toman (e.g., 3500000 to 15000000, or 0 for free/corporate).
 - Choose bannerUrl strictly from: ${coverChoices} (or keep the existing bannerUrl if valid).
 - Provide 3 to 6 structured chapters in sections, each with 3 to 6 concrete lessons in items.
 - Return STRICT JSON matching the schema.`
@@ -197,7 +197,7 @@ Rules:
 - Populate BOTH Persian (title, category, description, about, tags, outputs, prereqs) and English (*En) fields with high-precision architectural terminology.
 - Choose tier from BEGINNER, INTERMEDIATE, PRO.
 - Choose bannerUrl strictly from: ${coverChoices} matching the primary software/topic.
-- Set realistic Iranian Toman pricing (e.g., 4500000..14500000, or 0 if specified free/custom), capacity (8..18), durationHrs (16..96), sessionDurationHrs (2 or 3), sessionsPerWeek (2).
+- Set realistic Iranian Toman pricing (e.g., 4500000..14500000, or 0 if specified free/custom), capacity strictly 5 or 6 (small boutique cohort: single instructor & single classroom), durationHrs (16..96), sessionDurationHrs (2, 2.5, or 3 fitting Sat–Wed 08:30–13:30), sessionsPerWeek (2).
 - Provide 4 to 6 structured chapters in sections, each with 3 to 6 concrete project-based items.
 - Return STRICT JSON matching the schema.`;
 

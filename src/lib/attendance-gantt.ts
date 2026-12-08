@@ -183,11 +183,11 @@ export function formatDateKeyLabels(dateKey: string): {
 }
 
 /**
- * Returns preferred weekday indices (0=Sun..6=Sat) for Iranian weekly class cadence.
- * 6 = Saturday (شنبه), 0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu. (Never Friday=5).
+ * Returns preferred weekday indices (0=Sun..6=Sat) for Saturday–Wednesday weekly cadence.
+ * 6 = Saturday (شنبه), 0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed. (Thursday=4 & Friday=5 closed).
  */
 function getCadenceWeekdays(sessionsPerWeek: number): number[] {
-  const clamped = Math.max(1, Math.min(6, Math.round(sessionsPerWeek)));
+  const clamped = Math.max(1, Math.min(5, Math.round(sessionsPerWeek)));
   switch (clamped) {
     case 1:
       return [6]; // شنبه
@@ -199,8 +199,6 @@ function getCadenceWeekdays(sessionsPerWeek: number): number[] {
       return [6, 0, 2, 3]; // شنبه، یکشنبه، سه‌شنبه، چهارشنبه
     case 5:
       return [6, 0, 1, 2, 3]; // شنبه تا چهارشنبه
-    case 6:
-      return [6, 0, 1, 2, 3, 4]; // شنبه تا پنجشنبه
     default:
       return [6, 2];
   }
@@ -220,7 +218,7 @@ export function generateCourseScheduleDays(params: {
 }): Array<{ dateKey: string; sessionIndex: number; title: string | null }> {
   const durationHrs = Math.max(2, Number(params.durationHrs) || 24);
   const sessionHours = Math.max(1, Math.min(12, Number(params.sessionHours) || 2));
-  const sessionsPerWeek = Math.max(1, Math.min(6, Number(params.sessionsPerWeek) || 2));
+  const sessionsPerWeek = Math.max(1, Math.min(5, Number(params.sessionsPerWeek) || 2));
   const totalSessions = Math.max(1, Math.min(120, Math.ceil(durationHrs / sessionHours)));
 
   const startKey = dateToTehranKey(params.startDate);
@@ -294,7 +292,7 @@ export function buildGanttCalendarMatrix(params: {
   const tehranTodayKey = params.tehranTodayKey ?? getTehranTodayKey();
   const durationHrs = Math.max(2, Number(params.durationHrs) || 24);
   const sessionHours = Math.max(1, Math.min(12, Number(params.sessionHours) || 2));
-  const sessionsPerWeek = Math.max(1, Math.min(6, Number(params.sessionsPerWeek) || 2));
+  const sessionsPerWeek = Math.max(1, Math.min(5, Number(params.sessionsPerWeek) || 2));
   const isConfirmed = params.registrationStatus === "CONFIRMED";
 
   const schedule = generateCourseScheduleDays({

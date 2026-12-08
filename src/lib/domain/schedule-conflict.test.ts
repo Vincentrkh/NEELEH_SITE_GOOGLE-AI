@@ -8,6 +8,7 @@ import {
   findStudentScheduleConflict,
   getTehranTimeParts,
   intervalsOverlap,
+  validateStudioOperatingWindow,
   type ScheduledSessionLike,
 } from "./schedule-conflict.ts";
 
@@ -146,18 +147,27 @@ describe("Single-instructor / single-classroom schedule-conflict domain rules", 
     assert.equal(overlap.conflict.courseTitle, "اتوکد فاز ۲");
   });
 
-  it("builds daily studio availability and skips Friday & busy slots", () => {
-    // 2026-12-04 is Friday; 2026-12-05 is Saturday
+  it("builds daily studio availability (Sat–Wed 08:30–13:30) and skips Thu/Fri & busy slots", () => {
+    // 2026-12-03 is Thursday; 2026-12-04 is Friday; 2026-12-05 is Saturday
     const existing: ScheduledSessionLike[] = [
       {
         id: "sess-sat-1",
         courseId: "course-autocad",
         courseTitle: "اتوکد",
-        startAt: buildTehranDateTime("2026-12-05", 9, 0),
-        endAt: buildTehranDateTime("2026-12-05", 11, 0),
+        startAt: buildTehranDateTime("2026-12-05", 8, 30),
+        endAt: buildTehranDateTime("2026-12-05", 10, 30),
         status: "OPEN",
       },
     ];
+
+    const thuSlots = buildDailyStudioAvailability({
+      dateKey: "2026-12-03",
+      durationHrs: 2,
+      currentCourseId: "course-revit",
+      occupiedSessions: existing,
+      now: buildTehranDateTime("2026-12-01", 8, 0)!,
+    });
+    assert.equal(thuSlots.length, 0);
 
     const fridaySlots = buildDailyStudioAvailability({
       dateKey: "2026-12-04",
@@ -175,10 +185,35 @@ describe("Single-instructor / single-classroom schedule-conflict domain rules", 
       occupiedSessions: existing,
       now: buildTehranDateTime("2026-12-05", 7, 0)!,
     });
-    assert.equal(satSlots[0].startTimeEn, "09:00");
+    assert.equal(satSlots.length, 2);
+    assert.equal(satSlots[0].startTimeEn, "08:30");
+    assert.equal(satSlots[0].endTimeEn, "10:30");
     assert.equal(satSlots[0].status, "BUSY_OTHER_COURSE");
     assert.equal(satSlots[1].startTimeEn, "11:00");
+    assert.equal(satSlots[1].endTimeEn, "13:00");
     assert.equal(satSlots[1].status, "AVAILABLE");
+
+    // 2.5h duration still fits cleanly as 08:30-11:00 and 11:00-13:30
+    const satSlots25 = buildDailyStudioAvailability({
+      dateKey: "2026-12-05",
+      durationHrs: 2.5,
+      currentCourseId: "course-revit",
+      occupiedSessions: [],
+      now: buildTehranDateTime("2026-12-05", 7, 0)!,
+    });
+    assert.equal(satSlots25.length, 2);
+    assert.equal(satSlots25[1].endTimeEn, "13:30");
+
+    // 3h duration only offers 08:30-11:30 because 11:00-14:00 exceeds 13:30 close
+    const satSlots3 = buildDailyStudioAvailability({
+      dateKey: "2026-12-05",
+      durationHrs: 3,
+      currentCourseId: "course-revit",
+      occupiedSessions: [],
+      now: buildTehranDateTime("2026-12-05", 7, 0)!,
+    });
+    assert.equal(satSlots3.length, 1);
+    assert.equal(satSlots3[0].endTimeEn, "11:30");
 
     const nextFree = findNextAvailableStudioSlot({
       fromDate: buildTehranDateTime("2026-12-05", 7, 0)!,
@@ -188,5 +223,31 @@ describe("Single-instructor / single-classroom schedule-conflict domain rules", 
     });
     assert.ok(nextFree);
     assert.equal(getTehranTimeParts(nextFree.startAt).hour, 11);
+  });
+
+  it("validates Sat–Wed 08:30–13:30 studio operating window explicitly", () => {
+    // Valid Sat 08:30–13:30
+    assert.equal(
+      validateStudioOperatingWindow(
+        buildTehranDateTime("2026-12-05", 8, 30)!,
+        buildTehranDateTime("2026-12-05", 13, 30)!,
+      ).ok,
+      true,
+    );
+    // Thursday rejected
+    const thuRes = validateStudioOperatingWindow(
+      buildTehranDateTime("2026-12-03", 9, 0)!,
+      buildTehranDateTime("2026-12-03", 11, 0)!,
+    );
+    assert.equal(thuRes.ok, false);
+    if (!thuRes.ok) assert.equal(thuRes.reason, "CLOSED_DAY");
+
+    // Ending past 13:30 rejected
+    const lateRes = validateStudioOperatingWindow(
+      buildTehranDateTime("2026-12-05", 11, 0)!,
+      buildTehranDateTime("2026-12-05", 14, 0)!,
+    );
+    assert.equal(lateRes.ok, false);
+    if (!lateRes.ok) assert.equal(lateRes.reason, "OUTSIDE_HOURS");
   });
 });

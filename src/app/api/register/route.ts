@@ -12,9 +12,9 @@ import {
   formatTehranDateHeader,
   formatTehranTimeRange,
   getTehranDateKey,
-  getTehranTimeParts,
   resolveSessionInterval,
   toValidDate,
+  validateStudioOperatingWindow,
 } from "@/lib/domain/schedule-conflict";
 import {
   checkSessionSlotConflict,
@@ -151,22 +151,17 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      const tehranParts = getTehranTimeParts(parsedStart);
-      if (tehranParts.weekdayIndex === 5) {
-        return NextResponse.json(
-          { error: await apiMsg("روزهای جمعه کلاس برگزار نمی‌شود", "Classes are not scheduled on Fridays") },
-          { status: 400 }
-        );
-      }
-      if (tehranParts.hour < 8 || tehranParts.hour > 20) {
-        return NextResponse.json(
-          { error: await apiMsg("ساعت انتخاب‌شده خارج از ساعات کاری استودیو (۹ تا ۲۰) است", "Selected hour is outside studio operating hours (09:00–20:00)") },
-          { status: 400 }
-        );
-      }
       const durMs = clampSessionDurationHrs(course.sessionDurationHrs) * 3600_000;
+      const candidateEnd = new Date(parsedStart.getTime() + durMs);
+      const windowCheck = validateStudioOperatingWindow(parsedStart, candidateEnd);
+      if (!windowCheck.ok) {
+        return NextResponse.json(
+          { error: await apiMsg(windowCheck.messageFa, windowCheck.messageEn) },
+          { status: 400 }
+        );
+      }
       requestedSlotStart = parsedStart;
-      requestedSlotEnd = new Date(parsedStart.getTime() + durMs);
+      requestedSlotEnd = candidateEnd;
     }
 
     // حساب کاربری: کاربر واردشده، حساب موجود، یا ایجاد حساب جدید

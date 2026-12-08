@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
 import { TmCursor } from "@/components/tm/tm-effects";
 import { TmScrollProgress } from "@/components/tm/tm-sections";
@@ -54,6 +55,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
       <SiteHeader menu={headerMenu} initialPortalRole={initialPortalRole} />
       <main className="flex-1 pt-14">{children}</main>
       <SiteFooter />
+      <MobileStickyCta />
     </div>
   );
 }

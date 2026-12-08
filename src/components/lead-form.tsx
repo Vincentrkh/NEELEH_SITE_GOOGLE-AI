@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useLang } from "@/components/language-provider";
 import { useSkin } from "@/components/skin-provider";
+import { TurnstileField } from "@/components/turnstile-field";
+import { buildContactLeadSchema } from "@/lib/validation/schemas";
+import { trackClientEvent } from "@/lib/track-client";
 import type { SectionDivision } from "@/lib/skin-shared";
 import { Loader2, CheckCircle2, Send, Building2, GraduationCap } from "lucide-react";
 
@@ -30,6 +33,8 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
 
   const [busy, setBusy] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const handleTurnstileToken = useCallback((token: string) => setTurnstileToken(token), []);
 
   const isCrimson = tone === "crimson";
 
@@ -37,38 +42,51 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-    setBusy(true);
 
     const endpoint = isOffice ? "/api/office-inquiries" : "/api/leads";
-    const payload = isOffice
+    const rawPayload = isOffice
       ? {
-          division: "office",
-          name: fd.get("name"),
-          phone: fd.get("phone"),
-          email: fd.get("email"),
-          organization: fd.get("organization"),
-          projectScale: fd.get("projectScale"),
-          topic: fd.get("topic"),
-          preferredFormat: fd.get("preferredFormat"),
-          message: fd.get("message"),
+          division: "office" as const,
+          name: String(fd.get("name") ?? ""),
+          phone: String(fd.get("phone") ?? ""),
+          email: String(fd.get("email") ?? ""),
+          organization: String(fd.get("organization") ?? ""),
+          projectScale: String(fd.get("projectScale") ?? ""),
+          topic: String(fd.get("topic") ?? ""),
+          preferredFormat: String(fd.get("preferredFormat") ?? ""),
+          message: String(fd.get("message") ?? ""),
           source: compact ? "office-compact" : "office-contact",
+          turnstileToken,
         }
       : {
-          division: "academy",
-          name: fd.get("name"),
-          phone: fd.get("phone"),
-          email: fd.get("email"),
-          topic: fd.get("topic"),
-          preferredFormat: fd.get("preferredFormat"),
-          message: fd.get("message"),
+          division: "academy" as const,
+          name: String(fd.get("name") ?? ""),
+          phone: String(fd.get("phone") ?? ""),
+          email: String(fd.get("email") ?? ""),
+          topic: String(fd.get("topic") ?? ""),
+          preferredFormat: String(fd.get("preferredFormat") ?? ""),
+          message: String(fd.get("message") ?? ""),
           source: compact ? "academy-dial" : "consult",
+          turnstileToken,
         };
+
+    const validated = buildContactLeadSchema(fa ? "fa" : "en").safeParse(rawPayload);
+    if (!validated.success) {
+      toast({
+        title: fa ? "اطلاعات فرم را بررسی کنید" : "Check form inputs",
+        description: validated.error.issues[0]?.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setBusy(true);
 
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(rawPayload),
       });
       const data = (await res.json()) as { error?: string; requestId?: string };
       if (!res.ok) {
@@ -80,6 +98,12 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
         return;
       }
       form.reset();
+      setTurnstileToken("");
+      trackClientEvent("form_submit", {
+        label: rawPayload.source,
+        lang: fa ? "fa" : "en",
+        meta: { division: activeDivision },
+      });
       setRequestId(data.requestId ?? (isOffice ? "PRJ-NEW" : "REQ-NEW"));
       toast({
         title: isOffice
@@ -504,6 +528,8 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
           className={`${inputClass} resize-y`}
         />
       </div>
+
+      <TurnstileField onToken={handleTurnstileToken} />
 
       <button
         type="submit"

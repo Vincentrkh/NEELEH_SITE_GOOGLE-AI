@@ -276,7 +276,7 @@ export function TmCityWheel({
       line: fa
         ? "ارائه خدمات طراحی، مدل‌سازی BIM و مستندسازی فاز دوم برای کارفرمایان و دفاتر سراسر کشور."
         : "Architectural design, BIM modeling, and Phase-2 delivery for clients and studios nationwide.",
-      sub: hours ?? (fa ? "شنبه تا چهارشنبه، ۹ تا ۱۸" : "Sat–Wed, 9:00–18:00"),
+      sub: hours ?? (fa ? "شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰" : "Sat–Wed, 08:30–13:30"),
     },
     {
       title: fa ? "شبکه استودیو و مشاوره فنی" : "Practice & Technical Advisory",

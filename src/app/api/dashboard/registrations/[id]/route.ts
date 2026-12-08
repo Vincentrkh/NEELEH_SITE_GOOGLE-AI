@@ -117,7 +117,7 @@ export async function PATCH(
     data.sessionsPerWeek =
       body.sessionsPerWeek === null
         ? null
-        : Math.max(1, Math.min(6, Math.round(Number(body.sessionsPerWeek))));
+        : Math.max(1, Math.min(5, Math.round(Number(body.sessionsPerWeek))));
   }
   if (body.sessionHours !== undefined) {
     data.sessionHours =

@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { dict, type Dict, type Lang } from "@/lib/i18n";
+import { trackClientEvent } from "@/lib/track-client";
 
 const STORAGE_KEY = "site-lang";
 const COOKIE_KEY = "site-lang";
@@ -81,6 +82,7 @@ export function LanguageProvider({
       document.cookie = `${COOKIE_KEY}=${next}; ${cookieAttrs()}`;
       document.documentElement.lang = next;
       document.documentElement.dir = next === "fa" ? "rtl" : "ltr";
+      trackClientEvent("language_switch", { label: next, lang: next });
       router.refresh();
     },
     [router]

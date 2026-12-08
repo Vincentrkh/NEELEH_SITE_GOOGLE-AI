@@ -24,7 +24,7 @@ export async function SiteFooter() {
   const phone = localeNumber(lang, s["contact.phone"]);
 
   return (
-    <footer className="relative z-20 mt-auto border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
+    <footer className="relative z-20 mt-auto border-t border-border bg-background pb-16 md:pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
@@ -78,6 +78,16 @@ export async function SiteFooter() {
               {fa ? "پورتال و راهنما" : "Portals & Policies"}
             </h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link href="/ai-native-architect" className="hover:text-foreground transition-colors">
+                  {fa ? "راهنمای معمار عصر هوش مصنوعی" : "AI-Native Architect Guide"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/b2b" className="hover:text-foreground transition-colors">
+                  {fa ? "آموزش سازمانی دفاتر معماری (B2B)" : "Architectural Firm B2B Training"}
+                </Link>
+              </li>
               <li>
                 <Link href="/tool-bank" className="hover:text-foreground transition-colors">
                   {fa ? "بانک ابزار و مصالح نوین (دفتر)" : "Tool & Material Quick Bank"}

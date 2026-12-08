@@ -214,7 +214,7 @@ export function ContactSection() {
                     {fa ? "۰۹۱۲۰۷۳۸۲۱۱" : STUDIO_MOBILE}
                   </a>
                 <p className="text-xs text-white/75">
-                  {fa ? "شنبه تا چهارشنبه، ۹ تا ۱۸ · محل برگزاری: دامغان" : "Sat–Wed, 09:00–18:00 · Venue: Damghan"}
+                  {fa ? "شنبه تا چهارشنبه، ۰۸:۳۰ تا ۱۳:۳۰ · محل برگزاری: دامغان" : "Sat–Wed, 08:30–13:30 · Venue: Damghan"}
                 </p>
               </div>
 

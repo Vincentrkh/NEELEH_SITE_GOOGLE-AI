@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { useLang } from "@/components/language-provider";
 import { BrandLogoGraphic } from "@/components/brand-logo";
 import { sanitizeSafeRedirectPath } from "@/lib/security";
-import { Loader2, ArrowUpRight, ArrowRight } from "lucide-react";
+import { Loader2, ArrowUpRight, ArrowRight, Mail, KeyRound, CheckCircle2 } from "lucide-react";
 
 export function LoginForm() {
   return (
@@ -35,8 +35,16 @@ function LoginFormInner() {
   const params = useSearchParams();
   const { lang, t, isRTL } = useLang();
   const fa = lang === "fa";
+  const [mode, setMode] = useState<"password" | "magic">("password");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    params.get("magic") === "invalid"
+      ? fa
+        ? "لینک ورود منقضی یا قبلاً استفاده شده است."
+        : "Sign-in link is expired or has already been used."
+      : null,
+  );
+  const [magicNotice, setMagicNotice] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,6 +87,40 @@ function LoginFormInner() {
         fa
           ? "ارتباط برقرار نشد — دوباره تلاش کنید."
           : "Connection failed — please try again."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onMagicSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setMagicNotice(null);
+    const fd = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/auth/magic-link/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: fd.get("identifier") }),
+      });
+      const data = (await res.json()) as { error?: string; message?: string };
+      if (!res.ok) {
+        setError(data.error ?? (fa ? "ارسال لینک ناموفق بود" : "Could not send link"));
+        return;
+      }
+      setMagicNotice(
+        data.message ??
+          (fa
+            ? "لینک ورود ارسال شد."
+            : "Sign-in link sent."),
+      );
+    } catch {
+      setError(
+        fa
+          ? "ارتباط برقرار نشد — دوباره تلاش کنید."
+          : "Connection failed — please try again.",
       );
     } finally {
       setBusy(false);
@@ -161,61 +203,148 @@ function LoginFormInner() {
                 : "Enter your mobile number and password to access your dashboard."}
             </p>
 
-            <form onSubmit={onSubmit} className="space-y-6">
-              <div>
-                <label
-                  htmlFor="phone"
-                  className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2"
-                >
-                  {isRTL ? "شماره موبایل" : "Mobile number"}
-                </label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  required
-                  dir="ltr"
-                  className="w-full bg-transparent border-b border-border py-3 text-lg tracking-tight outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-start"
-                  placeholder="0912 345 6789"
-                  autoComplete="tel"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2"
-                >
-                  {isRTL ? "رمز عبور" : "Password"}
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  dir="ltr"
-                  className="w-full bg-transparent border-b border-border py-3 text-lg tracking-tight outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-start"
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                />
-              </div>
-
-              {error && (
-                <div className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                  {error}
-                </div>
-              )}
-
+            <div
+              role="tablist"
+              aria-label={isRTL ? "روش ورود" : "Sign-in method"}
+              className="grid grid-cols-2 gap-1.5 rounded-lg bg-secondary/50 p-1 mb-7"
+            >
               <button
-                type="submit"
-                disabled={busy}
-                className="w-full flex min-h-[52px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium uppercase tracking-[0.12em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                type="button"
+                role="tab"
+                aria-selected={mode === "password"}
+                onClick={() => {
+                  setMode("password");
+                  setError(null);
+                  setMagicNotice(null);
+                }}
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
+                  mode === "password"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                {isRTL ? "ورود" : "Sign in"}
+                <KeyRound className="size-3.5" aria-hidden />
+                <span>{isRTL ? "شماره و رمز عبور" : "Password"}</span>
               </button>
-            </form>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "magic"}
+                onClick={() => {
+                  setMode("magic");
+                  setError(null);
+                  setMagicNotice(null);
+                }}
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
+                  mode === "magic"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Mail className="size-3.5" aria-hidden />
+                <span>{isRTL ? "لینک یک‌بارمصرف" : "Magic Link"}</span>
+              </button>
+            </div>
+
+            {mode === "password" ? (
+              <form onSubmit={onSubmit} className="space-y-6">
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2"
+                  >
+                    {isRTL ? "شماره موبایل" : "Mobile number"}
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    dir="ltr"
+                    className="w-full bg-transparent border-b border-border py-3 text-lg tracking-tight outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-start"
+                    placeholder="0912 345 6789"
+                    autoComplete="tel"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2"
+                  >
+                    {isRTL ? "رمز عبور" : "Password"}
+                  </label>
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    dir="ltr"
+                    className="w-full bg-transparent border-b border-border py-3 text-lg tracking-tight outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-start"
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                  />
+                </div>
+
+                {error && (
+                  <div className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full flex min-h-[52px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium uppercase tracking-[0.12em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  {isRTL ? "ورود" : "Sign in"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={onMagicSubmit} className="space-y-6">
+                <div>
+                  <label
+                    htmlFor="magic-identifier"
+                    className="block text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2"
+                  >
+                    {isRTL ? "ایمیل یا شماره موبایل حساب" : "Account email or mobile"}
+                  </label>
+                  <input
+                    id="magic-identifier"
+                    name="identifier"
+                    type="text"
+                    required
+                    dir="ltr"
+                    className="w-full bg-transparent border-b border-border py-3 text-lg tracking-tight outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/60 text-start"
+                    placeholder="you@example.com / 09123456789"
+                  />
+                </div>
+
+                {error && (
+                  <div className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                    {error}
+                  </div>
+                )}
+
+                {magicNotice && (
+                  <div className="rounded-md border border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-800 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
+                    <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden />
+                    <span className="leading-relaxed">{magicNotice}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full flex min-h-[52px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium uppercase tracking-[0.12em] hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  {isRTL ? "ارسال لینک ورود یک‌بارمصرف" : "Send one-time login link"}
+                </button>
+              </form>
+            )}
 
             <div className="mt-8 pt-6 border-t border-border text-xs text-muted-foreground leading-relaxed flex flex-col gap-3">
               <p>

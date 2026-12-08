@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { normalizePhone, isValidPhone } from "@/lib/format";
-import { apiMsg } from "@/lib/i18n";
+import { apiMsg, getServerLang } from "@/lib/i18n";
 import { generateTrackingCode } from "@/lib/domain/academy-rules";
 import { emitDomainEvent } from "@/lib/events/dispatcher";
 import { dispatchEmailNotification } from "@/lib/messaging";
-import { checkSlidingRateLimit, extractClientIp } from "@/lib/security";
+import {
+  checkSlidingRateLimit,
+  extractClientIp,
+  forwardLeadToCrmWebhook,
+  verifyTurnstileToken,
+} from "@/lib/security";
 import { getSkin } from "@/lib/skin";
 import { getLeadDivisionTag, type SectionDivision } from "@/lib/skin-shared";
+import { buildContactLeadSchema } from "@/lib/validation/schemas";
 
 export type LeadSubmissionBody = {
   division?: string;
@@ -20,6 +25,7 @@ export type LeadSubmissionBody = {
   preferredFormat?: string;
   message?: string;
   source?: string;
+  turnstileToken?: string;
 };
 
 export async function handleSectionLeadSubmission(
@@ -28,8 +34,21 @@ export async function handleSectionLeadSubmission(
 ) {
   try {
     const ip = extractClientIp(req.headers);
-    const rl = checkSlidingRateLimit("leads-ip", ip, 10, 10 * 60 * 1000);
-    if (!rl.allowed) {
+    const rl1m = checkSlidingRateLimit("leads-ip-1m", ip, 5, 60 * 1000);
+    if (!rl1m.allowed) {
+      return NextResponse.json(
+        {
+          error: await apiMsg(
+            "تعداد درخواست‌ها در دقیقه بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.",
+            "Too many requests per minute. Please try again shortly.",
+          ),
+        },
+        { status: 429, headers: { "Retry-After": String(rl1m.retryAfterSec) } },
+      );
+    }
+
+    const rl10m = checkSlidingRateLimit("leads-ip", ip, 12, 10 * 60 * 1000);
+    if (!rl10m.allowed) {
       return NextResponse.json(
         {
           error: await apiMsg(
@@ -37,11 +56,44 @@ export async function handleSectionLeadSubmission(
             "Too many requests. Please try again later.",
           ),
         },
-        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
+        { status: 429, headers: { "Retry-After": String(rl10m.retryAfterSec) } },
       );
     }
 
-    const body = (await req.json()) as LeadSubmissionBody;
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: await apiMsg("بدنه درخواست نامعتبر است.", "Invalid JSON payload.") },
+        { status: 400 },
+      );
+    }
+
+    const lang = await getServerLang();
+    const parsed = buildContactLeadSchema(lang).safeParse(rawBody);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message;
+      return NextResponse.json(
+        { error: firstIssue || (await apiMsg("اطلاعات فرم معتبر نیست.", "Invalid form inputs.")) },
+        { status: 400 },
+      );
+    }
+
+    const body = parsed.data;
+    const turnstile = await verifyTurnstileToken(body.turnstileToken, ip);
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        {
+          error: await apiMsg(
+            "تأییدیه امنیتی فرم نامعتبر است. لطفاً دوباره امتحان کنید.",
+            "Security verification failed. Please retry.",
+          ),
+        },
+        { status: 400 },
+      );
+    }
+
     const cookieSkin = await getSkin();
     const resolvedDivision: SectionDivision =
       forcedDivision ??
@@ -53,47 +105,15 @@ export async function handleSectionLeadSubmission(
 
     const isOffice = resolvedDivision === "office";
 
-    const name = String(body.name ?? "").trim().slice(0, 120);
-    const phone = normalizePhone(String(body.phone ?? ""));
-    const rawEmail = String(body.email ?? "").trim().slice(0, 160);
-    const email = rawEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : null;
-    const organization = String(body.organization ?? "").trim().slice(0, 140);
-    const projectScale = String(body.projectScale ?? "").trim().slice(0, 120);
-    const topic = String(body.topic ?? "").trim().slice(0, 140);
-    const preferredFormat = String(body.preferredFormat ?? "").trim().slice(0, 80);
-    const rawMsg = String(body.message ?? "").trim().slice(0, 2000);
-    const source = String(body.source ?? (isOffice ? "office-contact" : "consult"))
-      .trim()
-      .slice(0, 50);
-
-    if (name.length < 3) {
-      return NextResponse.json(
-        { error: await apiMsg("نام را کامل وارد کنید", "Please enter your full name") },
-        { status: 400 },
-      );
-    }
-    if (!isValidPhone(phone)) {
-      return NextResponse.json(
-        {
-          error: await apiMsg(
-            "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)",
-            "Invalid mobile number (e.g. 09121234567)",
-          ),
-        },
-        { status: 400 },
-      );
-    }
-    if (rawEmail && !email) {
-      return NextResponse.json(
-        {
-          error: await apiMsg(
-            "نشانی ایمیل واردشده معتبر نیست",
-            "Please enter a valid email address",
-          ),
-        },
-        { status: 400 },
-      );
-    }
+    const name = body.name;
+    const phone = body.phone;
+    const email = body.email?.trim() || null;
+    const organization = body.organization?.trim() || "";
+    const projectScale = body.projectScale?.trim() || "";
+    const topic = body.topic?.trim() || "";
+    const preferredFormat = body.preferredFormat?.trim() || "";
+    const rawMsg = body.message?.trim() || "";
+    const source = (body.source?.trim() || (isOffice ? "office-contact" : "consult")).slice(0, 60);
 
     const requestId = generateTrackingCode(isOffice ? "PRJ" : "REQ", topic || source);
     const divisionTag = getLeadDivisionTag(resolvedDivision);
@@ -105,6 +125,7 @@ export async function handleSectionLeadSubmission(
           topic ? `خدمت: ${topic}` : null,
           projectScale ? `مقیاس پروژه: ${projectScale}` : null,
           preferredFormat ? `مدل همکاری: ${preferredFormat}` : null,
+          source ? `منبع: ${source}` : null,
           `کد پیگیری: ${requestId}`,
         ]
           .filter(Boolean)
@@ -113,6 +134,7 @@ export async function handleSectionLeadSubmission(
           divisionTag,
           topic ? `مسیر/موضوع: ${topic}` : null,
           preferredFormat ? `نحوه برگزاری: ${preferredFormat}` : null,
+          source ? `منبع: ${source}` : null,
           `کد پیگیری: ${requestId}`,
         ]
           .filter(Boolean)
@@ -144,6 +166,22 @@ export async function handleSectionLeadSubmission(
         source,
       },
     }).catch((err) => console.error("lead domain event error", err));
+
+    forwardLeadToCrmWebhook({
+      event: "neeleh.lead.created",
+      id: lead.id,
+      requestId,
+      division: resolvedDivision,
+      name,
+      phone,
+      email,
+      organization,
+      projectScale,
+      topic,
+      preferredFormat,
+      source,
+      createdAt: lead.createdAt.toISOString(),
+    }).catch(() => {});
 
     if (email) {
       const subject = isOffice

@@ -4,7 +4,10 @@ import { requirePermission } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { apiMsg } from "@/lib/i18n";
 import { sanitizeSafeMediaUrl } from "@/lib/security";
-import { deriveCourseEnrollmentMetrics, normalizeCourseCapacity } from "@/lib/domain/course-stats";
+import {
+  clampStudioClassCapacity,
+  deriveCourseEnrollmentMetrics,
+} from "@/lib/domain/course-stats";
 import { clampSessionDurationHrs } from "@/lib/domain/schedule-conflict";
 import { syncCourseStatsAndStatus } from "@/lib/course-sync";
 
@@ -101,9 +104,19 @@ export async function POST(req: NextRequest) {
     const existing = await db.course.findUnique({ where: { slug } });
     if (existing) slug = `${slug}-${Date.now().toString(36)}`;
 
-    const safeCapacity = normalizeCourseCapacity(
-      body.capacity !== undefined ? Number(body.capacity) : 12,
+    const safeCapacity = clampStudioClassCapacity(
+      body.capacity !== undefined ? Number(body.capacity) : 6,
     );
+    const primaryInstructor = await db.user.findFirst({
+      where: {
+        OR: [
+          { coursesTaught: { some: {} } },
+          { userRoles: { some: { role: { name: "ADMIN" } } } },
+        ],
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
 
     const course = await db.course.create({
       data: {
@@ -126,9 +139,10 @@ export async function POST(req: NextRequest) {
         tools: body.tools?.trim() || null,
         durationHrs: Math.max(0, Math.round(Number(body.durationHrs) || 0)),
         sessionDurationHrs: clampSessionDurationHrs(Number(body.sessionDurationHrs) || 2),
-        sessionsPerWeek: Math.max(1, Math.min(6, Math.round(Number(body.sessionsPerWeek) || 2))),
+        sessionsPerWeek: Math.max(1, Math.min(5, Math.round(Number(body.sessionsPerWeek) || 2))),
         price: Math.max(0, Math.round(Number(body.price) || 0)),
         capacity: safeCapacity,
+        instructorId: primaryInstructor?.id ?? null,
         regStatus: body.regStatus === "CLOSED" ? "CLOSED" : "OPEN",
         featured: Boolean(body.featured),
         published: body.published !== false,

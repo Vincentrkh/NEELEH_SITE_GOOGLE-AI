@@ -33,9 +33,20 @@ export type CourseEnrollmentMetrics = {
   derivedRegStatus: CourseRegStatus;
 };
 
+export const STUDIO_MIN_CLASS_CAPACITY = 5;
+export const STUDIO_MAX_CLASS_CAPACITY = 6;
+
 export function normalizeCourseCapacity(capacity: number | null | undefined): number {
-  if (typeof capacity !== "number" || !Number.isFinite(capacity)) return 12;
+  if (typeof capacity !== "number" || !Number.isFinite(capacity)) return STUDIO_MAX_CLASS_CAPACITY;
   return Math.max(0, Math.min(5000, Math.floor(capacity)));
+}
+
+export function clampStudioClassCapacity(
+  capacity: number | null | undefined,
+  fallback: number = STUDIO_MAX_CLASS_CAPACITY,
+): number {
+  if (typeof capacity !== "number" || !Number.isFinite(capacity)) return fallback;
+  return Math.max(1, Math.min(STUDIO_MAX_CLASS_CAPACITY, Math.floor(capacity)));
 }
 
 export function normalizeCourseRegStatus(status: string | null | undefined): CourseRegStatus {
