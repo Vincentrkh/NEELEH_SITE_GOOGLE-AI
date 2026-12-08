@@ -211,58 +211,80 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
     }
   }
 
+  const [showAdd, setShowAdd] = useState(false);
+
   const academyCount = items.filter((i) => i.location === "header" || i.location === "footer").length;
   const officeCount = items.filter((i) => i.location === "office_header" || i.location === "office_footer").length;
 
   return (
-    <div className="space-y-3">
-      {/* Division Switcher + Slot Tabs */}
-      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3">
+    <div className="space-y-2.5">
+      {/* Compact Division Switcher + Slot Tabs + Add Toggle */}
+      <div className="rounded-lg border border-border bg-card p-2.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
-            <button
-              type="button"
-              onClick={() => {
-                setDivision("academy");
-                setEditingId(null);
-                setConfirmReset(false);
-              }}
-              className={`inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium rounded transition-colors ${
-                division === "academy"
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <GraduationCap className="size-3.5" aria-hidden />
-              <span>{fa ? "آکادمی نیله (Neeleh Academy)" : "Neeleh Academy"}</span>
-              <span className="opacity-65 tabular-nums">({academyCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDivision("office");
-                setEditingId(null);
-                setConfirmReset(false);
-              }}
-              className={`inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium rounded transition-colors ${
-                division === "office"
-                  ? "bg-[#e41613] text-white"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Building2 className="size-3.5" aria-hidden />
-              <span>{fa ? "دفتر نیله (Neeleh Office)" : "Neeleh Office"}</span>
-              <span className="opacity-75 tabular-nums">({officeCount})</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
+              <button
+                type="button"
+                onClick={() => {
+                  setDivision("academy");
+                  setEditingId(null);
+                  setConfirmReset(false);
+                }}
+                className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-xs font-medium rounded whitespace-nowrap transition-colors ${
+                  division === "academy"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <GraduationCap className="size-3.5" aria-hidden />
+                <span>{fa ? "آکادمی نیله" : "Neeleh Academy"}</span>
+                <span className="opacity-65 tabular-nums">({academyCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDivision("office");
+                  setEditingId(null);
+                  setConfirmReset(false);
+                }}
+                className={`inline-flex h-7 items-center gap-1.5 px-2.5 text-xs font-medium rounded whitespace-nowrap transition-colors ${
+                  division === "office"
+                    ? "bg-[#e41613] text-white"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Building2 className="size-3.5" aria-hidden />
+                <span>{fa ? "دفتر نیله" : "Neeleh Office"}</span>
+                <span className="opacity-75 tabular-nums">({officeCount})</span>
+              </button>
+            </div>
+
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
+              {(["header", "footer"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setSlot(s);
+                    setEditingId(null);
+                  }}
+                  className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                    slot === s
+                      ? "bg-secondary text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {s === "header" ? (fa ? "هدر" : "Header") : (fa ? "فوتر" : "Footer")}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5">
             {confirmReset ? (
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-xs">
-                <span className="text-destructive font-medium">
-                  {fa
-                    ? `بازنشانی منوی ${division === "academy" ? "آکادمی" : "دفتر"}؟`
-                    : `Reset ${division === "academy" ? "Academy" : "Office"} defaults?`}
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs">
+                <span className="text-destructive font-medium whitespace-nowrap">
+                  {fa ? "بازنشانی؟" : "Reset?"}
                 </span>
                 <button
                   type="button"
@@ -270,14 +292,14 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                   disabled={busy}
                   className="rounded bg-destructive px-2 py-0.5 text-white font-medium hover:opacity-90 disabled:opacity-50"
                 >
-                  {fa ? "بله، بازنشانی" : "Confirm"}
+                  {fa ? "بله" : "Yes"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
                   className="rounded border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
                 >
-                  {fa ? "لغو" : "Cancel"}
+                  {fa ? "لغو" : "No"}
                 </button>
               </div>
             ) : (
@@ -285,115 +307,86 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                 type="button"
                 onClick={() => setConfirmReset(true)}
                 disabled={busy}
-                className="inline-flex h-8 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex h-7 items-center gap-1 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground whitespace-nowrap transition-colors"
               >
                 <RotateCcw className="size-3" />
-                {fa ? "بازنشانی پیش‌فرض این بخش" : "Reset section defaults"}
+                {fa ? "بازنشانی پیش‌فرض" : "Reset"}
               </button>
             )}
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
-          <div className="inline-flex rounded-md border border-border p-0.5 bg-background">
-            {(["header", "footer"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setSlot(s);
-                  setEditingId(null);
-                }}
-                className={`px-3 py-1 text-[11px] uppercase tracking-[0.08em] rounded transition-colors ${
-                  slot === s
-                    ? "bg-secondary text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {s === "header" ? (fa ? "منوی هدر" : "Header menu") : (fa ? "منوی فوتر" : "Footer menu")}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            {division === "academy"
-              ? slot === "header"
-                ? fa
-                  ? "در نوار بالای آکادمی نیله و بلوک‌های پلکانی نمایش داده می‌شود."
-                  : "Rendered in Neeleh Academy top bar & staircase overlay."
-                : fa
-                  ? "در ستون دسترسی سریع فوتر آکادمی نیله نمایش داده می‌شود."
-                  : "Rendered in Neeleh Academy footer quick links column."
-              : slot === "header"
-                ? fa
-                  ? "در نوار ناوبری بالای دفتر نیله و منوی کشویی موبایل نمایش داده می‌شود."
-                  : "Rendered in Neeleh Office top navigation & offcanvas drawer."
-                : fa
-                  ? "در نوار پایینی فوتر دفتر نیله نمایش داده می‌شود."
-                  : "Rendered in Neeleh Office footer bottom link bar."}
-          </p>
-        </div>
-      </div>
-
-      {/* Add item */}
-      <form onSubmit={addItem} className="rounded-lg border border-border bg-card p-3 space-y-2.5">
-        <div className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-          {fa ? "افزودن آیتم جدید به این جایگاه" : "Add menu item to current slot"}
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          <input
-            value={labelFa}
-            onChange={(e) => setLabelFa(e.target.value)}
-            placeholder={fa ? "عنوان فارسی" : "Persian label"}
-            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
-          />
-          <input
-            value={labelEn}
-            onChange={(e) => setLabelEn(e.target.value)}
-            placeholder="English label"
-            dir="ltr"
-            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
-          />
-          <input
-            value={href}
-            onChange={(e) => setHref(e.target.value)}
-            placeholder="/courses or #work"
-            dir="ltr"
-            required
-            className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
-          />
-          <div className="flex items-center gap-1.5">
-            {isHeaderSlot && (
-              <>
-                <input
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="h-8 w-10 rounded border border-border bg-background p-0.5 cursor-pointer"
-                  aria-label="Block color"
-                />
-                {division === "academy" && (
-                  <select
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value as "block" | "archive")}
-                    className="h-8 min-h-0 rounded-md border border-border bg-background px-2 py-1 text-xs"
-                  >
-                    <option value="block">block</option>
-                    <option value="archive">archive</option>
-                  </select>
-                )}
-              </>
-            )}
             <button
-              type="submit"
-              disabled={busy}
-              className="flex-1 inline-flex h-8 items-center justify-center gap-1 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+              type="button"
+              onClick={() => setShowAdd((v) => !v)}
+              className={`inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                showAdd
+                  ? "border border-border bg-secondary text-foreground"
+                  : "bg-foreground text-background hover:opacity-90"
+              }`}
             >
-              {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
-              {fa ? "افزودن" : "Add"}
+              {showAdd ? <X className="size-3" /> : <Plus className="size-3" />}
+              {fa ? "آیتم جدید" : "New item"}
             </button>
           </div>
         </div>
-      </form>
+
+        {/* Collapsible Add Item Bar */}
+        {showAdd && (
+          <form onSubmit={addItem} className="pt-2 border-t border-border grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <input
+              value={labelFa}
+              onChange={(e) => setLabelFa(e.target.value)}
+              placeholder={fa ? "عنوان فارسی" : "Persian label"}
+              className="h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs"
+            />
+            <input
+              value={labelEn}
+              onChange={(e) => setLabelEn(e.target.value)}
+              placeholder="English label"
+              dir="ltr"
+              className="h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs"
+            />
+            <input
+              value={href}
+              onChange={(e) => setHref(e.target.value)}
+              placeholder="/courses or #work"
+              dir="ltr"
+              required
+              className="h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs"
+            />
+            <div className="flex items-center gap-1.5">
+              {isHeaderSlot && (
+                <>
+                  <input
+                    type="color"
+                    value={bgColor}
+                    onChange={(e) => setBgColor(e.target.value)}
+                    className="h-7 w-9 rounded border border-border bg-background p-0.5 cursor-pointer shrink-0"
+                    aria-label="Block color"
+                  />
+                  {division === "academy" && (
+                    <select
+                      value={kind}
+                      onChange={(e) => setKind(e.target.value as "block" | "archive")}
+                      className="h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs"
+                    >
+                      <option value="block">block</option>
+                      <option value="archive">archive</option>
+                    </select>
+                  )}
+                </>
+              )}
+              <button
+                type="submit"
+                disabled={busy}
+                className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-md bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+              >
+                {busy ? <Loader2 className="size-3 animate-spin" /> : <Plus className="size-3" />}
+                {fa ? "افزودن" : "Add"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
 
       {/* Items table */}
       <div className="rounded-lg border border-border bg-card overflow-hidden">
@@ -406,32 +399,30 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
             {filtered.map((item, idx) => {
               const isEditing = editingId === item.id;
               return (
-                <li key={item.id} className="px-3 py-2 space-y-2">
+                <li key={item.id} className="px-3 py-1.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       {isHeaderSlot && (
                         <span
-                          className="size-3.5 rounded border border-border shrink-0"
+                          className="size-3 rounded border border-border shrink-0"
                           style={{ backgroundColor: item.bgColor }}
                         />
                       )}
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium truncate">
-                          {fa ? item.labelFa : item.labelEn}{" "}
-                          <span className="text-[11px] text-muted-foreground">
-                            ({fa ? item.labelEn : item.labelFa})
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-muted-foreground" dir="ltr">
-                          {item.href}
-                        </div>
-                      </div>
+                      <span className="text-xs font-medium truncate">
+                        {fa ? item.labelFa : item.labelEn}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
+                        ({fa ? item.labelEn : item.labelFa})
+                      </span>
+                      <span className="text-[11px] text-muted-foreground font-mono truncate hidden md:inline ms-auto pe-2" dir="ltr">
+                        {item.href}
+                      </span>
                     </div>
                     <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => (isEditing ? setEditingId(null) : startEdit(item))}
-                        className="p-1.5 text-muted-foreground hover:text-foreground"
+                        className="p-1 text-muted-foreground hover:text-foreground"
                         aria-label={fa ? "ویرایش" : "Edit"}
                       >
                         {isEditing ? <X className="size-3.5" /> : <Pencil className="size-3.5" />}
@@ -440,7 +431,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                         type="button"
                         onClick={() => move(idx, -1)}
                         disabled={idx === 0}
-                        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label="Move up"
                       >
                         <ArrowUp className="size-3.5" />
@@ -449,7 +440,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                         type="button"
                         onClick={() => move(idx, 1)}
                         disabled={idx === filtered.length - 1}
-                        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label="Move down"
                       >
                         <ArrowDown className="size-3.5" />
@@ -457,7 +448,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                       <button
                         type="button"
                         onClick={() => toggleActive(item)}
-                        className="p-1.5 text-muted-foreground hover:text-foreground"
+                        className="p-1 text-muted-foreground hover:text-foreground"
                         aria-label={t.menusColVisible}
                       >
                         {item.isActive ? (
@@ -469,7 +460,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                       <button
                         type="button"
                         onClick={() => deleteItem(item.id)}
-                        className="p-1.5 text-muted-foreground hover:text-destructive"
+                        className="p-1 text-muted-foreground hover:text-destructive"
                         aria-label="Delete"
                       >
                         <Trash2 className="size-3.5" />
@@ -478,26 +469,26 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                   </div>
 
                   {isEditing && (
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-border/60">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1.5 border-t border-border/60">
                       <input
                         value={editFa}
                         onChange={(e) => setEditFa(e.target.value)}
                         placeholder={fa ? "عنوان فارسی" : "Persian label"}
-                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
+                        className="h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs"
                       />
                       <input
                         value={editEn}
                         onChange={(e) => setEditEn(e.target.value)}
                         placeholder="English label"
                         dir="ltr"
-                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
+                        className="h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs"
                       />
                       <input
                         value={editHref}
                         onChange={(e) => setEditHref(e.target.value)}
                         placeholder="/courses"
                         dir="ltr"
-                        className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs"
+                        className="h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs"
                       />
                       <div className="flex items-center gap-1.5">
                         {isHeaderSlot && (
@@ -506,7 +497,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                               type="color"
                               value={editBgColor}
                               onChange={(e) => setEditBgColor(e.target.value)}
-                              className="h-8 w-9 rounded border border-border bg-background p-0.5 cursor-pointer"
+                              className="h-7 w-9 rounded border border-border bg-background p-0.5 cursor-pointer"
                             />
                             {division === "academy" && (
                               <select
@@ -514,7 +505,7 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                                 onChange={(e) =>
                                   setEditKind(e.target.value as "block" | "archive")
                                 }
-                                className="h-8 min-h-0 rounded-md border border-border bg-background px-2 py-1 text-xs"
+                                className="h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs"
                               >
                                 <option value="block">block</option>
                                 <option value="archive">archive</option>
@@ -526,9 +517,9 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
                           type="button"
                           onClick={() => saveEdit(item.id)}
                           disabled={busy}
-                          className="flex-1 inline-flex h-8 items-center justify-center gap-1 rounded-md bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                          className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-md bg-foreground text-background px-2 text-xs font-medium hover:opacity-90 disabled:opacity-50"
                         >
-                          <Check className="size-3.5" />
+                          <Check className="size-3" />
                           {fa ? "ذخیره" : "Save"}
                         </button>
                       </div>

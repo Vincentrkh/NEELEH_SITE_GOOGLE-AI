@@ -144,23 +144,20 @@ export default function ThemePage() {
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <div className="flex items-end justify-between gap-3 flex-wrap">
+    <form onSubmit={onSubmit} className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-2">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mb-0.5">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             {t.themeEyebrow}
           </p>
-          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
+          <h1 className="text-base sm:text-lg font-medium tracking-[-0.02em]">
             {t.themeTitle}
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t.themeSubtitle}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
             href="/dashboard/globe"
-            className="flex h-8 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs font-medium text-foreground hover:bg-secondary/40 transition-colors"
+            className="flex h-7 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs font-medium text-foreground hover:bg-secondary/40 transition-colors"
           >
             <Globe className="size-3.5" />
             {lang === "fa" ? "کره ذرات ۳D هرو" : "3D Hero Sphere"}
@@ -187,208 +184,205 @@ export default function ThemePage() {
             <button
               type="button"
               onClick={() => setConfirmingReset(true)}
-              className="flex h-8 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+              className="flex h-7 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
             >
               <RotateCcw className="size-3.5" />
               {t.themeReset}
             </button>
           )}
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex h-7 min-h-0 items-center gap-1.5 bg-foreground text-background rounded-md px-3 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+          >
+            {busy ? (
+              <Loader2 className="size-3 animate-spin" />
+            ) : (
+              <Save className="size-3" />
+            )}
+            {t.themeSave}
+          </button>
         </div>
       </div>
 
-      {/* Mode selector */}
-      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          {t.themeDisplayMode}
-        </legend>
-        <div className="grid sm:grid-cols-3 gap-2">
-          {(["LIGHT", "DARK", "AUTO"] as const).map((m) => {
-            const active = theme.mode === m;
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => update("mode", m)}
-                className={`flex min-h-[34px] items-center gap-2 px-3 py-1.5 rounded-md border transition-colors ${
-                  active
-                    ? "border-foreground bg-secondary"
-                    : "border-border hover:bg-secondary/40"
-                }`}
+      <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-2.5 items-start">
+        {/* Left: Mode, Palette, Fonts */}
+        <div className="space-y-2.5">
+          {/* Mode selector */}
+          <fieldset className="space-y-1.5 rounded-lg border border-border bg-card p-2.5 sm:p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {t.themeDisplayMode}
+            </legend>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(["LIGHT", "DARK", "AUTO"] as const).map((m) => {
+                const active = theme.mode === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => update("mode", m)}
+                    className={`flex h-8 items-center gap-1.5 px-2.5 rounded-md border transition-colors ${
+                      active
+                        ? "border-foreground bg-secondary"
+                        : "border-border hover:bg-secondary/40"
+                    }`}
+                  >
+                    <Palette className="size-3.5 text-muted-foreground shrink-0" />
+                    <span className="text-xs font-medium truncate">{modeLabels[m]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Color palette */}
+          <fieldset className="space-y-2 rounded-lg border border-border bg-card p-2.5 sm:p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {t.themePalette}
+            </legend>
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              <ColorField
+                label={t.themeBackgroundColor}
+                value={theme.backgroundColor}
+                onChange={(v) => update("backgroundColor", v)}
+              />
+              <ColorField
+                label={t.themeForegroundColor}
+                value={theme.foregroundColor}
+                onChange={(v) => update("foregroundColor", v)}
+              />
+              <ColorField
+                label={t.themePrimaryColor}
+                value={theme.primaryColor}
+                onChange={(v) => update("primaryColor", v)}
+              />
+              <ColorField
+                label={t.themeAccentColor}
+                value={theme.accentColor}
+                onChange={(v) => update("accentColor", v)}
+              />
+              <ColorField
+                label={t.themeMutedColor}
+                value={theme.mutedColor}
+                onChange={(v) => update("mutedColor", v)}
+              />
+              <Field label={t.themeRadius}>
+                <input
+                  type="text"
+                  value={theme.radius}
+                  onChange={(e) => update("radius", e.target.value)}
+                  dir="ltr"
+                  placeholder="0.75rem"
+                  className="w-24 bg-background border border-border rounded-md px-2 py-1 text-xs font-mono tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0"
+                />
+              </Field>
+            </div>
+          </fieldset>
+
+          {/* Fonts */}
+          <fieldset className="space-y-2 rounded-lg border border-border bg-card p-2.5 sm:p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {t.themeFonts}
+            </legend>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <Field label={t.themeFontHeading}>
+                <select
+                  value={theme.fontHeading}
+                  onChange={(e) => update("fontHeading", e.target.value)}
+                  className="w-full bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
+                >
+                  {FONT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {lang === "fa" ? o.labelFa : o.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t.themeFontBody}>
+                <select
+                  value={theme.fontBody}
+                  onChange={(e) => update("fontBody", e.target.value)}
+                  className="w-full bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
+                >
+                  {FONT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {lang === "fa" ? o.labelFa : o.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </fieldset>
+        </div>
+
+        {/* Right: Live Preview + Custom CSS */}
+        <div className="space-y-2.5">
+          {/* Live preview */}
+          <fieldset className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {t.themePreview}
+            </legend>
+            <div
+              className="rounded-md p-3"
+              style={{
+                backgroundColor: theme.backgroundColor,
+                color: theme.foregroundColor,
+                borderRadius: theme.radius,
+                fontFamily: theme.fontBody,
+              }}
+            >
+              <h3
+                className="text-base font-medium mb-1"
+                style={{ fontFamily: theme.fontHeading }}
               >
-                <Palette className="size-3.5 text-muted-foreground" />
-                <span className="text-xs font-medium">{modeLabels[m]}</span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+                {lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}
+              </h3>
+              <p className="text-xs leading-relaxed opacity-80 mb-2">
+                {lang === "fa"
+                  ? "این یک پیش‌نمایش از تنظیمات فعلی تم است. با تغییر رنگ‌ها و فونت‌ها، این بخش به‌صورت زنده به‌روزرسانی می‌شود."
+                  : "This is a live preview of the current theme. Changing colors and fonts updates this section in real time."}
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  className="px-2.5 py-1 rounded-md text-xs font-medium"
+                  style={{
+                    backgroundColor: theme.primaryColor,
+                    color: theme.backgroundColor,
+                    borderRadius: theme.radius,
+                  }}
+                >
+                  {t.themePreviewButton}
+                </button>
+                <span className="text-xs" style={{ color: theme.accentColor }}>
+                  {t.themePreviewLink}
+                </span>
+                <span className="text-xs" style={{ color: theme.mutedColor }}>
+                  {t.themePreviewMuted}
+                </span>
+              </div>
+            </div>
+          </fieldset>
 
-      {/* Color palette */}
-      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          {t.themePalette}
-        </legend>
-        <div className="flex flex-wrap items-start gap-x-4 gap-y-2.5">
-          <ColorField
-            label={t.themeBackgroundColor}
-            value={theme.backgroundColor}
-            onChange={(v) => update("backgroundColor", v)}
-          />
-          <ColorField
-            label={t.themeForegroundColor}
-            value={theme.foregroundColor}
-            onChange={(v) => update("foregroundColor", v)}
-          />
-          <ColorField
-            label={t.themePrimaryColor}
-            value={theme.primaryColor}
-            onChange={(v) => update("primaryColor", v)}
-          />
-          <ColorField
-            label={t.themeAccentColor}
-            value={theme.accentColor}
-            onChange={(v) => update("accentColor", v)}
-          />
-          <ColorField
-            label={t.themeMutedColor}
-            value={theme.mutedColor}
-            onChange={(v) => update("mutedColor", v)}
-          />
-          <Field label={t.themeRadius}>
-            <input
-              type="text"
-              value={theme.radius}
-              onChange={(e) => update("radius", e.target.value)}
+          {/* Custom CSS */}
+          <fieldset className="space-y-1.5 rounded-lg border border-border bg-card p-2.5 sm:p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              <bdi>{t.themeCustomCss}</bdi>
+            </legend>
+            <textarea
+              value={theme.customCss}
+              onChange={(e) => update("customCss", e.target.value)}
+              rows={5}
               dir="ltr"
-              placeholder="0.75rem"
-              className="w-24 bg-background border border-border rounded-md px-2.5 py-1 text-xs font-mono tabular-nums outline-none focus:border-foreground transition-colors h-8 min-h-0"
+              placeholder={
+                lang === "fa"
+                  ? "/* مثال */\n:root {\n  --clay: #b07030;\n}\n.hero-title { letter-spacing: -0.04em; }"
+                  : "/* Example */\n:root {\n  --clay: #b07030;\n}\n.hero-title { letter-spacing: -0.04em; }"
+              }
+              className="w-full bg-background border border-border rounded-md p-2 text-xs font-mono outline-none focus:border-foreground transition-colors resize-y"
             />
-          </Field>
+          </fieldset>
         </div>
-      </fieldset>
-
-      {/* Live preview */}
-      <fieldset className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          {t.themePreview}
-        </legend>
-        <div
-          className="rounded-md p-3"
-          style={{
-            backgroundColor: theme.backgroundColor,
-            color: theme.foregroundColor,
-            borderRadius: theme.radius,
-            fontFamily: theme.fontBody,
-          }}
-        >
-          <h3
-            className="text-base font-medium mb-1"
-            style={{ fontFamily: theme.fontHeading }}
-          >
-            {lang === "fa" ? "آکادمی نیله" : "Neeleh Academy"}
-          </h3>
-          <p className="text-xs leading-relaxed opacity-80 mb-2.5">
-            {lang === "fa"
-              ? "این یک پیش‌نمایش از تنظیمات فعلی تم است. با تغییر رنگ‌ها و فونت‌ها، این بخش به‌صورت زنده به‌روزرسانی می‌شود."
-              : "This is a live preview of the current theme. Changing colors and fonts updates this section in real time."}
-          </p>
-          <button
-            type="button"
-            className="px-3 py-1 rounded-md text-xs font-medium"
-            style={{
-              backgroundColor: theme.primaryColor,
-              color: theme.backgroundColor,
-              borderRadius: theme.radius,
-            }}
-          >
-            {t.themePreviewButton}
-          </button>
-          <span
-            className="ms-3 text-xs"
-            style={{ color: theme.accentColor }}
-          >
-            {t.themePreviewLink}
-          </span>
-          <span
-            className="ms-3 text-xs"
-            style={{ color: theme.mutedColor }}
-          >
-            {t.themePreviewMuted}
-          </span>
-        </div>
-      </fieldset>
-
-      {/* Fonts */}
-      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          {t.themeFonts}
-        </legend>
-        <div className="flex flex-wrap items-start gap-x-4 gap-y-2.5">
-          <Field label={t.themeFontHeading}>
-            <select
-              value={theme.fontHeading}
-              onChange={(e) => update("fontHeading", e.target.value)}
-              className="w-[220px] bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
-            >
-              {FONT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {lang === "fa" ? o.labelFa : o.labelEn}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t.themeFontBody}>
-            <select
-              value={theme.fontBody}
-              onChange={(e) => update("fontBody", e.target.value)}
-              className="w-[220px] bg-background border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground transition-colors h-8 min-h-0"
-            >
-              {FONT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {lang === "fa" ? o.labelFa : o.labelEn}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </fieldset>
-
-      {/* Custom CSS */}
-      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          <bdi>{t.themeCustomCss}</bdi>
-        </legend>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          <bdi>{t.themeCustomCssHint}</bdi>
-        </p>
-        <textarea
-          value={theme.customCss}
-          onChange={(e) => update("customCss", e.target.value)}
-          rows={4}
-          dir="ltr"
-          placeholder={
-            lang === "fa"
-              ? "/* مثال */\n:root {\n  --clay: #b07030;\n}\n.hero-title { letter-spacing: -0.04em; }"
-              : "/* Example */\n:root {\n  --clay: #b07030;\n}\n.hero-title { letter-spacing: -0.04em; }"
-          }
-          className="w-full max-w-2xl bg-background border border-border rounded-md p-2 text-xs font-mono outline-none focus:border-foreground transition-colors resize-y"
-        />
-      </fieldset>
-
-      {/* Submit */}
-      <div className="flex items-center justify-end gap-2 sticky bottom-3 z-10">
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex h-8 min-h-0 items-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50 shadow-sm"
-        >
-          {busy ? (
-            <Loader2 className="size-3.5 animate-spin" />
-          ) : (
-            <Save className="size-3.5" />
-          )}
-          {t.themeSave}
-        </button>
       </div>
     </form>
   );

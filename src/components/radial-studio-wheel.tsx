@@ -316,7 +316,7 @@ export function RadialStudioWheel({
       className={`relative select-none ${
         mode === "overlay"
           ? "w-[min(92vw,440px)] h-[min(92vw,440px)]"
-          : "w-full max-w-[295px] sm:max-w-[315px] aspect-square mx-auto"
+          : "w-full max-w-[248px] sm:max-w-[264px] aspect-square mx-auto"
       }`}
     >
       <svg

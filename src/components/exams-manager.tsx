@@ -121,6 +121,7 @@ export function ExamsManager({
   const { toast } = useToast();
 
   const [tab, setTab] = useState<"exams" | "certificates">("exams");
+  const [examPane, setExamPane] = useState<"questions" | "settings">("questions");
   const [courses, setCourses] = useState<AdminExamCourse[]>(initialCourses);
   const [certificates, setCertificates] =
     useState<AdminCertificateItem[]>(initialCertificates);
@@ -441,13 +442,13 @@ export function ExamsManager({
 
       {/* TAB 1: EXAMS EDITOR */}
       {tab === "exams" && (
-        <div className="grid lg:grid-cols-[215px_1fr] gap-3">
+        <div className="grid lg:grid-cols-[205px_1fr] gap-2.5 items-start">
           {/* Course List */}
-          <aside className="rounded-lg border border-border bg-card overflow-hidden self-start">
-            <div className="px-3 py-2 border-b border-border text-xs font-medium text-muted-foreground">
+          <aside className="rounded-lg border border-border bg-card overflow-hidden">
+            <div className="px-2.5 py-1.5 border-b border-border text-[11px] font-medium text-muted-foreground">
               {fa ? "انتخاب دوره" : "Select Course"}
             </div>
-            <ul className="divide-y divide-border max-h-[520px] overflow-y-auto">
+            <ul className="divide-y divide-border max-h-[440px] overflow-y-auto">
               {courses.map((c) => {
                 const active = selectedCourse?.id === c.id;
                 const qCount = c.exam?.questions.length ?? 0;
@@ -456,22 +457,22 @@ export function ExamsManager({
                     <button
                       type="button"
                       onClick={() => selectCourse(c)}
-                      className={`w-full text-start px-3 py-2 transition-colors ${
+                      className={`w-full text-start px-2.5 py-1.5 transition-colors ${
                         active ? "bg-secondary text-foreground" : "hover:bg-secondary/40"
                       }`}
                     >
                       <div className="text-xs font-medium truncate">
                         {fa ? c.title : c.titleEn || c.title}
                       </div>
-                      <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <div className="mt-0.5 flex items-center justify-between text-[10.5px] text-muted-foreground tabular-nums">
                         <span>
-                          {localeNumber(lang, qCount)} {fa ? "سوال" : "questions"}
+                          {localeNumber(lang, qCount)} {fa ? "سوال" : "Q"}
                         </span>
-                        <span className={c.exam?.isPublished ? "text-emerald-700" : ""}>
+                        <span className={c.exam?.isPublished ? "text-emerald-700 dark:text-emerald-400" : ""}>
                           {c.exam?.isPublished
                             ? fa
                               ? "فعال"
-                              : "Published"
+                              : "Live"
                             : fa
                               ? "پیش‌نویس"
                               : "Draft"}
@@ -484,378 +485,393 @@ export function ExamsManager({
             </ul>
           </aside>
 
-          {/* Exam Settings + Question Bank */}
+          {/* Compact Selected Course Workspace */}
           {selectedCourse && (
-            <div className="space-y-3 min-w-0">
-              <form
-                onSubmit={saveExamSettings}
-                className="rounded-lg border border-border bg-card p-3 space-y-2.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2">
-                  <div>
-                    <h2 className="text-base font-semibold">
-                      {fa ? selectedCourse.title : selectedCourse.titleEn || selectedCourse.title}
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
-                      {fa ? "تعداد آزمون‌های داده‌شده:" : "Attempts:"}{" "}
-                      {localeNumber(lang, selectedCourse.exam?.attemptsCount ?? 0)} ·{" "}
-                      {fa ? "گواهینامه‌ها:" : "Certificates:"}{" "}
-                      {localeNumber(lang, selectedCourse.exam?.certificatesCount ?? 0)}
-                    </p>
+            <div className="space-y-2.5 min-w-0">
+              {/* Summary Strip + Sub-Tabs */}
+              <div className="rounded-lg border border-border bg-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-semibold truncate">
+                    {fa ? selectedCourse.title : selectedCourse.titleEn || selectedCourse.title}
                   </div>
-                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={examForm.isPublished}
-                      onChange={(e) =>
-                        setExamForm((f) => ({ ...f, isPublished: e.target.checked }))
-                      }
-                      className="size-4 accent-foreground"
-                    />
-                    <span>{fa ? "آزمون برای هنرجویان فعال باشد" : "Exam published"}</span>
-                  </label>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-2.5 max-w-2xl">
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "عنوان آزمون (فارسی)" : "Title (FA)"}</label>
-                    <input
-                      required
-                      value={examForm.title}
-                      onChange={(e) => setExamForm((f) => ({ ...f, title: e.target.value }))}
-                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
-                    />
-                  </div>
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "عنوان انگلیسی (برای گواهینامه)" : "Title (EN)"}</label>
-                    <input
-                      dir="ltr"
-                      value={examForm.titleEn}
-                      onChange={(e) => setExamForm((f) => ({ ...f, titleEn: e.target.value }))}
-                      className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
-                    />
+                  <div className="text-[11px] text-muted-foreground tabular-nums">
+                    {fa ? "حدنصاب" : "Pass"}: {localeNumber(lang, examForm.passingScore)}٪ ·{" "}
+                    {fa ? "زمان" : "Time"}: {localeNumber(lang, examForm.durationMins)} {fa ? "دقیقه" : "m"} ·{" "}
+                    {fa ? "آزمون‌ها" : "Attempts"}: {localeNumber(lang, selectedCourse.exam?.attemptsCount ?? 0)} ·{" "}
+                    {fa ? "گواهینامه‌ها" : "Certs"}: {localeNumber(lang, selectedCourse.exam?.certificatesCount ?? 0)}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-2.5">
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "حدنصاب قبولی (٪)" : "Passing Score (%)"}</label>
-                    <input
-                      type="number"
-                      min={40}
-                      max={100}
-                      value={examForm.passingScore}
-                      onChange={(e) =>
-                        setExamForm((f) => ({ ...f, passingScore: Number(e.target.value) }))
-                      }
-                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
-                    />
-                  </div>
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "زمان آزمون (دقیقه)" : "Duration (min)"}</label>
-                    <input
-                      type="number"
-                      min={5}
-                      max={180}
-                      value={examForm.durationMins}
-                      onChange={(e) =>
-                        setExamForm((f) => ({ ...f, durationMins: Number(e.target.value) }))
-                      }
-                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
-                    />
-                  </div>
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "حداکثر دفعات مجاز" : "Max Attempts"}</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={examForm.maxAttempts}
-                      onChange={(e) =>
-                        setExamForm((f) => ({ ...f, maxAttempts: Number(e.target.value) }))
-                      }
-                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
-                    />
-                  </div>
-                  <div className="grid gap-1">
-                    <label className="text-xs text-muted-foreground">{fa ? "حداقل پیشرفت گانت (٪)" : "Min Gantt Progress (%)"}</label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={examForm.minProgressPercent}
-                      onChange={(e) =>
-                        setExamForm((f) => ({
-                          ...f,
-                          minProgressPercent: Number(e.target.value),
-                        }))
-                      }
-                      className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={examForm.requireCourseCompletion}
-                      onChange={(e) =>
-                        setExamForm((f) => ({
-                          ...f,
-                          requireCourseCompletion: e.target.checked,
-                        }))
-                      }
-                      className="size-3.5 accent-foreground"
-                    />
-                    <span>
-                      {fa
-                        ? "شرط پیشرفت گانت الزامی باشد (مدیر همیشه می‌تواند دستی قفل را باز کند)"
-                        : "Require Gantt progress threshold unless unlocked by admin"}
-                    </span>
-                  </label>
-
+                <div className="inline-flex rounded-md border border-border p-0.5 bg-background shrink-0">
                   <button
-                    type="submit"
-                    disabled={savingSettings}
-                    className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                    type="button"
+                    onClick={() => setExamPane("questions")}
+                    className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                      examPane === "questions"
+                        ? "bg-foreground text-background font-medium"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
                   >
-                    {savingSettings ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Save className="size-3.5" />
-                    )}
-                    <span>{fa ? "ذخیره تنظیمات آزمون" : "Save Settings"}</span>
+                    {fa ? "بانک سوالات" : "Questions"} ({localeNumber(lang, selectedCourse.exam?.questions.length ?? 0)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExamPane("settings")}
+                    className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                      examPane === "settings"
+                        ? "bg-foreground text-background font-medium"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {fa ? "تنظیمات آزمون" : "Settings"}
                   </button>
                 </div>
-              </form>
+              </div>
 
-              {/* Question Bank */}
-              <div className="rounded-lg border border-border bg-card p-3 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      {fa ? "بانک سوالات آزمون" : "Exam Question Bank"}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {fa
-                        ? "سوالات فقط پیش از ارسال به هنرجو بدون کلید پاسخ ارسال می‌شوند و تصحیح کاملاً سمت سرور انجام می‌شود."
-                        : "Correct options are stripped before sending to students and graded canonically on the server."}
-                    </p>
+              {examPane === "settings" ? (
+                <form
+                  onSubmit={saveExamSettings}
+                  className="rounded-lg border border-border bg-card p-3 space-y-2.5"
+                >
+                  <div className="grid sm:grid-cols-2 gap-2.5">
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "عنوان آزمون (فارسی)" : "Title (FA)"}</label>
+                      <input
+                        required
+                        value={examForm.title}
+                        onChange={(e) => setExamForm((f) => ({ ...f, title: e.target.value }))}
+                        className="h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
+                      />
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "عنوان انگلیسی (برای گواهینامه)" : "Title (EN)"}</label>
+                      <input
+                        dir="ltr"
+                        value={examForm.titleEn}
+                        onChange={(e) => setExamForm((f) => ({ ...f, titleEn: e.target.value }))}
+                        className="h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
+                      />
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+
+                  <div className="flex flex-wrap items-end gap-2.5">
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "حدنصاب قبولی (٪)" : "Pass (%)"}</label>
+                      <input
+                        type="number"
+                        min={40}
+                        max={100}
+                        value={examForm.passingScore}
+                        onChange={(e) =>
+                          setExamForm((f) => ({ ...f, passingScore: Number(e.target.value) }))
+                        }
+                        className="w-20 h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
+                      />
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "زمان (دقیقه)" : "Duration (m)"}</label>
+                      <input
+                        type="number"
+                        min={5}
+                        max={180}
+                        value={examForm.durationMins}
+                        onChange={(e) =>
+                          setExamForm((f) => ({ ...f, durationMins: Number(e.target.value) }))
+                        }
+                        className="w-20 h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
+                      />
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "حداکثر دفعات" : "Max Attempts"}</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={examForm.maxAttempts}
+                        onChange={(e) =>
+                          setExamForm((f) => ({ ...f, maxAttempts: Number(e.target.value) }))
+                        }
+                        className="w-20 h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
+                      />
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground">{fa ? "حداقل پیشرفت (٪)" : "Min Gantt (%)"}</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={examForm.minProgressPercent}
+                        onChange={(e) =>
+                          setExamForm((f) => ({
+                            ...f,
+                            minProgressPercent: Number(e.target.value),
+                          }))
+                        }
+                        className="w-20 h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none focus:border-foreground"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-border">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={examForm.isPublished}
+                          onChange={(e) =>
+                            setExamForm((f) => ({ ...f, isPublished: e.target.checked }))
+                          }
+                          className="size-3.5 accent-foreground"
+                        />
+                        <span>{fa ? "آزمون فعال باشد" : "Exam published"}</span>
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={examForm.requireCourseCompletion}
+                          onChange={(e) =>
+                            setExamForm((f) => ({
+                              ...f,
+                              requireCourseCompletion: e.target.checked,
+                            }))
+                          }
+                          className="size-3.5 accent-foreground"
+                        />
+                        <span>
+                          {fa ? "الزام پیشرفت گانت" : "Require Gantt progress"}
+                        </span>
+                      </label>
+                    </div>
+
                     <button
-                      type="button"
-                      disabled={aiDrafting}
-                      onClick={() => void draftWithAI()}
-                      className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-secondary/40 px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
+                      type="submit"
+                      disabled={savingSettings}
+                      className="inline-flex h-7 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
                     >
-                      {aiDrafting ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                      {savingSettings ? (
+                        <Loader2 className="size-3 animate-spin" />
                       ) : (
-                        <Sparkles className="size-3.5" />
+                        <Save className="size-3" />
                       )}
-                      <span>{fa ? "پیشنهاد سوال با هوش مصنوعی" : "Draft Question with AI"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={openNewQuestion}
-                      className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90"
-                    >
-                      <Plus className="size-3.5" />
-                      <span>{fa ? "افزودن سوال دستی" : "Add Question"}</span>
+                      <span>{fa ? "ذخیره تنظیمات" : "Save Settings"}</span>
                     </button>
                   </div>
-                </div>
+                </form>
+              ) : (
+                /* Question Bank */
+                <div className="rounded-lg border border-border bg-card p-2.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] text-muted-foreground">
+                      {fa
+                        ? "کلید پاسخ در سمت سرور نگهداری و تصحیح می‌شود."
+                        : "Correct options are stripped client-side and graded on the server."}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        disabled={aiDrafting}
+                        onClick={() => void draftWithAI()}
+                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-secondary/40 px-2.5 text-xs font-medium hover:bg-secondary whitespace-nowrap disabled:opacity-50"
+                      >
+                        {aiDrafting ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : (
+                          <Sparkles className="size-3" />
+                        )}
+                        <span>{fa ? "پیشنهاد AI" : "AI Draft"}</span>
+                      </button>
 
-                {/* Inline Question Editor */}
-                {qEditorOpen && (
-                  <form
-                    onSubmit={saveQuestion}
-                    className="rounded-md border border-foreground/25 bg-secondary/20 p-3 space-y-2.5"
-                  >
-                    <div className="grid sm:grid-cols-2 gap-2.5">
-                      <div className="grid gap-1">
-                        <label className="text-xs text-muted-foreground">{fa ? "متن سوال (فارسی)" : "Prompt (FA)"}</label>
+                      <button
+                        type="button"
+                        onClick={openNewQuestion}
+                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 whitespace-nowrap"
+                      >
+                        <Plus className="size-3" />
+                        <span>{fa ? "سوال جدید" : "Add Question"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Compact Question Editor */}
+                  {qEditorOpen && (
+                    <form
+                      onSubmit={saveQuestion}
+                      className="rounded-md border border-foreground/25 bg-secondary/20 p-2.5 space-y-2"
+                    >
+                      <div className="grid sm:grid-cols-2 gap-2">
                         <textarea
                           required
                           rows={2}
                           value={qDraft.prompt}
                           onChange={(e) => setQDraft((d) => ({ ...d, prompt: e.target.value }))}
+                          placeholder={fa ? "متن سوال (فارسی)" : "Prompt (FA)"}
                           className="rounded-md border border-border bg-background p-2 text-xs outline-none"
                         />
-                      </div>
-                      <div className="grid gap-1">
-                        <label className="text-xs text-muted-foreground">{fa ? "متن سوال (انگلیسی)" : "Prompt (EN)"}</label>
                         <textarea
                           rows={2}
                           dir="ltr"
                           value={qDraft.promptEn}
                           onChange={(e) => setQDraft((d) => ({ ...d, promptEn: e.target.value }))}
+                          placeholder="Prompt (EN)"
                           className="rounded-md border border-border bg-background p-2 text-xs outline-none"
                         />
                       </div>
-                    </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      {(
-                        [
-                          { id: "a", keyFa: "optA", keyEn: "optAEn" },
-                          { id: "b", keyFa: "optB", keyEn: "optBEn" },
-                          { id: "c", keyFa: "optC", keyEn: "optCEn" },
-                          { id: "d", keyFa: "optD", keyEn: "optDEn" },
-                        ] as const
-                      ).map((opt) => (
-                        <div
-                          key={opt.id}
-                          className={`rounded-md border p-2.5 space-y-1.5 ${
-                            qDraft.correctOptionId === opt.id
-                              ? "border-emerald-600 bg-emerald-50/40"
-                              : "border-border bg-background"
-                          }`}
-                        >
-                          <label className="flex items-center justify-between text-[11px] font-medium cursor-pointer">
-                            <span>
-                              {fa ? `گزینه ${opt.id.toUpperCase()}` : `Option ${opt.id.toUpperCase()}`}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <input
-                                type="radio"
-                                name="correctOption"
-                                checked={qDraft.correctOptionId === opt.id}
-                                onChange={() =>
-                                  setQDraft((d) => ({ ...d, correctOptionId: opt.id }))
-                                }
-                              />
-                              <span>{fa ? "پاسخ صحیح" : "Correct"}</span>
-                            </span>
-                          </label>
+                      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-2">
+                        {(
+                          [
+                            { id: "a", keyFa: "optA", keyEn: "optAEn" },
+                            { id: "b", keyFa: "optB", keyEn: "optBEn" },
+                            { id: "c", keyFa: "optC", keyEn: "optCEn" },
+                            { id: "d", keyFa: "optD", keyEn: "optDEn" },
+                          ] as const
+                        ).map((opt) => (
+                          <div
+                            key={opt.id}
+                            className={`rounded-md border p-2 space-y-1 ${
+                              qDraft.correctOptionId === opt.id
+                                ? "border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/25"
+                                : "border-border bg-background"
+                            }`}
+                          >
+                            <label className="flex items-center justify-between text-[11px] font-medium cursor-pointer">
+                              <span>
+                                {fa ? `گزینه ${opt.id.toUpperCase()}` : `Opt ${opt.id.toUpperCase()}`}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <input
+                                  type="radio"
+                                  name="correctOption"
+                                  checked={qDraft.correctOptionId === opt.id}
+                                  onChange={() =>
+                                    setQDraft((d) => ({ ...d, correctOptionId: opt.id }))
+                                  }
+                                />
+                                <span>{fa ? "صحیح" : "OK"}</span>
+                              </span>
+                            </label>
+                            <input
+                              required={opt.id === "a" || opt.id === "b"}
+                              value={qDraft[opt.keyFa]}
+                              onChange={(e) =>
+                                setQDraft((d) => ({ ...d, [opt.keyFa]: e.target.value }))
+                              }
+                              placeholder={fa ? "متن فارسی..." : "Persian..."}
+                              className="w-full h-7 rounded border border-border px-2 text-xs outline-none bg-background"
+                            />
+                            <input
+                              dir="ltr"
+                              value={qDraft[opt.keyEn]}
+                              onChange={(e) =>
+                                setQDraft((d) => ({ ...d, [opt.keyEn]: e.target.value }))
+                              }
+                              placeholder="English..."
+                              className="w-full h-7 rounded border border-border px-2 text-xs outline-none bg-background"
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 flex-1">
                           <input
-                            required={opt.id === "a" || opt.id === "b"}
-                            value={qDraft[opt.keyFa]}
+                            value={qDraft.explanation}
                             onChange={(e) =>
-                              setQDraft((d) => ({ ...d, [opt.keyFa]: e.target.value }))
+                              setQDraft((d) => ({ ...d, explanation: e.target.value }))
                             }
-                            placeholder={fa ? "متن فارسی گزینه..." : "Persian text..."}
-                            className="w-full rounded border border-border px-2.5 py-1.5 text-xs outline-none"
+                            placeholder={fa ? "توضیح آموزشی پس از پاسخ..." : "Post-answer explanation..."}
+                            className="flex-1 min-w-[180px] h-7 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
                           />
                           <input
-                            dir="ltr"
-                            value={qDraft[opt.keyEn]}
+                            type="number"
+                            min={1}
+                            max={20}
+                            value={qDraft.points}
                             onChange={(e) =>
-                              setQDraft((d) => ({ ...d, [opt.keyEn]: e.target.value }))
+                              setQDraft((d) => ({ ...d, points: Number(e.target.value) }))
                             }
-                            placeholder="English option..."
-                            className="w-full rounded border border-border px-2.5 py-1.5 text-xs outline-none"
+                            aria-label={fa ? "بارم" : "Points"}
+                            className="w-16 h-7 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none"
                           />
                         </div>
-                      ))}
-                    </div>
 
-                    <div className="flex flex-wrap items-end gap-2.5">
-                      <div className="flex-1 min-w-[200px] max-w-md grid gap-1">
-                        <label className="text-xs text-muted-foreground">
-                          {fa ? "توضیح آموزشی پس از پاسخ" : "Explanation after submission"}
-                        </label>
-                        <input
-                          value={qDraft.explanation}
-                          onChange={(e) =>
-                            setQDraft((d) => ({ ...d, explanation: e.target.value }))
-                          }
-                          className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none"
-                        />
-                      </div>
-                      <div className="grid gap-1">
-                        <label className="text-xs text-muted-foreground">{fa ? "بارم امتیاز" : "Points"}</label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={20}
-                          value={qDraft.points}
-                          onChange={(e) =>
-                            setQDraft((d) => ({ ...d, points: Number(e.target.value) }))
-                          }
-                          className="w-20 h-8 min-h-0 rounded-md border border-border bg-background px-2 text-xs text-center tabular-nums outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setQEditorOpen(false)}
-                        className="h-8 min-h-0 rounded-md border border-border px-3 text-xs hover:bg-secondary"
-                      >
-                        {fa ? "انصراف" : "Cancel"}
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={savingQ}
-                        className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium disabled:opacity-50"
-                      >
-                        {savingQ && <Loader2 className="size-3.5 animate-spin" />}
-                        <span>{fa ? "ذخیره سوال" : "Save Question"}</span>
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {/* Questions List */}
-                {(selectedCourse.exam?.questions.length ?? 0) === 0 ? (
-                  <div className="py-6 text-center text-xs text-muted-foreground border border-dashed border-border rounded-md">
-                    {fa ? "هنوز سوالی برای این آزمون ثبت نشده است." : "No questions yet."}
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-border border border-border rounded-md">
-                    {selectedCourse.exam!.questions.map((q, idx) => (
-                      <li key={q.id} className="p-3 space-y-1.5">
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="text-xs sm:text-sm font-medium">
-                            <span className="text-muted-foreground me-1.5 tabular-nums">
-                              {localeNumber(lang, idx + 1)}.
-                            </span>
-                            {fa ? q.prompt : q.promptEn || q.prompt}
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => openEditQuestion(q)}
-                              className="flex size-7 items-center justify-center rounded border border-border hover:bg-secondary"
-                              title={fa ? "ویرایش" : "Edit"}
-                            >
-                              <Edit3 className="size-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void deleteQuestion(q.id)}
-                              className="flex size-7 items-center justify-center rounded border border-border text-destructive hover:bg-destructive/5"
-                              title={fa ? "حذف" : "Delete"}
-                            >
-                              <Trash2 className="size-3" />
-                            </button>
-                          </div>
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setQEditorOpen(false)}
+                            className="h-7 min-h-0 rounded-md border border-border px-2.5 text-xs hover:bg-secondary"
+                          >
+                            {fa ? "انصراف" : "Cancel"}
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={savingQ}
+                            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-foreground text-background px-3 text-xs font-medium disabled:opacity-50"
+                          >
+                            {savingQ && <Loader2 className="size-3 animate-spin" />}
+                            <span>{fa ? "ذخیره سوال" : "Save"}</span>
+                          </button>
                         </div>
-                        <div className="grid sm:grid-cols-2 gap-1.5 text-xs">
-                          {q.options.map((opt) => (
-                            <div
-                              key={opt.id}
-                              className={`rounded px-2 py-1 border ${
-                                opt.id === q.correctOptionId
-                                  ? "border-emerald-300 bg-emerald-50/70 text-emerald-900 font-medium"
-                                  : "border-border/70 text-muted-foreground"
-                              }`}
-                            >
-                              <span className="uppercase font-mono me-1.5">{opt.id})</span>
-                              {fa ? opt.text : opt.textEn || opt.text}
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Questions List */}
+                  {(selectedCourse.exam?.questions.length ?? 0) === 0 ? (
+                    <div className="py-5 text-center text-xs text-muted-foreground border border-dashed border-border rounded-md">
+                      {fa ? "هنوز سوالی برای این آزمون ثبت نشده است." : "No questions yet."}
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-border border border-border rounded-md max-h-[420px] overflow-y-auto">
+                      {selectedCourse.exam!.questions.map((q, idx) => (
+                        <li key={q.id} className="p-2.5 space-y-1.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-xs font-medium">
+                              <span className="text-muted-foreground me-1.5 tabular-nums">
+                                {localeNumber(lang, idx + 1)}.
+                              </span>
+                              {fa ? q.prompt : q.promptEn || q.prompt}
                             </div>
-                          ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => openEditQuestion(q)}
+                                className="flex size-6 items-center justify-center rounded border border-border hover:bg-secondary"
+                                title={fa ? "ویرایش" : "Edit"}
+                              >
+                                <Edit3 className="size-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void deleteQuestion(q.id)}
+                                className="flex size-6 items-center justify-center rounded border border-border text-destructive hover:bg-destructive/5"
+                                title={fa ? "حذف" : "Delete"}
+                              >
+                                <Trash2 className="size-3" />
+                              </button>
+                            </div>
+                          </div>
+                          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-1 text-[11px]">
+                            {q.options.map((opt) => (
+                              <div
+                                key={opt.id}
+                                className={`rounded px-2 py-0.5 border truncate ${
+                                  opt.id === q.correctOptionId
+                                    ? "border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 font-medium"
+                                    : "border-border/70 text-muted-foreground"
+                                }`}
+                              >
+                                <span className="uppercase font-mono me-1">{opt.id})</span>
+                                {fa ? opt.text : opt.textEn || opt.text}
+                              </div>
+                            ))}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

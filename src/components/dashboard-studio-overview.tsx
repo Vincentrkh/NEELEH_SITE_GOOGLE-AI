@@ -126,9 +126,9 @@ export function DashboardStudioOverview({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-2.5">
       {/* ─── Studio Hero Header + COPIC Marker Pigment Bar ─── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-border pb-2.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-border pb-2">
         <div>
           <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-0.5 flex items-center gap-1.5">
             <span
@@ -140,7 +140,7 @@ export function DashboardStudioOverview({
             <span>{fa ? "چیدمان استودیو" : "Drafting Canvas"}</span>
           </p>
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <h1 className="text-lg sm:text-xl font-medium tracking-[-0.02em]">
+            <h1 className="text-base sm:text-lg font-medium tracking-[-0.02em]">
               <bdi>{userName}</bdi>
             </h1>
             <p className="text-[11px] text-muted-foreground">{dateSummary}</p>
@@ -180,7 +180,7 @@ export function DashboardStudioOverview({
           <button
             type="button"
             onClick={() => openWheel({ ringMode: "tools" })}
-            className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex h-7 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Compass
               className="size-3.5"
@@ -192,10 +192,10 @@ export function DashboardStudioOverview({
       </div>
 
       {/* ─── Muzli Architectural Split: Focused Studio Metrics + Concepts Radial Wheel ─── */}
-      <div className="grid lg:grid-cols-12 gap-3.5 items-start">
+      <div className="grid lg:grid-cols-12 gap-2.5 items-start">
         {/* Left: Sharp Bento KPI Grid + Capacity Ratios */}
-        <div className="lg:col-span-7 space-y-3">
-          <div className="ds-stagger grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="lg:col-span-7 space-y-2.5">
+          <div className="ds-stagger grid grid-cols-2 sm:grid-cols-3 gap-2">
             {stats.map((s) => {
               const Icon = STAT_ICONS[s.key];
               const pct =
@@ -205,34 +205,36 @@ export function DashboardStudioOverview({
 
               return (
                 <Link key={s.key} href={s.href} className="block group">
-                  <div className="ds-stat relative h-full rounded-lg border border-border bg-card/95 p-2.5 sm:p-3 transition-colors hover:border-foreground/30">
+                  <div className="ds-stat relative h-full rounded-lg border border-border bg-card/95 p-2 sm:p-2.5 transition-colors hover:border-foreground/30">
                     {/* Top hairline studio accent bar */}
                     <div
-                      className="absolute top-0 inset-x-3 h-[2px] opacity-65 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-0 inset-x-2.5 h-[2px] opacity-65 group-hover:opacity-100 transition-opacity"
                       style={{ backgroundColor: "var(--studio-accent, var(--foreground))" }}
                     />
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center justify-between mb-1">
                       <span
-                        className="grid size-6 place-items-center rounded text-foreground"
+                        className="grid size-5 place-items-center rounded text-foreground"
                         style={{ backgroundColor: "var(--studio-accent-soft, var(--secondary))" }}
                       >
                         <Icon className="size-3" aria-hidden />
                       </span>
-                      <ArrowUpRight className="size-3 text-muted-foreground/60 group-hover:text-foreground rtl:-scale-x-100 transition-colors" />
+                      <span className="text-base sm:text-lg font-medium tracking-tight tabular-nums leading-none">
+                        <CountUp value={s.valueFormatted} lang={lang} />
+                      </span>
                     </div>
 
-                    <div className="text-lg sm:text-xl font-medium tracking-tight tabular-nums leading-tight">
-                      <CountUp value={s.valueFormatted} lang={lang} />
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="text-[11px] font-medium text-foreground truncate">
+                        {s.label}
+                      </div>
+                      <ArrowUpRight className="size-3 text-muted-foreground/60 group-hover:text-foreground rtl:-scale-x-100 transition-colors shrink-0" />
                     </div>
-                    <div className="mt-0.5 text-[11.5px] font-medium text-foreground">
-                      {s.label}
-                    </div>
-                    <div className="text-[10.5px] text-muted-foreground tabular-nums truncate">
+                    <div className="text-[10px] text-muted-foreground tabular-nums truncate">
                       {s.hint}
                     </div>
 
                     {pct !== null && (
-                      <div className="mt-2 pt-1.5 border-t border-border/60">
+                      <div className="mt-1.5 pt-1 border-t border-border/60">
                         <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
@@ -253,23 +255,23 @@ export function DashboardStudioOverview({
           {/* Quick Studio Actions Matrix right beneath KPIs */}
           {shortcuts.length > 0 && (
             <section>
-              <h2 className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-1">
                 {sectionLabels.shortcuts}
               </h2>
-              <div className="ds-stagger grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="ds-stagger grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {shortcuts.map((sc) => {
                   const Icon = SHORTCUT_ICONS[sc.key] ?? FileText;
                   return (
                     <Link
                       key={sc.href}
                       href={sc.href}
-                      className="ds-quick group flex min-h-[34px] items-center gap-1.5 rounded-md border border-border bg-card/90 px-2.5 hover:bg-secondary/70"
+                      className="ds-quick group flex h-8 items-center gap-1.5 rounded-md border border-border bg-card/90 px-2 hover:bg-secondary/70"
                     >
                       <Icon
                         className="size-3 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors"
                         aria-hidden
                       />
-                      <span className="text-[11.5px] font-medium truncate">{sc.label}</span>
+                      <span className="text-[11px] font-medium truncate">{sc.label}</span>
                       <ArrowUpRight className="size-3 ms-auto text-muted-foreground/70 rtl:-scale-x-100 shrink-0 group-hover:text-foreground transition-colors" />
                     </Link>
                   );
@@ -280,17 +282,12 @@ export function DashboardStudioOverview({
         </div>
 
         {/* Right: Embedded Interactive Concepts.app Radial Studio Wheel */}
-        <div className="lg:col-span-5 rounded-lg border border-border bg-card/85 p-3">
-          <div className="flex items-center justify-between border-b border-border/70 pb-2 mb-2">
-            <div>
-              <h2 className="text-xs font-medium">
+        <div className="lg:col-span-5 rounded-lg border border-border bg-card/85 p-2.5">
+          <div className="flex items-center justify-between border-b border-border/70 pb-1.5 mb-1.5">
+            <div className="min-w-0">
+              <h2 className="text-xs font-medium truncate">
                 {fa ? "چرخ ابزار و پالت استودیو" : "Concepts Radial Navigation"}
               </h2>
-              <p className="text-[10.5px] text-muted-foreground">
-                {fa
-                  ? "بخش را انتخاب کنید و مستقیم وارد ابزار شوید"
-                  : "Pick an inner sector ring to fan out studio modules"}
-              </p>
             </div>
             <button
               type="button"
@@ -316,11 +313,11 @@ export function DashboardStudioOverview({
 
       {/* ─── Activity Streams: Registrations & Leads ─── */}
       {(canViewRegs || canViewLeads) && (
-        <div className="grid lg:grid-cols-2 gap-3">
+        <div className="grid lg:grid-cols-2 gap-2.5">
           {canViewRegs && (
-            <section className="rounded-lg border border-border bg-card/90 p-3">
-              <div className="flex items-center justify-between border-b border-border pb-2 mb-1.5">
-                <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-foreground">
+            <section className="rounded-lg border border-border bg-card/90 p-2.5">
+              <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
+                <h2 className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-foreground">
                   {sectionLabels.recentRegs}
                 </h2>
                 <Link
@@ -332,39 +329,35 @@ export function DashboardStudioOverview({
                 </Link>
               </div>
               {recentRegs.length === 0 ? (
-                <p className="py-4 text-center text-xs text-muted-foreground">
+                <p className="py-3 text-center text-xs text-muted-foreground">
                   {sectionLabels.emptyRegs}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">
-                  {recentRegs.map((r) => (
+                  {recentRegs.slice(0, 5).map((r) => (
                     <li
                       key={r.id}
-                      className="flex items-center gap-2 py-1.5 text-xs"
+                      className="flex items-center gap-2 py-1 text-xs"
                     >
                       <div
-                        className="grid size-6 place-items-center rounded-full text-[10px] font-medium shrink-0 uppercase text-foreground"
+                        className="grid size-5 place-items-center rounded-full text-[9.5px] font-medium shrink-0 uppercase text-foreground"
                         style={{
                           backgroundColor: "var(--studio-accent-soft, var(--secondary))",
                         }}
                       >
                         {r.studentName.charAt(0).toUpperCase()}
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-medium truncate text-xs">
+                      <div className="min-w-0 flex-1 flex items-center gap-1.5">
+                        <span className="font-medium truncate text-[11.5px]">
                           <bdi>{r.studentName}</bdi>
-                        </div>
-                        <div className="text-[10.5px] text-muted-foreground truncate">
+                        </span>
+                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>·</span>
+                        <span className="text-[10.5px] text-muted-foreground truncate">
                           <bdi>{r.courseTitle}</bdi>
-                        </div>
+                        </span>
                       </div>
-                      <div className="text-end shrink-0">
-                        <div dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
-                          {r.studentPhone}
-                        </div>
-                        <div className="text-[10px] text-muted-foreground/75 tabular-nums">
-                          {r.createdAtLabel}
-                        </div>
+                      <div dir="ltr" className="text-[10.5px] text-muted-foreground tabular-nums shrink-0">
+                        {r.studentPhone}
                       </div>
                     </li>
                   ))}
@@ -374,9 +367,9 @@ export function DashboardStudioOverview({
           )}
 
           {canViewLeads && (
-            <section className="rounded-lg border border-border bg-card/90 p-3">
-              <div className="flex items-center justify-between border-b border-border pb-2 mb-1.5">
-                <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-foreground">
+            <section className="rounded-lg border border-border bg-card/90 p-2.5">
+              <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
+                <h2 className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-foreground">
                   {sectionLabels.recentLeads}
                 </h2>
                 <Link
@@ -388,34 +381,30 @@ export function DashboardStudioOverview({
                 </Link>
               </div>
               {recentLeads.length === 0 ? (
-                <p className="py-4 text-center text-xs text-muted-foreground">
+                <p className="py-3 text-center text-xs text-muted-foreground">
                   {sectionLabels.emptyLeads}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">
-                  {recentLeads.map((l) => (
+                  {recentLeads.slice(0, 5).map((l) => (
                     <li
                       key={l.id}
-                      className="flex items-center gap-2 py-1.5 text-xs"
+                      className="flex items-center gap-2 py-1 text-xs"
                     >
-                      <div className="grid size-6 place-items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-medium shrink-0">
+                      <div className="grid size-5 place-items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-medium shrink-0">
                         {l.name.charAt(0)}
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-medium truncate text-xs">
+                      <div className="min-w-0 flex-1 flex items-center gap-1.5">
+                        <span className="font-medium truncate text-[11.5px]">
                           <bdi>{l.name}</bdi>
-                        </div>
-                        <div className="text-[10.5px] text-muted-foreground truncate">
+                        </span>
+                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>·</span>
+                        <span className="text-[10.5px] text-muted-foreground truncate">
                           {l.messagePreview || "—"}
-                        </div>
+                        </span>
                       </div>
-                      <div className="text-end shrink-0">
-                        <div dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
-                          {l.phone}
-                        </div>
-                        <div className="text-[10px] text-muted-foreground/75 tabular-nums">
-                          {l.createdAtLabel}
-                        </div>
+                      <div dir="ltr" className="text-[10.5px] text-muted-foreground tabular-nums shrink-0">
+                        {l.phone}
                       </div>
                     </li>
                   ))}

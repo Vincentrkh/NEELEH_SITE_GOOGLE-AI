@@ -87,48 +87,45 @@ export function AssistantChat({ userName }: { userName: string }) {
   const quickPrompts = fa ? QUICK_PROMPTS_FA : QUICK_PROMPTS_EN;
 
   return (
-    <div className="space-y-3 max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-2.5">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
-            {fa ? "دستیار هوشمند عملیات آکادمی" : "Academy Operations Smart Assistant"}
-          </p>
-          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
+    <div className="space-y-2.5 max-w-5xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <h1 className="text-base sm:text-lg font-medium tracking-[-0.02em]">
             {fa ? `سلام ${userName}` : `Hello ${userName}`}
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t.assistantWelcomeIntro}</p>
+          <span className="text-xs text-muted-foreground hidden sm:inline">· {t.assistantWelcomeIntro}</span>
         </div>
 
         <Link
           href="/dashboard/ai-connections/"
-          className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
+          className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
         >
-          <Cpu className="size-3.5 text-muted-foreground" />
-          <span>{fa ? "تنظیمات مدل و اتصال هوش مصنوعی" : "Configure AI Connections"}</span>
-          <ArrowUpRight className="size-3.5 text-muted-foreground" />
+          <Cpu className="size-3 text-muted-foreground" />
+          <span>{fa ? "تنظیمات اتصال AI" : "AI Connections"}</span>
+          <ArrowUpRight className="size-3 text-muted-foreground" />
         </Link>
       </div>
 
       {/* Quick Prompts */}
-      <div className="grid sm:grid-cols-2 gap-2">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
         {quickPrompts.map((prompt) => (
           <button
             key={prompt}
             type="button"
             disabled={busy}
             onClick={() => void sendPrompt(prompt)}
-            className="text-start rounded-lg border border-border bg-card px-3 py-2 text-xs leading-relaxed text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-50"
+            className="text-start rounded-md border border-border bg-card px-2.5 py-1.5 text-[11px] leading-snug text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-50 line-clamp-2"
           >
             {prompt}
           </button>
         ))}
       </div>
 
-      <div className="rounded-lg border border-border bg-card min-h-[340px] flex flex-col">
-        <div className="flex-1 p-3 space-y-2.5 overflow-y-auto max-h-[480px]">
+      <div className="rounded-lg border border-border bg-card h-[calc(100svh-245px)] min-h-[260px] max-h-[460px] flex flex-col">
+        <div className="flex-1 p-3 space-y-2 overflow-y-auto">
           {messages.length === 0 ? (
-            <div className="py-10 text-center text-xs text-muted-foreground space-y-2">
-              <Sparkles className="size-5 mx-auto opacity-60" />
+            <div className="py-8 text-center text-xs text-muted-foreground space-y-1.5">
+              <Sparkles className="size-4 mx-auto opacity-60" />
               <p className="max-w-md mx-auto leading-relaxed">
                 {fa
                   ? "یکی از دستورات سریع بالا را انتخاب کنید یا پرسش خود را درباره ثبت‌نام‌ها، دوره‌ها و محتوا بنویسید."
@@ -139,7 +136,7 @@ export function AssistantChat({ userName }: { userName: string }) {
             messages.map((m, i) => (
               <div
                 key={i}
-                className={`rounded-lg px-3 py-2 text-xs sm:text-sm leading-relaxed ${
+                className={`rounded-lg px-3 py-1.5 text-xs sm:text-sm leading-relaxed ${
                   m.role === "user"
                     ? "bg-foreground text-background ms-8"
                     : "bg-secondary text-foreground me-8"
@@ -155,26 +152,26 @@ export function AssistantChat({ userName }: { userName: string }) {
             ))
           )}
           {busy && (
-            <div className="rounded-lg bg-secondary text-muted-foreground me-8 px-3 py-2 text-xs flex items-center gap-2">
+            <div className="rounded-lg bg-secondary text-muted-foreground me-8 px-3 py-1.5 text-xs flex items-center gap-2">
               <Loader2 className="size-3.5 animate-spin" />
-              <span>{fa ? "در حال پردازش و تحلیل داده‌های زنده..." : "Analyzing live academy data..."}</span>
+              <span>{fa ? "در حال پردازش..." : "Analyzing..."}</span>
             </div>
           )}
         </div>
 
-        <form onSubmit={onSubmit} className="border-t border-border p-2 flex items-center gap-2">
+        <form onSubmit={onSubmit} className="border-t border-border p-1.5 flex items-center gap-1.5">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={fa ? "دستور یا سوال خود را بنویسید..." : "Type a command or question..."}
-            className="flex-1 h-8 min-h-0 bg-transparent px-2.5 py-1 text-xs sm:text-sm outline-none"
+            className="flex-1 h-7 min-h-0 bg-transparent px-2 text-xs outline-none"
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50"
           >
-            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+            {busy ? <Loader2 className="size-3 animate-spin" /> : <Send className="size-3" />}
             <span>{fa ? "ارسال" : "Send"}</span>
           </button>
         </form>

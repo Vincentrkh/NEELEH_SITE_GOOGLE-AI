@@ -260,6 +260,18 @@ const SECTIONS: { id: string; title: string; titleEn: string; fields: Field[] }[
   },
 ];
 
+const GLOBE_TABS: {
+  id: string;
+  labelFa: string;
+  labelEn: string;
+  sectionIds: string[];
+}[] = [
+  { id: "content", labelFa: "متن و مدل ۳D", labelEn: "Texts & 3D", sectionIds: ["content", "transform"] },
+  { id: "sphere", labelFa: "کره و متریال", labelEn: "Sphere & Glass", sectionIds: ["spherePos", "glassMat"] },
+  { id: "particles", labelFa: "ذرات و فیزیک", labelEn: "Particles", sectionIds: ["particleLook", "returnPath", "splash"] },
+  { id: "vfx", labelFa: "افکت و پس‌زمینه", labelEn: "VFX & Bg", sectionIds: ["vfx", "background", "interactiveOrbs", "playback"] },
+];
+
 export default function HeroSphereSettingsPage() {
   const { toast } = useToast();
   const { lang } = useLang();
@@ -269,6 +281,7 @@ export default function HeroSphereSettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("content");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -389,26 +402,26 @@ export default function HeroSphereSettingsPage() {
     );
   }
 
+  const activeTabMeta = GLOBE_TABS.find((gt) => gt.id === activeTab) ?? GLOBE_TABS[0];
+  const visibleSections = SECTIONS.filter((sec) => activeTabMeta.sectionIds.includes(sec.id));
+
   return (
-    <div className="space-y-3.5">
-      <div className="flex items-end justify-between gap-3 flex-wrap">
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-2">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             {t.globeEyebrow}
           </p>
-          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
+          <h1 className="text-base sm:text-lg font-medium tracking-[-0.02em]">
             {t.globeTitle}
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t.globeSubtitle}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={reset}
             disabled={saving}
-            className="flex h-8 min-h-0 items-center gap-1.5 border border-border rounded-md px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors disabled:opacity-50"
+            className="flex h-7 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors disabled:opacity-50"
           >
             <RotateCcw className="size-3.5" />
             {t.globeReset}
@@ -417,7 +430,7 @@ export default function HeroSphereSettingsPage() {
             type="button"
             onClick={() => save(true)}
             disabled={saving}
-            className="flex h-8 min-h-0 items-center gap-1.5 border border-border rounded-md px-3 text-xs text-foreground hover:bg-secondary/40 transition-colors disabled:opacity-50"
+            className="flex h-7 min-h-0 items-center gap-1.5 border border-border rounded-md px-2.5 text-xs text-foreground hover:bg-secondary/40 transition-colors disabled:opacity-50"
           >
             <Sparkles className="size-3.5" />
             {lang === "fa" ? "ثبت به‌عنوان پیش‌فرض" : "Set as default"}
@@ -426,7 +439,7 @@ export default function HeroSphereSettingsPage() {
             type="button"
             onClick={() => save(false)}
             disabled={saving}
-            className="flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground px-3.5 text-xs font-medium text-background hover:bg-foreground/90 transition-colors disabled:opacity-50"
+            className="flex h-7 min-h-0 items-center gap-1.5 rounded-md bg-foreground px-3 text-xs font-medium text-background hover:bg-foreground/90 transition-colors disabled:opacity-50"
           >
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
             {t.globeSave}
@@ -434,23 +447,38 @@ export default function HeroSphereSettingsPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_380px] items-start">
-        <div className="space-y-3">
-          {SECTIONS.map((sec) => (
-            <fieldset
-              key={sec.id}
-              className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5"
-            >
-              <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                {lang === "fa" ? sec.title : sec.titleEn}
-              </legend>
+      <div className="grid gap-3 lg:grid-cols-[1fr_360px] items-start">
+        <div className="space-y-2.5">
+          {/* 4 Grouped Workspace Tabs */}
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1.5">
+            {GLOBE_TABS.map((gt) => (
+              <button
+                key={gt.id}
+                type="button"
+                onClick={() => setActiveTab(gt.id)}
+                className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === gt.id
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {lang === "fa" ? gt.labelFa : gt.labelEn}
+              </button>
+            ))}
+          </div>
 
-              {sec.id === "glassMat" && (
-                <div className="space-y-1.5 pb-2 border-b border-border/70">
-                  <span className="block text-[11px] text-muted-foreground">
-                    {lang === "fa" ? "انتخاب سریع متریال شیشه" : "Quick Glass Material Swatches"}
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
+          <div className="space-y-2.5">
+            {visibleSections.map((sec) => (
+              <fieldset
+                key={sec.id}
+                className="space-y-2 rounded-lg border border-border bg-card p-2.5 sm:p-3"
+              >
+                <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  {lang === "fa" ? sec.title : sec.titleEn}
+                </legend>
+
+                {sec.id === "glassMat" && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pb-2 border-b border-border/70">
                     {Object.entries(GLASS_PRESETS).map(([keyStr, preset]) => {
                       const idx = Number(keyStr);
                       const active = Number(settings.gpr) === idx;
@@ -459,14 +487,14 @@ export default function HeroSphereSettingsPage() {
                           key={idx}
                           type="button"
                           onClick={() => applyGlassPreset(idx)}
-                          className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-start text-xs transition-colors ${
+                          className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-start text-[11px] transition-colors ${
                             active
                               ? "border-foreground bg-secondary/60 text-foreground font-medium"
                               : "border-border bg-background/60 text-muted-foreground hover:text-foreground hover:bg-secondary/30"
                           }`}
                         >
                           <span
-                            className="size-4 shrink-0 rounded-full border border-border shadow-inner"
+                            className="size-3.5 shrink-0 rounded-full border border-border shadow-inner"
                             style={{ background: preset.swatch }}
                           />
                           <span className="truncate">
@@ -476,172 +504,170 @@ export default function HeroSphereSettingsPage() {
                       );
                     })}
                   </div>
-                </div>
-              )}
+                )}
 
-              <div className="grid sm:grid-cols-2 gap-x-3 gap-y-2.5">
-                {sec.fields.map((f) => {
-                  const v = settings[f.key];
-                  if (f.type === "textarea") {
-                    return (
-                      <div key={f.key} className="sm:col-span-2 space-y-1">
-                        <label className="text-[11px] text-muted-foreground">
-                          <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
-                        </label>
-                        <textarea
-                          rows={3}
-                          value={String(v ?? "")}
-                          onChange={(e) => set(f.key, e.target.value)}
-                          className="w-full rounded-md border border-border bg-background p-2 text-xs font-mono leading-relaxed"
-                          dir="auto"
-                        />
-                      </div>
-                    );
-                  }
-                  if (f.type === "range") {
-                    const num = Number(v);
-                    return (
-                      <div key={f.key} className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <label className="text-xs text-muted-foreground">
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-2">
+                  {sec.fields.map((f) => {
+                    const v = settings[f.key];
+                    if (f.type === "textarea") {
+                      return (
+                        <div key={f.key} className="sm:col-span-2 xl:col-span-3 space-y-1">
+                          <label className="text-[11px] text-muted-foreground">
                             <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
                           </label>
+                          <textarea
+                            rows={2}
+                            value={String(v ?? "")}
+                            onChange={(e) => set(f.key, e.target.value)}
+                            className="w-full rounded-md border border-border bg-background p-2 text-xs font-mono leading-relaxed"
+                            dir="auto"
+                          />
+                        </div>
+                      );
+                    }
+                    if (f.type === "range") {
+                      const num = Number(v);
+                      return (
+                        <div key={f.key} className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="text-[11px] text-muted-foreground truncate">
+                              <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
+                            </label>
+                            <input
+                              type="number"
+                              value={Number.isFinite(num) ? num : ""}
+                              step={f.step}
+                              onChange={(e) => {
+                                const n = parseFloat(e.target.value);
+                                if (Number.isFinite(n)) set(f.key, f.int ? Math.round(n) : n);
+                              }}
+                              className="h-6 w-16 rounded border border-border bg-background px-1.5 text-[11px] tabular-nums shrink-0"
+                            />
+                          </div>
                           <input
-                            type="number"
-                            value={Number.isFinite(num) ? num : ""}
+                            type="range"
+                            min={f.min}
+                            max={f.max}
                             step={f.step}
+                            value={Number.isFinite(num) ? num : f.min}
                             onChange={(e) => {
                               const n = parseFloat(e.target.value);
-                              if (Number.isFinite(n)) set(f.key, f.int ? Math.round(n) : n);
+                              set(f.key, f.int ? Math.round(n) : n);
                             }}
-                            className="h-7 w-20 rounded border border-border bg-background px-2 text-xs tabular-nums"
+                            className="w-full accent-foreground"
                           />
                         </div>
-                        <input
-                          type="range"
-                          min={f.min}
-                          max={f.max}
-                          step={f.step}
-                          value={Number.isFinite(num) ? num : f.min}
-                          onChange={(e) => {
-                            const n = parseFloat(e.target.value);
-                            set(f.key, f.int ? Math.round(n) : n);
-                          }}
-                          className="w-full accent-foreground"
-                        />
-                      </div>
-                    );
-                  }
-                  if (f.type === "color") {
-                    return (
-                      <div key={f.key} className="space-y-1.5">
-                        <label className="text-xs text-muted-foreground">
-                          <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="color"
-                            value={typeof v === "string" && v.startsWith("#") ? v : "#ffffff"}
-                            onChange={(e) => set(f.key, e.target.value)}
-                            className="h-8 w-12 cursor-pointer rounded border border-border p-0.5"
-                          />
-                          <span className="text-xs tabular-nums text-muted-foreground">
-                            {typeof v === "string" ? v : ""}
-                          </span>
+                      );
+                    }
+                    if (f.type === "color") {
+                      return (
+                        <div key={f.key} className="space-y-1">
+                          <label className="text-[11px] text-muted-foreground block truncate">
+                            <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="color"
+                              value={typeof v === "string" && v.startsWith("#") ? v : "#ffffff"}
+                              onChange={(e) => set(f.key, e.target.value)}
+                              className="h-7 w-10 cursor-pointer rounded border border-border p-0.5"
+                            />
+                            <span className="text-[11px] tabular-nums text-muted-foreground">
+                              {typeof v === "string" ? v : ""}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  }
-                  if (f.type === "select") {
+                      );
+                    }
+                    if (f.type === "select") {
+                      return (
+                        <div key={f.key} className="space-y-1">
+                          <label className="text-[11px] text-muted-foreground block truncate">
+                            <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
+                          </label>
+                          <select
+                            value={String(Number(v ?? 0))}
+                            onChange={(e) => {
+                              const numVal = Number(e.target.value);
+                              if (f.key === "gpr") applyGlassPreset(numVal);
+                              else set(f.key, numVal);
+                            }}
+                            className="h-7 min-h-0 w-full rounded-md border border-border bg-background px-2 text-xs"
+                          >
+                            {f.options.map((o) => (
+                              <option key={o.value} value={String(o.value)}>
+                                {lang === "fa" ? o.label : o.labelEn}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    }
                     return (
                       <div key={f.key} className="space-y-1">
-                        <label className="text-[11px] text-muted-foreground">
+                        <label className="text-[11px] text-muted-foreground block truncate">
                           <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
                         </label>
                         <select
-                          value={String(Number(v ?? 0))}
-                          onChange={(e) => {
-                            const numVal = Number(e.target.value);
-                            if (f.key === "gpr") applyGlassPreset(numVal);
-                            else set(f.key, numVal);
-                          }}
-                          className="h-8 min-h-0 w-full rounded-md border border-border bg-background px-2 text-xs"
+                          value={v ? "1" : "0"}
+                          onChange={(e) => set(f.key, e.target.value === "1")}
+                          className="h-7 min-h-0 w-full rounded-md border border-border bg-background px-2 text-xs"
                         >
-                          {f.options.map((o) => (
-                            <option key={o.value} value={String(o.value)}>
-                              {lang === "fa" ? o.label : o.labelEn}
-                            </option>
-                          ))}
+                          <option value="1">{lang === "fa" ? "بله" : "Yes"}</option>
+                          <option value="0">{lang === "fa" ? "خیر" : "No"}</option>
                         </select>
                       </div>
                     );
-                  }
-                  return (
-                    <div key={f.key} className="space-y-1">
-                      <label className="text-[11px] text-muted-foreground">
-                        <bdi>{lang === "fa" ? f.label : f.labelEn}</bdi>
-                      </label>
-                      <select
-                        value={v ? "1" : "0"}
-                        onChange={(e) => set(f.key, e.target.value === "1")}
-                        className="h-8 min-h-0 w-full rounded-md border border-border bg-background px-2 text-xs"
-                      >
-                        <option value="1">{lang === "fa" ? "بله" : "Yes"}</option>
-                        <option value="0">{lang === "fa" ? "خیر" : "No"}</option>
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {sec.id === "content" && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2.5">
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept=".glb,.gltf,model/gltf-binary"
-                    className="hidden"
-                    onChange={(e) => {
-                      onModelFile(e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
-                  >
-                    <Upload className="size-3.5" />
-                    {lang === "fa" ? "آپلود مدل سه‌بعدی (GLB / GLTF)" : "Upload 3D Model (GLB / GLTF)"}
-                  </button>
-                  {settings.modelDataUri ? (
-                    <>
-                      <span className="flex items-center gap-1.5 text-xs text-emerald-600">
-                        <Box className="size-3.5" />
-                        {lang === "fa" ? "مدل سفارشی بارگذاری شده" : "Custom model loaded"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => set("modelDataUri", "")}
-                        className="text-xs text-muted-foreground underline-offset-2 hover:underline hover:text-foreground"
-                      >
-                        {lang === "fa" ? "بازگشت به مدل پیش‌فرض" : "Use default TorusKnot"}
-                      </button>
-                    </>
-                  ) : (
-                    <span className="text-[11px] text-muted-foreground">
-                      {lang === "fa"
-                        ? "در حالت پیش‌فرض از مدل هندسی TorusKnot استفاده می‌شود"
-                        : "Using default TorusKnot geometry"}
-                    </span>
-                  )}
+                  })}
                 </div>
-              )}
-            </fieldset>
-          ))}
+
+                {sec.id === "content" && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept=".glb,.gltf,model/gltf-binary"
+                      className="hidden"
+                      onChange={(e) => {
+                        onModelFile(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="flex h-7 min-h-0 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+                    >
+                      <Upload className="size-3" />
+                      {lang === "fa" ? "آپلود مدل (GLB / GLTF)" : "Upload 3D Model"}
+                    </button>
+                    {settings.modelDataUri ? (
+                      <>
+                        <span className="flex items-center gap-1 text-xs text-emerald-600">
+                          <Box className="size-3.5" />
+                          {lang === "fa" ? "مدل سفارشی بارگذاری شده" : "Custom model loaded"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => set("modelDataUri", "")}
+                          className="text-xs text-muted-foreground underline-offset-2 hover:underline hover:text-foreground"
+                        >
+                          {lang === "fa" ? "مدل پیش‌فرض" : "Default TorusKnot"}
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-[11px] text-muted-foreground">
+                        {lang === "fa" ? "مدل پیش‌فرض: TorusKnot" : "Using default TorusKnot"}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </fieldset>
+            ))}
+          </div>
         </div>
 
-        <div className="lg:sticky lg:top-6 space-y-2.5">
+        <div className="lg:sticky lg:top-4 space-y-2">
           <div className="overflow-hidden rounded-lg border border-border bg-[#c6c6c6]">
             <ParticleSphereCanvas
               ref={sphereRef}
@@ -654,25 +680,25 @@ export default function HeroSphereSettingsPage() {
             <button
               type="button"
               onClick={() => stepScene(-1)}
-              className="flex flex-1 h-8 min-h-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+              className="flex flex-1 h-7 min-h-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
             >
               <ChevronRight className="size-3.5 rtl:rotate-0 ltr:rotate-180" />
-              {lang === "fa" ? "صحنه قبلی" : "Previous scene"}
+              {lang === "fa" ? "صحنه قبلی" : "Previous"}
             </button>
             <button
               type="button"
               onClick={() => stepScene(1)}
-              className="flex flex-1 h-8 min-h-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
+              className="flex flex-1 h-7 min-h-0 items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition-colors"
             >
               <Sparkles className="size-3.5" />
-              {lang === "fa" ? "صحنه بعدی" : "Next scene"}
+              {lang === "fa" ? "صحنه بعدی" : "Next"}
               <ChevronLeft className="size-3.5 rtl:rotate-0 ltr:rotate-180" />
             </button>
           </div>
           <p className="text-[11px] leading-4 text-muted-foreground">
             {lang === "fa"
-              ? "پیش‌نمایش زنده — تغییر موقعیت کره (X, Y, Z)، رفلکس HDRI، شکل ذرات (نقطه/هشت‌وجهی/بیست‌وجهی) و متریال شیشه بلافاصله دیده می‌شود. نوشته و مدل همیشه از موقعیت کره تبعیت می‌کنند و ذرات درون کره باقی می‌مانند."
-              : "Live preview — sphere coordinates (X, Y, Z), studio HDRI reflections, 3D particle geometry, and glass presets update live. Texts and 3D model track the sphere position, with all particles confined inside."}
+              ? "پیش‌نمایش زنده ۳D — تغییر مختصات، متریال شیشه و رفلکس HDRI بلافاصله دیده می‌شود."
+              : "Live 3D preview — coordinates, HDRI reflections & glass update live."}
           </p>
         </div>
       </div>

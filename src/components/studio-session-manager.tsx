@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Loader2,
   Lock,
   Plus,
@@ -238,35 +237,26 @@ export function StudioSessionManager({
   }
 
   return (
-    <fieldset className="space-y-3 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-      <legend className="px-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        {fa
-          ? "برنامه زمانی و سانس‌های کلاس (ظرفیت یک کلاس و یک مربی)"
-          : "Class Schedule & Studio Slots (Single Room / Instructor Lock)"}
-      </legend>
-
-      <div className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
-        <span>
+    <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
+        <span className="text-[11px] font-medium text-muted-foreground">
           {fa
-            ? "سیستم به‌صورت خودکار مانع ثبت دو کلاس هم‌زمان در کل آکادمی می‌شود. ساعت‌های قرمز توسط دوره‌های دیگر اشغال شده‌اند."
-            : "The scheduler globally locks active classroom hours so no two classes can overlap at the same time."}
+            ? "سانس‌های کلاس (قفل خودکار تداخل در فضای آموزشی)"
+            : "Class Schedule & Studio Slots"}
         </span>
         <button
           type="button"
           onClick={() => setShowMaster((v) => !v)}
-          className="text-foreground font-medium underline underline-offset-4 whitespace-nowrap"
+          className="text-[11px] text-foreground font-medium underline underline-offset-4 whitespace-nowrap"
         >
           {showMaster
             ? fa ? "بستن برنامه کل استودیو" : "Hide studio calendar"
-            : fa ? `مشاهده کل کلاس‌های فعال (${toPersianDigits(timetable.length)})` : `View all active studio classes (${timetable.length})`}
+            : fa ? `کلاس‌های فعال (${toPersianDigits(timetable.length)})` : `All studio classes (${timetable.length})`}
         </button>
       </div>
 
       {showMaster && (
-        <div className="rounded-md border border-border bg-background/70 p-3 space-y-1.5 max-h-56 overflow-y-auto">
-          <div className="text-xs font-medium text-foreground mb-2">
-            {fa ? "کلاس‌های فعال ثبت‌شده در فضای آموزشی واحد:" : "Active sessions across all courses:"}
-          </div>
+        <div className="rounded-md border border-border bg-background/70 p-2.5 space-y-1 max-h-40 overflow-y-auto">
           {timetable.length === 0 ? (
             <div className="text-xs text-muted-foreground">
               {fa ? "هنوز هیچ کلاسی زمان‌بندی نشده است." : "No active classes scheduled yet."}
@@ -276,7 +266,7 @@ export function StudioSessionManager({
               {timetable.map((item) => (
                 <div
                   key={item.id}
-                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <span className="font-medium text-foreground">{item.courseTitle}</span>
@@ -285,7 +275,7 @@ export function StudioSessionManager({
                   </div>
                   <div className="flex items-center gap-2 text-muted-foreground tabular-nums">
                     <span>{fa ? item.dateLabelFa : item.dateLabelEn}</span>
-                    <span className="px-2 py-0.5 rounded bg-secondary text-foreground font-medium">
+                    <span className="px-1.5 py-0.5 rounded bg-secondary text-foreground font-medium">
                       {fa ? item.timeRangeFa : item.timeRangeEn}
                     </span>
                   </div>
@@ -298,12 +288,12 @@ export function StudioSessionManager({
 
       {/* Existing sessions of this course */}
       {loading ? (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground py-1.5">
           <Loader2 className="size-3.5 animate-spin" />
           <span>{fa ? "در حال بارگذاری سانس‌ها..." : "Loading sessions..."}</span>
         </div>
       ) : sessions.length > 0 ? (
-        <div className="divide-y divide-border rounded-md border border-border bg-background/60">
+        <div className="divide-y divide-border rounded-md border border-border bg-background/60 max-h-44 overflow-y-auto">
           {sessions.map((s) => {
             const startDt = s.startAt ? new Date(s.startAt) : s.date ? new Date(s.date) : null;
             const endDt = s.endAt
@@ -321,46 +311,30 @@ export function StudioSessionManager({
             return (
               <div
                 key={s.id}
-                className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                className="px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
               >
-                <div className="space-y-0.5 min-w-0">
-                  <div className="font-medium text-xs sm:text-sm text-foreground flex items-center gap-2 flex-wrap">
-                    <span>{s.title}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                        isCancelled
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-emerald-500/15 text-emerald-700"
-                      }`}
-                    >
-                      {s.status}
-                    </span>
-                  </div>
-                  <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 tabular-nums text-[11px]">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="font-medium text-foreground">{s.title}</span>
+                  <span
+                    className={`text-[10.5px] font-medium ${
+                      isCancelled ? "text-muted-foreground" : "text-emerald-700"
+                    }`}
+                  >
+                    {s.status}
+                  </span>
+                  <span className="text-muted-foreground flex items-center gap-1 tabular-nums text-[11px]">
                     <CalendarDays className="size-3" aria-hidden />
-                    <span>{dateStr}</span>
-                    <span aria-hidden>·</span>
-                    <Clock className="size-3" aria-hidden />
-                    <span>{rangeStr}</span>
-                    {s._count && (
-                      <>
-                        <span aria-hidden>·</span>
-                        <span>
-                          {fa
-                            ? `${toPersianDigits(s._count.registrations)} ثبت‌نام فعال`
-                            : `${s._count.registrations} enrolled`}
-                        </span>
-                      </>
-                    )}
-                  </div>
+                    {dateStr} · {rangeStr}
+                    {s._count ? ` · ${toPersianDigits(s._count.registrations)}` : ""}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => toggleStatus(s, isCancelled ? "OPEN" : "CANCELLED")}
-                    className="h-7 min-h-0 rounded border border-border px-2 text-xs hover:bg-secondary transition-colors"
+                    className="h-6 min-h-0 rounded border border-border px-2 text-[11px] hover:bg-secondary transition-colors"
                   >
                     {isCancelled
                       ? fa ? "بازگشایی" : "Reopen"
@@ -370,10 +344,10 @@ export function StudioSessionManager({
                     type="button"
                     disabled={busy}
                     onClick={() => removeSession(s.id)}
-                    className="size-7 min-h-0 inline-flex items-center justify-center rounded border border-border text-muted-foreground hover:text-destructive transition-colors"
+                    className="size-6 min-h-0 inline-flex items-center justify-center rounded border border-border text-muted-foreground hover:text-destructive transition-colors"
                     aria-label={fa ? "حذف سانس" : "Delete session"}
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 className="size-3" />
                   </button>
                 </div>
               </div>
@@ -381,15 +355,15 @@ export function StudioSessionManager({
           })}
         </div>
       ) : (
-        <div className="text-xs text-muted-foreground rounded-md border border-dashed border-border p-3">
+        <div className="text-xs text-muted-foreground rounded-md border border-dashed border-border px-3 py-2">
           {fa
-            ? "هنوز سانس مشخصی برای این دوره ثبت نشده است؛ از کادر زیر اولین سانس را بدون تداخل اضافه کنید."
+            ? "هنوز سانس مشخصی ثبت نشده است؛ از بخش زیر سانس جدید اضافه کنید."
             : "No sessions scheduled for this course yet."}
         </div>
       )}
 
       {/* Add new non-overlapping session */}
-      <div className="rounded-md border border-border bg-background/50 p-3 space-y-2.5">
+      <div className="rounded-md border border-border bg-background/50 p-2.5 space-y-2">
         <div className="text-xs font-semibold text-foreground">
           {fa ? "افزودن جلسه یا نوبت جدید" : "Schedule new session / cohort"}
         </div>

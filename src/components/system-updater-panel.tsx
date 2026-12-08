@@ -139,6 +139,7 @@ export function SystemUpdaterPanel({
     initialData.config.checkIntervalMins,
   );
 
+  const [activeTab, setActiveTab] = useState<"config" | "backups" | "logs" | "scripts">("config");
   const [saving, setSaving] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [isPolling, setIsPolling] = useState<boolean>(
@@ -564,694 +565,521 @@ export function SystemUpdaterPanel({
   const cfg = data.config;
 
   return (
-    <div className="space-y-3.5">
-      {/* Zero-Downtime & Data Preservation Banner */}
-      <div className="rounded-lg border border-rose-800/80 bg-blue-500 p-3 sm:p-3.5 text-rose-50 shadow-sm dark:border-rose-700/80 dark:bg-blue-500/95 flex items-start gap-3">
-        <div className="rounded-md bg-rose-400/15 border border-rose-400/30 p-1.5 shrink-0 mt-0.5">
-          <ShieldCheck className="size-4 text-rose-300" />
-        </div>
-        <div className="space-y-1.5 text-xs leading-relaxed flex-1 min-w-0">
-          <div className="font-semibold text-xs sm:text-sm text-white">
-            {fa
-              ? "تضمین حفظ ۱۰۰٪ داده‌ها و بدون قطعی برای کاربران"
-              : "100% Data Preservation & Zero-Downtime Guarantee"}
+    <div className="space-y-2.5">
+      {/* Compact Status Overview Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="rounded-lg border border-border bg-card px-2.5 py-2">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{fa ? "نسخه فعلی" : "Revision"}</span>
+            <GitBranch className="size-3" />
           </div>
-          <p className="text-rose-100/90">
-            {fa ? (
-              <>
-                پیش از هر بروزرسانی، یک بکاپ فوری در سرور گرفته می‌شود و فایل‌های دیتابیس{" "}
-                <code dir="ltr" className="mx-0.5 rounded bg-indigo-500/80 px-1.5 py-0.5 font-mono text-[11px] text-rose-200">
-                  db/custom.db
-                </code>
-                ، فایل‌های آپلودشده کاربران{" "}
-                <code dir="ltr" className="mx-0.5 rounded bg-indigo-500/80 px-1.5 py-0.5 font-mono text-[11px] text-rose-200">
-                  public/uploads/
-                </code>
-                ، متغیرهای محیطی{" "}
-                <code dir="ltr" className="mx-0.5 rounded bg-indigo-500/80 px-1.5 py-0.5 font-mono text-[11px] text-rose-200">
-                  .env
-                </code>{" "}
-                و کلید نشست‌ها دست‌نخورده باقی می‌مانند. همچنین اسکیمای دیتابیس فقط به‌صورت افزایشی همگام‌سازی می‌شود.
-              </>
-            ) : (
-              "Before every update, an automatic snapshot is saved while db/custom.db, public/uploads/, .env, and session secrets are strictly preserved. Prisma migrations run additively."
-            )}
-          </p>
-          <div
-            className="inline-block rounded bg-indigo-500/60 border border-rose-800 px-2 py-0.5 font-mono text-[11px] text-rose-200"
-            dir="ltr"
-          >
-            Protected paths: {cfg.preserveDataPaths}
-          </div>
-        </div>
-      </div>
-
-      {/* Status Overview Strip */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>{fa ? "نسخه / کامیت فعلی" : "Current Revision"}</span>
-            <GitBranch className="size-3.5" />
-          </div>
-          <div className="text-base font-medium font-mono truncate" dir="ltr">
+          <div className="text-sm font-medium font-mono truncate mt-0.5" dir="ltr">
             {cfg.currentCommit || `v${data.environment.appVersion}`}
           </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">
-            {data.environment.dbEngine} · v{data.environment.appVersion}
-          </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>{fa ? "آخرین وضعیت مخزن" : "Remote Head"}</span>
-            <RefreshCw className="size-3.5" />
+        <div className="rounded-lg border border-border bg-card px-2.5 py-2">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{fa ? "مخزن ریموت" : "Remote Head"}</span>
+            <RefreshCw className="size-3" />
           </div>
-          <div className="text-base font-medium font-mono truncate" dir="ltr">
+          <div className="text-sm font-medium font-mono truncate mt-0.5" dir="ltr">
             {cfg.remoteCommit || (fa ? "بررسی نشده" : "Not checked")}
           </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
-            {cfg.remoteCommitMessage ||
-              (cfg.lastCheckedAt
-                ? localeDateTime(lang, cfg.lastCheckedAt)
+        </div>
+
+        <div className="rounded-lg border border-border bg-card px-2.5 py-2">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{fa ? "بروزرسانی در انتظار" : "Pending"}</span>
+            <Rocket className="size-3" />
+          </div>
+          <div className="text-sm font-medium tabular-nums mt-0.5">
+            {localeNumber(lang, cfg.pendingUpdatesCount)}{" "}
+            <span className="text-[11px] text-muted-foreground font-normal">
+              {cfg.pendingUpdatesCount > 0
+                ? fa
+                  ? "آماده اعمال"
+                  : "ready"
                 : fa
-                  ? "منتظر اولین بررسی"
-                  : "Awaiting first check")}
+                  ? "بروز"
+                  : "up to date"}
+            </span>
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>{fa ? "بروزرسانی در انتظار" : "Pending Updates"}</span>
-            <Rocket className="size-3.5" />
-          </div>
-          <div className="text-lg sm:text-xl font-medium tabular-nums">
-            {localeNumber(lang, cfg.pendingUpdatesCount)}
-          </div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">
-            {cfg.pendingUpdatesCount > 0
-              ? fa
-                ? "آماده اعمال امن"
-                : "Ready to apply safely"
-              : fa
-                ? "سایت کاملاً بروز است"
-                : "Up to date"}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-            <span>{fa ? "بکاپ و سلامت سیستم" : "Backup & Health"}</span>
-            <Database className="size-3.5" />
+        <div className="rounded-lg border border-border bg-card px-2.5 py-2">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{fa ? "وضعیت سیستم" : "Health"}</span>
+            <Database className="size-3" />
           </div>
           <div
-            className={`text-sm font-semibold flex items-center gap-1.5 ${
+            className={`text-xs font-semibold flex items-center gap-1 mt-1 truncate ${
               cfg.lastStatus === "FAILED" || cfg.lastStatus === "ERROR"
-                ? "text-rose-700"
+                ? "text-rose-700 dark:text-rose-400"
                 : cfg.lastStatus === "UPDATING"
                   ? "text-sky-700 dark:text-sky-400"
                   : cfg.lastStatus === "RESTART_REQUIRED"
-                    ? "text-amber-700"
-                    : cfg.lastStatus === "SUCCESS" || cfg.lastStatus === "UP_TO_DATE"
-                      ? "text-emerald-700"
-                      : "text-foreground"
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-400"
             }`}
           >
             {cfg.lastStatus === "FAILED" || cfg.lastStatus === "ERROR" ? (
-              <XCircle className="size-4" />
+              <XCircle className="size-3.5 shrink-0" />
             ) : cfg.lastStatus === "UPDATING" ? (
-              <Loader2 className="size-4 animate-spin text-sky-600" />
+              <Loader2 className="size-3.5 animate-spin shrink-0" />
             ) : cfg.lastStatus === "RESTART_REQUIRED" ? (
-              <AlertTriangle className="size-4 text-amber-600" />
+              <AlertTriangle className="size-3.5 shrink-0" />
             ) : (
-              <CheckCircle2 className="size-4 text-emerald-600" />
+              <CheckCircle2 className="size-3.5 shrink-0" />
             )}
-            <span>{cfg.lastStatus || (fa ? "آماده" : "Ready")}</span>
-          </div>
-          <div className="mt-1 text-[11px] text-muted-foreground truncate">
-            {cfg.lastError ||
-              (cfg.lastUpdatedAt
-                ? `${fa ? "آخرین آپدیت:" : "Updated:"} ${localeDateTime(lang, cfg.lastUpdatedAt)}`
-                : data.environment.runtimeMode === "production"
-                  ? data.environment.hasSupervisor
-                    ? fa
-                      ? "محیط تولید (سوپروایزر بدون قطعی فعال)"
-                      : "Production (Zero-Downtime Supervisor)"
-                    : data.environment.hasPm2
-                      ? fa
-                        ? "محیط تولید (PM2 زنده)"
-                        : "Production (PM2 Live)"
-                      : data.environment.isCloudRun
-                        ? fa
-                          ? "محیط پیش‌نمایش Shared (Cloud Run)"
-                          : "Shared Preview (Cloud Run)"
-                        : fa
-                          ? "محیط تولید (ریلود خودکار فعال)"
-                          : "Production (Auto-reload enabled)"
-                  : fa
-                    ? "محیط توسعه (اعمال آنی فایل‌ها)"
-                    : "Development (Live sync)")}
+            <span className="truncate">{cfg.lastStatus || (fa ? "آماده" : "Ready")}</span>
           </div>
         </div>
       </div>
 
-      {/* Primary Action Bar */}
-      <div className="rounded-lg border border-border bg-card p-3 space-y-2.5">
-        {data.environment.runtimeMode === "production" &&
-          data.environment.isCloudRun && (
-          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2 leading-relaxed">
-            <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>
-              {fa
-                ? "توجه: سایت هم‌اکنون در محیط Shared App (Cloud Run) با بیلد ایستا اجرا می‌شود. بروزرسانی گیت فایل‌ها را همگام‌سازی و بیلد می‌کند، اما برای تغییر ترافیک زنده روی لینک Shared باید بعد از تغییر، دکمه Publish را بزنید."
-                : "Note: Running in Cloud Run shared preview mode. Git sync rebuilds locally, but live Cloud Run traffic requires re-publishing."}
-            </span>
+      {/* Primary Action Bar + Workspace Tabs */}
+      <div className="rounded-lg border border-border bg-card p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap rounded-md border border-border p-0.5 bg-background">
+            <button
+              type="button"
+              onClick={() => setActiveTab("config")}
+              className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                activeTab === "config"
+                  ? "bg-foreground text-background font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {fa ? "مخزن و زمان‌بندی" : "Repository"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("backups")}
+              className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                activeTab === "backups"
+                  ? "bg-foreground text-background font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {fa ? "فایل‌های بکاپ" : "Backups"} ({localeNumber(lang, (data.backups ?? []).length)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("logs")}
+              className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                activeTab === "logs"
+                  ? "bg-foreground text-background font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {fa ? "تاریخچه بروزرسانی" : "History"} ({localeNumber(lang, data.logs.length)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("scripts")}
+              className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
+                activeTab === "scripts"
+                  ? "bg-foreground text-background font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {fa ? "تضمین داده‌ها و سرور" : "Safety & Scripts"}
+            </button>
           </div>
-        )}
 
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={Boolean(busyAction) || isPolling}
+              onClick={() => void runAction("check")}
+              className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
+            >
+              {busyAction === "check" ? <Loader2 className="size-3 animate-spin" /> : <RefreshCw className="size-3" />}
+              <span>{fa ? "بررسی مخزن" : "Check"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(busyAction) || isPolling}
+              onClick={() => void runAction("apply")}
+              className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+            >
+              {isUpdating ? <Loader2 className="size-3 animate-spin" /> : <Rocket className="size-3" />}
+              <span>{fa ? "بروزرسانی امن" : "Apply Update"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(busyAction) || isPolling}
+              onClick={() => void runAction("snapshot")}
+              className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
+            >
+              {busyAction === "snapshot" ? <Loader2 className="size-3 animate-spin" /> : <Archive className="size-3" />}
+              <span>{fa ? "بکاپ فوری" : "Snapshot"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Contextual Alerts */}
         {!repoUrl.trim() && (
-          <div className="rounded-md border border-amber-300 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-center gap-2">
-            <AlertTriangle className="size-4 text-amber-600 shrink-0" />
+          <div className="rounded border border-amber-300 dark:border-amber-800 bg-secondary/40 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-2">
+            <AlertTriangle className="size-3.5 shrink-0" />
             <span>
               {fa
-                ? "هنوز آدرس مخزن گیت تنظیم نشده است؛ آدرس HTTPS مخزن خود را در فرم زیر وارد کرده و بررسی یا بروزرسانی را بزنید."
-                : "No Git repository URL configured yet. Enter your HTTPS repo URL in the form below before checking or applying updates."}
+                ? "آدرس HTTPS مخزن گیت خود را در فرم زیر تنظیم و ذخیره کنید."
+                : "Enter and save your HTTPS repository URL below before checking updates."}
             </span>
           </div>
         )}
 
         {feedback && (
           <div
-            className={`rounded-md border px-3 py-2 text-xs flex items-start gap-2 leading-relaxed ${
+            className={`rounded border px-2.5 py-1.5 text-xs flex items-start gap-2 ${
               feedback.kind === "error"
-                ? "border-rose-300 bg-rose-950/5 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200"
+                ? "border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200"
                 : feedback.kind === "warning"
-                  ? "border-amber-300 bg-zinc-50 dark:bg-zinc-900 text-amber-900 dark:text-amber-200"
-                  : "border-emerald-300 bg-zinc-50 dark:bg-zinc-900 text-emerald-900 dark:text-emerald-200"
+                  ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200"
+                  : "border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
             }`}
           >
-            {feedback.kind === "error" ? (
-              <XCircle className="size-4 text-rose-600 shrink-0 mt-0.5" />
-            ) : feedback.kind === "warning" ? (
-              <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
-            ) : (
-              <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-            )}
-            <div className="space-y-0.5 min-w-0">
-              <div className="font-semibold">{feedback.text}</div>
-              {feedback.detail && (
-                <div className="opacity-90 break-words">{feedback.detail}</div>
-              )}
+            <div className="min-w-0">
+              <span className="font-semibold">{feedback.text}</span>
+              {feedback.detail && <span className="ms-1.5 opacity-90">{feedback.detail}</span>}
             </div>
           </div>
         )}
 
         {isPolling && (
-          <div className="rounded-md border border-sky-300 bg-sky-50/70 dark:bg-sky-950/30 px-3 py-2 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
-            <Loader2 className="size-3.5 animate-spin text-sky-600 shrink-0" />
-            <div className="min-w-0">
-              <div className="font-semibold">
-                {reconnecting
-                  ? fa
-                    ? "در حال جابجایی و ریلود خودکار سرور..."
-                    : "Reloading updated server worker..."
-                  : fa
-                    ? "بروزرسانی خودکار در حال اجراست..."
-                    : "Automatic update running..."}
-              </div>
-              {data.logs.find((l) => l.status === "UPDATING")?.summary && (
-                <div className="opacity-90 truncate">
-                  {data.logs.find((l) => l.status === "UPDATING")?.summary}
-                </div>
-              )}
-            </div>
+          <div className="rounded border border-sky-300 bg-sky-50/70 dark:border-sky-800 dark:bg-sky-950/30 px-2.5 py-1.5 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
+            <Loader2 className="size-3.5 animate-spin shrink-0" />
+            <span className="truncate">
+              {reconnecting
+                ? fa ? "در حال ریلود سرور..." : "Reloading server..."
+                : data.logs.find((l) => l.status === "UPDATING")?.summary ||
+                  (fa ? "بروزرسانی خودکار در حال اجراست..." : "Update running...")}
+            </span>
           </div>
         )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={Boolean(busyAction) || isPolling}
-            onClick={() => void runAction("check")}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
-          >
-            {busyAction === "check" ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="size-3.5" />
-            )}
-            <span>{fa ? "بررسی بروزرسانی از مخزن" : "Check for Updates"}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={Boolean(busyAction) || isPolling}
-            onClick={() => void runAction("apply")}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
-          >
-            {isUpdating ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Rocket className="size-3.5" />
-            )}
-            <span>{fa ? "بروزرسانی امن و بدون قطعی" : "Apply Zero-Downtime Update"}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={Boolean(busyAction) || isPolling}
-            onClick={() => void runAction("snapshot")}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50"
-          >
-            {busyAction === "snapshot" ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Archive className="size-3.5" />
-            )}
-            <span>{fa ? "گرفتن بکاپ فوری" : "Create Snapshot Now"}</span>
-          </button>
-        </div>
       </div>
 
-      {/* Repository & Periodic Schedule Form */}
-      <form
-        onSubmit={saveConfig}
-        className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3"
-      >
-        <div>
-          <h2 className="text-sm font-semibold">
-            {fa ? "تنظیمات مخزن گیت و زمان‌بندی دوره‌ای" : "Git Repository & Periodic Schedule"}
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {fa
-              ? "مخزن GitHub، GitLab یا هر سرور گیت HTTPS را متصل کنید تا بروزرسانی خودکار یا با Webhook انجام شود."
-              : "Connect any HTTPS Git repository for scheduled checks, webhooks, or manual safe updates."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2.5">
-          <div className="min-w-[260px] flex-1 max-w-md grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa ? "آدرس HTTPS مخزن گیت" : "HTTPS Git Repository URL"}
-            </label>
-            <input
-              dir="ltr"
-              value={repoUrl}
-              onChange={(e) => setRepoUrl(e.target.value)}
-              placeholder="https://github.com/your-org/neeleh-academy"
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs font-mono outline-none focus:border-foreground"
-            />
-          </div>
-
-          <div className="w-[140px] grid gap-1">
-            <label className="text-[11px] text-muted-foreground">{fa ? "شاخه (Branch)" : "Branch"}</label>
-            <input
-              dir="ltr"
-              value={branch}
-              onChange={(e) => setBranch(e.target.value)}
-              placeholder="main"
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs font-mono outline-none focus:border-foreground"
-            />
-          </div>
-
-          <div className="w-[180px] grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa ? "نوع دسترسی مخزن" : "Repository Access"}
-            </label>
-            <select
-              value={authMethod}
-              onChange={(e) => setAuthMethod(e.target.value as "PUBLIC" | "PAT")}
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
-            >
-              <option value="PUBLIC">{fa ? "عمومی (Public HTTPS)" : "Public HTTPS"}</option>
-              <option value="PAT">{fa ? "خصوصی با توکن (Private PAT)" : "Private Token (PAT)"}</option>
-            </select>
-          </div>
-
-          <div className="w-[210px] grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa
-                ? `توکن دسترسی گیت${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "ذخیره‌شده"})` : ""}`
-                : `Git PAT Token${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "Saved"})` : ""}`}
-            </label>
-            <input
-              type="password"
-              name="neeleh_git_pat"
-              dir="ltr"
-              autoComplete="off"
-              disabled={authMethod === "PUBLIC"}
-              value={authMethod === "PUBLIC" ? "" : gitToken}
-              onChange={(e) => setGitToken(e.target.value)}
-              placeholder={
-                authMethod === "PUBLIC"
-                  ? fa
-                    ? "در حالت عمومی نیازی نیست"
-                    : "Not needed for Public repo"
-                  : cfg.hasToken
-                    ? "••••••••"
-                    : "ghp_... / github_pat_..."
-              }
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground disabled:opacity-55 disabled:bg-secondary/30"
-            />
-          </div>
-
-          <div className="w-[155px] grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa ? "بازه بررسی خودکار" : "Check Interval"}
-            </label>
-            <select
-              value={checkIntervalMins}
-              onChange={(e) => setCheckIntervalMins(Number(e.target.value))}
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
-            >
-              <option value={15}>{fa ? "هر ۱۵ دقیقه" : "Every 15 minutes"}</option>
-              <option value={30}>{fa ? "هر ۳۰ دقیقه" : "Every 30 minutes"}</option>
-              <option value={60}>{fa ? "هر ۱ ساعت" : "Hourly"}</option>
-              <option value={360}>{fa ? "هر ۶ ساعت" : "Every 6 hours"}</option>
-              <option value={1440}>{fa ? "روزانه (۲۴ ساعت)" : "Daily"}</option>
-            </select>
-          </div>
-        </div>
-
-        {authMethod === "PAT" && (
-          <div className="rounded-md border border-border bg-secondary/40 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-            {fa ? (
-              <>
-                برای مخازن خصوصی (Private): در گیت‌هاب Fine-grained PAT با دسترسی{" "}
-                <code dir="ltr" className="font-mono text-foreground">Contents: Read-only</code>{" "}
-                (یا Classic PAT با تیک <code dir="ltr" className="font-mono text-foreground">repo</code>)، و در GitLab دسترسی{" "}
-                <code dir="ltr" className="font-mono text-foreground">read_repository</code> لازم است. توکن بدون کلمه Bearer/token وارد شود.
-              </>
-            ) : (
-              <>
-                For Private repos: grant <code className="font-mono text-foreground">Contents: Read-only</code> (or classic{" "}
-                <code className="font-mono text-foreground">repo</code> scope) on GitHub, or{" "}
-                <code className="font-mono text-foreground">read_repository</code> on GitLab.
-              </>
-            )}
-          </div>
-        )}
-
-        <div className="grid md:grid-cols-2 gap-3 pt-2 border-t border-border">
-          <div className="grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa
-                ? `کلید امنیتی Webhook گیت‌هاب${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "تنظیم‌شده"})` : ""}`
-                : `Webhook HMAC Secret${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "Saved"})` : ""}`}
-            </label>
-            <input
-              type="password"
-              dir="ltr"
-              autoComplete="new-password"
-              value={webhookSecret}
-              onChange={(e) => setWebhookSecret(e.target.value)}
-              placeholder={cfg.hasWebhookSecret ? "••••••••" : "whsec_..."}
-              className="h-8 min-h-0 rounded-md border border-border bg-background px-2.5 text-xs outline-none focus:border-foreground"
-            />
-          </div>
-
-          <div className="grid gap-1">
-            <label className="text-[11px] text-muted-foreground">
-              {fa ? "آدرس Webhook (برای Push خودکار گیت‌هاب)" : "GitHub Push Webhook Endpoint"}
-            </label>
-            <div className="flex items-center gap-1.5">
-              <code
+      {/* TAB 1: REPO & SCHEDULE */}
+      {activeTab === "config" && (
+        <form
+          onSubmit={saveConfig}
+          className="rounded-lg border border-border bg-card p-3 space-y-2.5"
+        >
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div className="sm:col-span-2 grid gap-1">
+              <label className="text-[11px] text-muted-foreground">
+                {fa ? "آدرس HTTPS مخزن گیت" : "HTTPS Git Repository URL"}
+              </label>
+              <input
                 dir="ltr"
-                className="flex-1 h-8 min-h-0 flex items-center rounded-md border border-border bg-secondary/40 px-2.5 text-xs font-mono truncate"
+                value={repoUrl}
+                onChange={(e) => setRepoUrl(e.target.value)}
+                placeholder="https://github.com/your-org/neeleh-academy"
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs font-mono outline-none focus:border-foreground"
+              />
+            </div>
+
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">{fa ? "شاخه (Branch)" : "Branch"}</label>
+              <input
+                dir="ltr"
+                value={branch}
+                onChange={(e) => setBranch(e.target.value)}
+                placeholder="main"
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs font-mono outline-none focus:border-foreground"
+              />
+            </div>
+
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">{fa ? "دسترسی" : "Access"}</label>
+              <select
+                value={authMethod}
+                onChange={(e) => setAuthMethod(e.target.value as "PUBLIC" | "PAT")}
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs outline-none focus:border-foreground"
               >
-                {webhookPath}
-              </code>
-              <button
-                type="button"
-                onClick={() =>
-                  copyText(`${window.location.origin}${webhookPath}`, fa ? "آدرس Webhook" : "Webhook URL")
-                }
-                className="inline-flex h-8 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary"
+                <option value="PUBLIC">{fa ? "عمومی (Public)" : "Public HTTPS"}</option>
+                <option value="PAT">{fa ? "خصوصی (PAT)" : "Private Token"}</option>
+              </select>
+            </div>
+
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">{fa ? "بازه بررسی" : "Check Interval"}</label>
+              <select
+                value={checkIntervalMins}
+                onChange={(e) => setCheckIntervalMins(Number(e.target.value))}
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs outline-none focus:border-foreground"
               >
-                <Copy className="size-3.5" />
-                <span>{fa ? "کپی" : "Copy"}</span>
-              </button>
+                <option value={15}>{fa ? "هر ۱۵ دقیقه" : "15 mins"}</option>
+                <option value={30}>{fa ? "هر ۳۰ دقیقه" : "30 mins"}</option>
+                <option value={60}>{fa ? "هر ۱ ساعت" : "Hourly"}</option>
+                <option value={360}>{fa ? "هر ۶ ساعت" : "6 hours"}</option>
+                <option value={1440}>{fa ? "روزانه" : "Daily"}</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap gap-4 text-xs">
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={autoCheckEnabled}
-                onChange={(e) => setAutoCheckEnabled(e.target.checked)}
-                className="size-3.5 accent-foreground"
-              />
-              <span>{fa ? "بررسی دوره‌ای خودکار فعال باشد" : "Enable periodic update checks"}</span>
-            </label>
-
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={autoApplyEnabled}
-                onChange={(e) => setAutoApplyEnabled(e.target.checked)}
-                className="size-3.5 accent-foreground"
-              />
-              <span>
+          <div className="grid sm:grid-cols-3 gap-2 pt-1">
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">
                 {fa
-                  ? "اعمال خودکار پس از Push یا تشخیص نسخه جدید"
-                  : "Auto-apply on webhook push or new version"}
-              </span>
-            </label>
+                  ? `توکن PAT${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "ذخیره‌شده"})` : ""}`
+                  : `Git PAT${authMethod === "PAT" && cfg.hasToken ? ` (${cfg.tokenHint || "Saved"})` : ""}`}
+              </label>
+              <input
+                type="password"
+                name="neeleh_git_pat"
+                dir="ltr"
+                autoComplete="off"
+                disabled={authMethod === "PUBLIC"}
+                value={authMethod === "PUBLIC" ? "" : gitToken}
+                onChange={(e) => setGitToken(e.target.value)}
+                placeholder={
+                  authMethod === "PUBLIC"
+                    ? fa ? "نیازی نیست" : "Not needed"
+                    : cfg.hasToken ? "••••••••" : "ghp_..."
+                }
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs outline-none focus:border-foreground disabled:opacity-55 disabled:bg-secondary/30"
+              />
+            </div>
+
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">
+                {fa
+                  ? `کلید Webhook${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "ذخیره‌شده"})` : ""}`
+                  : `Webhook Secret${cfg.hasWebhookSecret ? ` (${cfg.webhookHint || "Saved"})` : ""}`}
+              </label>
+              <input
+                type="password"
+                dir="ltr"
+                autoComplete="new-password"
+                value={webhookSecret}
+                onChange={(e) => setWebhookSecret(e.target.value)}
+                placeholder={cfg.hasWebhookSecret ? "••••••••" : "whsec_..."}
+                className="h-7 min-h-0 rounded border border-border bg-background px-2 text-xs outline-none focus:border-foreground"
+              />
+            </div>
+
+            <div className="grid gap-1">
+              <label className="text-[11px] text-muted-foreground">
+                {fa ? "آدرس Webhook" : "Webhook Endpoint"}
+              </label>
+              <div className="flex items-center gap-1">
+                <code
+                  dir="ltr"
+                  className="flex-1 h-7 min-h-0 flex items-center rounded border border-border bg-secondary/40 px-2 text-[11px] font-mono truncate"
+                >
+                  {webhookPath}
+                </code>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(`${window.location.origin}${webhookPath}`, fa ? "آدرس Webhook" : "Webhook URL")
+                  }
+                  className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary"
+                >
+                  <Copy className="size-3" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-4 text-xs font-medium hover:opacity-90 disabled:opacity-50"
-          >
-            {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
-            <span>{fa ? "ذخیره تنظیمات" : "Save Configuration"}</span>
-          </button>
-        </div>
-      </form>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
+            <div className="flex flex-wrap gap-4 text-xs">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoCheckEnabled}
+                  onChange={(e) => setAutoCheckEnabled(e.target.checked)}
+                  className="size-3.5 accent-foreground"
+                />
+                <span>{fa ? "بررسی دوره‌ای خودکار" : "Auto-check periodically"}</span>
+              </label>
 
-      {/* Zero-Downtime Server Rollout Scripts */}
-      <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5 space-y-2">
-        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-          <Terminal className="size-4 text-muted-foreground" />
-          <span>
-            {fa
-              ? "اجرای بدون قطعی و اسکریپت‌های بروزرسانی خودکار (ویندوز و لینوکس)"
-              : "Zero-Downtime Supervisor & Server Rollout Scripts"}
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {fa
-            ? "با اجرای سرور از طریق دستور npm run start (اسکریپت داخلی scripts/prod-server.mjs)، سایت بدون نیاز به PM2 به‌صورت خودکار پس از هر بروزرسانی با روش Blue-Green و بدون قطعی ریلود می‌شود. برای زمان‌بندی دوره‌ای روی سرور می‌توانید از اسکریپت ویندوز یا لینوکس زیر استفاده کنید:"
-            : "Starting the app with `npm run start` activates the built-in Blue-Green supervisor (`scripts/prod-server.mjs`) for automatic zero-downtime reloads on Windows and Linux without requiring PM2:"}
-        </p>
-        <div className="grid gap-1.5">
-          <pre
-            dir="ltr"
-            className="rounded-md bg-secondary/50 border border-border px-3 py-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
-          >
-            {"# Windows PowerShell (Server start + periodic update script):\nnpm run start\npowershell -ExecutionPolicy Bypass -File scripts\\zero-downtime-update.ps1"}
-          </pre>
-          <pre
-            dir="ltr"
-            className="rounded-md bg-secondary/50 border border-border px-3 py-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
-          >
-            {"# Linux Cron (every 15 mins):\n*/15 * * * * bash /var/www/neeleh/scripts/zero-downtime-update.sh >> /var/log/neeleh-update.log 2>&1"}
-          </pre>
-        </div>
-      </div>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoApplyEnabled}
+                  onChange={(e) => setAutoApplyEnabled(e.target.checked)}
+                  className="size-3.5 accent-foreground"
+                />
+                <span>{fa ? "اعمال خودکار پس از Push" : "Auto-apply on push"}</span>
+              </label>
+            </div>
 
-      {/* Backup Archives List, Download & Restore */}
-      <section className="space-y-2.5" id="backup-archives">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
-            <Archive className="size-4 text-muted-foreground" />
-            <h2 className="text-sm sm:text-base font-medium">
-              {fa ? "فهرست بکاپ‌ها، دانلود و بازگردانی (Restore)" : "Backup Archives, Download & Restore"}
-            </h2>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <a
-              href="/api/dashboard/backup"
-              className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
-            >
-              <Download className="size-3.5" />
-              <span>{fa ? "دانلود بکاپ کامل پروژه" : "Download Full ZIP"}</span>
-            </a>
             <button
-              type="button"
-              disabled={Boolean(busyAction) || isPolling}
-              onClick={() => void runAction("snapshot")}
-              className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+              type="submit"
+              disabled={saving}
+              className="inline-flex h-7 min-h-0 items-center gap-1.5 rounded bg-foreground text-background px-3.5 text-xs font-medium hover:opacity-90 disabled:opacity-50"
             >
-              {busyAction === "snapshot" ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Archive className="size-3.5" />
-              )}
-              <span>{fa ? "ایجاد بکاپ جدید در لیست" : "Create Backup"}</span>
+              {saving ? <Loader2 className="size-3 animate-spin" /> : <Save className="size-3" />}
+              <span>{fa ? "ذخیره تنظیمات" : "Save Config"}</span>
             </button>
           </div>
-        </div>
+        </form>
+      )}
 
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {fa
-            ? "پیش از هر بازگردانی (Restore)، سیستم به‌صورت خودکار یک بکاپ ایمنی از وضعیت فعلی ذخیره می‌کند و فقط دیتابیس و فایل‌های آپلودی بازگردانی می‌شوند (.env و کلیدهای امنیتی سرور دست‌نخورده می‌مانند)."
-            : "Before restoring any archive, a safety snapshot of the current state is saved automatically while .env and server secrets remain untouched."}
-        </p>
+      {/* TAB 2: BACKUP ARCHIVES */}
+      {activeTab === "backups" && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] text-muted-foreground">
+              {fa
+                ? "پیش از بازگردانی، یک بکاپ ایمنی گرفته می‌شود (.env دست‌نخورده می‌ماند)."
+                : "A safety snapshot is taken before any restore while .env remains untouched."}
+            </p>
+            <a
+              href="/api/dashboard/backup"
+              className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border bg-card px-2.5 text-xs font-medium hover:bg-secondary whitespace-nowrap"
+            >
+              <Download className="size-3" />
+              <span>{fa ? "دانلود بکاپ کامل ZIP" : "Download Full ZIP"}</span>
+            </a>
+          </div>
 
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full text-xs">
-            <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
-              <tr>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "نام فایل بکاپ" : "Archive Filename"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "منبع / محل" : "Origin / Path"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "حجم" : "Size"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "تاریخ ایجاد" : "Created At"}</th>
-                <th className="py-2 px-3 text-end font-medium">{fa ? "عملیات" : "Actions"}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {(data.backups ?? []).length === 0 ? (
+          <div className="overflow-x-auto rounded-lg border border-border bg-card max-h-[440px] overflow-y-auto">
+            <table className="w-full text-xs">
+              <thead className="border-b border-border bg-secondary/30 text-muted-foreground sticky top-0">
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                    {fa
-                      ? "هنوز آرشیو بکاپ ذخیره‌شده‌ای وجود ندارد. با کلیک روی «ایجاد بکاپ جدید در لیست» اولین بکاپ را بسازید."
-                      : "No backup archives stored yet. Click Create Backup to save a restorable snapshot."}
-                  </td>
+                  <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "نام فایل" : "Filename"}</th>
+                  <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "منبع" : "Origin"}</th>
+                  <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "حجم" : "Size"}</th>
+                  <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "تاریخ" : "Date"}</th>
+                  <th className="py-1.5 px-2.5 text-end font-medium">{fa ? "عملیات" : "Actions"}</th>
                 </tr>
-              ) : (
-                (data.backups ?? []).map((b) => {
-                  const isRestoring = busyAction === `restore_file:${b.filename}`;
-                  const isDeleting = busyAction === `delete_backup:${b.filename}`;
-                  const askingRestore = confirmRestoreFile === b.filename;
-                  const askingDelete = confirmDeleteFile === b.filename;
-                  return (
-                    <tr key={b.filename}>
-                      <td className="py-2 px-3 font-mono" dir="ltr">
-                        {b.filename}
-                      </td>
-                      <td className="py-2 px-3 text-muted-foreground">
-                        {b.trigger ? `${b.trigger} · ` : ""}
-                        {b.source === "backups" ? "backups/" : "tmp/"}
-                        {b.commit ? ` · ${b.commit}` : ""}
-                      </td>
-                      <td className="py-2 px-3 tabular-nums" dir="ltr">
-                        {formatArchiveBytes(b.sizeBytes, fa)}
-                      </td>
-                      <td className="py-2 px-3 text-muted-foreground tabular-nums">
-                        {localeDateTime(lang, b.modifiedAt)}
-                      </td>
-                      <td className="py-2 px-3">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <a
-                            href={`/api/dashboard/updates/?download=${encodeURIComponent(b.filename)}`}
-                            download={b.filename}
-                            className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary transition-colors whitespace-nowrap"
-                          >
-                            <Download className="size-3" />
-                            <span>{fa ? "دانلود" : "Download"}</span>
-                          </a>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {(data.backups ?? []).length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-6 text-center text-muted-foreground">
+                      {fa ? "هنوز آرشیو بکاپ ذخیره‌شده‌ای وجود ندارد." : "No backup archives stored yet."}
+                    </td>
+                  </tr>
+                ) : (
+                  (data.backups ?? []).map((b) => {
+                    const isRestoring = busyAction === `restore_file:${b.filename}`;
+                    const isDeleting = busyAction === `delete_backup:${b.filename}`;
+                    const askingRestore = confirmRestoreFile === b.filename;
+                    const askingDelete = confirmDeleteFile === b.filename;
+                    return (
+                      <tr key={b.filename}>
+                        <td className="py-1.5 px-2.5 font-mono" dir="ltr">
+                          {b.filename}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-muted-foreground">
+                          {b.trigger ? `${b.trigger} · ` : ""}
+                          {b.source === "backups" ? "backups/" : "tmp/"}
+                        </td>
+                        <td className="py-1.5 px-2.5 tabular-nums" dir="ltr">
+                          {formatArchiveBytes(b.sizeBytes, fa)}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-muted-foreground tabular-nums">
+                          {localeDateTime(lang, b.modifiedAt)}
+                        </td>
+                        <td className="py-1.5 px-2.5">
+                          <div className="flex items-center justify-end gap-1">
+                            <a
+                              href={`/api/dashboard/updates/?download=${encodeURIComponent(b.filename)}`}
+                              download={b.filename}
+                              className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary whitespace-nowrap"
+                            >
+                              <Download className="size-3" />
+                              <span>{fa ? "دانلود" : "DL"}</span>
+                            </a>
 
-                          {askingRestore ? (
-                            <div className="inline-flex items-center gap-1">
+                            {askingRestore ? (
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={Boolean(busyAction) || isPolling}
+                                  onClick={() => void runAction("restore_file", b.filename)}
+                                  className="inline-flex h-6 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-[11px] font-medium hover:opacity-90"
+                                >
+                                  {isRestoring && <Loader2 className="size-3 animate-spin" />}
+                                  <span>{fa ? "تأیید" : "Confirm"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRestoreFile(null)}
+                                  className="inline-flex h-6 min-h-0 items-center rounded border border-border px-1.5 text-[11px]"
+                                >
+                                  {fa ? "لغو" : "No"}
+                                </button>
+                              </div>
+                            ) : (
                               <button
                                 type="button"
                                 disabled={Boolean(busyAction) || isPolling}
-                                onClick={() => void runAction("restore_file", b.filename)}
-                                className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                                onClick={() => {
+                                  setConfirmDeleteFile(null);
+                                  setConfirmRestoreFile(b.filename);
+                                }}
+                                className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
                               >
-                                {isRestoring && <Loader2 className="size-3 animate-spin" />}
-                                <span>{fa ? "تأیید ریستور" : "Confirm Restore"}</span>
+                                <RotateCcw className="size-3" />
+                                <span>{fa ? "ریستور" : "Restore"}</span>
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmRestoreFile(null)}
-                                className="inline-flex h-7 min-h-0 items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                              >
-                                {fa ? "لغو" : "Cancel"}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={Boolean(busyAction) || isPolling}
-                              onClick={() => {
-                                setConfirmDeleteFile(null);
-                                setConfirmRestoreFile(b.filename);
-                              }}
-                              className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
-                            >
-                              <RotateCcw className="size-3" />
-                              <span>{fa ? "ریستور" : "Restore"}</span>
-                            </button>
-                          )}
+                            )}
 
-                          {askingDelete ? (
-                            <div className="inline-flex items-center gap-1">
+                            {askingDelete ? (
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={Boolean(busyAction) || isPolling}
+                                  onClick={() => void runAction("delete_backup", b.filename)}
+                                  className="inline-flex h-6 min-h-0 items-center gap-1 rounded bg-destructive text-white px-2 text-[11px] font-medium"
+                                >
+                                  {isDeleting && <Loader2 className="size-3 animate-spin" />}
+                                  <span>{fa ? "حذف" : "Yes"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteFile(null)}
+                                  className="inline-flex h-6 min-h-0 items-center rounded border border-border px-1.5 text-[11px]"
+                                >
+                                  {fa ? "لغو" : "No"}
+                                </button>
+                              </div>
+                            ) : (
                               <button
                                 type="button"
                                 disabled={Boolean(busyAction) || isPolling}
-                                onClick={() => void runAction("delete_backup", b.filename)}
-                                className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-destructive text-white px-2 text-[11px] font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                                onClick={() => {
+                                  setConfirmRestoreFile(null);
+                                  setConfirmDeleteFile(b.filename);
+                                }}
+                                aria-label={fa ? `حذف بکاپ ${b.filename}` : `Delete ${b.filename}`}
+                                className="inline-flex h-6 min-h-0 items-center justify-center rounded border border-border px-1.5 text-muted-foreground hover:text-destructive"
                               >
-                                {isDeleting && <Loader2 className="size-3 animate-spin" />}
-                                <span>{fa ? "حذف قطعی" : "Confirm"}</span>
+                                <Trash2 className="size-3" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteFile(null)}
-                                className="inline-flex h-7 min-h-0 items-center rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                              >
-                                {fa ? "لغو" : "Cancel"}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={Boolean(busyAction) || isPolling}
-                              onClick={() => {
-                                setConfirmRestoreFile(null);
-                                setConfirmDeleteFile(b.filename);
-                              }}
-                              aria-label={fa ? `حذف بکاپ ${b.filename}` : `Delete ${b.filename}`}
-                              className="inline-flex h-7 min-h-0 items-center justify-center rounded border border-border px-2 text-muted-foreground hover:text-destructive hover:bg-secondary disabled:opacity-50"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
+      )}
 
-      {/* Update History & Rollback Table */}
-      <section className="space-y-2.5">
-        <div className="flex items-center gap-2">
-          <History className="size-4 text-muted-foreground" />
-          <h2 className="text-sm sm:text-base font-medium">
-            {fa ? "تاریخچه بروزرسانی‌ها و بازگردانی بکاپ" : "Update Logs & Snapshot Rollback"}
-          </h2>
-        </div>
-
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      {/* TAB 3: UPDATE LOGS */}
+      {activeTab === "logs" && (
+        <div className="overflow-x-auto rounded-lg border border-border bg-card max-h-[460px] overflow-y-auto">
           <table className="w-full text-xs">
-            <thead className="border-b border-border bg-secondary/30 text-muted-foreground">
+            <thead className="border-b border-border bg-secondary/30 text-muted-foreground sticky top-0">
               <tr>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "منبع" : "Trigger"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "خلاصه تغییرات" : "Summary"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "کامیت" : "Revision"}</th>
-                <th className="py-2 px-3 text-start font-medium">{fa ? "زمان" : "Date"}</th>
-                <th className="py-2 px-3 text-end font-medium">{fa ? "بازگردانی" : "Rollback"}</th>
+                <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "منبع" : "Trigger"}</th>
+                <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "وضعیت" : "Status"}</th>
+                <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "خلاصه تغییرات" : "Summary"}</th>
+                <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "کامیت" : "Revision"}</th>
+                <th className="py-1.5 px-2.5 text-start font-medium">{fa ? "زمان" : "Date"}</th>
+                <th className="py-1.5 px-2.5 text-end font-medium">{fa ? "بازگردانی" : "Rollback"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -1264,51 +1092,49 @@ export function SystemUpdaterPanel({
               ) : (
                 data.logs.map((log) => (
                   <tr key={log.id}>
-                    <td className="py-2 px-3 font-mono">{log.trigger}</td>
+                    <td className="py-1.5 px-2.5 font-mono">{log.trigger}</td>
                     <td
-                      className={`py-2 px-3 font-medium ${
+                      className={`py-1.5 px-2.5 font-medium ${
                         log.status === "SUCCESS" || log.status === "UP_TO_DATE"
-                          ? "text-emerald-700"
+                          ? "text-emerald-700 dark:text-emerald-400"
                           : log.status === "FAILED"
-                            ? "text-rose-700"
+                            ? "text-rose-700 dark:text-rose-400"
                             : log.status === "UPDATING"
                               ? "text-sky-700 dark:text-sky-400"
-                              : "text-amber-700"
+                              : "text-amber-700 dark:text-amber-400"
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1.5">
-                        {log.status === "UPDATING" && (
-                          <Loader2 className="size-3 animate-spin" />
-                        )}
+                      <span className="inline-flex items-center gap-1">
+                        {log.status === "UPDATING" && <Loader2 className="size-3 animate-spin" />}
                         <span>{log.status}</span>
                       </span>
                     </td>
-                    <td className="py-2 px-3 max-w-sm">
-                      <div>{log.summary || "—"}</div>
+                    <td className="py-1.5 px-2.5 max-w-sm">
+                      <div className="truncate">{log.summary || "—"}</div>
                       {log.errorMessage && (
-                        <div className="text-rose-700 mt-0.5">{log.errorMessage}</div>
+                        <div className="text-rose-700 dark:text-rose-400 truncate">{log.errorMessage}</div>
                       )}
                     </td>
-                    <td className="py-2 px-3 font-mono" dir="ltr">
+                    <td className="py-1.5 px-2.5 font-mono" dir="ltr">
                       {log.toCommit || log.fromCommit || "—"}
                     </td>
-                    <td className="py-2 px-3 text-muted-foreground tabular-nums">
+                    <td className="py-1.5 px-2.5 text-muted-foreground tabular-nums">
                       {localeDateTime(lang, log.createdAt)}
                     </td>
-                    <td className="py-2 px-3 text-end">
+                    <td className="py-1.5 px-2.5 text-end">
                       {log.hasBackup ? (
                         <button
                           type="button"
                           disabled={Boolean(busyAction) || isPolling}
                           onClick={() => void runAction("rollback", log.id)}
-                          className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary disabled:opacity-50"
+                          className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary disabled:opacity-50"
                         >
                           {busyAction === `rollback:${log.id}` ? (
                             <Loader2 className="size-3 animate-spin" />
                           ) : (
                             <RotateCcw className="size-3" />
                           )}
-                          <span>{fa ? "بازگردانی دیتابیس" : "Restore DB"}</span>
+                          <span>{fa ? "ریستور" : "Restore"}</span>
                         </button>
                       ) : (
                         <span className="text-muted-foreground">—</span>
@@ -1320,7 +1146,60 @@ export function SystemUpdaterPanel({
             </tbody>
           </table>
         </div>
-      </section>
+      )}
+
+      {/* TAB 4: DATA SAFETY & ROLLOUT SCRIPTS */}
+      {activeTab === "scripts" && (
+        <div className="grid lg:grid-cols-2 gap-2.5">
+          <div className="rounded-lg border border-border bg-card p-3 space-y-2">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <ShieldCheck className="size-4 shrink-0" />
+              <span>
+                {fa
+                  ? "تضمین حفظ ۱۰۰٪ داده‌ها و بدون قطعی"
+                  : "100% Data Preservation & Zero-Downtime"}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {fa
+                ? "پیش از هر بروزرسانی، یک بکاپ فوری در سرور گرفته می‌شود و فایل‌های دیتابیس (db/custom.db)، فایل‌های آپلودشده کاربران (public/uploads/) و متغیرهای محیطی (.env) دست‌نخورده باقی می‌مانند."
+                : "Before every update, an automatic snapshot is saved while db/custom.db, public/uploads/, and .env are strictly preserved."}
+            </p>
+            <div
+              className="rounded bg-secondary/50 border border-border px-2.5 py-1.5 font-mono text-[11px] text-foreground break-all"
+              dir="ltr"
+            >
+              Protected: {cfg.preserveDataPaths}
+            </div>
+            {data.environment.runtimeMode === "production" && data.environment.isCloudRun && (
+              <div className="rounded border border-amber-300 dark:border-amber-800 bg-secondary/40 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+                {fa
+                  ? "در محیط Shared App (Cloud Run) پس از بیلد محلی، برای انتشار ترافیک زنده دکمه Publish را بزنید."
+                  : "In Cloud Run preview mode, re-publish after syncing to route live traffic."}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-border bg-card p-3 space-y-2">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+              <Terminal className="size-4 text-muted-foreground" />
+              <span>{fa ? "اسکریپت‌های سرور (ویندوز و لینوکس)" : "Server Rollout Scripts"}</span>
+            </div>
+            <pre
+              dir="ltr"
+              className="rounded bg-secondary/50 border border-border px-2.5 py-1.5 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
+            >
+              {"# Windows PowerShell:\nnpm run start\npowershell -ExecutionPolicy Bypass -File scripts\\zero-downtime-update.ps1"}
+            </pre>
+            <pre
+              dir="ltr"
+              className="rounded bg-secondary/50 border border-border px-2.5 py-1.5 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap"
+            >
+              {"# Linux Cron (15 mins):\n*/15 * * * * bash /var/www/neeleh/scripts/zero-downtime-update.sh >> /var/log/neeleh-update.log 2>&1"}
+            </pre>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

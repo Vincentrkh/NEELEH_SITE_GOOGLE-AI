@@ -47,7 +47,7 @@ export default async function DashboardLayout({
     <StudioPigmentProvider>
       <div className="studio-shell min-h-[100svh] bg-background text-foreground flex flex-col">
         <DashboardSidebar user={userForClient} />
-        <main className="relative z-10 flex-1 mx-auto w-full max-w-[1120px] px-3 sm:px-4 py-2.5 sm:py-3.5 pb-10">
+        <main className="relative z-10 flex-1 mx-auto w-full max-w-[1220px] px-3 sm:px-4 py-2 sm:py-2.5 pb-6">
           {children}
         </main>
       </div>

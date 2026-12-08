@@ -360,50 +360,50 @@ export function QuickBankAdmin({
   }, [items, sectionFilter, search]);
 
   return (
-    <div className="space-y-3.5">
-      {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-2.5">
+      {/* Compact Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+        <div className="inline-flex rounded-md border border-border p-0.5 bg-card">
           <button
             type="button"
             onClick={() => setTab("items")}
-            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
+            className={`inline-flex h-7 min-h-0 items-center gap-1.5 rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               tab === "items"
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground hover:bg-secondary"
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Layers3 className="size-3.5" aria-hidden />
+            <Layers3 className="size-3" aria-hidden />
             <span>
-              {fa ? `رکوردهای بانک سریع (${localeNumber(lang, items.length)})` : `Quick Bank Entries (${items.length})`}
+              {fa ? `رکوردها (${localeNumber(lang, items.length)})` : `Entries (${items.length})`}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab("sources")}
-            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
+            className={`inline-flex h-7 min-h-0 items-center gap-1.5 rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               tab === "sources"
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground hover:bg-secondary"
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <GitBranch className="size-3.5" aria-hidden />
+            <GitBranch className="size-3" aria-hidden />
             <span>
-              {fa ? `منابع و گیت‌هاب‌ها (${localeNumber(lang, sources.length)})` : `Sources & Repos (${sources.length})`}
+              {fa ? `منابع (${localeNumber(lang, sources.length)})` : `Sources (${sources.length})`}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab("logs")}
-            className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors ${
+            className={`inline-flex h-7 min-h-0 items-center gap-1.5 rounded px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               tab === "logs"
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-card text-foreground hover:bg-secondary"
+                ? "bg-foreground text-background"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Database className="size-3.5" aria-hidden />
+            <Database className="size-3" aria-hidden />
             <span>{fa ? "لاگ همگام‌سازی" : "Sync History"}</span>
           </button>
         </div>
@@ -413,10 +413,10 @@ export function QuickBankAdmin({
             type="button"
             onClick={runSyncNow}
             disabled={syncing}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-secondary disabled:opacity-60 transition-colors"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium hover:bg-secondary disabled:opacity-60 transition-colors whitespace-nowrap"
           >
-            <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} aria-hidden />
-            <span>{syncing ? (fa ? "در حال همگام‌سازی..." : "Syncing...") : (fa ? "همگام‌سازی زنده منابع" : "Sync Live Sources")}</span>
+            <RefreshCw className={`size-3 ${syncing ? "animate-spin" : ""}`} aria-hidden />
+            <span>{syncing ? (fa ? "همگام‌سازی..." : "Syncing...") : (fa ? "همگام‌سازی زنده" : "Sync Live")}</span>
           </button>
 
           <button
@@ -426,10 +426,10 @@ export function QuickBankAdmin({
               setSourceForm(null);
               setItemForm({ ...EMPTY_ITEM_FORM });
             }}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground px-3 text-xs font-medium text-background hover:opacity-90 transition-opacity"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-foreground px-2.5 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            <Plus className="size-3.5" aria-hidden />
-            <span>{fa ? "افزودن ابزار / مصالح" : "Add Entry"}</span>
+            <Plus className="size-3" aria-hidden />
+            <span>{fa ? "افزودن رکورد" : "Add Entry"}</span>
           </button>
 
           <button
@@ -439,19 +439,19 @@ export function QuickBankAdmin({
               setItemForm(null);
               setSourceForm({ ...EMPTY_SOURCE_FORM });
             }}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-secondary transition-colors"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap"
           >
-            <Plus className="size-3.5" aria-hidden />
-            <span>{fa ? "افزودن منبع جدید" : "Add Source"}</span>
+            <Plus className="size-3" aria-hidden />
+            <span>{fa ? "افزودن منبع" : "Add Source"}</span>
           </button>
 
           <Link
             href="/tool-bank"
             target="_blank"
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
           >
-            <span>{fa ? "مشاهده صفحه عمومی" : "Public View"}</span>
-            <ExternalLink className="size-3.5" aria-hidden />
+            <ExternalLink className="size-3" aria-hidden />
+            <span className="hidden sm:inline">{fa ? "مشاهده عمومی" : "Public"}</span>
           </Link>
         </div>
       </div>
@@ -497,7 +497,7 @@ export function QuickBankAdmin({
 
       {/* ── Item Add / Edit Form ── */}
       {itemForm && (
-        <form onSubmit={saveItem} className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+        <form onSubmit={saveItem} className="rounded-lg border border-border bg-card p-3 space-y-2.5 max-h-[68svh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <h2 className="text-sm font-semibold">
               {itemForm.id
@@ -846,7 +846,7 @@ export function QuickBankAdmin({
 
       {/* ── Source Add / Edit Form ── */}
       {sourceForm && (
-        <form onSubmit={saveSource} className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+        <form onSubmit={saveSource} className="rounded-lg border border-border bg-card p-3 space-y-2.5 max-h-[68svh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-border pb-2">
             <h2 className="text-sm font-semibold">
               {sourceForm.id
@@ -1045,56 +1045,59 @@ export function QuickBankAdmin({
 
       {/* ── Tab 1: Items Table ── */}
       {tab === "items" && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={fa ? "جستجو در عنوان، ابزار یا تأمین‌کننده..." : "Search title, software, supplier..."}
-              className="min-w-[220px] flex-1 max-w-sm h-8 min-h-0 rounded-md border border-border bg-card px-2.5 text-xs"
-            />
-            <select
-              value={sectionFilter}
-              onChange={(e) => setSectionFilter(e.target.value)}
-              className="h-8 min-h-0 rounded-md border border-border bg-card px-2.5 text-xs"
-            >
-              <option value="ALL">{fa ? "همه بخش‌ها" : "All Sections"}</option>
-              <option value="TOOLS">{fa ? "ابزارهای جدید" : "Tools"}</option>
-              <option value="MATERIALS">{fa ? "مصالح نوین + ایران" : "Materials"}</option>
-              <option value="STANDARDS">{fa ? "استانداردها" : "Standards"}</option>
-              <option value="LAWS">{fa ? "قوانین و مقررات" : "Laws"}</option>
-              <option value="INNOVATIONS">{fa ? "نوآوری‌های فنی" : "Innovations"}</option>
-            </select>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={fa ? "جستجو در عنوان، ابزار یا تأمین‌کننده..." : "Search title, software, supplier..."}
+                className="w-56 sm:w-64 h-7 min-h-0 rounded-md border border-border bg-card px-2.5 text-xs"
+              />
+              <select
+                value={sectionFilter}
+                onChange={(e) => setSectionFilter(e.target.value)}
+                className="h-7 min-h-0 rounded-md border border-border bg-card px-2 text-xs"
+              >
+                <option value="ALL">{fa ? "همه بخش‌ها" : "All Sections"}</option>
+                <option value="TOOLS">{fa ? "ابزارهای جدید" : "Tools"}</option>
+                <option value="MATERIALS">{fa ? "مصالح نوین + ایران" : "Materials"}</option>
+                <option value="STANDARDS">{fa ? "استانداردها" : "Standards"}</option>
+                <option value="LAWS">{fa ? "قوانین و مقررات" : "Laws"}</option>
+                <option value="INNOVATIONS">{fa ? "نوآوری‌های فنی" : "Innovations"}</option>
+              </select>
+            </div>
+            <span className="text-[11px] text-muted-foreground tabular-nums">
+              {localeNumber(lang, filteredItems.length)} / {localeNumber(lang, items.length)}
+            </span>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-hidden rounded-lg border border-border bg-card max-h-[540px] overflow-y-auto">
             <ul className="divide-y divide-border">
               {filteredItems.map((it) => {
                 const safeSrc = sanitizeSafeHref(it.sourceUrl);
                 return (
-                  <li key={it.id} className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-secondary/20 transition-colors">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                        <span className="font-semibold text-foreground">
-                          {SECTION_LABELS[it.section]?.[lang] ?? it.section}
+                  <li key={it.id} className="px-3 py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-secondary/20 transition-colors">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="font-medium truncate max-w-xs sm:max-w-md">
+                          <bdi>{fa ? it.titleFa : it.titleEn}</bdi>
                         </span>
-                        <span>·</span>
-                        <span>{fa ? it.categoryFa : it.categoryEn}</span>
-                        <span>·</span>
-                        <span>{it.pricingModel}</span>
+                        <span className="text-[11px] text-muted-foreground">
+                          · {SECTION_LABELS[it.section]?.[lang] ?? it.section}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground hidden md:inline">
+                          · {fa ? it.categoryFa : it.categoryEn}
+                        </span>
                         {it.versionOrRelease && (
-                          <>
-                            <span>·</span>
-                            <span dir="ltr" className="font-mono text-foreground">{it.versionOrRelease}</span>
-                          </>
+                          <span dir="ltr" className="text-[11px] font-mono text-muted-foreground">
+                            {it.versionOrRelease}
+                          </span>
                         )}
-                        {!it.published && <span className="text-amber-600">{fa ? "(پیش‌نویس)" : "(Hidden)"}</span>}
+                        {!it.published && <span className="text-[11px] text-amber-600">{fa ? "(پیش‌نویس)" : "(Hidden)"}</span>}
                       </div>
-                      <div className="text-sm font-medium truncate">
-                        <bdi>{fa ? it.titleFa : it.titleEn}</bdi>
-                      </div>
-                      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-x-2">
                         <span>{fa ? it.relatedSoftware : it.relatedSoftwareEn}</span>
                         {it.section === "MATERIALS" && it.supplierNameFa && (
                           <span>
@@ -1109,7 +1112,7 @@ export function QuickBankAdmin({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() =>
@@ -1155,7 +1158,7 @@ export function QuickBankAdmin({
                             published: it.published,
                           })
                         }
-                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary"
+                        className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary"
                       >
                         <Pencil className="size-3" aria-hidden />
                         <span>{fa ? "ویرایش" : "Edit"}</span>
@@ -1166,7 +1169,7 @@ export function QuickBankAdmin({
                         onClick={() =>
                           setConfirmDelete({ kind: "item", id: it.id, label: fa ? it.titleFa : it.titleEn })
                         }
-                        className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs text-destructive hover:bg-destructive/10"
+                        className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="size-3" aria-hidden />
                       </button>
@@ -1181,41 +1184,28 @@ export function QuickBankAdmin({
 
       {/* ── Tab 2: Sources Table ── */}
       {tab === "sources" && (
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="overflow-hidden rounded-lg border border-border bg-card max-h-[560px] overflow-y-auto">
           <ul className="divide-y divide-border">
             {sources.map((src) => {
               const safeUrl = sanitizeSafeHref(src.url);
               return (
-                <li key={src.id} className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-secondary/20">
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
-                      <span className="font-semibold text-foreground">{src.kind}</span>
-                      <span>·</span>
-                      <span>{src.ecosystemGroup}</span>
-                      <span>·</span>
-                      <span>{src.domain}</span>
-                      <span>·</span>
-                      <span>{src.lastStatus}</span>
+                <li key={src.id} className="px-3 py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-secondary/20">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="font-medium">{fa ? src.nameFa : src.nameEn}</span>
+                      <span className="text-[11px] text-muted-foreground font-mono">
+                        · {src.kind} · {src.domain} · {src.lastStatus}
+                      </span>
                       {typeof src.starsCount === "number" && (
-                        <>
-                          <span>·</span>
-                          <span dir="ltr" className="font-mono">★ {src.starsCount}</span>
-                        </>
-                      )}
-                      {src.latestRelease && (
-                        <>
-                          <span>·</span>
-                          <span dir="ltr" className="font-mono">{src.latestRelease}</span>
-                        </>
+                        <span dir="ltr" className="text-[11px] font-mono text-muted-foreground">★ {src.starsCount}</span>
                       )}
                     </div>
-                    <div className="text-xs sm:text-sm font-medium">{fa ? src.nameFa : src.nameEn}</div>
                     {safeUrl && (
-                      <a href={safeUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-xs text-muted-foreground underline hover:text-foreground inline-block truncate max-w-md">
+                      <a href={safeUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-[11px] text-muted-foreground underline hover:text-foreground inline-block truncate max-w-md">
                         {safeUrl}
                       </a>
                     )}
-                    {src.lastError && <p className="text-xs text-destructive">{src.lastError}</p>}
+                    {src.lastError && <p className="text-[11px] text-destructive">{src.lastError}</p>}
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -1244,7 +1234,7 @@ export function QuickBankAdmin({
                           isActive: src.isActive,
                         })
                       }
-                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary"
+                      className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary"
                     >
                       <Pencil className="size-3" aria-hidden />
                       <span>{fa ? "ویرایش" : "Edit"}</span>
@@ -1254,7 +1244,7 @@ export function QuickBankAdmin({
                       onClick={() =>
                         setConfirmDelete({ kind: "source", id: src.id, label: fa ? src.nameFa : src.nameEn })
                       }
-                      className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs text-destructive hover:bg-destructive/10"
+                      className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="size-3" aria-hidden />
                     </button>
@@ -1268,7 +1258,7 @@ export function QuickBankAdmin({
 
       {/* ── Tab 3: Sync Logs ── */}
       {tab === "logs" && (
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="overflow-hidden rounded-lg border border-border bg-card max-h-[560px] overflow-y-auto">
           <ul className="divide-y divide-border text-xs">
             {logs.length === 0 ? (
               <li className="p-6 text-center text-muted-foreground">
@@ -1276,21 +1266,21 @@ export function QuickBankAdmin({
               </li>
             ) : (
               logs.map((lg) => (
-                <li key={lg.id} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="space-y-0.5">
+                <li key={lg.id} className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 font-medium">
                       <span>{lg.trigger}</span>
                       <span>·</span>
-                      <span className={lg.status === "SUCCESS" ? "text-emerald-600" : "text-amber-600"}>
+                      <span className={lg.status === "SUCCESS" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}>
                         {lg.status}
                       </span>
                       <span>·</span>
                       <span className="tabular-nums text-muted-foreground">{lg.durationMs}ms</span>
+                      <span className="text-muted-foreground font-normal truncate">{lg.summary}</span>
                     </div>
-                    <div className="text-muted-foreground">{lg.summary}</div>
-                    {lg.errorMessage && <div className="text-destructive">{lg.errorMessage}</div>}
+                    {lg.errorMessage && <div className="text-destructive text-[11px]">{lg.errorMessage}</div>}
                   </div>
-                  <div className="text-muted-foreground tabular-nums">
+                  <div className="text-[11px] text-muted-foreground tabular-nums shrink-0">
                     {localeDate(lang, lg.createdAt)}
                   </div>
                 </li>

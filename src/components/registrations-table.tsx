@@ -527,21 +527,21 @@ export function RegistrationsTable({
   }
 
   return (
-    <div className="space-y-3">
-      {/* KPI Strip */}
+    <div className="space-y-2.5">
+      {/* Compact KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         <StatBox label={fa ? "کل ثبت‌نام‌ها" : "Total"} value={localeNumber(lang, stats.total)} />
         <StatBox label={fa ? "در انتظار تایید" : "Pending"} value={localeNumber(lang, stats.pending)} tone="amber" />
         <StatBox label={fa ? "تایید شده" : "Confirmed"} value={localeNumber(lang, stats.confirmed)} tone="emerald" />
         <StatBox label={fa ? "پرداخت شده" : "Paid"} value={localeNumber(lang, stats.paid)} tone="emerald" />
-        <StatBox label={fa ? "اعلام غیبت هنرجو" : "Leave Notices"} value={localeNumber(lang, stats.declaredLeaves)} tone={stats.declaredLeaves > 0 ? "amber" : "default"} />
+        <StatBox label={fa ? "اعلام غیبت" : "Leave Notices"} value={localeNumber(lang, stats.declaredLeaves)} tone={stats.declaredLeaves > 0 ? "amber" : "default"} />
         <StatBox
           label={fa ? "درآمد (تومان)" : "Revenue"}
           value={localeNumber(lang, stats.revenue)}
         />
       </div>
 
-      {/* Workspace Tabs */}
+      {/* Workspace Tabs + Actions */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <TabButton
@@ -555,7 +555,7 @@ export function RegistrationsTable({
             active={tab === "leaves"}
             onClick={() => setTab("leaves")}
             icon={CalendarDays}
-            label={fa ? "اعلام غیبت‌های هنرجویان" : "Student Leave Notices"}
+            label={fa ? "اعلام غیبت‌ها" : "Leave Notices"}
             count={localeNumber(lang, declaredLeaveItems.length)}
             highlight={declaredLeaveItems.length > 0}
           />
@@ -563,166 +563,141 @@ export function RegistrationsTable({
             active={tab === "messages"}
             onClick={() => setTab("messages")}
             icon={MessageSquare}
-            label={fa ? "کارتابل و پیام‌های ارسالی" : "Messages & Dispatch"}
+            label={fa ? "پیام‌ها و کارتابل" : "Messages"}
             count={localeNumber(lang, messages.length)}
           />
         </div>
 
-        {canUpdate && (
-          <button
-            type="button"
-            onClick={openComposerForCohort}
-            className="inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
-          >
-            <Send className="size-3.5" aria-hidden />
-            <span>{fa ? "ارسال پیام جمعی / کارتابل" : "Send Group Message"}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Single-Room & Single-Instructor Master Timetable Banner */}
-      <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-foreground font-medium">
-            <Clock className="size-3.5 text-muted-foreground shrink-0" aria-hidden />
-            <span>
-              {fa
-                ? `برنامه یکپارچه کلاس و مربی واحد (بدون تداخل ساعت): ${localeNumber(lang, studioTimetable.length)} سانس فعال`
-                : `Single-Studio & Instructor Timetable: ${studioTimetable.length} active session(s)`}
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowStudioSchedule((v) => !v)}
-            className="text-muted-foreground hover:text-foreground underline underline-offset-4 whitespace-nowrap"
+            className={`inline-flex h-7 min-h-0 items-center gap-1 rounded-md border px-2.5 text-xs whitespace-nowrap transition-colors ${
+              showStudioSchedule
+                ? "border-foreground bg-secondary text-foreground font-medium"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
           >
-            {showStudioSchedule
-              ? fa ? "بستن جدول ساعات" : "Hide studio schedule"
-              : fa ? "مشاهده ساعات اشغال‌شده" : "View occupied hours"}
+            <Clock className="size-3" aria-hidden />
+            <span>
+              {fa
+                ? `برنامه کلاس‌ها (${localeNumber(lang, studioTimetable.length)})`
+                : `Schedule (${studioTimetable.length})`}
+            </span>
           </button>
-        </div>
 
-        {showStudioSchedule && (
-          <div className="border-t border-border pt-3 divide-y divide-border max-h-56 overflow-y-auto">
-            {studioTimetable.length === 0 ? (
-              <div className="text-muted-foreground py-2">
-                {fa ? "هنوز هیچ سانس فعالی ثبت نشده است." : "No active studio sessions yet."}
-              </div>
-            ) : (
-              studioTimetable.map((item) => (
-                <div
-                  key={item.id}
-                  className="py-2 flex flex-wrap items-center justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <span className="font-medium text-foreground">{item.courseTitle}</span>
-                    <span className="text-muted-foreground mx-1.5">·</span>
-                    <span className="text-muted-foreground">{item.title}</span>
-                  </div>
-                  <div className="flex items-center gap-2 tabular-nums">
-                    <span className="text-muted-foreground">
-                      {fa ? item.dateLabelFa : item.dateLabelEn}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-secondary text-foreground font-medium">
-                      {fa ? item.timeRangeFa : item.timeRangeEn}
-                    </span>
-                    <span className="text-muted-foreground">
-                      ({localeNumber(lang, item.takenCount)}/{localeNumber(lang, item.capacity)})
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
+          {canUpdate && (
+            <button
+              type="button"
+              onClick={openComposerForCohort}
+              className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md bg-foreground text-background px-2.5 text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+            >
+              <Send className="size-3" aria-hidden />
+              <span>{fa ? "پیام جمعی" : "Broadcast"}</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Collapsible Master Timetable Drawer */}
+      {showStudioSchedule && (
+        <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs divide-y divide-border max-h-44 overflow-y-auto">
+          {studioTimetable.length === 0 ? (
+            <div className="text-muted-foreground py-2">
+              {fa ? "هنوز هیچ سانس فعالی ثبت نشده است." : "No active studio sessions yet."}
+            </div>
+          ) : (
+            studioTimetable.map((item) => (
+              <div
+                key={item.id}
+                className="py-1.5 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <span className="font-medium text-foreground">{item.courseTitle}</span>
+                  <span className="text-muted-foreground mx-1.5">·</span>
+                  <span className="text-muted-foreground">{item.title}</span>
+                </div>
+                <div className="flex items-center gap-2 tabular-nums">
+                  <span className="text-muted-foreground">
+                    {fa ? item.dateLabelFa : item.dateLabelEn}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-secondary text-foreground font-medium">
+                    {fa ? item.timeRangeFa : item.timeRangeEn}
+                  </span>
+                  <span className="text-muted-foreground">
+                    ({localeNumber(lang, item.takenCount)}/{localeNumber(lang, item.capacity)})
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* TAB 1: REGISTRATIONS */}
       {tab === "registrations" && (
-        <div className="space-y-2.5">
-          {/* Filter Bar */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div className="relative w-full sm:w-64">
-              <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={
-                  fa
-                    ? "جستجو در نام، موبایل، کد رهگیری..."
-                    : "Search name, phone, tracking code…"
-                }
-                className="w-full h-8 min-h-0 bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors"
-              />
-            </div>
+        <div className="space-y-2">
+          {/* Compact Filter & Count Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="relative w-48 sm:w-56">
+                <Search className="size-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 text-muted-foreground pointer-events-none" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={fa ? "جستجو نام، موبایل، کد..." : "Search…"}
+                  className="w-full h-7 min-h-0 bg-card border border-border rounded-md py-1 ps-8 pe-2 text-xs outline-none focus:border-foreground"
+                />
+              </div>
 
-            <select
-              value={courseFilter}
-              onChange={(e) => setCourseFilter(e.target.value)}
-              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
-            >
-              <option value="">{fa ? "همه دوره‌ها" : "All courses"}</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {fa ? c.title : c.titleEn ?? c.title}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
-            >
-              <option value="">{fa ? "همه وضعیت‌ها" : "All statuses"}</option>
-              <option value="PENDING">{regLabel(lang, "PENDING")}</option>
-              <option value="CONFIRMED">{regLabel(lang, "CONFIRMED")}</option>
-              <option value="CANCELLED">{regLabel(lang, "CANCELLED")}</option>
-            </select>
-
-            <select
-              value={paymentFilter}
-              onChange={(e) => setPaymentFilter(e.target.value)}
-              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
-            >
-              <option value="">{fa ? "همه پرداخت‌ها" : "All payments"}</option>
-              <option value="UNPAID">{paymentLabel(lang, "UNPAID")}</option>
-              <option value="PAID">{paymentLabel(lang, "PAID")}</option>
-            </select>
-
-            <select
-              value={socialFilter}
-              onChange={(e) => setSocialFilter(e.target.value as "" | SocialPlatform)}
-              className="h-8 min-h-0 bg-card border border-border rounded-md px-2.5 py-1 text-xs outline-none focus:border-foreground"
-            >
-              <option value="">{fa ? "همه پیام‌رسان‌ها" : "All socials"}</option>
-              {SOCIAL_PLATFORMS.map((p) => (
-                <option key={p} value={p}>
-                  {fa ? SOCIAL_PLATFORM_META[p].labelFa : SOCIAL_PLATFORM_META[p].labelEn}
-                </option>
-              ))}
-            </select>
-
-            {canExport && (
-              <a
-                href="/api/dashboard/registrations/export"
-                download
-                className="inline-flex h-8 min-h-0 items-center justify-center gap-1.5 border border-border bg-card rounded-md px-2.5 text-xs font-medium hover:bg-secondary transition-colors whitespace-nowrap shrink-0"
+              <select
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                className="h-7 min-h-0 bg-card border border-border rounded-md px-2 text-xs outline-none focus:border-foreground max-w-[160px]"
               >
-                <Download className="size-3.5" aria-hidden />
-                <span>{fa ? "خروجی CSV" : "Export CSV"}</span>
-              </a>
-            )}
-          </div>
+                <option value="">{fa ? "همه دوره‌ها" : "All courses"}</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {fa ? c.title : c.titleEn ?? c.title}
+                  </option>
+                ))}
+              </select>
 
-          {/* Count + Clear + Bulk Selection Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-            <div className="flex items-center gap-3">
-              <span className="tabular-nums">
-                {localeNumber(lang, filtered.length)} {fa ? "از" : "of"}{" "}
-                {localeNumber(lang, registrations.length)} {fa ? "ثبت‌نام" : "registrations"}
-              </span>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="h-7 min-h-0 bg-card border border-border rounded-md px-2 text-xs outline-none focus:border-foreground"
+              >
+                <option value="">{fa ? "همه وضعیت‌ها" : "All statuses"}</option>
+                <option value="PENDING">{regLabel(lang, "PENDING")}</option>
+                <option value="CONFIRMED">{regLabel(lang, "CONFIRMED")}</option>
+                <option value="CANCELLED">{regLabel(lang, "CANCELLED")}</option>
+              </select>
+
+              <select
+                value={paymentFilter}
+                onChange={(e) => setPaymentFilter(e.target.value)}
+                className="h-7 min-h-0 bg-card border border-border rounded-md px-2 text-xs outline-none focus:border-foreground"
+              >
+                <option value="">{fa ? "همه پرداخت‌ها" : "All payments"}</option>
+                <option value="UNPAID">{paymentLabel(lang, "UNPAID")}</option>
+                <option value="PAID">{paymentLabel(lang, "PAID")}</option>
+              </select>
+
+              <select
+                value={socialFilter}
+                onChange={(e) => setSocialFilter(e.target.value as "" | SocialPlatform)}
+                className="h-7 min-h-0 bg-card border border-border rounded-md px-2 text-xs outline-none focus:border-foreground hidden sm:block"
+              >
+                <option value="">{fa ? "همه پیام‌رسان‌ها" : "All socials"}</option>
+                {SOCIAL_PLATFORMS.map((p) => (
+                  <option key={p} value={p}>
+                    {fa ? SOCIAL_PLATFORM_META[p].labelFa : SOCIAL_PLATFORM_META[p].labelEn}
+                  </option>
+                ))}
+              </select>
+
               {(search || courseFilter || statusFilter || paymentFilter || socialFilter) && (
                 <button
                   type="button"
@@ -733,46 +708,62 @@ export function RegistrationsTable({
                     setPaymentFilter("");
                     setSocialFilter("");
                   }}
-                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+                  className="inline-flex h-7 items-center gap-1 rounded border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
                 >
                   <Filter className="size-3" />
-                  <span>{fa ? "پاک کردن فیلترها" : "Clear filters"}</span>
+                  <span>{fa ? "پاک کردن" : "Clear"}</span>
                 </button>
               )}
             </div>
 
-            {selectedIds.length > 0 && canUpdate && (
-              <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-foreground">
-                <span className="font-medium tabular-nums">
-                  {localeNumber(lang, selectedIds.length)} {fa ? "نفر انتخاب‌شده" : "selected"}
-                </span>
-                <button
-                  type="button"
-                  onClick={openComposerForSelected}
-                  className="inline-flex h-7 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-xs font-medium hover:opacity-90 whitespace-nowrap"
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
+                {localeNumber(lang, filtered.length)} / {localeNumber(lang, registrations.length)}
+              </span>
+              {canExport && (
+                <a
+                  href="/api/dashboard/registrations/export"
+                  download
+                  className="inline-flex h-7 min-h-0 items-center justify-center gap-1 border border-border bg-card rounded-md px-2 text-[11px] font-medium hover:bg-secondary whitespace-nowrap shrink-0"
                 >
-                  <Send className="size-3" />
-                  <span>{fa ? "ارسال پیام به انتخاب‌شده‌ها" : "Message selected"}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busyId === "bulk"}
-                  onClick={bulkConfirmSelected}
-                  className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border px-2 text-xs hover:bg-secondary whitespace-nowrap"
-                >
-                  <CheckCircle2 className="size-3 text-emerald-600" />
-                  <span>{fa ? "تایید گروهی" : "Confirm selected"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedIds([])}
-                  className="text-muted-foreground hover:text-foreground px-1"
-                >
-                  {fa ? "لغو" : "Clear"}
-                </button>
-              </div>
-            )}
+                  <Download className="size-3" aria-hidden />
+                  <span>CSV</span>
+                </a>
+              )}
+            </div>
           </div>
+
+          {selectedIds.length > 0 && canUpdate && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 text-xs text-foreground">
+              <span className="font-medium tabular-nums">
+                {localeNumber(lang, selectedIds.length)} {fa ? "انتخاب‌شده" : "selected"}
+              </span>
+              <button
+                type="button"
+                onClick={openComposerForSelected}
+                className="inline-flex h-6 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2 text-[11px] font-medium hover:opacity-90 whitespace-nowrap"
+              >
+                <Send className="size-3" />
+                <span>{fa ? "ارسال پیام" : "Message"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={busyId === "bulk"}
+                onClick={bulkConfirmSelected}
+                className="inline-flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary whitespace-nowrap"
+              >
+                <CheckCircle2 className="size-3 text-emerald-600" />
+                <span>{fa ? "تایید گروهی" : "Confirm"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="text-[11px] text-muted-foreground hover:text-foreground px-1"
+              >
+                {fa ? "لغو" : "Clear"}
+              </button>
+            </div>
+          )}
 
           {/* Registrations Table */}
           {filtered.length === 0 ? (
@@ -790,7 +781,7 @@ export function RegistrationsTable({
             </div>
           ) : (
             <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <div className="hidden lg:grid grid-cols-12 gap-2.5 border-b border-border bg-secondary/40 px-3 py-2 text-[11px] font-medium text-muted-foreground items-center">
+              <div className="hidden lg:grid grid-cols-12 gap-2 border-b border-border bg-secondary/40 px-3 py-1.5 text-[11px] font-medium text-muted-foreground items-center">
                 <div className="col-span-3 flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -818,11 +809,11 @@ export function RegistrationsTable({
                   return (
                     <li
                       key={r.id}
-                      className={`px-3 py-2 transition-colors ${
+                      className={`px-3 py-1.5 transition-colors ${
                         isSelected ? "bg-secondary/30" : "hover:bg-secondary/15"
                       }`}
                     >
-                      <div className="grid grid-cols-12 gap-2.5 items-center">
+                      <div className="grid grid-cols-12 gap-2 items-center">
                         {/* Student + Checkbox */}
                         <div className="col-span-12 lg:col-span-3 flex items-center gap-2 min-w-0">
                           <input
@@ -1736,14 +1727,14 @@ function StatBox({
 }) {
   const cls =
     tone === "amber"
-      ? "text-amber-700"
+      ? "text-amber-700 dark:text-amber-400"
       : tone === "emerald"
-        ? "text-emerald-700"
+        ? "text-emerald-700 dark:text-emerald-400"
         : "text-foreground";
   return (
-    <div className="rounded-lg border border-border bg-card p-2.5 sm:p-3">
-      <div className={`text-lg sm:text-xl font-medium tabular-nums ${cls}`}>{value}</div>
-      <div className="mt-0.5 text-xs text-muted-foreground truncate">{label}</div>
+    <div className="rounded-lg border border-border bg-card px-2.5 py-1.5 flex items-center justify-between gap-2">
+      <div className="text-[11px] text-muted-foreground truncate">{label}</div>
+      <div className={`text-sm sm:text-base font-medium tabular-nums shrink-0 ${cls}`}>{value}</div>
     </div>
   );
 }
@@ -1767,20 +1758,20 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-8 min-h-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+      className={`inline-flex h-7 min-h-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-card text-foreground hover:bg-secondary"
       }`}
     >
-      <Icon className="size-3.5" aria-hidden />
+      <Icon className="size-3" aria-hidden />
       <span>{label}</span>
       <span
         className={`tabular-nums text-[11px] ${
           active
             ? "opacity-80"
             : highlight
-              ? "text-amber-700 font-semibold"
+              ? "text-amber-700 dark:text-amber-400 font-semibold"
               : "text-muted-foreground"
         }`}
       >

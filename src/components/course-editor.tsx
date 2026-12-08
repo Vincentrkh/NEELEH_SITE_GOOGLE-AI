@@ -22,6 +22,7 @@ import {
   Clock,
   ExternalLink,
   Languages,
+  Sparkles,
 } from "lucide-react";
 
 /**
@@ -124,6 +125,8 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
   const [tagEnInput, setTagEnInput] = useState("");
   const [openSection, setOpenSection] = useState<number | null>(0);
   const [showEnglish, setShowEnglish] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"basic" | "logistics" | "curriculum" | "sessions">("basic");
 
   const isEdit = !!data.id;
 
@@ -297,242 +300,265 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      {/* Live synchronized enrollment telemetry card */}
+    <form onSubmit={onSubmit} className="space-y-2.5">
+      {/* Compact Single-Row Enrollment Telemetry Strip */}
       {isEdit && data.id && data.metrics && (
-        <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                همگام‌سازی خودکار با بخش ثبت‌نام‌ها
-              </p>
-              <h2 className="text-xs font-medium mt-0.5">
-                آمار زنده ظرفیت و وضعیت این دوره: {regStatusLabel("fa", data.metrics.derivedRegStatus)}
-              </h2>
-            </div>
-            <Link
-              href={`/dashboard/registrations?courseId=${data.id}`}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-[11px] font-medium hover:bg-secondary transition-colors"
-            >
-              <span>مشاهده ثبت‌نام‌های این دوره</span>
-              <ExternalLink className="size-3" aria-hidden />
-            </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+            <span className="font-medium text-foreground">
+              {regStatusLabel("fa", data.metrics.derivedRegStatus)}
+            </span>
+            <span className="text-muted-foreground flex items-center gap-1">
+              <Users className="size-3" aria-hidden />
+              {localeNumber("fa", data.metrics.activeCount)}/{localeNumber("fa", data.capacity)}
+            </span>
+            <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+              <CheckCircle2 className="size-3" aria-hidden />
+              {localeNumber("fa", data.metrics.confirmedCount)} تایید
+            </span>
+            <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1">
+              <Clock className="size-3" aria-hidden />
+              {localeNumber("fa", data.metrics.pendingCount)} انتظار
+            </span>
+            <span className="text-muted-foreground">
+              وصولی:{" "}
+              <strong className="text-foreground font-medium">
+                {data.metrics.paidRevenue > 0 ? localePrice("fa", data.metrics.paidRevenue) : "۰ تومان"}
+              </strong>
+            </span>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <div className="rounded border border-border/80 bg-secondary/25 p-2">
-              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                <Users className="size-3" aria-hidden />
-                <span>ثبت‌نام فعال</span>
-              </div>
-              <div className="text-sm font-medium tabular-nums mt-0.5">
-                {localeNumber("fa", data.metrics.activeCount)} / {localeNumber("fa", data.capacity)}
-              </div>
-            </div>
-            <div className="rounded border border-border/80 bg-secondary/25 p-2">
-              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                <CheckCircle2 className="size-3 text-emerald-600" aria-hidden />
-                <span>تایید شده</span>
-              </div>
-              <div className="text-sm font-medium tabular-nums mt-0.5">
-                {localeNumber("fa", data.metrics.confirmedCount)}
-              </div>
-            </div>
-            <div className="rounded border border-border/80 bg-secondary/25 p-2">
-              <div className="flex items-center gap-1 text-[10.5px] text-muted-foreground">
-                <Clock className="size-3 text-amber-600" aria-hidden />
-                <span>در انتظار تایید</span>
-              </div>
-              <div className="text-sm font-medium tabular-nums mt-0.5">
-                {localeNumber("fa", data.metrics.pendingCount)}
-              </div>
-            </div>
-            <div className="rounded border border-border/80 bg-secondary/25 p-2">
-              <div className="text-[10.5px] text-muted-foreground">صندلی باقیمانده</div>
-              <div className="text-sm font-medium tabular-nums mt-0.5 text-emerald-700 dark:text-emerald-400">
-                {localeNumber("fa", Math.max(0, data.capacity - data.metrics.activeCount))}
-              </div>
-            </div>
-            <div className="rounded border border-border/80 bg-secondary/25 p-2">
-              <div className="text-[10.5px] text-muted-foreground">درآمد وصول‌شده</div>
-              <div className="text-xs font-medium tabular-nums mt-0.5">
-                {data.metrics.paidRevenue > 0
-                  ? localePrice("fa", data.metrics.paidRevenue)
-                  : "۰ تومان"}
-              </div>
-            </div>
-          </div>
-          <p className="text-[10.5px] text-muted-foreground">
-            با تغییر ظرفیت دوره یا تایید/لغو ثبت‌نام در جدول ثبت‌نام‌ها، وضعیت «ثبت‌نام فعال / تکمیل ظرفیت» و نمایش کارت‌های سایت به‌صورت خودکار به‌روزرسانی می‌شود.
-          </p>
-        </section>
+          <Link
+            href={`/dashboard/registrations?courseId=${data.id}`}
+            className="inline-flex h-6 items-center gap-1 rounded border border-border px-2 text-[11px] font-medium hover:bg-secondary transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>ثبت‌نام‌ها</span>
+            <ExternalLink className="size-3" aria-hidden />
+          </Link>
+        </div>
       )}
 
-      {/* AI Course Architect Panel */}
-      <AiCourseStudioPanel
-        mode={isEdit ? "edit" : "generate"}
-        courseId={data.id}
-        currentDraft={{
-          title: data.title,
-          titleEn: data.titleEn,
-          tier: data.tier,
-          category: data.category,
-          categoryEn: data.categoryEn,
-          description: data.description,
-          descriptionEn: data.descriptionEn,
-          about: data.about,
-          aboutEn: data.aboutEn,
-          tags: data.tags,
-          tagsEn: data.tagsEn,
-          outputs: data.outputs,
-          outputsEn: data.outputsEn,
-          prereqs: data.prereqs,
-          prereqsEn: data.prereqsEn,
-          tools: data.tools,
-          durationHrs: data.durationHrs,
-          sessionDurationHrs: data.sessionDurationHrs,
-          sessionsPerWeek: data.sessionsPerWeek,
-          price: data.price,
-          capacity: data.capacity,
-          bannerUrl: data.bannerUrl,
-          sections: data.sections.map((s) => ({ title: s.title, items: s.items })),
-        }}
-        allowAutoSave={false}
-        onApplyDraft={applyAiDraft}
-        canUndo={Boolean(undoSnapshot)}
-        onUndo={() => {
-          if (undoSnapshot) {
-            setData(undoSnapshot);
-            setUndoSnapshot(null);
-          }
-        }}
-      />
+      {/* Workspace Tabs + AI / EN / Save Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center gap-1">
+          {(
+            [
+              { id: "basic", label: "اطلاعات پایه" },
+              { id: "logistics", label: "ظرفیت، قیمت و کاور" },
+              { id: "curriculum", label: `خروجی و سرفصل (${data.sections.length})` },
+              ...(isEdit && data.id ? [{ id: "sessions", label: "سانس‌های کلاس" }] : []),
+            ] as const
+          ).map((tabItem) => (
+            <button
+              key={tabItem.id}
+              type="button"
+              onClick={() => setActiveTab(tabItem.id as typeof activeTab)}
+              className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === tabItem.id
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              }`}
+            >
+              {tabItem.label}
+            </button>
+          ))}
+        </div>
 
-      {/* Section: Basic info */}
-      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            اطلاعات پایه
-          </legend>
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowEnglish((v) => !v)}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+            className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] transition-colors cursor-pointer ${
+              showEnglish
+                ? "border-foreground bg-secondary text-foreground font-medium"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
           >
             <Languages className="size-3" aria-hidden />
-            <span>{showEnglish ? "بستن فیلدهای انگلیسی" : "نمایش/ویرایش نسخه انگلیسی (EN)"}</span>
+            <span>EN</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAiOpen((v) => !v)}
+            className={`inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              aiOpen
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-background text-foreground hover:bg-secondary/60"
+            }`}
+          >
+            <Sparkles className="size-3" aria-hidden />
+            <span>{aiOpen ? "بستن AI" : "دستیار AI"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            انصراف
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="inline-flex h-7 items-center gap-1.5 bg-foreground text-background rounded-md px-3 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {busy ? <Loader2 className="size-3 animate-spin" /> : <Save className="size-3" />}
+            <span>{isEdit ? "ذخیره و همگام‌سازی" : "ساخت دوره"}</span>
           </button>
         </div>
+      </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="عنوان دوره *">
-            <Input
-              value={data.title}
-              onChange={(v) => update("title", v)}
-              placeholder="مثلاً: مسترفصل نقشه‌کشی فاز ۲ با AutoCAD"
-              required
-            />
-          </Field>
-          <Field label="دسته‌بندی">
-            <Input
-              value={data.category}
-              onChange={(v) => update("category", v)}
-              placeholder="مثلاً: نقشه‌کشی و فاز دو"
-            />
-          </Field>
-        </div>
+      {/* Collapsible AI Course Architect Panel */}
+      {aiOpen && (
+        <AiCourseStudioPanel
+          mode={isEdit ? "edit" : "generate"}
+          courseId={data.id}
+          currentDraft={{
+            title: data.title,
+            titleEn: data.titleEn,
+            tier: data.tier,
+            category: data.category,
+            categoryEn: data.categoryEn,
+            description: data.description,
+            descriptionEn: data.descriptionEn,
+            about: data.about,
+            aboutEn: data.aboutEn,
+            tags: data.tags,
+            tagsEn: data.tagsEn,
+            outputs: data.outputs,
+            outputsEn: data.outputsEn,
+            prereqs: data.prereqs,
+            prereqsEn: data.prereqsEn,
+            tools: data.tools,
+            durationHrs: data.durationHrs,
+            sessionDurationHrs: data.sessionDurationHrs,
+            sessionsPerWeek: data.sessionsPerWeek,
+            price: data.price,
+            capacity: data.capacity,
+            bannerUrl: data.bannerUrl,
+            sections: data.sections.map((s) => ({ title: s.title, items: s.items })),
+          }}
+          allowAutoSave={false}
+          onApplyDraft={applyAiDraft}
+          canUndo={Boolean(undoSnapshot)}
+          onUndo={() => {
+            if (undoSnapshot) {
+              setData(undoSnapshot);
+              setUndoSnapshot(null);
+            }
+          }}
+        />
+      )}
 
-        {showEnglish && (
-          <div className="grid gap-3 sm:grid-cols-2 rounded-md border border-dashed border-border p-2.5 bg-secondary/15">
-            <Field label="English Title">
+      {/* TAB 1: Basic Info */}
+      {activeTab === "basic" && (
+        <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2">
+              <Field label="عنوان دوره *">
+                <Input
+                  value={data.title}
+                  onChange={(v) => update("title", v)}
+                  placeholder="مثلاً: مسترفصل نقشه‌کشی فاز ۲ با AutoCAD"
+                />
+              </Field>
+            </div>
+            <Field label="دسته‌بندی">
               <Input
-                value={data.titleEn}
-                onChange={(v) => update("titleEn", v)}
-                placeholder="e.g. Phase-2 Construction Documentation with AutoCAD"
-                dir="ltr"
+                value={data.category}
+                onChange={(v) => update("category", v)}
+                placeholder="مثلاً: نقشه‌کشی و فاز دو"
               />
             </Field>
-            <Field label="English Category">
-              <Input
-                value={data.categoryEn}
-                onChange={(v) => update("categoryEn", v)}
-                placeholder="e.g. Phase-2 CAD"
-                dir="ltr"
+            <Field label="سطح دوره">
+              <Select
+                value={data.tier}
+                onChange={(v) => update("tier", v as CourseData["tier"])}
+                options={[
+                  { value: "BEGINNER", label: "مبتدی (Foundation)" },
+                  { value: "INTERMEDIATE", label: "متوسط (Intermediate)" },
+                  { value: "PRO", label: "حرفه‌ای (Advanced)" },
+                ]}
               />
             </Field>
           </div>
-        )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="سطح دوره">
-            <Select
-              value={data.tier}
-              onChange={(v) => update("tier", v as CourseData["tier"])}
-              options={[
-                { value: "BEGINNER", label: "مبتدی (Foundation)" },
-                { value: "INTERMEDIATE", label: "متوسط (Intermediate)" },
-                { value: "PRO", label: "حرفه‌ای (Advanced)" },
-              ]}
-            />
-          </Field>
-          <Field label="وضعیت ثبت‌نام (OPEN/FULL خودکار با ظرفیت همگام می‌شود)">
-            <Select
-              value={data.regStatus}
-              onChange={(v) => update("regStatus", v as CourseData["regStatus"])}
-              options={[
-                { value: "OPEN", label: "خودکار (فعال تا تکمیل ظرفیت)" },
-                { value: "FULL", label: "تکمیل ظرفیت" },
-                { value: "CLOSED", label: "بستن دستی ثبت‌نام" },
-              ]}
-            />
-          </Field>
-        </div>
+          {showEnglish && (
+            <div className="grid gap-2.5 sm:grid-cols-2 rounded-md border border-dashed border-border p-2 bg-secondary/15">
+              <Field label="English Title">
+                <Input
+                  value={data.titleEn}
+                  onChange={(v) => update("titleEn", v)}
+                  placeholder="e.g. Phase-2 Construction Documentation with AutoCAD"
+                  dir="ltr"
+                />
+              </Field>
+              <Field label="English Category">
+                <Input
+                  value={data.categoryEn}
+                  onChange={(v) => update("categoryEn", v)}
+                  placeholder="e.g. Phase-2 CAD"
+                  dir="ltr"
+                />
+              </Field>
+            </div>
+          )}
 
-        <Field label="توضیح کوتاه (برای کارت دوره)">
-          <Textarea
-            value={data.description}
-            onChange={(v) => update("description", v)}
-            rows={2}
-            placeholder="یک جمله کوتاه که دوره را معرفی می‌کند"
-          />
-        </Field>
+          <div className="grid gap-2.5 lg:grid-cols-2">
+            <Field label="توضیح کوتاه (برای کارت دوره)">
+              <Textarea
+                value={data.description}
+                onChange={(v) => update("description", v)}
+                rows={2}
+                placeholder="یک جمله کوتاه که دوره را معرفی می‌کند"
+              />
+            </Field>
+            <Field label="وضعیت ثبت‌نام (OPEN/FULL خودکار همگام می‌شود)">
+              <Select
+                value={data.regStatus}
+                onChange={(v) => update("regStatus", v as CourseData["regStatus"])}
+                options={[
+                  { value: "OPEN", label: "خودکار (فعال تا تکمیل ظرفیت)" },
+                  { value: "FULL", label: "تکمیل ظرفیت" },
+                  { value: "CLOSED", label: "بستن دستی ثبت‌نام" },
+                ]}
+              />
+            </Field>
+          </div>
 
-        {showEnglish && (
-          <Field label="English Short Description">
+          {showEnglish && (
+            <Field label="English Short Description">
+              <Textarea
+                value={data.descriptionEn}
+                onChange={(v) => update("descriptionEn", v)}
+                rows={2}
+                placeholder="Concise one-sentence summary for the English card"
+                dir="ltr"
+              />
+            </Field>
+          )}
+
+          <Field label="درباره دوره (چالش و راه‌حل)">
             <Textarea
-              value={data.descriptionEn}
-              onChange={(v) => update("descriptionEn", v)}
-              rows={2}
-              placeholder="Concise one-sentence summary for the English card"
-              dir="ltr"
+              value={data.about}
+              onChange={(v) => update("about", v)}
+              rows={3}
+              placeholder="چرا این دوره مهم است و چه چیزی را حل می‌کند؟"
             />
           </Field>
-        )}
 
-        <Field label="درباره دوره (چالش و راه‌حل)">
-          <Textarea
-            value={data.about}
-            onChange={(v) => update("about", v)}
-            rows={4}
-            placeholder="چرا این دوره مهم است و چه چیزی را حل می‌کند؟"
-          />
-        </Field>
+          {showEnglish && (
+            <Field label="English About Copy">
+              <Textarea
+                value={data.aboutEn}
+                onChange={(v) => update("aboutEn", v)}
+                rows={3}
+                placeholder="Detailed overview and problem/solution narrative in English"
+                dir="ltr"
+              />
+            </Field>
+          )}
 
-        {showEnglish && (
-          <Field label="English About Copy">
-            <Textarea
-              value={data.aboutEn}
-              onChange={(v) => update("aboutEn", v)}
-              rows={4}
-              placeholder="Detailed overview and problem/solution narrative in English"
-              dir="ltr"
-            />
-          </Field>
-        )}
-
-        {/* Tags */}
-        <Field label="برچسب‌ها">
-            <div className="flex flex-wrap gap-1.5 mb-1.5">
+          <Field label="برچسب‌ها">
+            <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
               {data.tags.map((t) => (
                 <span
                   key={t}
@@ -549,8 +575,6 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                   </button>
                 </span>
               ))}
-            </div>
-            <div className="flex gap-2">
               <input
                 type="text"
                 value={tagInput}
@@ -561,13 +585,13 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                     addTag();
                   }
                 }}
-                placeholder="مثلاً: پروژه‌محور، حضوری"
-                className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
+                placeholder="برچسب جدید + Enter..."
+                className="min-w-[160px] flex-1 max-w-xs bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
               />
               <button
                 type="button"
                 onClick={addTag}
-                className="flex h-7 items-center gap-1 rounded border border-border px-2.5 text-[11px] hover:bg-secondary transition-colors"
+                className="flex h-7 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary transition-colors"
               >
                 <Plus className="size-3" />
                 افزودن
@@ -577,7 +601,7 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
 
           {showEnglish && (
             <Field label="English Tags">
-              <div className="flex flex-wrap gap-1.5 mb-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {data.tagsEn.map((t) => (
                   <span
                     key={t}
@@ -594,8 +618,6 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                     </button>
                   </span>
                 ))}
-              </div>
-              <div className="flex gap-2">
                 <input
                   type="text"
                   dir="ltr"
@@ -607,13 +629,13 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
                       addTagEn();
                     }
                   }}
-                  placeholder="e.g. Project-Based, BIM"
-                  className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
+                  placeholder="Add EN tag..."
+                  className="min-w-[150px] flex-1 max-w-xs bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
                 />
                 <button
                   type="button"
                   onClick={addTagEn}
-                  className="flex h-7 items-center gap-1 rounded border border-border px-2.5 text-[11px] hover:bg-secondary transition-colors"
+                  className="flex h-7 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary transition-colors"
                 >
                   <Plus className="size-3" />
                   Add
@@ -621,171 +643,141 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
               </div>
             </Field>
           )}
-      </fieldset>
+        </fieldset>
+      )}
 
-      {/* Section: Logistics */}
-      <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          جزئیات ظرفیت، زمان‌بندی و نمایش
-        </legend>
-        <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          <Field label="ساعات دوره">
-            <NumberInput value={data.durationHrs} onChange={(v) => update("durationHrs", v)} />
-          </Field>
-          <Field label="مدت جلسه (ساعت)">
-            <NumberInput
-              value={data.sessionDurationHrs}
-              onChange={(v) => update("sessionDurationHrs", Math.max(1, v))}
-            />
-          </Field>
-          <Field label="جلسه در هفته">
-            <NumberInput
-              value={data.sessionsPerWeek}
-              onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(6, v)))}
-            />
-          </Field>
-          <Field label="ظرفیت (نفر)">
-            <NumberInput value={data.capacity} onChange={(v) => update("capacity", Math.max(1, v))} />
-          </Field>
-          <Field label="ترتیب نمایش">
-            <NumberInput value={data.sortOrder} onChange={(v) => update("sortOrder", v)} />
-          </Field>
-          <Field label="قیمت (تومان)">
-            <NumberInput
-              value={data.price}
-              onChange={(v) => update("price", v)}
-              className="w-full max-w-[155px]"
-            />
-          </Field>
-        </div>
-
-        <Field label="نرم‌افزارها و ابزارهای کلیدی">
-          <Input
-            value={data.tools}
-            onChange={(v) => update("tools", v)}
-            placeholder="مثلاً: Autodesk Revit 2025, Navisworks, Enscape"
-            dir="ltr"
-          />
-        </Field>
-
-        <Field label="پیش‌نیازها">
-          <Textarea
-            value={data.prereqs}
-            onChange={(v) => update("prereqs", v)}
-            rows={2}
-            placeholder="مثلاً: آشنایی با اتوکد مقدماتی"
-          />
-        </Field>
-
-        {showEnglish && (
-          <Field label="English Prerequisites">
-            <Textarea
-              value={data.prereqsEn}
-              onChange={(v) => update("prereqsEn", v)}
-              rows={2}
-              placeholder="e.g. Basic familiarity with CAD drafting"
-              dir="ltr"
-            />
-          </Field>
-        )}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="آدرس کاور SVG / تصویر">
-            <Input
-              value={data.bannerUrl}
-              onChange={(v) => update("bannerUrl", v)}
-              placeholder="/images/courses/autocad-phase2.svg"
-              dir="ltr"
-            />
-          </Field>
-          <Field label="انتخاب سریع کاور SVG انیمیشن">
-            <Select
-              value={
-                (COURSE_SVG_LIBRARY as readonly string[]).includes(data.bannerUrl)
-                  ? data.bannerUrl
-                  : ""
-              }
-              onChange={(v) => {
-                if (v) update("bannerUrl", v);
-              }}
-              options={[
-                { value: "", label: "انتخاب کاور پیش‌فرض..." },
-                ...COURSE_SVG_LIBRARY.map((svg) => ({
-                  value: svg,
-                  label: svg.replace("/images/courses/", ""),
-                })),
-              ]}
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Toggle
-            label="دوره برجسته (نمایش در صفحه اصلی)"
-            value={data.featured}
-            onChange={(v) => update("featured", v)}
-          />
-          <Toggle
-            label="منتشر شده (قابل مشاهده در سایت)"
-            value={data.published}
-            onChange={(v) => update("published", v)}
-          />
-        </div>
-      </fieldset>
-
-      {/* Section: Outputs */}
-      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          خروجی‌های دوره
-        </legend>
-        {data.outputs.map((o, i) => (
-          <div key={i} className="flex gap-2 items-center">
-            <span className="text-[11px] text-muted-foreground tabular-nums">{i + 1}.</span>
-            <input
-              type="text"
-              value={o}
-              onChange={(e) => updateOutput(i, e.target.value)}
-              placeholder="مثلاً: پکیج کامل فاز ۲ یک ساختمان مسکونی"
-              className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
-            />
-            <button
-              type="button"
-              onClick={() => removeOutput(i)}
-              className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-              aria-label="حذف"
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+      {/* TAB 2: Logistics & Cover */}
+      {activeTab === "logistics" && (
+        <fieldset className="space-y-2.5 rounded-lg border border-border bg-card p-3">
+          <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+            <Field label="ساعات دوره">
+              <NumberInput value={data.durationHrs} onChange={(v) => update("durationHrs", v)} />
+            </Field>
+            <Field label="مدت جلسه (ساعت)">
+              <NumberInput
+                value={data.sessionDurationHrs}
+                onChange={(v) => update("sessionDurationHrs", Math.max(1, v))}
+              />
+            </Field>
+            <Field label="جلسه در هفته">
+              <NumberInput
+                value={data.sessionsPerWeek}
+                onChange={(v) => update("sessionsPerWeek", Math.max(1, Math.min(6, v)))}
+              />
+            </Field>
+            <Field label="ظرفیت (نفر)">
+              <NumberInput value={data.capacity} onChange={(v) => update("capacity", Math.max(1, v))} />
+            </Field>
+            <Field label="ترتیب نمایش">
+              <NumberInput value={data.sortOrder} onChange={(v) => update("sortOrder", v)} />
+            </Field>
+            <Field label="قیمت (تومان)">
+              <NumberInput
+                value={data.price}
+                onChange={(v) => update("price", v)}
+                className="w-full max-w-[155px]"
+              />
+            </Field>
           </div>
-        ))}
-        <button
-          type="button"
-          onClick={addOutput}
-          className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Plus className="size-3.5" />
-          افزودن خروجی
-        </button>
 
-        {showEnglish && (
-          <div className="pt-2.5 mt-2.5 border-t border-border space-y-1.5">
-            <div className="text-[11px] text-muted-foreground">English Course Outputs</div>
-            {data.outputsEn.map((o, i) => (
-              <div key={i} className="flex gap-2 items-center">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <Field label="نرم‌افزارها و ابزارهای کلیدی">
+              <Input
+                value={data.tools}
+                onChange={(v) => update("tools", v)}
+                placeholder="مثلاً: Autodesk Revit 2025, Navisworks, Enscape"
+                dir="ltr"
+              />
+            </Field>
+            <Field label="پیش‌نیازها">
+              <Input
+                value={data.prereqs}
+                onChange={(v) => update("prereqs", v)}
+                placeholder="مثلاً: آشنایی با اتوکد مقدماتی"
+              />
+            </Field>
+          </div>
+
+          {showEnglish && (
+            <Field label="English Prerequisites">
+              <Textarea
+                value={data.prereqsEn}
+                onChange={(v) => update("prereqsEn", v)}
+                rows={2}
+                placeholder="e.g. Basic familiarity with CAD drafting"
+                dir="ltr"
+              />
+            </Field>
+          )}
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <Field label="آدرس کاور SVG / تصویر">
+              <Input
+                value={data.bannerUrl}
+                onChange={(v) => update("bannerUrl", v)}
+                placeholder="/images/courses/autocad-phase2.svg"
+                dir="ltr"
+              />
+            </Field>
+            <Field label="انتخاب سریع کاور SVG انیمیشن">
+              <Select
+                value={
+                  (COURSE_SVG_LIBRARY as readonly string[]).includes(data.bannerUrl)
+                    ? data.bannerUrl
+                    : ""
+                }
+                onChange={(v) => {
+                  if (v) update("bannerUrl", v);
+                }}
+                options={[
+                  { value: "", label: "انتخاب کاور پیش‌فرض..." },
+                  ...COURSE_SVG_LIBRARY.map((svg) => ({
+                    value: svg,
+                    label: svg.replace("/images/courses/", ""),
+                  })),
+                ]}
+              />
+            </Field>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 pt-1 border-t border-border">
+            <Toggle
+              label="دوره برجسته (نمایش در صفحه اصلی)"
+              value={data.featured}
+              onChange={(v) => update("featured", v)}
+            />
+            <Toggle
+              label="منتشر شده (قابل مشاهده در سایت)"
+              value={data.published}
+              onChange={(v) => update("published", v)}
+            />
+          </div>
+        </fieldset>
+      )}
+
+      {/* TAB 3: Outputs & Syllabus Sections */}
+      {activeTab === "curriculum" && (
+        <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-2.5 items-start">
+          {/* Outputs */}
+          <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              خروجی‌های دوره
+            </legend>
+            {data.outputs.map((o, i) => (
+              <div key={i} className="flex gap-1.5 items-center">
                 <span className="text-[11px] text-muted-foreground tabular-nums">{i + 1}.</span>
                 <input
                   type="text"
-                  dir="ltr"
                   value={o}
-                  onChange={(e) => updateOutputEn(i, e.target.value)}
-                  placeholder="English deliverable item"
+                  onChange={(e) => updateOutput(i, e.target.value)}
+                  placeholder="مثلاً: پکیج کامل فاز ۲"
                   className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
                 />
                 <button
                   type="button"
-                  onClick={() => removeOutputEn(i)}
-                  className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-                  aria-label="Remove"
+                  onClick={() => removeOutput(i)}
+                  className="flex size-6 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                  aria-label="حذف"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -793,146 +785,159 @@ export function CourseEditor({ initial }: { initial?: CourseData }) {
             ))}
             <button
               type="button"
-              onClick={addOutputEn}
+              onClick={addOutput}
               className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Plus className="size-3.5" />
-              Add English Output
+              افزودن خروجی
             </button>
-          </div>
-        )}
-      </fieldset>
 
-      {/* Section: Sections */}
-      <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3 sm:p-3.5">
-        <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          سرفصل‌های دوره
-        </legend>
-        {data.sections.map((s, si) => {
-          const open = openSection === si;
-          return (
-            <div key={si} className="rounded-md border border-border bg-background/50">
-              {/* Section header */}
-              <div className="flex items-center gap-1.5 p-2">
+            {showEnglish && (
+              <div className="pt-2 mt-2 border-t border-border space-y-1.5">
+                <div className="text-[11px] text-muted-foreground">English Outputs</div>
+                {data.outputsEn.map((o, i) => (
+                  <div key={i} className="flex gap-1.5 items-center">
+                    <span className="text-[11px] text-muted-foreground tabular-nums">{i + 1}.</span>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={o}
+                      onChange={(e) => updateOutputEn(i, e.target.value)}
+                      placeholder="English deliverable item"
+                      className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeOutputEn(i)}
+                      className="flex size-6 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                      aria-label="Remove"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
                 <button
                   type="button"
-                  onClick={() => setOpenSection(open ? null : si)}
-                  className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground"
-                  aria-label={open ? "جمع کردن" : "باز کردن"}
+                  onClick={addOutputEn}
+                  className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {open ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5 rotate-90" />}
+                  <Plus className="size-3.5" />
+                  Add English Output
                 </button>
-                <input
-                  type="text"
-                  value={s.title}
-                  onChange={(e) => updateSectionTitle(si, e.target.value)}
-                  placeholder={`فصل ${si + 1} — عنوان`}
-                  className="flex-1 bg-transparent border-b border-border py-1 text-xs font-medium outline-none focus:border-foreground transition-colors"
-                />
-                <div className="flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => moveSection(si, -1)}
-                    disabled={si === 0}
-                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                    aria-label="بالا"
-                  >
-                    <ChevronUp className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveSection(si, 1)}
-                    disabled={si === data.sections.length - 1}
-                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors"
-                    aria-label="پایین"
-                  >
-                    <ChevronDown className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeSection(si)}
-                    className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-                    aria-label="حذف فصل"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
               </div>
-              {/* Items list */}
-              {open && (
-                <div className="px-2.5 pb-2.5 space-y-1.5">
-                  {s.items.map((item, ii) => (
-                    <div key={ii} className="flex gap-2 items-center">
-                      <span className="text-[11px] text-muted-foreground">—</span>
-                      <input
-                        type="text"
-                        value={item}
-                        onChange={(e) => updateSectionItem(si, ii, e.target.value)}
-                        placeholder={`سرفصل ${ii + 1}`}
-                        className="flex-1 bg-transparent border-b border-border py-1 text-xs outline-none focus:border-foreground transition-colors"
-                      />
+            )}
+          </fieldset>
+
+          {/* Sections */}
+          <fieldset className="space-y-2 rounded-lg border border-border bg-card p-3">
+            <legend className="px-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              سرفصل‌های دوره
+            </legend>
+            <div className="space-y-1.5 max-h-[420px] overflow-y-auto pe-1">
+              {data.sections.map((s, si) => {
+                const open = openSection === si;
+                return (
+                  <div key={si} className="rounded-md border border-border bg-background/50">
+                    <div className="flex items-center gap-1.5 p-1.5">
                       <button
                         type="button"
-                        onClick={() => removeSectionItem(si, ii)}
-                        className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-                        aria-label="حذف"
+                        onClick={() => setOpenSection(open ? null : si)}
+                        className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground"
+                        aria-label={open ? "جمع کردن" : "باز کردن"}
                       >
-                        <X className="size-3" />
+                        {open ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5 rotate-90" />}
                       </button>
+                      <input
+                        type="text"
+                        value={s.title}
+                        onChange={(e) => updateSectionTitle(si, e.target.value)}
+                        placeholder={`فصل ${si + 1} — عنوان`}
+                        className="flex-1 bg-transparent border-b border-border py-0.5 text-xs font-medium outline-none focus:border-foreground transition-colors"
+                      />
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => moveSection(si, -1)}
+                          disabled={si === 0}
+                          className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          aria-label="بالا"
+                        >
+                          <ChevronUp className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveSection(si, 1)}
+                          disabled={si === data.sections.length - 1}
+                          className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30"
+                          aria-label="پایین"
+                        >
+                          <ChevronDown className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeSection(si)}
+                          className="flex size-6 items-center justify-center text-muted-foreground hover:text-destructive"
+                          aria-label="حذف فصل"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => addSectionItem(si)}
-                    className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Plus className="size-3" />
-                    افزودن سرفصل
-                  </button>
-                </div>
-              )}
+                    {open && (
+                      <div className="px-2 pb-2 space-y-1">
+                        {s.items.map((item, ii) => (
+                          <div key={ii} className="flex gap-1.5 items-center">
+                            <span className="text-[11px] text-muted-foreground">—</span>
+                            <input
+                              type="text"
+                              value={item}
+                              onChange={(e) => updateSectionItem(si, ii, e.target.value)}
+                              placeholder={`سرفصل ${ii + 1}`}
+                              className="flex-1 bg-transparent border-b border-border py-0.5 text-xs outline-none focus:border-foreground"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeSectionItem(si, ii)}
+                              className="flex size-6 items-center justify-center text-muted-foreground hover:text-destructive"
+                              aria-label="حذف"
+                            >
+                              <X className="size-3" />
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => addSectionItem(si)}
+                          className="flex h-6 items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                        >
+                          <Plus className="size-3" />
+                          افزودن سرفصل
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-        <button
-          type="button"
-          onClick={addSection}
-          className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Plus className="size-3.5" />
-          افزودن فصل جدید
-        </button>
-      </fieldset>
+            <button
+              type="button"
+              onClick={addSection}
+              className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Plus className="size-3.5" />
+              افزودن فصل جدید
+            </button>
+          </fieldset>
+        </div>
+      )}
 
-      {isEdit && data.id && (
+      {/* TAB 4: Sessions */}
+      {activeTab === "sessions" && isEdit && data.id && (
         <StudioSessionManager
           courseId={data.id}
           sessionDurationHrs={data.sessionDurationHrs || 2}
         />
       )}
-
-      {/* Submit */}
-      <div className="flex items-center justify-end gap-2 sticky bottom-3 z-10">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="flex h-8 items-center px-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          انصراف
-        </button>
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex h-8 items-center gap-1.5 bg-foreground text-background rounded-md px-4 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
-        >
-          {busy ? (
-            <Loader2 className="size-3.5 animate-spin" />
-          ) : (
-            <Save className="size-3.5" />
-          )}
-          {isEdit ? "ذخیره و همگام‌سازی" : "ساخت دوره"}
-        </button>
-      </div>
     </form>
   );
 }
