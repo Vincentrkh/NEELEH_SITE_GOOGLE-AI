@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Ensures the SQLite database (`db/custom.db`) exists, matches the Prisma schema,
- * and is seeded before `next dev` starts—preventing Error code 14 after snapshot resets.
- * Fast-path (<10ms) when `db/custom.db` already exists and is non-empty.
+ * and stays synchronized with repository catalog/seed datasets without overwriting
+ * users, enrollments, leads, or admin theme customizations.
+ * Fast-path (<10ms) when `db/custom.db` and `db/.seed-sync-hash` match.
  */
+import crypto from "node:crypto";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +13,37 @@ import path from "node:path";
 const root = process.cwd();
 const dbDir = path.join(root, "db");
 const dbFile = path.join(dbDir, "custom.db");
+const hashMarkerFile = path.join(dbDir, ".seed-sync-hash");
+
+const SEED_WATCH_FILES = [
+  "scripts/data/curriculum-seed.json",
+  "scripts/seed-courses.ts",
+  "scripts/seed-en-translations.ts",
+  "scripts/seed-course-articles.ts",
+  "src/lib/quick-bank-seed.ts",
+  "src/lib/exam-seed-data.ts",
+  "src/lib/permissions.ts",
+  "src/lib/menu-defaults.ts",
+];
+
+function computeSeedFingerprint() {
+  const hash = crypto.createHash("sha256");
+  for (const rel of SEED_WATCH_FILES) {
+    const abs = path.join(root, rel);
+    hash.update(rel);
+    hash.update("\0");
+    if (fs.existsSync(abs)) {
+      const buf = fs.readFileSync(abs);
+      hash.update(String(buf.length));
+      hash.update("\0");
+      hash.update(buf);
+    } else {
+      hash.update("MISSING");
+    }
+    hash.update("\n");
+  }
+  return hash.digest("hex");
+}
 
 function run(cmd) {
   execSync(cmd, { cwd: root, stdio: "inherit" });
@@ -38,16 +71,35 @@ if (!hasDb) {
     }
   })();
 
-  const runner = hasBun ? "bun" : "npx tsx";
-
   run(`${prismaBin} db push --accept-data-loss`);
-  run(`${runner} scripts/seed.ts`);
-  run(`${runner} scripts/seed-courses.ts`);
-  run(`${runner} scripts/seed-en-translations.ts`);
-  run(`${runner} scripts/seed-course-articles.ts`);
-  run(`${runner} scripts/seed-quick-bank.ts`);
-  run(
-    `${runner} -e 'import { ensureDefaultCourseExams } from "./src/lib/exam-seed"; ensureDefaultCourseExams().then(() => process.exit(0));'`,
-  );
+  if (hasBun) {
+    run("bun scripts/seed.ts");
+  } else {
+    try {
+      run("npx tsx scripts/seed.ts");
+    } catch {
+      console.warn("[ensure-db] scripts/seed.ts skipped (no bun/tsx); running catalog sync...");
+    }
+  }
+  run(`node scripts/sync-catalog-runner.mjs --mode=FULL_CATALOG --force`);
   console.log("[ensure-db] Database initialized and seeded.");
+} else {
+  const expectedHash = computeSeedFingerprint();
+  let savedHash = "";
+  try {
+    savedHash = fs.readFileSync(hashMarkerFile, "utf8").trim();
+  } catch {
+    savedHash = "";
+  }
+  if (savedHash !== expectedHash) {
+    console.log("[ensure-db] Catalog seed dataset changed; reconciling updates safely...");
+    try {
+      run(`node scripts/sync-catalog-runner.mjs --if-changed`);
+    } catch (err) {
+      console.warn(
+        "[ensure-db] Catalog sync warning:",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
 }

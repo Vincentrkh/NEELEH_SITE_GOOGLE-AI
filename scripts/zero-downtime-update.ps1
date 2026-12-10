@@ -62,6 +62,9 @@ try {
     npx prisma db push
     npx prisma generate
 
+    Write-Host "[neeleh-update] Syncing catalog courses, translations, and articles if changed..."
+    node scripts\sync-catalog-runner.mjs --if-changed
+
     $SupervisorMeta = Join-Path $AppDir "db\.supervisor.json"
     $NextDist = ".next"
     if (Test-Path $SupervisorMeta) {

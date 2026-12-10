@@ -1273,20 +1273,25 @@ export async function applyZeroDowntimeUpdate(params: {
     }
 
     // Step 3C: Sync repository catalog/seed data (courses, EN, articles, quick bank, exams)
-    // Run in a fresh subprocess so newly pulled scripts/ & seed JSON are read from disk before build.
+    // Run in a fresh subprocess so newly pulled scripts/, seed JSON, and freshly generated
+    // Prisma Client DMMF are loaded cleanly from disk before the Next.js build starts.
     let catalogSyncSummary = "";
-    const latestCfgForSeed = await db.systemUpdateConfig.findUnique({
-      where: { id: freshCfg.id },
-      select: { autoSyncSeedData: true, catalogSyncMode: true },
-    });
-    const effectiveSyncMode = normalizeCatalogSyncMode(latestCfgForSeed?.catalogSyncMode);
-    if ((latestCfgForSeed?.autoSyncSeedData ?? true) && effectiveSyncMode !== "NONE") {
+    const cfgRecord = freshCfg as unknown as {
+      autoSyncSeedData?: boolean;
+      catalogSyncMode?: string;
+    };
+    const autoSyncEnabled = cfgRecord.autoSyncSeedData ?? true;
+    const configuredMode =
+      typeof cfgRecord.catalogSyncMode === "string"
+        ? normalizeCatalogSyncMode(cfgRecord.catalogSyncMode)
+        : undefined;
+    if (autoSyncEnabled && configuredMode !== "NONE") {
       await updateStageLog(
         activeLogId,
         "۳/۴ در حال همگام‌سازی خودکار دوره‌ها و محتوای سایت...",
       );
       const syncResult = await runCatalogSyncSubprocess(root, {
-        mode: effectiveSyncMode,
+        ...(configuredMode ? { mode: configuredMode } : {}),
         ifChanged: true,
       });
       if (!syncResult.ok) {

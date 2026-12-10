@@ -764,9 +764,14 @@ model SystemUpdateConfig {
   pendingUpdatesCount Int       @default(0)
   lastCheckedAt       DateTime?
   lastUpdatedAt       DateTime?
-  lastStatus          String    @default("IDLE") // IDLE | UP_TO_DATE | UPDATE_AVAILABLE | UPDATING | ERROR
-  lastError           String?
-  updatedAt           DateTime  @updatedAt
+  lastStatus             String    @default("IDLE") // IDLE | UP_TO_DATE | UPDATE_AVAILABLE | UPDATING | ERROR
+  lastError              String?
+  autoSyncSeedData       Boolean   @default(true)
+  catalogSyncMode        String    @default("FULL_CATALOG") // FULL_CATALOG | ADDITIVE_ONLY | NONE
+  lastSyncedSeedHash     String?
+  lastCatalogSyncAt      DateTime?
+  lastCatalogSyncSummary String?
+  updatedAt              DateTime  @updatedAt
 }
 
 model SystemUpdateLog {

@@ -8,6 +8,7 @@ import { localeDateTime, localeNumber } from "@/lib/format";
 import {
   AlertTriangle,
   Archive,
+  BookOpenCheck,
   CheckCircle2,
   Copy,
   Database,
@@ -48,6 +49,10 @@ export type UpdateStatusPayload = {
     lastUpdatedAt: string | null;
     lastStatus: string | null;
     lastError: string | null;
+    autoSyncSeedData?: boolean;
+    catalogSyncMode?: string;
+    lastCatalogSyncAt?: string | null;
+    lastCatalogSyncSummary?: string | null;
   };
   environment: {
     hasGitDir: boolean;
@@ -58,6 +63,7 @@ export type UpdateStatusPayload = {
     hasPm2?: boolean;
     hasSupervisor?: boolean;
     platform?: string;
+    seedInSync?: boolean;
   };
   logs: Array<{
     id: string;
@@ -137,6 +143,16 @@ export function SystemUpdaterPanel({
   );
   const [checkIntervalMins, setCheckIntervalMins] = useState(
     initialData.config.checkIntervalMins,
+  );
+  const [autoSyncSeedData, setAutoSyncSeedData] = useState(
+    initialData.config.autoSyncSeedData ?? true,
+  );
+  const [catalogSyncMode, setCatalogSyncMode] = useState<"FULL_CATALOG" | "ADDITIVE_ONLY" | "NONE">(
+    initialData.config.catalogSyncMode === "ADDITIVE_ONLY"
+      ? "ADDITIVE_ONLY"
+      : initialData.config.catalogSyncMode === "NONE"
+        ? "NONE"
+        : "FULL_CATALOG",
   );
 
   const [activeTab, setActiveTab] = useState<"config" | "backups" | "logs" | "scripts">("config");
@@ -311,7 +327,14 @@ export function SystemUpdaterPanel({
     Boolean(webhookSecret.trim()) ||
     autoCheckEnabled !== data.config.autoCheckEnabled ||
     autoApplyEnabled !== data.config.autoApplyEnabled ||
-    checkIntervalMins !== data.config.checkIntervalMins;
+    checkIntervalMins !== data.config.checkIntervalMins ||
+    autoSyncSeedData !== (data.config.autoSyncSeedData ?? true) ||
+    catalogSyncMode !==
+      (data.config.catalogSyncMode === "ADDITIVE_ONLY"
+        ? "ADDITIVE_ONLY"
+        : data.config.catalogSyncMode === "NONE"
+          ? "NONE"
+          : "FULL_CATALOG");
 
   async function persistConfig(): Promise<boolean> {
     const res = await fetch("/api/dashboard/updates/", {
@@ -327,6 +350,8 @@ export function SystemUpdaterPanel({
         autoCheckEnabled,
         autoApplyEnabled,
         checkIntervalMins,
+        autoSyncSeedData,
+        catalogSyncMode,
       }),
     });
     const rawText = await res.text();
@@ -386,14 +411,21 @@ export function SystemUpdaterPanel({
   }
 
   async function runAction(
-    action: "check" | "apply" | "snapshot" | "rollback" | "restore_file" | "delete_backup",
+    action:
+      | "check"
+      | "apply"
+      | "sync_content"
+      | "snapshot"
+      | "rollback"
+      | "restore_file"
+      | "delete_backup",
     logIdOrFilename?: string,
   ) {
     const key = logIdOrFilename ? `${action}:${logIdOrFilename}` : action;
     setBusyAction(key);
     setFeedback(null);
     try {
-      if ((action === "check" || action === "apply") && hasUnsavedConfig) {
+      if ((action === "check" || action === "apply" || action === "sync_content") && hasUnsavedConfig) {
         const savedOk = await persistConfig();
         if (!savedOk) return;
       }
@@ -502,17 +534,21 @@ export function SystemUpdaterPanel({
               : fa
                 ? `بروزرسانی امن انجام شد (${json.toCommit ?? ""})`
                 : "Zero-downtime update applied"
-            : action === "snapshot"
+            : action === "sync_content"
               ? fa
-                ? "نسخه پشتیبان فوری ایجاد شد"
-                : "Instant snapshot created"
-              : action === "delete_backup"
+                ? "محتوا، دوره‌ها و مقالات همگام‌سازی شدند"
+                : "Catalog & content synced"
+              : action === "snapshot"
                 ? fa
-                  ? "فایل بکاپ حذف شد"
-                  : "Backup archive deleted"
-                : fa
-                  ? "بکاپ با موفقیت بازگردانی شد"
-                  : "Backup restored successfully";
+                  ? "نسخه پشتیبان فوری ایجاد شد"
+                  : "Instant snapshot created"
+                : action === "delete_backup"
+                  ? fa
+                    ? "فایل بکاپ حذف شد"
+                    : "Backup archive deleted"
+                  : fa
+                    ? "بکاپ با موفقیت بازگردانی شد"
+                    : "Backup restored successfully";
 
       const detailParts: string[] = [];
       if (json.message) detailParts.push(json.message);
@@ -533,7 +569,7 @@ export function SystemUpdaterPanel({
       });
       setConfirmRestoreFile(null);
       setConfirmDeleteFile(null);
-      if (action === "rollback" || action === "restore_file") {
+      if (action === "rollback" || action === "restore_file" || action === "sync_content") {
         router.refresh();
       } else if (action === "apply" && !json.needsRestart) {
         void waitForHealthyAndReload(1500);
@@ -711,6 +747,24 @@ export function SystemUpdaterPanel({
             <button
               type="button"
               disabled={Boolean(busyAction) || isPolling}
+              onClick={() => void runAction("sync_content")}
+              className={`inline-flex h-7 min-h-0 items-center gap-1 rounded border px-2.5 text-xs font-medium disabled:opacity-50 whitespace-nowrap ${
+                data.environment.seedInSync === false
+                  ? "border-amber-400 bg-amber-50/70 text-amber-900 hover:bg-amber-100/80 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+                  : "border-border bg-background hover:bg-secondary"
+              }`}
+            >
+              {busyAction === "sync_content" ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <BookOpenCheck className="size-3" />
+              )}
+              <span>{fa ? "همگام‌سازی محتوا" : "Sync Catalog"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(busyAction) || isPolling}
               onClick={() => void runAction("snapshot")}
               className="inline-flex h-7 min-h-0 items-center gap-1 rounded border border-border bg-background px-2.5 text-xs font-medium hover:bg-secondary disabled:opacity-50 whitespace-nowrap"
             >
@@ -729,6 +783,32 @@ export function SystemUpdaterPanel({
                 ? "آدرس HTTPS مخزن گیت خود را در فرم زیر تنظیم و ذخیره کنید."
                 : "Enter and save your HTTPS repository URL below before checking updates."}
             </span>
+          </div>
+        )}
+
+        {data.environment.seedInSync === false && (
+          <div className="rounded border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="size-3.5 shrink-0" />
+              <span>
+                {fa
+                  ? "داده‌های دوره‌ها، ترجمه‌ها یا مقالات در کد مخزن تغییر کرده‌اند و هنوز به دیتابیس سایت منتقل نشده‌اند (بدون پاک شدن کاربران و ثبت‌نام‌ها)."
+                  : "Course catalog or seed articles in code have changed and await database sync (preserving users & enrollments)."}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={Boolean(busyAction) || isPolling}
+              onClick={() => void runAction("sync_content")}
+              className="inline-flex h-6 min-h-0 items-center gap-1 rounded bg-foreground text-background px-2.5 text-[11px] font-medium hover:opacity-90 disabled:opacity-50"
+            >
+              {busyAction === "sync_content" ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <BookOpenCheck className="size-3" />
+              )}
+              <span>{fa ? "بروزرسانی اطلاعات سایت" : "Sync Now"}</span>
+            </button>
           </div>
         )}
 
@@ -887,7 +967,7 @@ export function SystemUpdaterPanel({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-            <div className="flex flex-wrap gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -907,6 +987,37 @@ export function SystemUpdaterPanel({
                 />
                 <span>{fa ? "اعمال خودکار پس از Push" : "Auto-apply on push"}</span>
               </label>
+
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoSyncSeedData}
+                  onChange={(e) => setAutoSyncSeedData(e.target.checked)}
+                  className="size-3.5 accent-foreground"
+                />
+                <span>{fa ? "بروزرسانی خودکار دوره‌ها و محتوا" : "Auto-sync courses & content"}</span>
+              </label>
+
+              <div className="inline-flex items-center gap-1.5">
+                <span className="text-[11px] text-muted-foreground">
+                  {fa ? "حالت همگام‌سازی:" : "Catalog mode:"}
+                </span>
+                <select
+                  value={catalogSyncMode}
+                  onChange={(e) =>
+                    setCatalogSyncMode(e.target.value as "FULL_CATALOG" | "ADDITIVE_ONLY" | "NONE")
+                  }
+                  className="h-6 min-h-0 rounded border border-border bg-background px-1.5 text-[11px] outline-none focus:border-foreground"
+                >
+                  <option value="FULL_CATALOG">
+                    {fa ? "کاتالوگ کامل (آپدیت دوره‌ها و مقالات)" : "Full Catalog"}
+                  </option>
+                  <option value="ADDITIVE_ONLY">
+                    {fa ? "فقط افزودنی (بدون تغییر دوره‌های موجود)" : "Additive Only"}
+                  </option>
+                  <option value="NONE">{fa ? "غیرفعال" : "Disabled"}</option>
+                </select>
+              </div>
             </div>
 
             <button
@@ -918,6 +1029,15 @@ export function SystemUpdaterPanel({
               <span>{fa ? "ذخیره تنظیمات" : "Save Config"}</span>
             </button>
           </div>
+
+          {cfg.lastCatalogSyncSummary && (
+            <div className="rounded bg-secondary/40 border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+              <span className="truncate">{cfg.lastCatalogSyncSummary}</span>
+              {cfg.lastCatalogSyncAt && (
+                <span className="tabular-nums shrink-0">{localeDateTime(lang, cfg.lastCatalogSyncAt)}</span>
+              )}
+            </div>
+          )}
         </form>
       )}
 
@@ -1162,14 +1282,14 @@ export function SystemUpdaterPanel({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {fa
-                ? "پیش از هر بروزرسانی، یک بکاپ فوری در سرور گرفته می‌شود و فایل‌های دیتابیس (db/custom.db)، فایل‌های آپلودشده کاربران (public/uploads/) و متغیرهای محیطی (.env) دست‌نخورده باقی می‌مانند."
-                : "Before every update, an automatic snapshot is saved while db/custom.db, public/uploads/, and .env are strictly preserved."}
+                ? "پیش از هر بروزرسانی، یک بکاپ فوری در سرور گرفته می‌شود و فایل‌های دیتابیس (db/custom.db)، کاربران، ثبت‌نام‌ها، تنظیمات ظاهر، فایل‌های آپلودشده کاربران (public/uploads/) و .env دست‌نخورده می‌مانند؛ در حالی‌که دوره‌ها، سرفصل‌ها، ترجمه‌ها و مقالات جدید به‌طور خودکار با دیتابیس همگام می‌شوند."
+                : "Before every update, an automatic snapshot is saved while users, enrollments, theme settings, public/uploads/, and .env remain untouched—while updated course catalogs, syllabi, translations, and articles sync safely into db/custom.db."}
             </p>
             <div
               className="rounded bg-secondary/50 border border-border px-2.5 py-1.5 font-mono text-[11px] text-foreground break-all"
               dir="ltr"
             >
-              Protected: {cfg.preserveDataPaths}
+              Protected: {cfg.preserveDataPaths} · Catalog Sync: {cfg.catalogSyncMode || "FULL_CATALOG"}
             </div>
             {data.environment.runtimeMode === "production" && data.environment.isCloudRun && (
               <div className="rounded border border-amber-300 dark:border-amber-800 bg-secondary/40 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">

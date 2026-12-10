@@ -65,6 +65,9 @@ fi
 npx prisma db push
 npx prisma generate
 
+echo "[neeleh-update] Syncing catalog courses, translations, and articles if changed..."
+node scripts/sync-catalog-runner.mjs --if-changed
+
 NEXT_DIST=".next"
 if [ -f "db/.supervisor.json" ] && grep -q '"activeDist"[[:space:]]*:[[:space:]]*".next"' db/.supervisor.json 2>/dev/null; then
   NEXT_DIST=".next-blue"
