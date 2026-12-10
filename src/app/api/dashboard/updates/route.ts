@@ -195,10 +195,33 @@ export async function PUT(req: NextRequest) {
       updateData.webhookHint = maskSecret(rawWebhook);
     }
 
-    await db.systemUpdateConfig.update({
-      where: { id: cfg.id },
-      data: updateData,
-    });
+    try {
+      await db.systemUpdateConfig.update({
+        where: { id: cfg.id },
+        data: updateData,
+      });
+    } catch (updateErr) {
+      const msg = updateErr instanceof Error ? updateErr.message : String(updateErr);
+      if (!/Unknown argument `(autoSyncSeedData|catalogSyncMode)`/i.test(msg)) {
+        throw updateErr;
+      }
+      const { autoSyncSeedData: rawAutoSync, catalogSyncMode: rawSyncMode, ...baseData } =
+        updateData;
+      await db.systemUpdateConfig.update({
+        where: { id: cfg.id },
+        data: baseData,
+      });
+      if (typeof rawAutoSync === "boolean") {
+        await db.$executeRaw`UPDATE SystemUpdateConfig SET autoSyncSeedData = ${rawAutoSync ? 1 : 0} WHERE id = ${cfg.id}`.catch(
+          () => {},
+        );
+      }
+      if (typeof rawSyncMode === "string") {
+        await db.$executeRaw`UPDATE SystemUpdateConfig SET catalogSyncMode = ${rawSyncMode} WHERE id = ${cfg.id}`.catch(
+          () => {},
+        );
+      }
+    }
 
     const status = await getSafeUpdateStatus();
     return NextResponse.json(status);

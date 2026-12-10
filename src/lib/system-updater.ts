@@ -33,6 +33,7 @@ import {
   type CatalogSyncMode,
   computeSeedFingerprint,
   normalizeCatalogSyncMode,
+  readSeedHashMarker,
 } from "@/lib/seed-fingerprint";
 
 const execFileAsync = promisify(execFile);
@@ -143,7 +144,15 @@ export async function getSafeUpdateStatus() {
   }
 
   const currentSeedHash = computeSeedFingerprint(root);
-  const seedInSync = Boolean(cfg.lastSyncedSeedHash && cfg.lastSyncedSeedHash === currentSeedHash);
+  const cfgSeed = cfg as unknown as {
+    autoSyncSeedData?: boolean;
+    catalogSyncMode?: string;
+    lastSyncedSeedHash?: string | null;
+    lastCatalogSyncAt?: Date | null;
+    lastCatalogSyncSummary?: string | null;
+  };
+  const savedSeedHash = cfgSeed.lastSyncedSeedHash ?? readSeedHashMarker(root);
+  const seedInSync = Boolean(savedSeedHash && savedSeedHash === currentSeedHash);
 
   return {
     config: {
@@ -168,10 +177,10 @@ export async function getSafeUpdateStatus() {
       lastUpdatedAt: cfg.lastUpdatedAt?.toISOString() ?? null,
       lastStatus: cfg.lastStatus,
       lastError: cfg.lastError,
-      autoSyncSeedData: cfg.autoSyncSeedData,
-      catalogSyncMode: cfg.catalogSyncMode,
-      lastCatalogSyncAt: cfg.lastCatalogSyncAt?.toISOString() ?? null,
-      lastCatalogSyncSummary: cfg.lastCatalogSyncSummary,
+      autoSyncSeedData: cfgSeed.autoSyncSeedData ?? true,
+      catalogSyncMode: cfgSeed.catalogSyncMode ?? "FULL_CATALOG",
+      lastCatalogSyncAt: cfgSeed.lastCatalogSyncAt?.toISOString() ?? null,
+      lastCatalogSyncSummary: cfgSeed.lastCatalogSyncSummary ?? null,
     },
     environment: {
       hasGitDir,

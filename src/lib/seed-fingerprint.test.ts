@@ -34,7 +34,6 @@ describe("computeSeedFingerprint & marker persistence", () => {
       expect(h1).toHaveLength(64);
       expect(h1).toBe(h2);
 
-      // Modifying any watched seed file changes the hash
       fs.writeFileSync(
         path.join(tmpRoot, SEED_WATCH_FILES[0]),
         `updated:${SEED_WATCH_FILES[0]}`,
