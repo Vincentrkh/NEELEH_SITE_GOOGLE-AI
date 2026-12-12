@@ -285,13 +285,13 @@ const PIPELINE_STEPS = [
 ] as const;
 
 export function TmEndCta({
-  title,
-  linkHref,
-  linkLabel,
+  title = "",
+  linkHref = "/contact",
+  linkLabel = "Contact",
 }: {
-  title: string;
-  linkHref: string;
-  linkLabel: string;
+  title?: string;
+  linkHref?: string;
+  linkLabel?: string;
 }) {
   const { lang } = useLang();
   const fa = lang === "fa";

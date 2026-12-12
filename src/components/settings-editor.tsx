@@ -25,6 +25,8 @@ import {
   Upload,
 } from "lucide-react";
 
+import type { AdminDivision } from "@/lib/admin-division-shared";
+
 type Setting = { key: string; value: string; label: string | null; type: string | null };
 
 export type LogoAssetItem = {
@@ -39,13 +41,17 @@ const BUILTIN_LOGO_PRESETS = [
   { url: "/logo-fill.svg", labelFa: "لوگوی متحرک SVG", labelEn: "Animated SVG" },
 ];
 
+const ACADEMY_ONLY_SETTING_KEYS = new Set(["hero", "stats"]);
+
 export function SettingsEditor({
   initialSettings,
   initialLogoAssets = [],
+  initialDivision = "academy",
   isAdmin = false,
 }: {
   initialSettings: Setting[];
   initialLogoAssets?: LogoAssetItem[];
+  initialDivision?: AdminDivision;
   isAdmin?: boolean;
 }) {
   const router = useRouter();
@@ -59,7 +65,15 @@ export function SettingsEditor({
   const [dragOver, setDragOver] = useState(false);
   const [logoAssets, setLogoAssets] = useState<LogoAssetItem[]>(initialLogoAssets);
   const [logoMode, setLogoMode] = useState<"file" | "svg">("file");
-  const [activeTab, setActiveTab] = useState<string>("logo");
+  const [activeTab, setActiveTab] = useState<string>(
+    initialDivision === "office" ? "contact" : "logo",
+  );
+
+  useEffect(() => {
+    if (initialDivision === "office" && ACADEMY_ONLY_SETTING_KEYS.has(activeTab)) {
+      setActiveTab("contact");
+    }
+  }, [initialDivision, activeTab]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const svgCodeInputRef = useRef<HTMLInputElement>(null);
@@ -222,7 +236,11 @@ export function SettingsEditor({
     await saveAllSettings();
   }
 
-  const otherGroups = SETTINGS_GROUPS.filter((g) => g.key !== "logo");
+  const otherGroups = SETTINGS_GROUPS.filter(
+    (g) =>
+      g.key !== "logo" &&
+      (initialDivision !== "office" || !ACADEMY_ONLY_SETTING_KEYS.has(g.key)),
+  );
   const activeGroup = otherGroups.find((g) => g.key === activeTab);
 
   function getFieldLayout(key: string, type?: string) {

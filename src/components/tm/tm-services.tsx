@@ -218,8 +218,11 @@ export function TmServices({
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/paths" className="tm-btn-dark">
-              {fa ? "مشاهده مسیر ارائه پروژه" : "View delivery flow"}
+            <Link href="/portfolio" className="tm-btn-dark">
+              {fa ? "پرتفولیو پروژه‌های دفتر" : "View office portfolio"}
+            </Link>
+            <Link href="/paths" className="tm-link">
+              {fa ? "مشاهده مسیر ارائه پروژه" : "Delivery flow"}
             </Link>
             <Link href="/tool-bank" className="tm-link">
               {fa ? "بانک ابزار و مصالح دفتر" : "Tool & Material Bank"}

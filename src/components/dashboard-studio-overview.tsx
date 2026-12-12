@@ -8,25 +8,41 @@ import {
   BookOpen,
   ClipboardList,
   Compass,
+  FileEdit,
   FileText,
   Inbox,
+  ListOrdered,
   Newspaper,
   Users,
   Wrench,
   Check,
   BarChart3,
+  Briefcase,
+  Building2,
+  GraduationCap,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { CountUp } from "@/components/count-up";
 import { RadialStudioWheel } from "@/components/radial-studio-wheel";
 import { useStudioWorkspace } from "@/components/studio-pigment-provider";
 import {
-  filterDashboardNavByRoles,
+  filterDashboardNavByRolesAndDivision,
   STUDIO_PIGMENTS,
 } from "@/lib/dashboard-nav";
+import { ADMIN_DIVISION_META, type AdminDivision } from "@/lib/admin-division-shared";
 
 export type OverviewStat = {
-  key: "regs" | "leads" | "courses" | "students" | "posts" | "files";
+  key:
+    | "regs"
+    | "leads"
+    | "courses"
+    | "students"
+    | "posts"
+    | "files"
+    | "quickBank"
+    | "pages"
+    | "menus"
+    | "portfolio";
   label: string;
   valueFormatted: string;
   rawValue: number;
@@ -51,6 +67,14 @@ export type OverviewLeadItem = {
   createdAtLabel: string;
 };
 
+export type OverviewQuickBankItem = {
+  id: string;
+  title: string;
+  category: string;
+  section: string;
+  sourceName: string;
+};
+
 export type OverviewShortcut = {
   key: string;
   href: string;
@@ -67,18 +91,27 @@ const STAT_ICONS: Record<
   students: Users,
   posts: Newspaper,
   files: FileText,
+  quickBank: Wrench,
+  pages: FileEdit,
+  menus: ListOrdered,
+  portfolio: Briefcase,
 };
 
 const SHORTCUT_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   courses: BookOpen,
   registrations: ClipboardList,
+  leads: Inbox,
   posts: Newspaper,
   analytics: BarChart3,
   quickBank: Wrench,
+  menus: ListOrdered,
+  pages: FileEdit,
+  portfolio: Briefcase,
   theme: FileText,
 };
 
 export function DashboardStudioOverview({
+  division,
   userName,
   userRoles,
   eyebrow,
@@ -86,11 +119,14 @@ export function DashboardStudioOverview({
   stats,
   recentRegs,
   recentLeads,
+  recentQuickBank = [],
   sectionLabels,
   shortcuts,
   canViewRegs,
   canViewLeads,
+  canViewQuickBank = false,
 }: {
+  division: AdminDivision;
   userName: string;
   userRoles: string[];
   eyebrow: string;
@@ -98,26 +134,40 @@ export function DashboardStudioOverview({
   stats: OverviewStat[];
   recentRegs: OverviewRegItem[];
   recentLeads: OverviewLeadItem[];
+  recentQuickBank?: OverviewQuickBankItem[];
   sectionLabels: {
     recentRegs: string;
     recentLeads: string;
+    recentQuickBank: string;
     viewAll: string;
     emptyRegs: string;
     emptyLeads: string;
+    emptyQuickBank: string;
     shortcuts: string;
   };
   shortcuts: OverviewShortcut[];
   canViewRegs: boolean;
   canViewLeads: boolean;
+  canViewQuickBank?: boolean;
 }) {
   const router = useRouter();
   const { lang, setLang } = useLang();
   const fa = lang === "fa";
-  const { pigment, setPigment, openWheel } = useStudioWorkspace();
+  const {
+    division: activeDivision,
+    setDivision,
+    pigment,
+    setPigment,
+    openWheel,
+  } = useStudioWorkspace();
+
+  const currentDivision = activeDivision ?? division;
+  const divisionMeta = ADMIN_DIVISION_META[currentDivision];
+  const DivisionIcon = currentDivision === "office" ? Building2 : GraduationCap;
 
   const visibleNav = useMemo(
-    () => filterDashboardNavByRoles(userRoles),
-    [userRoles]
+    () => filterDashboardNavByRolesAndDivision(userRoles, currentDivision),
+    [userRoles, currentDivision],
   );
 
   async function handleLogout() {
@@ -133,13 +183,14 @@ export function DashboardStudioOverview({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-border pb-2">
         <div>
           <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-0.5 flex items-center gap-1.5">
-            <span
-              className="inline-block size-1.5 rounded-full"
-              style={{ backgroundColor: "var(--studio-accent, var(--foreground))" }}
+            <DivisionIcon
+              className="size-3 shrink-0"
+              style={{ color: "var(--studio-accent, var(--foreground))" }}
+              aria-hidden
             />
             <span>{eyebrow.replace(/[[\]]/g, "").trim()}</span>
             <span aria-hidden>·</span>
-            <span>{fa ? "چیدمان استودیو" : "Drafting Canvas"}</span>
+            <span>{fa ? divisionMeta.panelFa : divisionMeta.panelEn}</span>
           </p>
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
             <h1 className="text-base sm:text-lg font-medium tracking-[-0.02em]">
@@ -193,9 +244,9 @@ export function DashboardStudioOverview({
         </div>
       </div>
 
-      {/* ─── Muzli Architectural Split: Focused Studio Metrics + Concepts Radial Wheel ─── */}
+      {/* ─── Architectural Split: Focused Division Metrics + Concepts Radial Wheel ─── */}
       <div className="grid lg:grid-cols-12 gap-2.5 items-start">
-        {/* Left: Sharp Bento KPI Grid + Capacity Ratios */}
+        {/* Left: Sharp Bento KPI Grid + Division Quick Actions */}
         <div className="lg:col-span-7 space-y-2.5">
           <div className="ds-stagger grid grid-cols-2 sm:grid-cols-3 gap-2">
             {stats.map((s) => {
@@ -254,7 +305,7 @@ export function DashboardStudioOverview({
             })}
           </div>
 
-          {/* Quick Studio Actions Matrix right beneath KPIs */}
+          {/* Quick Division Actions Matrix */}
           {shortcuts.length > 0 && (
             <section>
               <h2 className="text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground mb-1">
@@ -269,7 +320,7 @@ export function DashboardStudioOverview({
                   const Icon = SHORTCUT_ICONS[sc.key] ?? FileText;
                   return (
                     <Link
-                      key={sc.href}
+                      key={`${sc.key}-${sc.href}`}
                       href={sc.href}
                       className="ds-quick group flex h-8 items-center gap-1.5 rounded-md border border-border bg-card/90 px-2 hover:bg-secondary/70"
                     >
@@ -287,12 +338,14 @@ export function DashboardStudioOverview({
           )}
         </div>
 
-        {/* Right: Embedded Interactive Concepts.app Radial Studio Wheel */}
+        {/* Right: Embedded Interactive Concepts Radial Studio Wheel */}
         <div className="lg:col-span-5 rounded-lg border border-border bg-card/85 p-2.5">
           <div className="flex items-center justify-between border-b border-border/70 pb-1.5 mb-1.5">
             <div className="min-w-0">
               <h2 className="text-xs font-medium truncate">
-                {fa ? "چرخ ابزار و پالت استودیو" : "Concepts Radial Navigation"}
+                {fa
+                  ? `چرخ ابزار · ${divisionMeta.shortFa}`
+                  : `${divisionMeta.shortEn} Radial Navigation`}
               </h2>
             </div>
             <button
@@ -308,6 +361,8 @@ export function DashboardStudioOverview({
           <RadialStudioWheel
             mode="embedded"
             navItems={visibleNav}
+            division={currentDivision}
+            onChangeDivision={setDivision}
             pigment={pigment}
             onSelectPigment={setPigment}
             lang={lang}
@@ -317,8 +372,8 @@ export function DashboardStudioOverview({
         </div>
       </div>
 
-      {/* ─── Activity Streams: Registrations & Leads ─── */}
-      {(canViewRegs || canViewLeads) && (
+      {/* ─── Division-Scoped Activity Streams ─── */}
+      {division === "academy" && (canViewRegs || canViewLeads) && (
         <div className="grid lg:grid-cols-2 gap-2.5">
           {canViewRegs && (
             <section className="rounded-lg border border-border bg-card/90 p-2.5">
@@ -341,12 +396,9 @@ export function DashboardStudioOverview({
               ) : (
                 <ul className="divide-y divide-border">
                   {recentRegs.slice(0, 5).map((r) => (
-                    <li
-                      key={r.id}
-                      className="flex items-center gap-2 py-1 text-xs"
-                    >
+                    <li key={r.id} className="flex items-center gap-2 py-1 text-xs">
                       <div
-                        className="grid size-5 place-items-center rounded-full text-[9.5px] font-medium shrink-0 uppercase text-foreground"
+                        className="grid size-5 place-items-center rounded text-[9.5px] font-medium shrink-0 uppercase text-foreground"
                         style={{
                           backgroundColor: "var(--studio-accent-soft, var(--secondary))",
                         }}
@@ -357,12 +409,17 @@ export function DashboardStudioOverview({
                         <span className="font-medium truncate text-[11.5px]">
                           <bdi>{r.studentName}</bdi>
                         </span>
-                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>·</span>
+                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>
+                          ·
+                        </span>
                         <span className="text-[10.5px] text-muted-foreground truncate">
                           <bdi>{r.courseTitle}</bdi>
                         </span>
                       </div>
-                      <div dir="ltr" className="text-[10.5px] text-muted-foreground tabular-nums shrink-0">
+                      <div
+                        dir="ltr"
+                        className="text-[10.5px] text-muted-foreground tabular-nums shrink-0"
+                      >
                         {r.studentPhone}
                       </div>
                     </li>
@@ -373,45 +430,82 @@ export function DashboardStudioOverview({
           )}
 
           {canViewLeads && (
+            <LeadsStreamCard
+              title={sectionLabels.recentLeads}
+              viewAllLabel={sectionLabels.viewAll}
+              emptyLabel={sectionLabels.emptyLeads}
+              items={recentLeads}
+              isOffice={false}
+            />
+          )}
+        </div>
+      )}
+
+      {division === "office" && (canViewLeads || canViewQuickBank) && (
+        <div className="grid lg:grid-cols-2 gap-2.5">
+          {canViewLeads && (
+            <LeadsStreamCard
+              title={sectionLabels.recentLeads}
+              viewAllLabel={sectionLabels.viewAll}
+              emptyLabel={sectionLabels.emptyLeads}
+              items={recentLeads}
+              isOffice={true}
+            />
+          )}
+
+          {canViewQuickBank && (
             <section className="rounded-lg border border-border bg-card/90 p-2.5">
               <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
                 <h2 className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-foreground">
-                  {sectionLabels.recentLeads}
+                  {sectionLabels.recentQuickBank}
                 </h2>
-                <Link
-                  href="/dashboard/leads"
-                  className="group flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {sectionLabels.viewAll}
-                  <ArrowUpRight className="size-3 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
-                </Link>
+                <div className="flex items-center gap-3">
+                  <Link
+                    href="/dashboard/portfolio"
+                    className="group flex items-center gap-1 text-[11px] font-medium text-foreground hover:opacity-80 transition-opacity"
+                  >
+                    {fa ? "پرتفولیو دفتر" : "Portfolio"}
+                    <ArrowUpRight className="size-3 rtl:-scale-x-100" />
+                  </Link>
+                  <Link
+                    href="/dashboard/quick-bank"
+                    className="group flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {sectionLabels.viewAll}
+                    <ArrowUpRight className="size-3 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
+                  </Link>
+                </div>
               </div>
-              {recentLeads.length === 0 ? (
+              {recentQuickBank.length === 0 ? (
                 <p className="py-3 text-center text-xs text-muted-foreground">
-                  {sectionLabels.emptyLeads}
+                  {sectionLabels.emptyQuickBank}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">
-                  {recentLeads.slice(0, 5).map((l) => (
-                    <li
-                      key={l.id}
-                      className="flex items-center gap-2 py-1 text-xs"
-                    >
-                      <div className="grid size-5 place-items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-medium shrink-0">
-                        {l.name.charAt(0)}
+                  {recentQuickBank.slice(0, 5).map((item) => (
+                    <li key={item.id} className="flex items-center gap-2 py-1 text-xs">
+                      <div
+                        className="grid size-5 place-items-center rounded shrink-0 text-foreground"
+                        style={{
+                          backgroundColor: "var(--studio-accent-soft, var(--secondary))",
+                        }}
+                      >
+                        <Wrench className="size-3" aria-hidden />
                       </div>
                       <div className="min-w-0 flex-1 flex items-center gap-1.5">
                         <span className="font-medium truncate text-[11.5px]">
-                          <bdi>{l.name}</bdi>
+                          <bdi>{item.title}</bdi>
                         </span>
-                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>·</span>
+                        <span className="text-muted-foreground/60 shrink-0" aria-hidden>
+                          ·
+                        </span>
                         <span className="text-[10.5px] text-muted-foreground truncate">
-                          {l.messagePreview || "—"}
+                          {item.category}
                         </span>
                       </div>
-                      <div dir="ltr" className="text-[10.5px] text-muted-foreground tabular-nums shrink-0">
-                        {l.phone}
-                      </div>
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0 truncate max-w-[90px]">
+                        {item.section}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -421,5 +515,72 @@ export function DashboardStudioOverview({
         </div>
       )}
     </div>
+  );
+}
+
+function LeadsStreamCard({
+  title,
+  viewAllLabel,
+  emptyLabel,
+  items,
+  isOffice,
+}: {
+  title: string;
+  viewAllLabel: string;
+  emptyLabel: string;
+  items: OverviewLeadItem[];
+  isOffice: boolean;
+}) {
+  return (
+    <section className="rounded-lg border border-border bg-card/90 p-2.5">
+      <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1">
+        <h2 className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-foreground">
+          {title}
+        </h2>
+        <Link
+          href="/dashboard/leads"
+          className="group flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {viewAllLabel}
+          <ArrowUpRight className="size-3 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
+        </Link>
+      </div>
+      {items.length === 0 ? (
+        <p className="py-3 text-center text-xs text-muted-foreground">{emptyLabel}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {items.slice(0, 5).map((l) => (
+            <li key={l.id} className="flex items-center gap-2 py-1 text-xs">
+              <div
+                className={`grid size-5 place-items-center rounded text-[9.5px] font-medium shrink-0 ${
+                  isOffice
+                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                }`}
+              >
+                {l.name.charAt(0)}
+              </div>
+              <div className="min-w-0 flex-1 flex items-center gap-1.5">
+                <span className="font-medium truncate text-[11.5px]">
+                  <bdi>{l.name}</bdi>
+                </span>
+                <span className="text-muted-foreground/60 shrink-0" aria-hidden>
+                  ·
+                </span>
+                <span className="text-[10.5px] text-muted-foreground truncate">
+                  {l.messagePreview || "—"}
+                </span>
+              </div>
+              <div
+                dir="ltr"
+                className="text-[10.5px] text-muted-foreground tabular-nums shrink-0"
+              >
+                {l.phone}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { faDateTime, LEAD_STATUS_LABEL } from "@/lib/format";
 import { parseLeadDivision, type SectionDivision } from "@/lib/skin-shared";
@@ -35,10 +35,12 @@ const STATUS_TEXT: Record<string, string> = {
 
 export function LeadsTable({
   initialLeads,
+  initialDivision = "",
   canUpdate,
   canDelete,
 }: {
   initialLeads: Lead[];
+  initialDivision?: "" | SectionDivision;
   canUpdate: boolean;
   canDelete: boolean;
 }) {
@@ -47,8 +49,12 @@ export function LeadsTable({
   const [busy, setBusy] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [divisionFilter, setDivisionFilter] = useState<"" | SectionDivision>("");
+  const [divisionFilter, setDivisionFilter] = useState<"" | SectionDivision>(initialDivision);
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDivisionFilter(initialDivision);
+  }, [initialDivision]);
 
   const filtered = useMemo(() => {
     return leads.filter((l) => {

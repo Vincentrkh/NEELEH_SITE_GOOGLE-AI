@@ -8,16 +8,24 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 import {
   DEFAULT_PIGMENT_ID,
   STUDIO_PIGMENTS,
   STUDIO_PIGMENT_STORAGE_KEY,
+  isRouteAllowedInDivision,
   type StudioPigment,
 } from "@/lib/dashboard-nav";
+import {
+  ADMIN_DIVISION_COOKIE,
+  type AdminDivision,
+} from "@/lib/admin-division-shared";
 import type { WheelRingMode, WheelSectorKey } from "@/components/radial-studio-wheel";
 
 type StudioContextValue = {
+  division: AdminDivision;
+  setDivision: (next: AdminDivision) => void;
   pigment: StudioPigment;
   setPigment: (p: StudioPigment) => void;
   wheelOpen: boolean;
@@ -38,12 +46,25 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export function StudioPigmentProvider({ children }: { children: ReactNode }) {
+export function StudioPigmentProvider({
+  initialDivision = "academy",
+  children,
+}: {
+  initialDivision?: AdminDivision;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
   const { resolvedTheme } = useTheme();
+  const [division, setDivisionState] = useState<AdminDivision>(initialDivision);
   const [pigmentId, setPigmentId] = useState<string>(DEFAULT_PIGMENT_ID);
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelSector, setWheelSector] = useState<WheelSectorKey | undefined>(undefined);
   const [wheelRingMode, setWheelRingMode] = useState<WheelRingMode>("tools");
+
+  useEffect(() => {
+    setDivisionState(initialDivision);
+  }, [initialDivision]);
 
   useEffect(() => {
     try {
@@ -84,6 +105,24 @@ export function StudioPigmentProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const setDivision = useCallback(
+    (next: AdminDivision) => {
+      setDivisionState(next);
+      if (typeof document !== "undefined") {
+        const isHttps = window.location.protocol === "https:";
+        const attrs = isHttps
+          ? "path=/; max-age=31536000; SameSite=None; Secure"
+          : "path=/; max-age=31536000; SameSite=Lax";
+        document.cookie = `${ADMIN_DIVISION_COOKIE}=${next}; ${attrs}`;
+      }
+      if (!isRouteAllowedInDivision(pathname, next)) {
+        router.push("/dashboard");
+      }
+      router.refresh();
+    },
+    [pathname, router],
+  );
+
   const setPigment = useCallback((p: StudioPigment) => {
     setPigmentId(p.id);
     try {
@@ -109,6 +148,8 @@ export function StudioPigmentProvider({ children }: { children: ReactNode }) {
   return (
     <StudioContext.Provider
       value={{
+        division,
+        setDivision,
         pigment,
         setPigment,
         wheelOpen,
@@ -127,6 +168,8 @@ export function useStudioWorkspace() {
   const ctx = useContext(StudioContext);
   if (!ctx) {
     return {
+      division: "academy" as AdminDivision,
+      setDivision: () => {},
       pigment: STUDIO_PIGMENTS[0],
       setPigment: () => {},
       wheelOpen: false,

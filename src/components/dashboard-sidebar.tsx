@@ -10,16 +10,25 @@ import {
   Compass,
   ChevronDown,
   Palette,
+  Building2,
+  GraduationCap,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { BrandLogoGraphic } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
-  filterDashboardNavByRoles,
+  filterDashboardNavByRolesAndDivision,
+  getNavGroupMetaForDivision,
+  getRouteDivisionOwner,
   isNavItemActive,
-  NAV_GROUP_META,
   type NavGroup,
 } from "@/lib/dashboard-nav";
+import {
+  ADMIN_DIVISION_META,
+  adminDivisionToSkin,
+  type AdminDivision,
+} from "@/lib/admin-division-shared";
+import { SKIN_COOKIE } from "@/lib/skin-shared";
 import { RadialStudioWheel } from "@/components/radial-studio-wheel";
 import { useStudioWorkspace } from "@/components/studio-pigment-provider";
 
@@ -41,6 +50,8 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
   const fa = lang === "fa";
 
   const {
+    division,
+    setDivision,
     pigment,
     setPigment,
     wheelOpen,
@@ -54,18 +65,23 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
   const dropdownContainerRef = useRef<HTMLDivElement>(null);
 
   const visibleNav = useMemo(
-    () => filterDashboardNavByRoles(user.roles),
-    [user.roles]
+    () => filterDashboardNavByRolesAndDivision(user.roles, division),
+    [user.roles, division],
   );
 
   const activeItem = useMemo(
-    () => visibleNav.find((n) => isNavItemActive(pathname, n.href)) ?? visibleNav[0],
-    [visibleNav, pathname]
+    () => visibleNav.find((n) => isNavItemActive(pathname, n.href)) ?? null,
+    [visibleNav, pathname],
   );
+
+  const routeOwner = useMemo(() => getRouteDivisionOwner(pathname), [pathname]);
+  const mismatchOwner =
+    routeOwner !== "shared" && routeOwner !== division ? routeOwner : null;
+  const divisionMeta = ADMIN_DIVISION_META[division];
 
   useEffect(() => {
     setOpenDropdown(null);
-  }, [pathname]);
+  }, [pathname, division]);
 
   useEffect(() => {
     if (!openDropdown) return;
@@ -81,6 +97,16 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [openDropdown]);
 
+  function syncPreviewSkinCookie(targetDivision: AdminDivision) {
+    if (typeof document === "undefined") return;
+    const targetSkin = adminDivisionToSkin(targetDivision);
+    const isHttps = window.location.protocol === "https:";
+    const attrs = isHttps
+      ? "path=/; max-age=31536000; SameSite=None; Secure"
+      : "path=/; max-age=31536000; SameSite=Lax";
+    document.cookie = `${SKIN_COOKIE}=${targetSkin}; ${attrs}`;
+  }
+
   async function logout() {
     await fetch("/api/auth/logout/", { method: "POST" });
     window.dispatchEvent(new Event("neeleh-auth-changed"));
@@ -92,11 +118,11 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
 
   return (
     <>
-      {/* ─── Studio Top Command Rail (3-zone architectural header, zero static sidebar) ─── */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/88 backdrop-blur-md">
-        <div className="mx-auto max-w-[1120px] h-11 px-3 sm:px-4 flex items-center justify-between gap-3">
-          {/* Zone 1: Brand + Active Route Identity */}
-          <div className="flex items-center gap-2.5 min-w-0">
+      {/* ─── Studio Top Command Rail (3-zone architectural header) ─── */}
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto max-w-[1220px] h-11 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3">
+          {/* Zone 1: Brand + Division Switcher + Active Route */}
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <Link
               href="/dashboard"
               className="flex items-center gap-2 whitespace-nowrap shrink-0"
@@ -112,13 +138,44 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                   </span>
                 }
               />
-              <span className="text-sm font-medium tracking-tight text-foreground">
-                {fa ? "استودیو نیله" : "Neeleh Studio"}
+              <span className="hidden sm:inline text-sm font-medium tracking-tight text-foreground">
+                {fa ? divisionMeta.panelFa : divisionMeta.panelEn}
               </span>
             </Link>
 
+            {/* Academy / Office Segmented Workspace Switcher */}
+            <div
+              role="group"
+              aria-label={fa ? "تفکیک پنل آکادمی و دفتر" : "Switch Academy and Office panels"}
+              className="inline-flex items-center rounded-md border border-border bg-secondary/45 p-0.5 gap-0.5 shrink-0"
+            >
+              {(["academy", "office"] as const).map((div) => {
+                const active = division === div;
+                const meta = ADMIN_DIVISION_META[div];
+                const DivIcon = div === "office" ? Building2 : GraduationCap;
+                return (
+                  <button
+                    key={div}
+                    type="button"
+                    onClick={() => {
+                      if (division !== div) setDivision(div);
+                    }}
+                    aria-pressed={active}
+                    className={`inline-flex h-6 items-center gap-1 rounded-[4px] px-2 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <DivIcon className="size-3 shrink-0" aria-hidden />
+                    <span>{fa ? meta.shortFa : meta.shortEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {activeItem && (
-              <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap shrink-0">
+              <div className="hidden xl:flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap shrink-0">
                 <span aria-hidden>·</span>
                 <span className="font-medium text-foreground">
                   {fa ? activeItem.label : activeItem.labelEn}
@@ -127,16 +184,17 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
             )}
           </div>
 
-          {/* Zone 2: Minimal Sector Popovers + Concepts Radial Wheel Trigger */}
+          {/* Zone 2: Division-Scoped Sector Popovers + Concepts Radial Wheel Trigger */}
           <div
             ref={dropdownContainerRef}
-            className="hidden md:flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="hidden md:flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             {groups.map((g) => {
               const items = visibleNav.filter((n) => n.group === g);
               if (items.length === 0) return null;
               const isGroupActive = activeItem?.group === g;
               const isOpen = openDropdown === g;
+              const groupMeta = getNavGroupMetaForDivision(g, division);
 
               return (
                 <div key={g} className="relative">
@@ -149,29 +207,23 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                         : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                     }`}
                   >
-                    {isGroupActive && (
-                      <span
-                        className="size-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: "var(--studio-accent, var(--foreground))" }}
-                      />
-                    )}
-                    <span>{fa ? NAV_GROUP_META[g].fa : NAV_GROUP_META[g].en}</span>
+                    <span>{fa ? groupMeta.fa : groupMeta.en}</span>
                     <ChevronDown
                       className={`size-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div className="absolute top-full mt-1.5 start-0 min-w-[200px] rounded-lg border border-border bg-popover p-1 shadow-lg z-50">
-                      <div className="px-2 py-1 text-[10px] text-muted-foreground border-b border-border/70 mb-0.5 flex items-center justify-between">
-                        <span>{fa ? NAV_GROUP_META[g].fa : NAV_GROUP_META[g].en}</span>
+                    <div className="absolute top-full mt-1.5 start-0 min-w-[215px] rounded-lg border border-border bg-popover p-1 shadow-lg z-50">
+                      <div className="px-2 py-1 text-[10px] text-muted-foreground border-b border-border/70 mb-0.5 flex items-center justify-between gap-2">
+                        <span>{fa ? groupMeta.fa : groupMeta.en}</span>
                         <button
                           type="button"
                           onClick={() => {
                             setOpenDropdown(null);
                             openWheel({ sector: g, ringMode: "tools" });
                           }}
-                          className="text-[10px] hover:underline cursor-pointer"
+                          className="text-[10px] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                           style={{ color: "var(--studio-accent, var(--foreground))" }}
                         >
                           {fa ? "نمایش دایره‌ای" : "Radial view"}
@@ -192,19 +244,19 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
                                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
                                 }`}
                               >
-                                <Icon className="size-3.5 shrink-0" aria-hidden />
+                                <span
+                                  className="inline-flex shrink-0"
+                                  style={
+                                    itemActive
+                                      ? { color: "var(--studio-accent, var(--foreground))" }
+                                      : undefined
+                                  }
+                                >
+                                  <Icon className="size-3.5 shrink-0" aria-hidden />
+                                </span>
                                 <span className="flex-1 truncate">
                                   {fa ? item.label : item.labelEn}
                                 </span>
-                                {itemActive && (
-                                  <span
-                                    className="size-1.5 rounded-full shrink-0"
-                                    style={{
-                                      backgroundColor:
-                                        "var(--studio-accent, var(--foreground))",
-                                    }}
-                                  />
-                                )}
                               </Link>
                             </li>
                           );
@@ -251,7 +303,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
               className="flex h-8 items-center gap-1.5 px-2 rounded-md border border-border/80 hover:bg-secondary/60 text-xs transition-colors cursor-pointer"
             >
               <span
-                className="size-2.5 rounded-full shrink-0"
+                className="size-2.5 rounded-sm shrink-0"
                 style={{ backgroundColor: "var(--studio-accent, #B85328)" }}
               />
               <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
@@ -262,8 +314,9 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
 
             <Link
               href="/?inspector=1"
-              title={fa ? "بازرس صحنه (زنده)" : "Live Scene Inspector"}
-              aria-label={fa ? "بازرس صحنه" : "Live Scene Inspector"}
+              onClick={() => syncPreviewSkinCookie(division)}
+              title={fa ? divisionMeta.inspectorFa : divisionMeta.inspectorEn}
+              aria-label={fa ? divisionMeta.inspectorFa : divisionMeta.inspectorEn}
               className="hidden sm:flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
             >
               <Crosshair className="size-3.5 text-[#d92b2b]" aria-hidden />
@@ -271,8 +324,9 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
 
             <Link
               href="/"
-              title={fa ? "مشاهده سایت" : "View site"}
-              aria-label={fa ? "مشاهده سایت" : "View site"}
+              onClick={() => syncPreviewSkinCookie(division)}
+              title={fa ? divisionMeta.viewSiteFa : divisionMeta.viewSiteEn}
+              aria-label={fa ? divisionMeta.viewSiteFa : divisionMeta.viewSiteEn}
               className="hidden sm:flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
             >
               <ExternalLink className="size-3.5" aria-hidden />
@@ -301,6 +355,36 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
           </div>
         </div>
       </header>
+
+      {/* Contextual notice strip when directly visiting a page belonging to the other division */}
+      {mismatchOwner && (
+        <div className="border-b border-border bg-secondary/45">
+          <div className="mx-auto max-w-[1220px] px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground">
+              {fa
+                ? `این ماژول متعلق به ${ADMIN_DIVISION_META[mismatchOwner].panelFa} است، در حالی که پنل فعال شما ${divisionMeta.panelFa} است.`
+                : `This module belongs to ${ADMIN_DIVISION_META[mismatchOwner].panelEn}, while your active workspace is ${divisionMeta.panelEn}.`}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setDivision(mismatchOwner)}
+                className="inline-flex h-6 items-center rounded-md border border-border bg-background px-2 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {fa
+                  ? `تغییر به ${ADMIN_DIVISION_META[mismatchOwner].shortFa}`
+                  : `Switch to ${ADMIN_DIVISION_META[mismatchOwner].shortEn}`}
+              </button>
+              <Link
+                href="/dashboard"
+                className="inline-flex h-6 items-center rounded-md bg-foreground text-background px-2 text-[11px] font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+              >
+                {fa ? `نمای کل ${divisionMeta.shortFa}` : `${divisionMeta.shortEn} Overview`}
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─── Floating Concepts Compass Dial (always reachable on mobile & desktop sub-pages) ─── */}
       <button
@@ -349,6 +433,8 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
         open={wheelOpen}
         onClose={closeWheel}
         navItems={visibleNav}
+        division={division}
+        onChangeDivision={setDivision}
         initialSector={wheelSector}
         initialRingMode={wheelRingMode}
         pigment={pigment}

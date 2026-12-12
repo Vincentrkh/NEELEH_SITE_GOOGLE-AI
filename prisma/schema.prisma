@@ -1132,5 +1132,43 @@ model AnalyticsEvent {
   @@index([dateKey])
 }
 
+// ─────────────────────── پرتفولیو دفتر معماری نیله ───────────────────────
+
+model OfficeProject {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  titleFa        String
+  titleEn        String
+  discipline     String   @default("BIM") // ARCHITECTURE | BIM | PARAMETRIC | AI_WORKFLOW
+  status         String   @default("COMPLETED") // COMPLETED | IN_PROGRESS | CONCEPT
+  clientFa       String   @default("")
+  clientEn       String   @default("")
+  locationFa     String   @default("")
+  locationEn     String   @default("")
+  year           String   @default("۱۴۰۳")
+  areaSqm        String   @default("")
+  lodLevel       String?
+  softwareStack  String   @default("")
+  artworkKey     String   @default("revit")
+  coverImageUrl  String?
+  summaryFa      String   @default("")
+  summaryEn      String   @default("")
+  challengeFa    String   @default("")
+  challengeEn    String   @default("")
+  solutionFa     String   @default("")
+  solutionEn     String   @default("")
+  deliverablesFa String   @default("")
+  deliverablesEn String   @default("")
+  featured       Boolean  @default(false)
+  published      Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([discipline, published])
+  @@index([status, published])
+  @@index([featured, published])
+}
+
 
 

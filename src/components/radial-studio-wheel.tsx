@@ -17,16 +17,24 @@ import {
   Activity,
   X,
   Check,
+  Building2,
+  GraduationCap,
 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import {
   type DashboardNavItem,
   type NavGroup,
   type StudioPigment,
-  NAV_GROUP_META,
   STUDIO_PIGMENTS,
+  getNavGroupMetaForDivision,
   isNavItemActive,
 } from "@/lib/dashboard-nav";
+import {
+  ADMIN_DIVISION_META,
+  adminDivisionToSkin,
+  type AdminDivision,
+} from "@/lib/admin-division-shared";
+import { SKIN_COOKIE } from "@/lib/skin-shared";
 
 export type WheelRingMode = "tools" | "pigments";
 export type WheelSectorKey = NavGroup | "utilities";
@@ -104,6 +112,8 @@ export function RadialStudioWheel({
   open = true,
   onClose,
   navItems,
+  division = "academy",
+  onChangeDivision,
   initialSector,
   initialRingMode = "tools",
   pigment,
@@ -116,6 +126,8 @@ export function RadialStudioWheel({
   open?: boolean;
   onClose?: () => void;
   navItems: DashboardNavItem[];
+  division?: AdminDivision;
+  onChangeDivision?: (next: AdminDivision) => void;
   initialSector?: WheelSectorKey;
   initialRingMode?: WheelRingMode;
   pigment: StudioPigment;
@@ -128,6 +140,16 @@ export function RadialStudioWheel({
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const fa = lang === "fa";
+
+  function syncPreviewSkinCookie(targetDivision: AdminDivision) {
+    if (typeof document === "undefined") return;
+    const targetSkin = adminDivisionToSkin(targetDivision);
+    const isHttps = window.location.protocol === "https:";
+    const attrs = isHttps
+      ? "path=/; max-age=31536000; SameSite=None; Secure"
+      : "path=/; max-age=31536000; SameSite=Lax";
+    document.cookie = `${SKIN_COOKIE}=${targetSkin}; ${attrs}`;
+  }
 
   const activeRouteItem = useMemo(
     () => navItems.find((item) => isNavItemActive(pathname, item.href)),
@@ -172,26 +194,29 @@ export function RadialStudioWheel({
     }> = [];
 
     if (navItems.some((i) => i.group === "main")) {
+      const meta = getNavGroupMetaForDivision("main", division);
       groups.push({
         key: "main",
-        labelFa: NAV_GROUP_META.main.fa,
-        labelEn: NAV_GROUP_META.main.en,
+        labelFa: meta.fa,
+        labelEn: meta.en,
         icon: Activity,
       });
     }
     if (navItems.some((i) => i.group === "content")) {
+      const meta = getNavGroupMetaForDivision("content", division);
       groups.push({
         key: "content",
-        labelFa: NAV_GROUP_META.content.fa,
-        labelEn: NAV_GROUP_META.content.en,
+        labelFa: meta.fa,
+        labelEn: meta.en,
         icon: Layers,
       });
     }
     if (navItems.some((i) => i.group === "system")) {
+      const meta = getNavGroupMetaForDivision("system", division);
       groups.push({
         key: "system",
-        labelFa: NAV_GROUP_META.system.fa,
-        labelEn: NAV_GROUP_META.system.en,
+        labelFa: meta.fa,
+        labelEn: meta.en,
         icon: Sliders,
       });
     }
@@ -202,7 +227,9 @@ export function RadialStudioWheel({
       icon: Compass,
     });
     return groups;
-  }, [navItems]);
+  }, [navItems, division]);
+
+  const divisionMeta = ADMIN_DIVISION_META[division];
 
   const utilities: UtilityAction[] = useMemo(() => {
     const isDarkNow = mounted
@@ -212,20 +239,22 @@ export function RadialStudioWheel({
     return [
       {
         id: "inspector",
-        labelFa: "بازرس صحنه",
-        labelEn: "Scene Inspector",
+        labelFa: divisionMeta.inspectorFa,
+        labelEn: divisionMeta.inspectorEn,
         icon: Crosshair,
         onSelect: () => {
+          syncPreviewSkinCookie(division);
           onClose?.();
           router.push("/?inspector=1");
         },
       },
       {
         id: "site",
-        labelFa: "مشاهده سایت",
-        labelEn: "View Site",
+        labelFa: divisionMeta.viewSiteFa,
+        labelEn: divisionMeta.viewSiteEn,
         icon: ExternalLink,
         onSelect: () => {
+          syncPreviewSkinCookie(division);
           onClose?.();
           router.push("/");
         },
@@ -285,6 +314,8 @@ export function RadialStudioWheel({
   const outerOffset = -outerStep / 2;
 
   // Center readout text
+  const activeSectorMeta =
+    sector === "utilities" ? null : getNavGroupMetaForDivision(sector, division);
   const centerTitle =
     hoveredTitle ||
     (ringMode === "pigments"
@@ -296,8 +327,8 @@ export function RadialStudioWheel({
         ? "ابزار فوری"
         : "Studio Utilities"
       : fa
-      ? NAV_GROUP_META[sector].fa
-      : NAV_GROUP_META[sector].en);
+      ? activeSectorMeta!.fa
+      : activeSectorMeta!.en);
 
   const centerSub =
     hoveredSub ||
@@ -593,8 +624,8 @@ export function RadialStudioWheel({
                       ? "تنظیمات محیطی"
                       : "Quick controls"
                     : fa
-                    ? NAV_GROUP_META[sec.key].descFa
-                    : NAV_GROUP_META[sec.key].descEn
+                    ? getNavGroupMetaForDivision(sec.key, division).descFa
+                    : getNavGroupMetaForDivision(sec.key, division).descEn
                 );
               }}
               onMouseLeave={() => {
@@ -792,25 +823,44 @@ export function RadialStudioWheel({
             className="relative flex flex-col items-center max-w-full will-change-transform"
           >
             {/* Top contextual bar inside radial modal */}
-            <div className="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-2.5 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">
-                {fa ? "چرخ ابزار معماری نیله" : "Concepts Studio Wheel"}
+                {fa ? divisionMeta.panelFa : divisionMeta.panelEn}
               </span>
-              <span aria-hidden>·</span>
-              <span>
-                {ringMode === "pigments"
-                  ? fa
-                    ? "انتخاب رنگ نشانگر استودیو"
-                    : "Pick studio drafting pigment"
-                  : fa
-                  ? "حلقه داخلی: بخش · حلقه بیرونی: ابزار"
-                  : "Inner ring: Sector · Outer ring: Module"}
-              </span>
+              {onChangeDivision && (
+                <div
+                  role="group"
+                  aria-label={fa ? "انتخاب پنل آکادمی یا دفتر" : "Switch panel division"}
+                  className="inline-flex items-center rounded-md border border-border bg-card p-0.5 gap-0.5"
+                >
+                  {(["academy", "office"] as const).map((div) => {
+                    const active = division === div;
+                    const meta = ADMIN_DIVISION_META[div];
+                    const DivIcon = div === "office" ? Building2 : GraduationCap;
+                    return (
+                      <button
+                        key={div}
+                        type="button"
+                        onClick={() => onChangeDivision(div)}
+                        aria-pressed={active}
+                        className={`inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          active
+                            ? "bg-foreground text-background"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <DivIcon className="size-3 shrink-0" aria-hidden />
+                        <span>{fa ? meta.shortFa : meta.shortEn}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={fa ? "بستن چرخ ابزار" : "Close wheel"}
-                className="ms-2 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-secondary transition-colors cursor-pointer"
+                className="ms-1 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-secondary transition-colors cursor-pointer"
               >
                 <X className="size-4" />
               </button>

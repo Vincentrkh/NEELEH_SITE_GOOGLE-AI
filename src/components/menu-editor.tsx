@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useLang } from "@/components/language-provider";
@@ -39,7 +39,13 @@ export type MenuItemRow = {
   isActive: boolean;
 };
 
-export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
+export function MenuEditor({
+  initialItems,
+  initialDivision = "academy",
+}: {
+  initialItems: MenuItemRow[];
+  initialDivision?: MenuDivision;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const { lang } = useLang();
@@ -47,10 +53,14 @@ export function MenuEditor({ initialItems }: { initialItems: MenuItemRow[] }) {
   const fa = lang === "fa";
 
   const [items, setItems] = useState<MenuItemRow[]>(initialItems);
-  const [division, setDivision] = useState<MenuDivision>("academy");
+  const [division, setDivision] = useState<MenuDivision>(initialDivision);
   const [slot, setSlot] = useState<"header" | "footer">("header");
   const [busy, setBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    setDivision(initialDivision);
+  }, [initialDivision]);
 
   // Add item form
   const [labelFa, setLabelFa] = useState("");

@@ -16,6 +16,9 @@ import { getServerLang } from "@/lib/i18n";
 import { getMenu } from "@/lib/menu";
 import { getCurrentUser, getPortalRole } from "@/lib/auth";
 import { localizeSectionAddress } from "@/lib/skin-shared";
+import { ensureOfficePortfolioSeeded } from "@/lib/office-portfolio-seed";
+import { TmFeaturedPortfolio } from "@/components/tm/tm-featured-portfolio";
+import type { OfficeProjectDTO } from "@/lib/office-portfolio";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +35,27 @@ export const dynamic = "force-dynamic";
  *   8. TmFooter          (#F2F2F2 unified footer: CTA + horizontal 5-plate SVG strip + legal bar)
  */
 export async function TmHome() {
-  const [data, officeHeaderMenu, officeFooterMenu, currentUser] = await Promise.all([
-    loadTmData(),
-    getMenu("office_header"),
-    getMenu("office_footer"),
-    getCurrentUser().catch(() => null),
-  ]);
+  await ensureOfficePortfolioSeeded().catch(() => 0);
+  const [data, officeHeaderMenu, officeFooterMenu, currentUser, featuredProjects] =
+    await Promise.all([
+      loadTmData(),
+      getMenu("office_header"),
+      getMenu("office_footer"),
+      getCurrentUser().catch(() => null),
+      db.officeProject
+        .findMany({
+          where: { published: true },
+          orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+          take: 3,
+        })
+        .catch(() => []),
+    ]);
   const initialPortalRole = getPortalRole(currentUser);
+  const serializedFeatured: OfficeProjectDTO[] = featuredProjects.map((p) => ({
+    ...p,
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  }));
 
   return (
     <main className="tm-root">
@@ -84,6 +101,9 @@ export async function TmHome() {
         email={data.email}
         hours={data.hours}
       />
+
+      {/* Selected Office Portfolio Showcase */}
+      <TmFeaturedPortfolio projects={serializedFeatured} />
 
       {/* Band 7 */}
       <TmTeam instructors={data.instructors} />

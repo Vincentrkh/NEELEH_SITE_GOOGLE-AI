@@ -17,7 +17,9 @@ import {
   RefreshCw,
   Wrench,
   BarChart3,
+  Briefcase,
 } from "lucide-react";
+import type { AdminDivision } from "@/lib/admin-division-shared";
 
 export type NavGroup = "main" | "content" | "system";
 
@@ -30,6 +32,18 @@ export type DashboardNavItem = {
   icon: ComponentType<{ className?: string }>;
   roles?: string[];
   group: NavGroup;
+  divisions: readonly AdminDivision[];
+  divisionLabels?: Partial<
+    Record<
+      AdminDivision,
+      {
+        label: string;
+        labelEn: string;
+        shortLabel?: string;
+        shortLabelEn?: string;
+      }
+    >
+  >;
 };
 
 export type StudioPigment = {
@@ -122,6 +136,21 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     shortLabelEn: "Overview",
     icon: LayoutDashboard,
     group: "main",
+    divisions: ["academy", "office"],
+    divisionLabels: {
+      academy: {
+        label: "نمای کل آکادمی",
+        labelEn: "Academy Overview",
+        shortLabel: "نمای کل",
+        shortLabelEn: "Overview",
+      },
+      office: {
+        label: "نمای کل دفتر",
+        labelEn: "Office Overview",
+        shortLabel: "نمای کل",
+        shortLabelEn: "Overview",
+      },
+    },
   },
   {
     href: "/dashboard/registrations",
@@ -132,6 +161,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: ClipboardList,
     roles: ["ADMIN", "EDITOR"],
     group: "main",
+    divisions: ["academy"],
   },
   {
     href: "/dashboard/leads",
@@ -142,66 +172,32 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Inbox,
     roles: ["ADMIN", "EDITOR"],
     group: "main",
+    divisions: ["academy", "office"],
+    divisionLabels: {
+      academy: {
+        label: "لیدهای آکادمی",
+        labelEn: "Academy Leads",
+        shortLabel: "لیدها",
+        shortLabelEn: "Leads",
+      },
+      office: {
+        label: "پروژه‌ها و لیدهای دفتر",
+        labelEn: "Office Leads",
+        shortLabel: "پروژه‌ها",
+        shortLabelEn: "Office Leads",
+      },
+    },
   },
   {
-    href: "/dashboard/analytics",
-    label: "آمار بازدید",
-    labelEn: "Analytics",
-    shortLabel: "آمار بازدید",
-    shortLabelEn: "Analytics",
-    icon: BarChart3,
-    roles: ["ADMIN", "EDITOR"],
-    group: "main",
-  },
-  // ─── محتوا ───
-  {
-    href: "/dashboard/courses",
-    label: "دوره‌ها",
-    labelEn: "Courses",
-    shortLabel: "دوره‌ها",
-    shortLabelEn: "Courses",
-    icon: BookOpen,
-    group: "content",
-  },
-  {
-    href: "/dashboard/exams",
-    label: "آزمون و گواهینامه",
-    labelEn: "Exams & Certificates",
-    shortLabel: "آزمون",
-    shortLabelEn: "Exams",
-    icon: Award,
+    href: "/dashboard/portfolio",
+    label: "پرتفولیو دفتر",
+    labelEn: "Office Portfolio",
+    shortLabel: "پرتفولیو",
+    shortLabelEn: "Portfolio",
+    icon: Briefcase,
     roles: ["ADMIN", "EDITOR"],
     group: "content",
-  },
-  {
-    href: "/dashboard/posts",
-    label: "مقالات",
-    labelEn: "Posts",
-    shortLabel: "مقالات",
-    shortLabelEn: "Posts",
-    icon: Newspaper,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/comments",
-    label: "نظرات",
-    labelEn: "Comments",
-    shortLabel: "نظرات",
-    shortLabelEn: "Comments",
-    icon: MessageSquare,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
-  },
-  {
-    href: "/dashboard/pages",
-    label: "صفحات ساکن",
-    labelEn: "Pages",
-    shortLabel: "صفحات",
-    shortLabelEn: "Pages",
-    icon: FileEdit,
-    roles: ["ADMIN", "EDITOR"],
-    group: "content",
+    divisions: ["office"],
   },
   {
     href: "/dashboard/quick-bank",
@@ -212,6 +208,73 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Wrench,
     roles: ["ADMIN", "EDITOR"],
     group: "content",
+    divisions: ["office"],
+  },
+  {
+    href: "/dashboard/analytics",
+    label: "آمار بازدید",
+    labelEn: "Analytics",
+    shortLabel: "آمار بازدید",
+    shortLabelEn: "Analytics",
+    icon: BarChart3,
+    roles: ["ADMIN", "EDITOR"],
+    group: "main",
+    divisions: ["academy", "office"],
+  },
+  // ─── محتوا ───
+  {
+    href: "/dashboard/courses",
+    label: "دوره‌ها",
+    labelEn: "Courses",
+    shortLabel: "دوره‌ها",
+    shortLabelEn: "Courses",
+    icon: BookOpen,
+    group: "content",
+    divisions: ["academy"],
+  },
+  {
+    href: "/dashboard/exams",
+    label: "آزمون و گواهینامه",
+    labelEn: "Exams & Certificates",
+    shortLabel: "آزمون",
+    shortLabelEn: "Exams",
+    icon: Award,
+    roles: ["ADMIN", "EDITOR"],
+    group: "content",
+    divisions: ["academy"],
+  },
+  {
+    href: "/dashboard/posts",
+    label: "مقالات",
+    labelEn: "Posts",
+    shortLabel: "مقالات",
+    shortLabelEn: "Posts",
+    icon: Newspaper,
+    roles: ["ADMIN", "EDITOR"],
+    group: "content",
+    divisions: ["academy", "office"],
+  },
+  {
+    href: "/dashboard/comments",
+    label: "نظرات",
+    labelEn: "Comments",
+    shortLabel: "نظرات",
+    shortLabelEn: "Comments",
+    icon: MessageSquare,
+    roles: ["ADMIN", "EDITOR"],
+    group: "content",
+    divisions: ["academy", "office"],
+  },
+  {
+    href: "/dashboard/pages",
+    label: "صفحات ساکن",
+    labelEn: "Pages",
+    shortLabel: "صفحات",
+    shortLabelEn: "Pages",
+    icon: FileEdit,
+    roles: ["ADMIN", "EDITOR"],
+    group: "content",
+    divisions: ["academy", "office"],
   },
   {
     href: "/dashboard/files",
@@ -221,6 +284,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     shortLabelEn: "Files",
     icon: FileText,
     group: "content",
+    divisions: ["academy", "office"],
   },
   // ─── سیستم ───
   {
@@ -232,6 +296,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Users,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
   },
   {
     href: "/dashboard/menus",
@@ -242,6 +307,21 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: ListOrdered,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
+    divisionLabels: {
+      academy: {
+        label: "منوهای آکادمی",
+        labelEn: "Academy Menus",
+        shortLabel: "منوها",
+        shortLabelEn: "Menus",
+      },
+      office: {
+        label: "منوهای دفتر",
+        labelEn: "Office Menus",
+        shortLabel: "منوها",
+        shortLabelEn: "Menus",
+      },
+    },
   },
   {
     href: "/dashboard/theme",
@@ -252,6 +332,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Palette,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
   },
   {
     href: "/dashboard/ai-connections",
@@ -262,6 +343,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Cpu,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
   },
   {
     href: "/dashboard/updates",
@@ -272,6 +354,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: RefreshCw,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
   },
   {
     href: "/dashboard/settings",
@@ -282,6 +365,7 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     icon: Settings,
     roles: ["ADMIN"],
     group: "system",
+    divisions: ["academy", "office"],
   },
 ];
 
@@ -298,8 +382,8 @@ export const NAV_GROUP_META: Record<
   content: {
     fa: "استودیو محتوا",
     en: "Content Studio",
-    descFa: "دوره‌ها، مقالات، آزمون و بانک ابزار",
-    descEn: "Courses, editorial posts, exams and tool bank",
+    descFa: "دوره‌ها، مقالات، آزمون و صفحات",
+    descEn: "Courses, editorial posts, exams and pages",
   },
   system: {
     fa: "زیرساخت",
@@ -309,6 +393,46 @@ export const NAV_GROUP_META: Record<
   },
 };
 
+export function getNavGroupMetaForDivision(
+  group: NavGroup,
+  division: AdminDivision,
+): { fa: string; en: string; descFa: string; descEn: string } {
+  if (division === "office") {
+    if (group === "main") {
+      return {
+        fa: "عملیات دفتر",
+        en: "Office Ops",
+        descFa: "نمای کل دفتر، پروژه‌ها، لیدها و آمار",
+        descEn: "Office overview, project leads and analytics",
+      };
+    }
+    if (group === "content") {
+      return {
+        fa: "منابع و محتوا",
+        en: "Office Content",
+        descFa: "بانک ابزار و مصالح، مقالات و صفحات دفتر",
+        descEn: "Tool & material bank, editorial posts and pages",
+      };
+    }
+  }
+  return NAV_GROUP_META[group];
+}
+
+export function resolveNavItemForDivision(
+  item: DashboardNavItem,
+  division: AdminDivision,
+): DashboardNavItem {
+  const override = item.divisionLabels?.[division];
+  if (!override) return item;
+  return {
+    ...item,
+    label: override.label,
+    labelEn: override.labelEn,
+    shortLabel: override.shortLabel ?? item.shortLabel,
+    shortLabelEn: override.shortLabelEn ?? item.shortLabelEn,
+  };
+}
+
 export function filterDashboardNavByRoles(roles: string[]): DashboardNavItem[] {
   if (roles.includes("ADMIN")) return DASHBOARD_NAV;
   return DASHBOARD_NAV.filter(
@@ -316,9 +440,36 @@ export function filterDashboardNavByRoles(roles: string[]): DashboardNavItem[] {
   );
 }
 
+export function filterDashboardNavByRolesAndDivision(
+  roles: string[],
+  division: AdminDivision,
+): DashboardNavItem[] {
+  return filterDashboardNavByRoles(roles)
+    .filter((item) => item.divisions.includes(division))
+    .map((item) => resolveNavItemForDivision(item, division));
+}
+
 export function isNavItemActive(pathname: string, href: string): boolean {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
   const cleanHref = href.replace(/\/+$/, "") || "/";
   if (cleanHref === "/dashboard") return cleanPath === "/dashboard";
   return cleanPath === cleanHref || cleanPath.startsWith(`${cleanHref}/`);
+}
+
+export function getRouteDivisionOwner(pathname: string): AdminDivision | "shared" {
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  const matched = DASHBOARD_NAV.find(
+    (item) => item.href !== "/dashboard" && isNavItemActive(cleanPath, item.href),
+  );
+  if (!matched) return "shared";
+  if (matched.divisions.length === 1) return matched.divisions[0];
+  return "shared";
+}
+
+export function isRouteAllowedInDivision(
+  pathname: string,
+  division: AdminDivision,
+): boolean {
+  const owner = getRouteDivisionOwner(pathname);
+  return owner === "shared" || owner === division;
 }
