@@ -15,6 +15,7 @@ import {
   OFFICE_STATUS_META,
   normalizeOfficeDiscipline,
   normalizeOfficeStatus,
+  parseProjectMonograph,
   splitDeliverables,
   type OfficeDiscipline,
   type OfficeProjectDTO,
@@ -194,20 +195,14 @@ export function TmOfficePortfolio({
               const status = normalizeOfficeStatus(proj.status);
               const discMeta = OFFICE_DISCIPLINE_META[disc];
               const statusMeta = OFFICE_STATUS_META[status];
+              const monograph = parseProjectMonograph(proj.galleryJson);
+              const plateCount = monograph.plates.length;
               const indexLabel = String(idx + 1).padStart(2, "0");
 
               return (
-                <div
+                <Link
                   key={proj.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelected(proj)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelected(proj);
-                    }
-                  }}
+                  href={`/portfolio/${proj.slug}`}
                   className="tm-path-card group"
                   aria-label={fa ? `جزئیات پروژه ${proj.titleFa}` : `Inspect ${proj.titleEn}`}
                 >
@@ -221,11 +216,12 @@ export function TmOfficePortfolio({
                       </span>
                     </div>
 
-                    <div className="h-40 mb-4 overflow-hidden border border-[var(--tm-hairline)] bg-[var(--tm-white)]">
+                    <div className="h-44 mb-4 overflow-hidden border border-[var(--tm-hairline)] bg-[var(--tm-white)]">
                       {proj.coverImageUrl ? (
                         <img
                           src={proj.coverImageUrl}
                           alt={fa ? proj.titleFa : proj.titleEn}
+                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
@@ -245,7 +241,13 @@ export function TmOfficePortfolio({
                         <MapPin className="size-3 shrink-0" aria-hidden />
                         <span>
                           {fa ? proj.locationFa : proj.locationEn}
-                          {proj.areaSqm ? ` · ${proj.areaSqm}` : ""}
+                          {plateCount > 0
+                            ? fa
+                              ? ` · ${plateCount} رندر و نقشه`
+                              : ` · ${plateCount} plates`
+                            : proj.areaSqm
+                              ? ` · ${proj.areaSqm}`
+                              : ""}
                         </span>
                       </p>
                       <h3>{fa ? proj.titleFa : proj.titleEn}</h3>
@@ -261,7 +263,7 @@ export function TmOfficePortfolio({
                       <ArrowUpRight className="size-4 rtl:-scale-x-100" />
                     </span>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>

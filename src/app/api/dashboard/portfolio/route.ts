@@ -35,6 +35,7 @@ const createProjectSchema = z.object({
   solutionEn: z.string().trim().max(3000).optional().default(""),
   deliverablesFa: z.string().trim().max(4000).optional().default(""),
   deliverablesEn: z.string().trim().max(4000).optional().default(""),
+  galleryJson: z.string().max(150000).optional().default("{}"),
   featured: z.boolean().optional().default(false),
   published: z.boolean().optional().default(true),
   sortOrder: z.number().int().min(0).max(9999).optional().default(0),
@@ -128,6 +129,7 @@ export async function POST(req: NextRequest) {
       solutionEn: data.solutionEn || data.solutionFa,
       deliverablesFa: data.deliverablesFa,
       deliverablesEn: data.deliverablesEn || data.deliverablesFa,
+      galleryJson: data.galleryJson || "{}",
       featured: data.featured,
       published: data.published,
       sortOrder: data.sortOrder,
@@ -135,6 +137,7 @@ export async function POST(req: NextRequest) {
   });
 
   revalidatePath("/portfolio");
+  revalidatePath(`/portfolio/${project.slug}`);
   revalidatePath("/");
 
   return NextResponse.json({ project }, { status: 201 });

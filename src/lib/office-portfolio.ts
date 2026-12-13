@@ -64,6 +64,78 @@ export const OFFICE_ARTWORK_KEYS = [
   { key: "ai", label: "AI Pipeline / Automation" },
 ] as const;
 
+export const OFFICE_PLATE_CATEGORIES = [
+  "EXTERIOR",
+  "INTERIOR",
+  "PLAN",
+  "ELEVATION",
+  "DETAIL",
+  "STRUCTURAL",
+] as const;
+
+export type OfficePlateCategory = (typeof OFFICE_PLATE_CATEGORIES)[number];
+
+export const OFFICE_PLATE_CATEGORY_META: Record<
+  OfficePlateCategory,
+  { fa: string; en: string }
+> = {
+  EXTERIOR: { fa: "نمای خارجی و محوطه", en: "Exterior & Envelope" },
+  INTERIOR: { fa: "معماری داخلی و پذیرش", en: "Interior Architecture" },
+  PLAN: { fa: "پلان‌ها و ایزومتریک", en: "Plans & Axonometric" },
+  ELEVATION: { fa: "نماهای معماری", en: "Elevations" },
+  DETAIL: { fa: "دیتیل‌های GFRC و اجرا", en: "GFRC & CNC Details" },
+  STRUCTURAL: { fa: "آنالیز و شاسی سازه‌ای", en: "Structural FEA" },
+};
+
+export type OfficePlate = {
+  id: string;
+  category: OfficePlateCategory;
+  url: string;
+  titleFa: string;
+  titleEn: string;
+  captionFa: string;
+  captionEn: string;
+  softwareTag?: string;
+  surfaceTone?: "photo" | "paper" | "dark-fea";
+};
+
+export type OfficeMaterialSpec = {
+  nameFa: string;
+  nameEn: string;
+  roleFa: string;
+  roleEn: string;
+  specFa: string;
+  specEn: string;
+};
+
+export type OfficeSoftwareSpec = {
+  name: string;
+  roleFa: string;
+  roleEn: string;
+};
+
+export type OfficeProjectSpec = {
+  labelFa: string;
+  labelEn: string;
+  valueFa: string;
+  valueEn: string;
+};
+
+export type OfficeProjectMonograph = {
+  conceptTitleFa?: string;
+  conceptTitleEn?: string;
+  conceptNarrativeFa?: string;
+  conceptNarrativeEn?: string;
+  innovationTitleFa?: string;
+  innovationTitleEn?: string;
+  innovationNarrativeFa?: string;
+  innovationNarrativeEn?: string;
+  materials: OfficeMaterialSpec[];
+  softwareTools: OfficeSoftwareSpec[];
+  specs: OfficeProjectSpec[];
+  plates: OfficePlate[];
+};
+
 export type OfficeProjectDTO = {
   id: string;
   slug: string;
@@ -89,6 +161,7 @@ export type OfficeProjectDTO = {
   solutionEn: string;
   deliverablesFa: string;
   deliverablesEn: string;
+  galleryJson: string;
   featured: boolean;
   published: boolean;
   sortOrder: number;
@@ -124,4 +197,101 @@ export function splitDeliverables(raw: string | null | undefined): string[] {
     .split(/\r?\n|\|/)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+const VALID_CATEGORIES = new Set<string>(OFFICE_PLATE_CATEGORIES);
+
+export function parseProjectMonograph(
+  raw: string | null | undefined,
+): OfficeProjectMonograph {
+  const empty: OfficeProjectMonograph = {
+    materials: [],
+    softwareTools: [],
+    specs: [],
+    plates: [],
+  };
+  if (!raw || !raw.trim()) return empty;
+
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return {
+        ...empty,
+        plates: sanitizePlates(parsed),
+      };
+    }
+    if (parsed && typeof parsed === "object") {
+      const obj = parsed as Record<string, unknown>;
+      return {
+        conceptTitleFa: typeof obj.conceptTitleFa === "string" ? obj.conceptTitleFa : undefined,
+        conceptTitleEn: typeof obj.conceptTitleEn === "string" ? obj.conceptTitleEn : undefined,
+        conceptNarrativeFa:
+          typeof obj.conceptNarrativeFa === "string" ? obj.conceptNarrativeFa : undefined,
+        conceptNarrativeEn:
+          typeof obj.conceptNarrativeEn === "string" ? obj.conceptNarrativeEn : undefined,
+        innovationTitleFa:
+          typeof obj.innovationTitleFa === "string" ? obj.innovationTitleFa : undefined,
+        innovationTitleEn:
+          typeof obj.innovationTitleEn === "string" ? obj.innovationTitleEn : undefined,
+        innovationNarrativeFa:
+          typeof obj.innovationNarrativeFa === "string" ? obj.innovationNarrativeFa : undefined,
+        innovationNarrativeEn:
+          typeof obj.innovationNarrativeEn === "string" ? obj.innovationNarrativeEn : undefined,
+        materials: Array.isArray(obj.materials)
+          ? (obj.materials.filter(
+              (m): m is OfficeMaterialSpec =>
+                Boolean(m && typeof m === "object" && "nameFa" in m),
+            ))
+          : [],
+        softwareTools: Array.isArray(obj.softwareTools)
+          ? (obj.softwareTools.filter(
+              (s): s is OfficeSoftwareSpec =>
+                Boolean(s && typeof s === "object" && "name" in s),
+            ))
+          : [],
+        specs: Array.isArray(obj.specs)
+          ? (obj.specs.filter(
+              (s): s is OfficeProjectSpec =>
+                Boolean(s && typeof s === "object" && "labelFa" in s),
+            ))
+          : [],
+        plates: sanitizePlates(obj.plates),
+      };
+    }
+  } catch {
+    return empty;
+  }
+
+  return empty;
+}
+
+function sanitizePlates(input: unknown): OfficePlate[] {
+  if (!Array.isArray(input)) return [];
+  const out: OfficePlate[] = [];
+  for (let i = 0; i < input.length; i++) {
+    const item = input[i];
+    if (!item || typeof item !== "object") continue;
+    const r = item as Record<string, unknown>;
+    const url = typeof r.url === "string" ? r.url.trim() : "";
+    if (!url) continue;
+    const rawCat = typeof r.category === "string" ? r.category : "EXTERIOR";
+    const category: OfficePlateCategory = VALID_CATEGORIES.has(rawCat)
+      ? (rawCat as OfficePlateCategory)
+      : "EXTERIOR";
+    out.push({
+      id: typeof r.id === "string" && r.id ? r.id : `plate-${i + 1}`,
+      category,
+      url,
+      titleFa: typeof r.titleFa === "string" ? r.titleFa : "",
+      titleEn: typeof r.titleEn === "string" ? r.titleEn : "",
+      captionFa: typeof r.captionFa === "string" ? r.captionFa : "",
+      captionEn: typeof r.captionEn === "string" ? r.captionEn : "",
+      softwareTag: typeof r.softwareTag === "string" ? r.softwareTag : undefined,
+      surfaceTone:
+        r.surfaceTone === "paper" || r.surfaceTone === "dark-fea"
+          ? r.surfaceTone
+          : "photo",
+    });
+  }
+  return out;
 }

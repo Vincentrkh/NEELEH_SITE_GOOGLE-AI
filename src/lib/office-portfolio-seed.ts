@@ -1,6 +1,46 @@
 import { db } from "@/lib/db";
+import { IBN_SINA_MONOGRAPH, IBN_SINA_SLUG } from "@/lib/ibn-sina-monograph";
+
+const IBN_SINA_SEED_RECORD = {
+  slug: IBN_SINA_SLUG,
+  titleFa: "درمانگاه خصوصی ابن سینا دامغان · معماری، GFRC و بتن اکسپوز",
+  titleEn: "Ibn Sina Private Clinic, Damghan · GFRC & Exposed Concrete Architecture",
+  discipline: "ARCHITECTURE",
+  status: "COMPLETED",
+  clientFa: "دکتر مهرزاد یعقوبی",
+  clientEn: "Dr. Mehrzad Yaqubi",
+  locationFa: "دامغان، خیابان شهید فلاحی",
+  locationEn: "Shahid Fallahi St., Damghan",
+  year: "۱۴۰۱–۱۴۰۳",
+  areaSqm: "۳ طبقه (درمانگاه + مسکونی + پارکینگ)",
+  lodLevel: "Architectural + GFRC Shop (Box 80×80×2.5)",
+  softwareStack: "Archicad · Rhino · Grasshopper · SketchUp · Lumion · Enscape",
+  artworkKey: "rhino",
+  coverImageUrl: "/assets/portfolio/ibn-sina/cover.webp",
+  summaryFa:
+    "طراحی جامع معماری، داخلی و شاپ‌دراوینگ اجرایی درمانگاه تخصصی ابن سینا در دامغان با کانسپت «قوس و حمایت‌گری» و معرفی هم‌نشینی متریال‌های نوین بتن پیش‌ساخته GFRC و بتن اکسپوز تیره در بافت شهری.",
+  summaryEn:
+    "Comprehensive architectural, interior, and GFRC fabrication package for Ibn Sina Private Clinic in Damghan—rooted in the 'Arch & Protective Sheltering' concept and pioneering curved precast GFRC alongside dark exposed concrete.",
+  challengeFa:
+    "ایجاد هویت درمانی آرامش‌بخش و متمایز در معبر شهری دامغان، تفکیک کامل سیرکولاسیون تخصصی همکف درمانی (پذیرش، پزشک، جراحی، لیزر، سرُم و تزریقات) از طبقه اول مسکونی، و حل مهندسی شاسی باربر قطعات سنگین قوسی GFRC در ارتفاع ۱۰.۷۷ متری.",
+  challengeEn:
+    "Forging a calming civic landmark in Damghan while strictly separating ground-floor clinical patient flows (reception, surgery, laser, serum, injections) from the upper private suite, and engineering seismic steel subframes for monumental curved GFRC arches.",
+  solutionFa:
+    "طراحی پوسته‌های قوسی سفید GFRC با فریم پشت پنل Box 4×4×0.2 و رادهای ثقلی Ø10 بر روی پس‌زمینه بتن اکسپوز زغالی؛ محاسبه و بهینه‌سازی اجزای محدود شاسی تا مقطع نهایی Box 80×80×2.5؛ طراحی پارامتریک نرده CNC در Grasshopper و هماهنگی کامل پلان‌های BIM در Archicad.",
+  solutionEn:
+    "Detailed curved white GFRC arch fins on Box 4×4×0.2 perimeter frames with Ø10 gravity rods over modular dark exposed concrete; FEA-optimized structural subframe finalized at Box 80×80×2.5 mm; Grasshopper-unfolded laser-cut fence and full BIM plans in Archicad.",
+  deliverablesFa:
+    "طراحی معماری و نقشه‌های مبلمان اجرایی همکف درمانی، طبقه اول و زیرزمین (Archicad)\nمدل‌سازی NURBS قوس‌های نما، کانتر مرمر منحنی و در ورودی ترکیبی (Rhino 3D)\nالگوریتم نرده پارامتریک محوطه و شیت گسترده برش لیزر CNC (Grasshopper)\nشاپ‌دراوینگ کارگاهی قطعات GFRC و دفترچه محاسبات شاسی نما Box 80×80×2.5\nرندرهای روز و داخلی فضاهای درمانی و انتظار (Lumion & Enscape / SketchUp)",
+  deliverablesEn:
+    "Clinical ground floor, residential first floor & basement architectural plans (Archicad)\nNURBS facade curves, curved marble/walnut counter & custom door detailing (Rhino 3D)\nAlgorithmic courtyard fence & unfolded CNC laser-cut sheets (Grasshopper)\nPrecast GFRC shop drawings & AISC 360-10 structural subframe FEA dossier (Box 80×80×2.5)\nPhotorealistic exterior & interior architectural visualization (Lumion, Enscape & SketchUp)",
+  galleryJson: JSON.stringify(IBN_SINA_MONOGRAPH),
+  featured: true,
+  published: true,
+  sortOrder: 0,
+};
 
 const SEED_OFFICE_PROJECTS = [
+  IBN_SINA_SEED_RECORD,
   {
     slug: "zaferanieh-bim-mixed-tower",
     titleFa: "برج مسکونی–اداری زعفرانیه · مهندسی BIM",
@@ -220,15 +260,37 @@ const SEED_OFFICE_PROJECTS = [
 ];
 
 let seededOnce = false;
+let ibnSinaSyncedOnce = false;
 
 export async function ensureOfficePortfolioSeeded(): Promise<number> {
+  if (!ibnSinaSyncedOnce) {
+    const existingIbnSina = await db.officeProject.findUnique({
+      where: { slug: IBN_SINA_SLUG },
+      select: { id: true, galleryJson: true, coverImageUrl: true },
+    });
+    if (
+      !existingIbnSina ||
+      existingIbnSina.coverImageUrl !== IBN_SINA_SEED_RECORD.coverImageUrl ||
+      existingIbnSina.galleryJson !== IBN_SINA_SEED_RECORD.galleryJson
+    ) {
+      await db.officeProject.upsert({
+        where: { slug: IBN_SINA_SLUG },
+        update: {
+          ...IBN_SINA_SEED_RECORD,
+        },
+        create: IBN_SINA_SEED_RECORD,
+      });
+    }
+    ibnSinaSyncedOnce = true;
+  }
+
   if (seededOnce) {
     const existing = await db.officeProject.count();
     if (existing > 0) return existing;
   }
 
   const count = await db.officeProject.count();
-  if (count > 0) {
+  if (count > 1) {
     seededOnce = true;
     return count;
   }
@@ -236,11 +298,11 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
   for (const item of SEED_OFFICE_PROJECTS) {
     await db.officeProject.upsert({
       where: { slug: item.slug },
-      update: {},
+      update: item.slug === IBN_SINA_SLUG ? item : {},
       create: item,
     });
   }
 
   seededOnce = true;
-  return SEED_OFFICE_PROJECTS.length;
+  return db.officeProject.count();
 }

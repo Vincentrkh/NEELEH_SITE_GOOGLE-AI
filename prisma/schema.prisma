@@ -1159,6 +1159,7 @@ model OfficeProject {
   solutionEn     String   @default("")
   deliverablesFa String   @default("")
   deliverablesEn String   @default("")
+  galleryJson    String   @default("{}")
   featured       Boolean  @default(false)
   published      Boolean  @default(true)
   sortOrder      Int      @default(0)

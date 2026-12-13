@@ -7,6 +7,7 @@ import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import {
   OFFICE_DISCIPLINE_META,
   normalizeOfficeDiscipline,
+  parseProjectMonograph,
   type OfficeProjectDTO,
 } from "@/lib/office-portfolio";
 
@@ -46,10 +47,11 @@ export function TmFeaturedPortfolio({
           {projects.slice(0, 3).map((proj, idx) => {
             const disc = normalizeOfficeDiscipline(proj.discipline);
             const discMeta = OFFICE_DISCIPLINE_META[disc];
+            const plateCount = parseProjectMonograph(proj.galleryJson).plates.length;
             return (
               <Link
                 key={proj.id}
-                href={`/portfolio?discipline=${disc}`}
+                href={`/portfolio/${proj.slug}`}
                 className="group flex flex-col justify-between border border-[var(--tm-hairline)] bg-[var(--tm-lightest)] p-5 transition-colors hover:border-[var(--tm-darkest)]"
               >
                 <div>
@@ -60,11 +62,12 @@ export function TmFeaturedPortfolio({
                     <span className="text-[var(--tm-muted)] tabular-nums">{proj.year}</span>
                   </div>
 
-                  <div className="h-40 mb-4 overflow-hidden border border-[var(--tm-hairline)] bg-[var(--tm-white)]">
+                  <div className="h-44 mb-4 overflow-hidden border border-[var(--tm-hairline)] bg-[var(--tm-white)]">
                     {proj.coverImageUrl ? (
                       <img
                         src={proj.coverImageUrl}
                         alt={fa ? proj.titleFa : proj.titleEn}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
@@ -83,7 +86,13 @@ export function TmFeaturedPortfolio({
                     <MapPin className="size-3 shrink-0" aria-hidden />
                     <span>
                       {fa ? proj.locationFa : proj.locationEn}
-                      {proj.areaSqm ? ` · ${proj.areaSqm}` : ""}
+                      {plateCount > 0
+                        ? fa
+                          ? ` · ${plateCount} رندر و نقشه`
+                          : ` · ${plateCount} plates`
+                        : proj.areaSqm
+                          ? ` · ${proj.areaSqm}`
+                          : ""}
                     </span>
                   </div>
                   <h3 className="text-lg font-medium text-[var(--tm-darkest)] leading-snug mb-2">

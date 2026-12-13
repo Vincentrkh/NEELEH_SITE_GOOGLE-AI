@@ -34,6 +34,7 @@ const updateProjectSchema = z.object({
   solutionEn: z.string().trim().max(3000).optional(),
   deliverablesFa: z.string().trim().max(4000).optional(),
   deliverablesEn: z.string().trim().max(4000).optional(),
+  galleryJson: z.string().max(150000).optional(),
   featured: z.boolean().optional(),
   published: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
@@ -133,6 +134,7 @@ export async function PATCH(
       ...(d.solutionEn !== undefined ? { solutionEn: d.solutionEn } : {}),
       ...(d.deliverablesFa !== undefined ? { deliverablesFa: d.deliverablesFa } : {}),
       ...(d.deliverablesEn !== undefined ? { deliverablesEn: d.deliverablesEn } : {}),
+      ...(d.galleryJson !== undefined ? { galleryJson: d.galleryJson } : {}),
       ...(d.featured !== undefined ? { featured: d.featured } : {}),
       ...(d.published !== undefined ? { published: d.published } : {}),
       ...(d.sortOrder !== undefined ? { sortOrder: d.sortOrder } : {}),
@@ -140,6 +142,7 @@ export async function PATCH(
   });
 
   revalidatePath("/portfolio");
+  revalidatePath(`/portfolio/${project.slug}`);
   revalidatePath("/");
 
   return NextResponse.json({ project });

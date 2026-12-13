@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 import {
   normalizeOfficeDiscipline,
   normalizeOfficeStatus,
+  parseProjectMonograph,
   slugifyProjectTitle,
   splitDeliverables,
 } from "./office-portfolio";
+import { IBN_SINA_MONOGRAPH } from "./ibn-sina-monograph";
 
 describe("office portfolio helpers", () => {
   it("normalizes discipline and status safely with defaults", () => {
@@ -34,5 +38,39 @@ describe("office portfolio helpers", () => {
       "Line C",
     ]);
     assert.deepEqual(splitDeliverables(null), []);
+  });
+
+  it("parses project monograph payloads safely across empty, invalid, and full objects", () => {
+    assert.equal(parseProjectMonograph(null).plates.length, 0);
+    assert.equal(parseProjectMonograph("{invalid").plates.length, 0);
+    assert.equal(parseProjectMonograph("[]").plates.length, 0);
+
+    const parsed = parseProjectMonograph(JSON.stringify(IBN_SINA_MONOGRAPH));
+    assert.equal(parsed.plates.length, 20);
+    assert.equal(parsed.materials.length, 4);
+    assert.equal(parsed.softwareTools.length, 6);
+    assert.equal(parsed.specs.length, 6);
+  });
+
+  it("verifies all Ibn Sina monograph webp/svg files exist in public/ and stay <= 300KB", () => {
+    const publicDir = path.join(process.cwd(), "public");
+    const maxBytes = 300 * 1024;
+    const coverRel = "assets/portfolio/ibn-sina/cover.webp";
+    const coverPath = path.join(publicDir, coverRel);
+    assert.ok(fs.existsSync(coverPath), "Missing cover.webp");
+    assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
+
+    for (const plate of IBN_SINA_MONOGRAPH.plates) {
+      const rel = plate.url.replace(/^\/+/, "");
+      const fullPath = path.join(publicDir, rel);
+      assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
+      const size = fs.statSync(fullPath).size;
+      assert.ok(size <= maxBytes, `Asset ${plate.url} exceeds 300KB (${size} bytes)`);
+      if (plate.category === "EXTERIOR" || plate.category === "INTERIOR") {
+        assert.ok(plate.url.endsWith(".webp"), `Expected .webp render for ${plate.id}`);
+      } else {
+        assert.ok(plate.url.endsWith(".svg"), `Expected .svg B&W drawing for ${plate.id}`);
+      }
+    }
   });
 });

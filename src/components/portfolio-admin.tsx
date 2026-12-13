@@ -15,6 +15,7 @@ import {
   OFFICE_STATUS_META,
   normalizeOfficeDiscipline,
   normalizeOfficeStatus,
+  parseProjectMonograph,
   type OfficeDiscipline,
   type OfficeProjectDTO,
   type OfficeProjectStatus,
@@ -60,6 +61,7 @@ type FormState = {
   solutionEn: string;
   deliverablesFa: string;
   deliverablesEn: string;
+  galleryJson: string;
   featured: boolean;
   published: boolean;
   sortOrder: number;
@@ -90,6 +92,7 @@ function emptyForm(): FormState {
     solutionEn: "",
     deliverablesFa: "",
     deliverablesEn: "",
+    galleryJson: "{}",
     featured: false,
     published: true,
     sortOrder: 0,
@@ -122,6 +125,7 @@ function projectToForm(p: OfficeProjectDTO): FormState {
     solutionEn: p.solutionEn,
     deliverablesFa: p.deliverablesFa,
     deliverablesEn: p.deliverablesEn,
+    galleryJson: p.galleryJson || "{}",
     featured: p.featured,
     published: p.published,
     sortOrder: p.sortOrder,
@@ -535,6 +539,22 @@ export function PortfolioAdmin({
 
                   <div className="flex items-center gap-1">
                     {busy && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
+                    <Link
+                      href={`/portfolio/${p.slug}`}
+                      onClick={syncOfficeSkinCookie}
+                      title={
+                        parseProjectMonograph(p.galleryJson).plates.length > 0
+                          ? fa
+                            ? `مشاهده مونوگراف (${parseProjectMonograph(p.galleryJson).plates.length} تصویر)`
+                            : `View Monograph (${parseProjectMonograph(p.galleryJson).plates.length} plates)`
+                          : fa
+                            ? "مشاهده صفحه پروژه"
+                            : "View project page"
+                      }
+                      className="inline-flex size-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-secondary transition-colors"
+                    >
+                      <ExternalLink className="size-3" />
+                    </Link>
                     <button
                       type="button"
                       onClick={() => openEditModal(p)}
