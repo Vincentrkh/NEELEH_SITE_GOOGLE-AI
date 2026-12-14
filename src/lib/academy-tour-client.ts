@@ -6,12 +6,20 @@ import {
   ACADEMY_TOUR_SYNC_EVENT,
 } from "@/lib/academy-tour-feedback";
 
+export type PopupPosition = {
+  x: number;
+  y: number;
+};
+
 export type AcademyTourClientState = {
   active: boolean;
   stepIndex: number;
   completedStepIds: string[];
   checkedChecklistIds: string[];
   dismissedLauncher: boolean;
+  surveyOpen: boolean;
+  surveyMinimized: boolean;
+  surveyPos: PopupPosition | null;
 };
 
 const DEFAULT_STATE: AcademyTourClientState = {
@@ -20,7 +28,18 @@ const DEFAULT_STATE: AcademyTourClientState = {
   completedStepIds: [],
   checkedChecklistIds: [],
   dismissedLauncher: false,
+  surveyOpen: false,
+  surveyMinimized: false,
+  surveyPos: null,
 };
+
+function parsePosition(raw: unknown): PopupPosition | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.x !== "number" || typeof obj.y !== "number") return null;
+  if (!Number.isFinite(obj.x) || !Number.isFinite(obj.y)) return null;
+  return { x: obj.x, y: obj.y };
+}
 
 export function readAcademyTourState(): AcademyTourClientState {
   if (typeof window === "undefined") return DEFAULT_STATE;
@@ -46,6 +65,9 @@ export function readAcademyTourState(): AcademyTourClientState {
         ? parsed.checkedChecklistIds.filter((x): x is string => typeof x === "string")
         : [],
       dismissedLauncher: Boolean(parsed.dismissedLauncher),
+      surveyOpen: Boolean(parsed.surveyOpen),
+      surveyMinimized: Boolean(parsed.surveyMinimized),
+      surveyPos: parsePosition(parsed.surveyPos),
     };
   } catch {
     return DEFAULT_STATE;
@@ -84,6 +106,36 @@ export function startAcademyTour(stepIdOrIndex?: string | number): AcademyTourCl
     active: true,
     dismissedLauncher: false,
     stepIndex: targetIndex,
+  }));
+}
+
+export function openAcademySurvey(): AcademyTourClientState {
+  return writeAcademyTourState((prev) => ({
+    ...prev,
+    surveyOpen: true,
+    surveyMinimized: false,
+    dismissedLauncher: false,
+  }));
+}
+
+export function closeAcademySurvey(): AcademyTourClientState {
+  return writeAcademyTourState((prev) => ({
+    ...prev,
+    surveyOpen: false,
+  }));
+}
+
+export function setAcademySurveyMinimized(minimized: boolean): AcademyTourClientState {
+  return writeAcademyTourState((prev) => ({
+    ...prev,
+    surveyMinimized: minimized,
+  }));
+}
+
+export function setAcademySurveyPosition(pos: PopupPosition | null): AcademyTourClientState {
+  return writeAcademyTourState((prev) => ({
+    ...prev,
+    surveyPos: pos,
   }));
 }
 
