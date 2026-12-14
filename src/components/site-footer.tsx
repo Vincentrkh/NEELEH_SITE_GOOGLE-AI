@@ -119,8 +119,8 @@ export async function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/tour" className="hover:text-foreground transition-colors">
-                  {fa ? "تور معرفی و فرم تست آکادمی" : "Academy Tour & Test Checklist"}
+                <Link href="/register" className="hover:text-foreground transition-colors">
+                  {fa ? "ثبت‌نام در آکادمی (بدون انتخاب دوره)" : "Academy Registration (No Course Needed)"}
                 </Link>
               </li>
               <li>

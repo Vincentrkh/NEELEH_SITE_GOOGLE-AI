@@ -581,3 +581,16 @@ body[data-menu-open="true"] .brush-panel {
     transition: none !important;
   }
 }
+
+/* ===== Immediate Post-Click Link Navigation Feedback ===== */
+html[data-navigating="true"]:not(.has-custom-cursor),
+html[data-navigating="true"]:not(.has-custom-cursor) a,
+html[data-navigating="true"]:not(.has-custom-cursor) button {
+  cursor: progress !important;
+}
+
+a[data-nav-pending="true"] {
+  opacity: 0.62;
+  transition: opacity 120ms ease;
+}
+

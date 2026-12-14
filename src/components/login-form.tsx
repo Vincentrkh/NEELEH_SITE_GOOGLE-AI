@@ -349,16 +349,25 @@ function LoginFormInner() {
             <div className="mt-8 pt-6 border-t border-border text-xs text-muted-foreground leading-relaxed flex flex-col gap-3">
               <p>
                 {isRTL
-                  ? "برای ثبت‌نام در دوره، از صفحه دوره اقدام کنید. حساب کاربری به‌صورت خودکار ساخته می‌شود."
-                  : "To register, sign up from a course page — your account is created automatically."}
+                  ? "هنوز حساب کاربری ندارید؟ می‌توانید بدون انتخاب دوره در آکادمی ثبت‌نام کنید یا از صفحه دوره‌ها اقدام کنید."
+                  : "Don't have an account yet? Register in the Academy directly without picking a course, or choose from the catalog."}
               </p>
-              <Link
-                href="/courses/"
-                className="inline-flex items-center gap-1.5 text-foreground font-medium hover:opacity-75 transition-opacity w-fit"
-              >
-                {isRTL ? "مشاهده و ثبت‌نام در دوره‌ها" : "Browse & register for courses"}
-                <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link
+                  href="/register/"
+                  className="inline-flex items-center gap-1.5 text-foreground font-medium hover:opacity-75 transition-opacity w-fit"
+                >
+                  {isRTL ? "ثبت‌نام بدون انتخاب دوره" : "Register without choosing a course"}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                </Link>
+                <Link
+                  href="/courses/"
+                  className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground font-medium transition-colors w-fit"
+                >
+                  {isRTL ? "مشاهده کاتالوگ دوره‌ها" : "Browse courses"}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

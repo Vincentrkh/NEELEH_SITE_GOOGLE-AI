@@ -202,14 +202,14 @@ export function AcademyParticleHero({
                 </span>
               </Link>
               <Link
-                href="/tour"
-                onClick={() => trackClientEvent("cta_click", { label: "hero_academy_tour", lang })}
+                href="/register"
+                onClick={() => trackClientEvent("cta_click", { label: "hero_general_register", lang })}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85 underline underline-offset-4 hover:text-foreground transition-colors"
               >
                 <span>
                   {fa
-                    ? "تور معرفی مسیرهای ثبت‌نام و چک‌لیست دوره تست"
-                    : "Registration Walkthrough & Test Checklist"}
+                    ? "ثبت‌نام سریع در آکادمی (بدون نیاز به انتخاب دوره)"
+                    : "General Academy Registration (No course required)"}
                 </span>
               </Link>
             </div>

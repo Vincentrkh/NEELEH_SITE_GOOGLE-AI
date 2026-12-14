@@ -18,7 +18,6 @@ import {
   Wrench,
   BarChart3,
   Briefcase,
-  ListChecks,
 } from "lucide-react";
 import type { AdminDivision } from "@/lib/admin-division-shared";
 
@@ -160,17 +159,6 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     shortLabel: "ثبت‌نام",
     shortLabelEn: "Regs",
     icon: ClipboardList,
-    roles: ["ADMIN", "EDITOR"],
-    group: "main",
-    divisions: ["academy"],
-  },
-  {
-    href: "/dashboard/academy-feedback",
-    label: "نظرسنجی و چک‌لیست تست",
-    labelEn: "Test Feedback & QA",
-    shortLabel: "بازخورد تست",
-    shortLabelEn: "Test QA",
-    icon: ListChecks,
     roles: ["ADMIN", "EDITOR"],
     group: "main",
     divisions: ["academy"],

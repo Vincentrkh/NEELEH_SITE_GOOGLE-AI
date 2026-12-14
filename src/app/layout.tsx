@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Plus_Jakarta_Sans, Fraunces, JetBrains_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./tresmares.css";
 import { Toaster } from "@/components/ui/toaster";
+import { NavigationFeedback } from "@/components/navigation-feedback";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/components/language-provider";
 import { ThemeStyleInjector, getCachedThemePayload } from "@/components/theme-style-injector";
@@ -155,6 +157,9 @@ export default async function RootLayout({
           <SkinProvider skin={skin}>
             <LanguageProvider initialLang={lang}>
               <BrandLogoProvider initialLogo={initialBrandLogo}>
+                <Suspense fallback={null}>
+                  <NavigationFeedback />
+                </Suspense>
                 <PageTransition>
                   {children}
                 </PageTransition>

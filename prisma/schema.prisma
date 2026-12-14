@@ -1170,38 +1170,3 @@ model OfficeProject {
   @@index([status, published])
   @@index([featured, published])
 }
-
-// ─────────────────────── نظرسنجی و چک‌لیست دوره تست آکادمی ───────────────────────
-
-model AcademyTestFeedback {
-  id                       String   @id @default(cuid())
-  sessionKey               String?
-  testerName               String?
-  testerRole               String   @default("VISITOR") // VISITOR | ARCHITECTURE_STUDENT | JUNIOR_ARCHITECT | FIRM_MANAGER | TEAM_TESTER
-  contactInfo              String?
-  completedChecklistJson   String   @default("[]")
-  checklistTotal           Int      @default(8)
-  checklistCompleted       Int      @default(0)
-  easeRating               Int      // 1..5
-  registrationClarity      Int      // 1..5
-  scheduleSelectionClarity Int      // 1..5
-  tourHelpful              Int?     // 1..5 optional
-  preferredPath            String   @default("COURSE_CATALOG") // COURSE_CATALOG | PATH_GUIDE | CALENDAR | CONSULTATION | SANDBOX
-  frictionPointsJson       String   @default("[]")
-  mostConfusingStep        String?
-  suggestions              String   @default("")
-  testedDevice             String   @default("desktop") // desktop | mobile | tablet
-  lang                     String   @default("fa")
-  pagePath                 String   @default("/tour")
-  status                   String   @default("NEW") // NEW | REVIEWED | RESOLVED
-  adminNote                String?
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @updatedAt
-
-  @@index([status, createdAt])
-  @@index([preferredPath])
-  @@index([createdAt])
-}
-
-
-

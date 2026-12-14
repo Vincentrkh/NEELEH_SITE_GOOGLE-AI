@@ -34,14 +34,24 @@ type SessionOption = {
   conflictReason?: string | null;
 };
 
+type CourseOption = {
+  slug: string;
+  title: string;
+  titleEn?: string | null;
+  price?: number;
+};
+
 type Success = {
   studentName: string;
-  courseTitle: string;
+  courseTitle: string | null;
   trackingCode: string;
+  mode?: "general" | "course";
 };
 
 export function RegisterForm({
   slug,
+  allowGeneralSignup = false,
+  courseOptions = [],
   initialName,
   initialPhone,
   initialEmail,
@@ -52,7 +62,9 @@ export function RegisterForm({
   sessions = [],
   studioDays = [],
 }: {
-  slug: string;
+  slug?: string;
+  allowGeneralSignup?: boolean;
+  courseOptions?: CourseOption[];
   initialName?: string;
   initialPhone?: string;
   initialEmail?: string;
@@ -67,6 +79,9 @@ export function RegisterForm({
   const { toast } = useToast();
   const { lang } = useLang();
   const fa = lang === "fa";
+  const [selectedSlug, setSelectedSlug] = useState<string>(slug ?? "");
+  const [preferredTrack, setPreferredTrack] = useState<string>("");
+  const activeSlug = allowGeneralSignup ? selectedSlug : (slug ?? "");
 
   const firstSelectableSession = useMemo(
     () => sessions.find((s) => !s.isFull && !s.conflictReason) ?? null,
@@ -142,13 +157,15 @@ export function RegisterForm({
     let resolvedSessionId: string | undefined;
     let resolvedPreferredSlot: string | undefined;
 
-    if (scheduleMode === "session" && selectedSessionId) {
-      resolvedSessionId = selectedSessionId;
-    } else if (scheduleMode === "slot" && selectedDaySlot) {
-      if (selectedDaySlot.existingSessionId) {
-        resolvedSessionId = selectedDaySlot.existingSessionId;
-      } else {
-        resolvedPreferredSlot = selectedDaySlot.startIso;
+    if (activeSlug) {
+      if (scheduleMode === "session" && selectedSessionId) {
+        resolvedSessionId = selectedSessionId;
+      } else if (scheduleMode === "slot" && selectedDaySlot) {
+        if (selectedDaySlot.existingSessionId) {
+          resolvedSessionId = selectedDaySlot.existingSessionId;
+        } else {
+          resolvedPreferredSlot = selectedDaySlot.startIso;
+        }
       }
     }
 
@@ -159,7 +176,8 @@ export function RegisterForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug,
+          slug: activeSlug || undefined,
+          preferredTrack: !activeSlug && preferredTrack ? preferredTrack : undefined,
           sessionId: resolvedSessionId,
           preferredSlotStart: resolvedPreferredSlot,
           name: fd.get("name"),
@@ -179,8 +197,9 @@ export function RegisterForm({
       });
       const data = (await res.json()) as {
         error?: string;
+        mode?: "general" | "course";
         studentName?: string;
-        courseTitle?: string;
+        courseTitle?: string | null;
         trackingCode?: string;
       };
       if (!res.ok) {
@@ -193,8 +212,9 @@ export function RegisterForm({
       }
       setSuccess({
         studentName: data.studentName!,
-        courseTitle: data.courseTitle!,
+        courseTitle: data.courseTitle ?? null,
         trackingCode: data.trackingCode ?? "",
+        mode: data.mode ?? (activeSlug ? "course" : "general"),
       });
       router.refresh();
     } catch {
@@ -211,6 +231,7 @@ export function RegisterForm({
   }
 
   if (success) {
+    const isGeneral = success.mode === "general" || !success.courseTitle;
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center sm:p-10">
         <div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700">
@@ -225,7 +246,19 @@ export function RegisterForm({
           </div>
         )}
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          {fa ? (
+          {isGeneral ? (
+            fa ? (
+              <>
+                <strong className="text-foreground">{success.studentName}</strong> عزیز،
+                ثبت‌نام شما در آکادمی نیله (بدون نیاز به انتخاب دوره اولیه) انجام شد و حساب هنرجویی شما فعال است. هر زمان آماده بودید می‌توانید دوره خود را از کاتالوگ انتخاب کنید یا منتظر تماس مشاوره ما باشید.
+              </>
+            ) : (
+              <>
+                <strong className="text-foreground">{success.studentName}</strong>, your general
+                Neeleh Academy registration is complete and your student account is active. You can pick a course anytime from the catalog or wait for advisor guidance.
+              </>
+            )
+          ) : fa ? (
             <>
               <strong className="text-foreground">{success.studentName}</strong> عزیز،
               درخواست ثبت‌نام شما در دوره «{success.courseTitle}» با وضعیت «در انتظار تایید» ثبت شد.
@@ -248,7 +281,7 @@ export function RegisterForm({
             href="/courses"
             className="flex min-h-[48px] items-center justify-center rounded-md border border-border px-8 text-sm font-medium transition-colors hover:bg-secondary whitespace-nowrap"
           >
-            {fa ? "مشاهده دوره‌های دیگر" : "Browse other courses"}
+            {fa ? "مشاهده دوره‌های دیگر" : "Browse courses"}
           </Link>
         </div>
       </div>
@@ -265,8 +298,84 @@ export function RegisterForm({
         </div>
       )}
 
+      {/* Optional course selection when registering from /register */}
+      {allowGeneralSignup && (
+        <div className="rounded-lg border border-border bg-secondary/20 p-4 sm:p-5 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <label htmlFor="reg-course-opt" className="text-xs font-medium text-foreground">
+                {fa ? "انتخاب دوره (اختیاری)" : "Course selection (optional)"}
+              </label>
+              <select
+                id="reg-course-opt"
+                value={selectedSlug}
+                onChange={(e) => setSelectedSlug(e.target.value)}
+                className="bg-background border border-border rounded-md px-3 py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+              >
+                <option value="">
+                  {fa
+                    ? "بدون انتخاب دوره (ثبت‌نام عمومی آکادمی)"
+                    : "No course selected (General Academy registration)"}
+                </option>
+                {courseOptions.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {fa ? c.title : c.titleEn || c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {!selectedSlug ? (
+              <div className="grid gap-2">
+                <label htmlFor="reg-track-opt" className="text-xs font-medium text-foreground">
+                  {fa ? "مسیر یا موضوع علاقه‌مندی (اختیاری)" : "Area of interest (optional)"}
+                </label>
+                <select
+                  id="reg-track-opt"
+                  value={preferredTrack}
+                  onChange={(e) => setPreferredTrack(e.target.value)}
+                  className="bg-background border border-border rounded-md px-3 py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+                >
+                  <option value="">
+                    {fa ? "هنوز مطمئن نیستم — مشاوره می‌خواهم" : "Not sure yet — open to advising"}
+                  </option>
+                  <option value={fa ? "لایه ۱ · اتوکد فاز ۲ و مبانی" : "Tier 1 · AutoCAD Phase-2 & Foundation"}>
+                    {fa ? "لایه ۱ · اتوکد فاز ۲ و مبانی" : "Tier 1 · AutoCAD Phase-2 & Foundation"}
+                  </option>
+                  <option value={fa ? "BIM و مدلسازی با رویت" : "Revit BIM Workflows"}>
+                    {fa ? "BIM و مدلسازی با رویت" : "Revit BIM Workflows"}
+                  </option>
+                  <option value={fa ? "راینو، رندرینگ و گرس‌هاپر" : "Rhino, Rendering & Grasshopper"}>
+                    {fa ? "راینو، رندرینگ و گرس‌هاپر" : "Rhino, Rendering & Grasshopper"}
+                  </option>
+                  <option value={fa ? "هوش مصنوعی و اتوماسیون معماری" : "AI & Architectural Automation"}>
+                    {fa ? "هوش مصنوعی و اتوماسیون معماری" : "AI & Architectural Automation"}
+                  </option>
+                </select>
+              </div>
+            ) : (
+              <div className="flex items-end">
+                <Link
+                  href={`/register/${selectedSlug}`}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-secondary/60 transition-colors whitespace-nowrap"
+                >
+                  {fa
+                    ? "انتخاب سانس کلاسی و ساعت آزاد برای این دوره ←"
+                    : "Choose cohort time slot for this course ->"}
+                </Link>
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {fa
+              ? "می‌توانید بدون انتخاب دوره هم ثبت‌نام کنید تا حساب هنرجویی شما ساخته شود و کارشناسان آکادمی در انتخاب مسیر همراهی‌تان کنند."
+              : "You can complete registration without picking a course yet; your student account will be activated and our advisors can guide your track."}
+          </p>
+        </div>
+      )}
+
       {/* Single-instructor / Single-classroom synchronized schedule selector */}
-      {(sessions.length > 0 || studioDays.length > 0) && (
+      {activeSlug && (sessions.length > 0 || studioDays.length > 0) && (
         <div className="rounded-lg border border-border bg-secondary/20 p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -681,12 +790,20 @@ export function RegisterForm({
         className="flex min-h-[50px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap"
       >
         {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-        <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Submit registration & reserve seat"}</span>
+        <span>
+          {activeSlug
+            ? fa
+              ? "ثبت‌نام و رزرو صندلی"
+              : "Submit registration & reserve seat"
+            : fa
+              ? "ثبت‌نام در آکادمی (بدون انتخاب دوره)"
+              : "Complete Academy registration"}
+        </span>
       </button>
       <p className="text-xs leading-5 text-muted-foreground">
         {fa
-          ? "با ثبت‌نام، کد رهگیری اختصاصی دریافت می‌کنید و پس از تایید، فایل‌ها، کارتابل و گانت پیشرفت در پنل هنرجویی فعال می‌شوند."
-          : "Upon registration you receive a unique tracking code; handouts, inbox, and your progress Gantt unlock once verified in your student panel."}
+          ? "با ثبت‌نام، کد رهگیری اختصاصی دریافت می‌کنید و پس از تایید، فایل‌ها، کارتابل و پنل هنرجویی در اختیار شما قرار می‌گیرد."
+          : "Upon registration you receive a tracking code and immediate access to your student portal inbox and profile."}
       </p>
     </form>
   );

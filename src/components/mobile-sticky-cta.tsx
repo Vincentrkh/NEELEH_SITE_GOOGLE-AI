@@ -15,7 +15,11 @@ export function MobileStickyCta() {
   const { lang, isRTL } = useLang();
   const fa = lang === "fa";
 
+  const isCourseDetail = /^\/courses\/[^/]+\/?$/.test(pathname);
+  const isCoursesCatalog = /^\/courses\/?$/.test(pathname);
+
   if (
+    isCourseDetail ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/panel") ||
     pathname.startsWith("/login") ||
@@ -32,13 +36,24 @@ export function MobileStickyCta() {
     >
       <div className="mx-auto flex h-[52px] max-w-lg items-center gap-2 px-3">
         <Link
-          href="/courses/"
+          href={isCoursesCatalog ? "/register/" : "/courses/"}
           onClick={() =>
-            trackClientEvent("cta_click", { label: "mobile_sticky_courses", lang })
+            trackClientEvent("cta_click", {
+              label: isCoursesCatalog ? "mobile_sticky_general_register" : "mobile_sticky_courses",
+              lang,
+            })
           }
           className="flex-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-foreground text-background px-3 text-xs font-medium whitespace-nowrap hover:opacity-90 transition-opacity"
         >
-          <span>{fa ? "ثبت‌نام و کاتالوگ دوره‌ها" : "Browse & Enroll"}</span>
+          <span>
+            {isCoursesCatalog
+              ? fa
+                ? "ثبت‌نام بدون انتخاب دوره"
+                : "Register without course"
+              : fa
+                ? "ثبت‌نام و کاتالوگ دوره‌ها"
+                : "Browse & Enroll"}
+          </span>
           <ArrowUpRight className={`size-3.5 shrink-0 ${isRTL ? "-scale-x-100" : ""}`} aria-hidden />
         </Link>
         <Link

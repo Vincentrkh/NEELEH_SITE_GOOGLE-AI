@@ -21,9 +21,11 @@ import {
   checkStudentEnrollmentOverlap,
 } from "@/lib/studio-schedule";
 import { syncCourseStatsAndStatus } from "@/lib/course-sync";
+import { getLeadDivisionTag } from "@/lib/skin-shared";
 
 type Body = {
   slug?: string;
+  preferredTrack?: string;
   sessionId?: string;
   preferredSlotStart?: string;
   name?: string;
@@ -98,10 +100,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const course = await db.course.findUnique({
-      where: { slug: body.slug ?? "" },
-    });
-    if (!course) {
+    const requestedSlug = (body.slug ?? "").trim();
+    const preferredTrack = (body.preferredTrack ?? "").trim().slice(0, 120);
+    const course = requestedSlug
+      ? await db.course.findUnique({ where: { slug: requestedSlug } })
+      : null;
+
+    if (requestedSlug && !course) {
       return NextResponse.json(
         { error: await apiMsg("دوره موردنظر یافت نشد", "Course not found") },
         { status: 404 }
@@ -143,7 +148,7 @@ export async function POST(req: NextRequest) {
 
     let requestedSlotStart: Date | null = null;
     let requestedSlotEnd: Date | null = null;
-    if (!chosenSession && preferredSlotStartRaw) {
+    if (course && !chosenSession && preferredSlotStartRaw) {
       const parsedStart = toValidDate(preferredSlotStartRaw);
       if (!parsedStart) {
         return NextResponse.json(
@@ -258,6 +263,68 @@ export async function POST(req: NextRequest) {
         },
       });
       isNewUser = true;
+    }
+
+    if (!course) {
+      const generalTrackingCode = generateTrackingCode("NL", "ACADEMY");
+      const socialSummary = Object.entries(incomingSocials)
+        .filter(([, val]) => Boolean(val))
+        .map(([k, val]) => `${k}: ${val}`)
+        .join(" · ");
+
+      const leadHeader = [
+        getLeadDivisionTag("academy"),
+        preferredTrack
+          ? `مسیر علاقه‌مندی: ${preferredTrack}`
+          : "ثبت‌نام عمومی آکادمی (بدون انتخاب دوره)",
+        "منبع: general-register",
+        `کد پیگیری: ${generalTrackingCode}`,
+      ].join(" | ");
+
+      const extraDetails = [
+        body.field?.trim() ? `رشته: ${body.field.trim()}` : null,
+        body.education?.trim() ? `مقطع/سوابق: ${body.education.trim()}` : null,
+        socialSummary ? `شبکه‌ها: ${socialSummary}` : null,
+        note ? `توضیحات: ${note}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const lead = await db.lead.create({
+        data: {
+          name: user.name,
+          phone: user.phone,
+          email: user.email,
+          message: extraDetails ? `${leadHeader}\n${extraDetails}` : leadHeader,
+        },
+      });
+
+      await setSessionCookie(user.id);
+
+      await emitDomainEvent({
+        name: "lead.created",
+        entityType: "Lead",
+        entityId: lead.id,
+        actorId: user.id,
+        payload: {
+          division: "academy",
+          requestId: generalTrackingCode,
+          name: user.name,
+          phone: user.phone,
+          email: user.email,
+          topic: preferredTrack || "ثبت‌نام عمومی آکادمی (بدون انتخاب دوره)",
+          source: "general-register",
+        },
+      }).catch((err) => console.error("general register event error", err));
+
+      return NextResponse.json({
+        ok: true,
+        mode: "general",
+        trackingCode: generalTrackingCode,
+        studentName: user.name,
+        courseTitle: null,
+        isNewUser,
+      });
     }
 
     const trackingCode = generateTrackingCode("NL", course.slug);

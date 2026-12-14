@@ -285,10 +285,10 @@ export default async function CoursePage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-        <div className="grid lg:grid-cols-[1fr_360px] gap-12">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-6 sm:py-12 lg:py-16">
+        <div className="grid lg:grid-cols-[1fr_360px] gap-8 lg:gap-12">
           {/* Main column */}
-          <div className="space-y-12 min-w-0">
+          <div id="course-details" className="scroll-mt-20 space-y-12 min-w-0">
             {lc.about && (
               <section>
                 <h2 className="text-sm font-semibold text-foreground mb-4">
@@ -631,9 +631,12 @@ export default async function CoursePage({
             )}
           </div>
 
-          {/* Sticky Sidebar */}
-          <aside className="lg:sticky lg:top-20 lg:self-start space-y-4">
-            <div className="rounded-lg border border-border bg-card p-6 space-y-5">
+          {/* Sticky Sidebar — Placed first on mobile so tuition, capacity & direct enrollment are immediately accessible */}
+          <aside className="order-first lg:order-none lg:sticky lg:top-20 lg:self-start space-y-3 sm:space-y-4">
+            <div
+              id="course-enroll-card"
+              className="scroll-mt-20 rounded-lg border border-foreground/15 lg:border-border bg-card p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-sm lg:shadow-none"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">
                   {fa ? "وضعیت ثبت‌نام" : "Enrollment"}
@@ -651,38 +654,48 @@ export default async function CoursePage({
                 </span>
               </div>
 
-              <div>
-                <div className="text-xs text-muted-foreground mb-1">
-                  {fa ? "شهریه دوره" : "Tuition"}
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <div className="text-xs text-muted-foreground mb-1">
+                    {fa ? "شهریه دوره" : "Tuition"}
+                  </div>
+                  <div className="text-xl sm:text-2xl font-medium tabular-nums">
+                    {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
+                  </div>
                 </div>
-                <div className="text-2xl font-medium tabular-nums">
-                  {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
-                </div>
+                {course.durationHrs > 0 && (
+                  <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground lg:hidden">
+                    <Clock className="size-3.5" aria-hidden />
+                    <span className="tabular-nums">
+                      {localeNumber(lang, course.durationHrs)} {fa ? "ساعت" : "hrs"}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-border">
+              <div className="space-y-2.5 sm:space-y-3 pt-3 sm:pt-4 border-t border-border">
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <div className="text-[11px] text-muted-foreground mb-1">
+                    <div className="text-[11px] text-muted-foreground mb-0.5 sm:mb-1">
                       {fa ? "ظرفیت" : "Capacity"}
                     </div>
-                    <div className="text-base font-medium tabular-nums">
+                    <div className="text-sm sm:text-base font-medium tabular-nums">
                       {localeNumber(lang, metrics.capacity)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-muted-foreground mb-1">
+                    <div className="text-[11px] text-muted-foreground mb-0.5 sm:mb-1">
                       {fa ? "ثبت‌نامی" : "Enrolled"}
                     </div>
-                    <div className="text-base font-medium tabular-nums">
+                    <div className="text-sm sm:text-base font-medium tabular-nums">
                       {localeNumber(lang, metrics.activeCount)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-muted-foreground mb-1">
+                    <div className="text-[11px] text-muted-foreground mb-0.5 sm:mb-1">
                       {fa ? "باقیمانده" : "Left"}
                     </div>
-                    <div className="text-base font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
+                    <div className="text-sm sm:text-base font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
                       {localeNumber(lang, remaining)}
                     </div>
                   </div>
@@ -703,7 +716,7 @@ export default async function CoursePage({
               </div>
 
               {course.durationHrs > 0 && (
-                <div className="flex items-center gap-2.5 text-sm text-muted-foreground pt-4 border-t border-border">
+                <div className="hidden lg:flex items-center gap-2.5 text-sm text-muted-foreground pt-4 border-t border-border">
                   <Clock className="size-4" aria-hidden />
                   <span className="tabular-nums">
                     {fa
@@ -716,7 +729,7 @@ export default async function CoursePage({
               {isOpen ? (
                 <Link
                   href={`/register/${course.slug}`}
-                  className="flex min-h-[48px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
                 >
                   <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register & reserve seat"}</span>
                   <ArrowUpRight className="size-4 rtl:-scale-x-100" />
@@ -737,50 +750,103 @@ export default async function CoursePage({
                 </div>
               )}
 
-              <p className="text-xs leading-relaxed text-muted-foreground text-center">
-                {fa
-                  ? "پرداخت نهایی پس از بررسی و هماهنگی کارشناسان آموزش انجام می‌شود."
-                  : "Tuition settlement is finalized after advisor confirmation."}
-              </p>
+              <div className="flex flex-col sm:flex-row lg:flex-col items-center justify-between gap-2 text-xs leading-relaxed text-muted-foreground text-center">
+                <p>
+                  {fa
+                    ? "پرداخت نهایی پس از بررسی و هماهنگی کارشناسان آموزش انجام می‌شود."
+                    : "Tuition settlement is finalized after advisor confirmation."}
+                </p>
+                <a
+                  href="#course-details"
+                  className="lg:hidden inline-flex min-h-[36px] items-center gap-1 font-medium text-foreground underline underline-offset-4 whitespace-nowrap"
+                >
+                  <span>{fa ? "مشاهده توضیحات و سرفصل‌ها" : "Jump to syllabus & details"}</span>
+                </a>
+              </div>
             </div>
 
             {/* Logistics card */}
-            <div className="rounded-lg border border-border bg-card p-6 space-y-3 text-sm">
-              <div className="text-xs font-semibold text-muted-foreground mb-2">
+            <div className="rounded-lg border border-border bg-card p-4 sm:p-6 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
+              <div className="text-xs font-semibold text-muted-foreground mb-1 sm:mb-2">
                 {fa ? "جزئیات برگزاری" : "Logistics"}
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
-                <div>
-                  <div>{fa ? "حضوری — محل برگزاری دامغان / آنلاین" : "In person — Damghan / Live Online"}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{fa ? "دامغان و سراسر کشور" : "Damghan & Nationwide Online"}</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Calendar className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
-                <div>
-                  <div>{fa ? "شنبه تا چهارشنبه · تک‌مدرس و تک‌کلاس" : "Sat–Wed · Single Instructor & Room"}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {fa ? "۰۸:۳۰ تا ۱۳:۳۰ (گروه‌های ۵ تا ۶ نفره)" : "08:30 to 13:30 (5–6 seats per class)"}
+              <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                  <MapPin className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    <div>{fa ? "حضوری — محل برگزاری دامغان / آنلاین" : "In person — Damghan / Live Online"}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{fa ? "دامغان و سراسر کشور" : "Damghan & Nationwide Online"}</div>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <BookOpen className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
-                <div>
-                  {fa ? "دسته:" : "Category:"} <bdi>{lc.category}</bdi>
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                  <Calendar className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    <div>{fa ? "شنبه تا چهارشنبه · تک‌مدرس و تک‌کلاس" : "Sat–Wed · Single Instructor & Room"}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {fa ? "۰۸:۳۰ تا ۱۳:۳۰ (گروه‌های ۵ تا ۶ نفره)" : "08:30 to 13:30 (5–6 seats per class)"}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <GraduationCap className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
-                <div>
-                  {fa ? "سطح:" : "Tier:"} <bdi>{tierLabel(lang, course.tier)}</bdi>
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                  <BookOpen className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    {fa ? "دسته:" : "Category:"} <bdi>{lc.category}</bdi>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                  <GraduationCap className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+                  <div>
+                    {fa ? "سطح:" : "Tier:"} <bdi>{tierLabel(lang, course.tier)}</bdi>
+                  </div>
                 </div>
               </div>
             </div>
           </aside>
         </div>
       </div>
+
+      {/* Course-specific sticky mobile bottom enrollment bar (replaces generic catalog bar on /courses/[slug]) */}
+      {!isOffice && (
+        <div
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+          role="region"
+          aria-label={fa ? "ثبت‌نام سریع این دوره" : "Quick course registration"}
+        >
+          <div className="mx-auto flex h-[56px] max-w-lg items-center justify-between gap-2.5 px-3">
+            <a
+              href="#course-enroll-card"
+              className="min-w-0 flex-1 py-1"
+            >
+              <div className="truncate text-xs font-medium text-foreground tabular-nums">
+                {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
+              </div>
+              <div className="truncate text-[11px] text-muted-foreground tabular-nums">
+                {isOpen
+                  ? fa
+                    ? `${localeNumber(lang, remaining)} صندلی باقیمانده`
+                    : `${localeNumber(lang, remaining)} seats left`
+                  : regStatusLabel(lang, effectiveStatus)}
+              </div>
+            </a>
+            {isOpen ? (
+              <Link
+                href={`/register/${course.slug}`}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+              >
+                <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register now"}</span>
+                <ArrowUpRight className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
+              </Link>
+            ) : (
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-foreground bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+              >
+                <span>{fa ? "لیست انتظار / مشاوره" : "Waitlist / Advise"}</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </PublicShell>
   );
 }

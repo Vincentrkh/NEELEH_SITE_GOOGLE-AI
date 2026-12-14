@@ -262,15 +262,28 @@ export default async function PanelPage() {
               {registrations.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border p-10 text-center">
                   <BookOpen className="size-8 mx-auto text-muted-foreground mb-3" />
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {fa ? "هنوز در دوره‌ای ثبت‌نام نکرده‌اید." : "You haven't enrolled in any courses yet."}
+                  <p className="text-sm text-foreground font-medium mb-1.5">
+                    {fa ? "حساب کاربری شما در آکادمی فعال است" : "Your Academy account is active"}
                   </p>
-                  <Link
-                    href="/courses"
-                    className="inline-flex min-h-[44px] items-center rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 transition-opacity"
-                  >
-                    {fa ? "مشاهده دوره‌ها" : "Browse courses"}
-                  </Link>
+                  <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto leading-relaxed">
+                    {fa
+                      ? "هنوز دوره‌ای انتخاب نکرده‌اید. می‌توانید هر زمان که آماده بودید دوره مناسب خود را انتخاب کنید یا درخواست مشاوره ثبت کنید."
+                      : "You haven't enrolled in a specific course yet. Browse the catalog whenever you're ready or reach out for advising."}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Link
+                      href="/courses"
+                      className="inline-flex min-h-[44px] items-center rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 transition-opacity"
+                    >
+                      {fa ? "مشاهده و انتخاب دوره" : "Browse courses"}
+                    </Link>
+                    <Link
+                      href="/contact"
+                      className="inline-flex min-h-[44px] items-center rounded-md border border-border px-5 text-sm font-medium hover:bg-secondary transition-colors"
+                    >
+                      {fa ? "درخواست مشاوره مسیر" : "Request advising"}
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 <ul className="space-y-5">

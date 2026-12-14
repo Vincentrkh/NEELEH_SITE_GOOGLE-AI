@@ -129,7 +129,17 @@ export default async function CoursesPage({
               ? "از نقشه‌کشی فاز ۲ و مدلسازی BIM برای ورود به بازار کار، تا طراحی محاسباتی با گرس‌هاپر و معماری مبتنی بر هوش مصنوعی — با ظرفیت و آمار زنده از سیستم ثبت‌نام."
               : "From Phase-2 construction drafting and Revit BIM workflows to computational Grasshopper geometry and AI-augmented studio pipelines — with live registration counts."}
           </p>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href="/register"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+            >
+              <span>
+                {fa
+                  ? "ثبت‌نام سریع در آکادمی (بدون انتخاب دوره)"
+                  : "Register without choosing a course"}
+              </span>
+            </Link>
             <Link
               href="/glossary"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground underline underline-offset-4 hover:opacity-80 transition-opacity"
