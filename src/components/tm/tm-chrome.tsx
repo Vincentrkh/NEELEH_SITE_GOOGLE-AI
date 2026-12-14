@@ -21,6 +21,7 @@ import { localeCurrentYear } from "@/lib/format";
 import { TmWordFill } from "@/components/tm/tm-effects";
 import { SmartSearchTrigger } from "@/components/smart-search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SkinSwitcher } from "@/components/skin-switcher";
 import { BlockReveal } from "@/components/block-reveal";
 import { BrandLogoGraphic, hasCustomBrandLogo, useBrandLogo } from "@/components/brand-logo";
 import { PRESET_MENU, type PublicMenuItem } from "@/lib/menu-defaults";
@@ -335,6 +336,9 @@ export function TmHeader({
           />
 
           <div className="tm-header__right">
+            <div className="md:hidden flex items-center px-1.5">
+              <SkinSwitcher variant="header" />
+            </div>
             <SmartSearchTrigger variant="tm" />
             <ThemeToggle variant="tm" />
             <div className="tm-lang-inline" role="group" aria-label={fa ? "تغییر زبان" : "Language switcher"}>

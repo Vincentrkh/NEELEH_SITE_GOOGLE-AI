@@ -21,6 +21,7 @@ import {
 import { useLang } from "@/components/language-provider";
 import { SmartSearchTrigger } from "@/components/smart-search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SkinSwitcher } from "@/components/skin-switcher";
 import { BrandLogoGraphic, hasCustomBrandLogo, useBrandLogo } from "@/components/brand-logo";
 import { hasRtlScript, toFaDigits } from "@/lib/i18n";
 import type { PublicMenuItem } from "@/lib/menu-defaults";
@@ -150,16 +151,19 @@ export function SiteHeader({
       />
 
       <header className="fixed top-0 left-0 right-0 z-[90] border-b border-border/50 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="mx-auto max-w-[1800px] px-3 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand wordmark & optional uploaded logo */}
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-sm sm:text-base font-medium tracking-tight text-foreground whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-sm sm:text-base font-medium tracking-tight text-foreground whitespace-nowrap shrink-0"
             aria-label={fa ? "آکادمی نیله" : "Neeleh Academy"}
           >
-            <BrandLogoGraphic config={brandLogo} maxHeight={36} />
+            <BrandLogoGraphic config={brandLogo} maxHeight={34} />
             {(!hasCustomLogo || brandLogo.showText) && (
-              <span>{fa ? "آکادمی نیله" : "Neeleh Academy"}</span>
+              <>
+                <span className="sm:hidden">{fa ? "نیله" : "Neeleh"}</span>
+                <span className="hidden sm:inline">{fa ? "آکادمی نیله" : "Neeleh Academy"}</span>
+              </>
             )}
           </Link>
 
@@ -198,8 +202,9 @@ export function SiteHeader({
             })}
           </nav>
 
-          {/* Zone 3: Account / Theme / Lang / Search / Menu controls */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Zone 3: Mobile Academy/Office switcher + Account / Theme / Lang / Search / Menu controls */}
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+            <SkinSwitcher variant="header" className="md:hidden me-1" />
             <SmartSearchTrigger variant="icon" />
             <ThemeToggle variant="academy" />
             <Link
@@ -224,7 +229,7 @@ export function SiteHeader({
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? t.a11y.closeMenu : t.a11y.openMenu}
-              className="flex min-h-[40px] items-center gap-1.5 px-3 text-xs font-medium text-foreground border border-border rounded-xl sm:rounded-md hover:bg-secondary/60 active:scale-95 transition-all whitespace-nowrap shrink-0"
+              className="flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 px-2.5 sm:px-3 text-xs font-medium text-foreground border border-border rounded-xl sm:rounded-md hover:bg-secondary/60 active:scale-95 transition-all whitespace-nowrap shrink-0"
             >
               <span>{open ? t.menu.close : t.menu.button}</span>
             </button>
