@@ -102,12 +102,12 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
       data-sphere-chapter="work"
       onMouseEnter={handleSectionMouseEnter}
       onMouseMove={handleSectionMouseMove}
-      className="relative py-20 sm:py-28 border-t border-border/60 bg-transparent"
+      className="relative py-12 sm:py-28 border-t border-border/60 bg-transparent"
     >
-      <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12">
         {/* Clean editorial heading */}
-        <BlockReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
-          <div className="space-y-3">
+        <BlockReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-7 sm:mb-14">
+          <div className="space-y-2.5 sm:space-y-3">
             <div className="text-xs font-medium text-muted-foreground tabular-nums">
               {t.work.selectedWork}
             </div>
@@ -120,15 +120,15 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                 duration={0.7}
                 className={`font-medium ${
                   fa
-                    ? "text-3xl sm:text-5xl lg:text-6xl leading-[1.25]"
-                    : "text-4xl sm:text-6xl lg:text-7xl tracking-[-0.04em] leading-[1]"
+                    ? "text-2xl sm:text-5xl lg:text-6xl leading-[1.28]"
+                    : "text-3xl sm:text-6xl lg:text-7xl tracking-[-0.04em] leading-[1.04]"
                 }`}
               />
             </div>
           </div>
 
-          {/* Interactive tier filter controls */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/70 dark:bg-zinc-900/65 backdrop-blur-md rounded-lg border border-black/[0.08] dark:border-white/[0.12] w-fit shadow-xs">
+          {/* Interactive tier filter controls — horizontally swipeable on mobile */}
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 p-1 bg-white/75 dark:bg-zinc-900/70 backdrop-blur-md rounded-xl border border-black/[0.08] dark:border-white/[0.12] max-w-full overflow-x-auto no-scrollbar sm:w-fit shadow-xs">
             {[
               { val: 0 as const, label: fa ? "همه دوره‌ها" : "All Courses" },
               { val: 1 as const, label: t.awards.titles.tier1 },
@@ -148,7 +148,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                         : allProjects.filter((p) => p.tier === tab.val);
                     if (nextList[0]) setActiveId(nextList[0].id);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[42px] sm:min-h-[36px] px-3.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg sm:rounded-md active:scale-95 transition-all whitespace-nowrap shrink-0 ${
                     active
                       ? "bg-background text-foreground shadow-sm"
                       : "text-foreground/70 hover:text-foreground"
@@ -185,7 +185,7 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                   <Link
                     href={`/courses/${p.slug}`}
                     onFocus={() => setActiveId(p.id)}
-                    className={`group grid grid-cols-12 gap-3 sm:gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 rounded-2xl border backdrop-blur-md transition-all duration-200 ${
+                    className={`group grid grid-cols-12 gap-3 sm:gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 rounded-2xl border backdrop-blur-md active:scale-[0.99] transition-all duration-200 ${
                       isSelected
                         ? "border-white/90 dark:border-white/[0.22] bg-white/88 dark:bg-zinc-900/78 shadow-[0_12px_34px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_14px_38px_-10px_rgba(0,0,0,0.5)]"
                         : "border-white/75 dark:border-white/[0.11] bg-white/68 dark:bg-zinc-900/56 hover:bg-white/82 dark:hover:bg-zinc-900/72 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.07)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.34)]"
@@ -197,17 +197,17 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                     </div>
 
                     {/* Title + live registration metadata */}
-                    <div className="col-span-10 sm:col-span-8 min-w-0">
+                    <div className="col-span-8 sm:col-span-8 min-w-0">
                       <h3
                         className={`font-medium transition-colors ${
                           fa
-                            ? "text-lg sm:text-xl leading-[1.45]"
-                            : "text-xl sm:text-2xl tracking-tight leading-[1.2]"
+                            ? "text-base sm:text-xl leading-[1.45]"
+                            : "text-lg sm:text-2xl tracking-tight leading-[1.2]"
                         } ${isSelected ? "text-foreground" : "text-foreground/90 group-hover:text-foreground"}`}
                       >
                         <bdi>{p.title}</bdi>
                       </h3>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-foreground/72">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground/72">
                         <span>{tierLabel(lang, p.tierKey)}</span>
                         <span aria-hidden>·</span>
                         <span><bdi>{p.discipline}</bdi></span>
@@ -221,14 +221,14 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                         <span aria-hidden>·</span>
                         <span className={statusColor}>{regStatusLabel(lang, p.regStatus)}</span>
                       </div>
-                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-foreground/75 line-clamp-2">
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-foreground/75 line-clamp-2">
                         {p.description}
                       </p>
 
                       {/* Mobile inline software preview on active selection */}
                       {isSelected && (
-                        <div className="mt-4 lg:hidden rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/75 dark:bg-zinc-900/65 p-3">
-                          <div className="h-36 w-full">
+                        <div className="mt-3.5 lg:hidden rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white/75 dark:bg-zinc-900/65 p-3">
+                          <div className="h-32 w-full">
                             <CourseSoftwareArtwork
                               slugOrKey={p.slug}
                               externalPointer={pointer}
@@ -238,6 +238,16 @@ export function WorkSection({ courses = [] }: { courses?: LiveCourseView[] }) {
                           </div>
                         </div>
                       )}
+                    </div>
+
+                    {/* Mobile compact tap action */}
+                    <div className="col-span-2 sm:hidden flex justify-end">
+                      <span className="grid size-9 place-items-center rounded-full bg-secondary/80 text-foreground">
+                        <ArrowUpRight
+                          className={`size-4 ${isRTL ? "-scale-x-100" : ""}`}
+                          aria-hidden
+                        />
+                      </span>
                     </div>
 
                     {/* Direct course link arrow */}

@@ -729,13 +729,13 @@ export default async function CoursePage({
               {isOpen ? (
                 <Link
                   href={`/register/${course.slug}`}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                  className="flex min-h-[50px] sm:min-h-[48px] w-full items-center justify-center gap-2 bg-foreground text-background rounded-xl sm:rounded-md px-6 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register & reserve seat"}</span>
                   <ArrowUpRight className="size-4 rtl:-scale-x-100" />
                 </Link>
               ) : (
-                <div className="text-center text-xs text-muted-foreground p-4 border border-dashed border-border rounded-md">
+                <div className="text-center text-xs text-muted-foreground p-4 border border-dashed border-border rounded-xl sm:rounded-md">
                   {effectiveStatus === "CLOSED"
                     ? fa
                       ? "ثبت‌نام این دوره توسط مدیر بسته شده است."
@@ -758,7 +758,7 @@ export default async function CoursePage({
                 </p>
                 <a
                   href="#course-details"
-                  className="lg:hidden inline-flex min-h-[36px] items-center gap-1 font-medium text-foreground underline underline-offset-4 whitespace-nowrap"
+                  className="lg:hidden inline-flex min-h-[40px] items-center gap-1 font-medium text-foreground underline underline-offset-4 whitespace-nowrap"
                 >
                   <span>{fa ? "مشاهده توضیحات و سرفصل‌ها" : "Jump to syllabus & details"}</span>
                 </a>
@@ -766,7 +766,7 @@ export default async function CoursePage({
             </div>
 
             {/* Logistics card */}
-            <div className="rounded-lg border border-border bg-card p-4 sm:p-6 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
+            <div className="rounded-2xl sm:rounded-lg border border-border bg-card p-4 sm:p-6 space-y-2.5 sm:space-y-3 text-xs sm:text-sm">
               <div className="text-xs font-semibold text-muted-foreground mb-1 sm:mb-2">
                 {fa ? "جزئیات برگزاری" : "Logistics"}
               </div>
@@ -808,16 +808,16 @@ export default async function CoursePage({
       {/* Course-specific sticky mobile bottom enrollment bar (replaces generic catalog bar on /courses/[slug]) */}
       {!isOffice && (
         <div
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/80 bg-background/94 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.35)]"
           role="region"
           aria-label={fa ? "ثبت‌نام سریع این دوره" : "Quick course registration"}
         >
-          <div className="mx-auto flex h-[56px] max-w-lg items-center justify-between gap-2.5 px-3">
+          <div className="mx-auto flex h-[60px] max-w-lg items-center justify-between gap-3 px-4">
             <a
               href="#course-enroll-card"
               className="min-w-0 flex-1 py-1"
             >
-              <div className="truncate text-xs font-medium text-foreground tabular-nums">
+              <div className="truncate text-xs font-semibold text-foreground tabular-nums">
                 {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
               </div>
               <div className="truncate text-[11px] text-muted-foreground tabular-nums">
@@ -831,7 +831,7 @@ export default async function CoursePage({
             {isOpen ? (
               <Link
                 href={`/register/${course.slug}`}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap shadow-xs"
               >
                 <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register now"}</span>
                 <ArrowUpRight className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
@@ -839,7 +839,7 @@ export default async function CoursePage({
             ) : (
               <Link
                 href="/contact"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-foreground bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-foreground bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
               >
                 <span>{fa ? "لیست انتظار / مشاوره" : "Waitlist / Advise"}</span>
               </Link>

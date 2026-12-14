@@ -102,12 +102,12 @@ export function CoursesCatalogClient({
   return (
     <div className="space-y-8">
       {/* Interactive filter toolbar + advisor drawer trigger */}
-      <div className="space-y-4 pb-6 border-b border-border">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="space-y-3.5 sm:space-y-4 pb-5 sm:pb-6 border-b border-border">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
           <div
             role="tablist"
             aria-label={fa ? "فیلتر سطح دوره‌ها" : "Filter courses by tier"}
-            className="flex flex-wrap items-center gap-1.5 rounded-lg bg-secondary/50 p-1 w-fit"
+            className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 rounded-xl sm:rounded-lg bg-secondary/50 p-1 max-w-full overflow-x-auto no-scrollbar sm:w-fit"
           >
             {tierTabs.map((tab) => {
               const active = tier === tab.key;
@@ -118,7 +118,7 @@ export function CoursesCatalogClient({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTier(tab.key)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  className={`min-h-[42px] sm:min-h-[36px] px-3.5 py-2 text-xs font-medium rounded-lg sm:rounded-md active:scale-95 transition-all whitespace-nowrap shrink-0 tabular-nums ${
                     active
                       ? "bg-background text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
@@ -130,8 +130,8 @@ export function CoursesCatalogClient({
             })}
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
-            <div className="relative flex-1 sm:w-64">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
+            <div className="relative flex-1 min-w-[200px] sm:w-64">
               <Search
                 className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3 size-4 text-muted-foreground"
                 aria-hidden
@@ -142,22 +142,22 @@ export function CoursesCatalogClient({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={fa ? "جستجو (Revit، رندر، نما…)" : "Search (Revit, Rhino, AI…)"}
                 aria-label={fa ? "فیلتر نام دوره یا نرم‌افزار" : "Filter courses by title or software"}
-                className="w-full min-h-[42px] rounded-md border border-border bg-background ps-9 pe-3 text-xs outline-none focus:border-foreground transition-colors"
+                className="w-full min-h-[46px] sm:min-h-[42px] rounded-xl sm:rounded-md border border-border bg-background ps-9 pe-3 text-xs outline-none focus:border-foreground transition-colors"
               />
             </div>
-            <CourseGuideDrawer />
+            <CourseGuideDrawer triggerClassName="inline-flex min-h-[46px] sm:min-h-[44px] items-center gap-2 rounded-xl sm:rounded-none border border-border bg-background px-4 py-2 text-xs font-medium hover:border-foreground active:scale-95 transition-all whitespace-nowrap shrink-0" />
           </div>
         </div>
 
         {/* Category keyword quick filter strip */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-x-4 sm:gap-y-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 text-xs">
           <button
             type="button"
             onClick={() => setCategory("")}
-            className={`transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[38px] sm:min-h-0 items-center rounded-xl sm:rounded-none border sm:border-0 px-3 sm:px-0 active:scale-95 transition-all whitespace-nowrap shrink-0 ${
               !category
-                ? "text-foreground font-medium underline underline-offset-4"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-foreground bg-foreground text-background sm:bg-transparent sm:text-foreground font-medium sm:underline underline-offset-4"
+                : "border-border bg-card sm:bg-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {fa ? "همه دسته‌ها" : "All categories"}
@@ -171,10 +171,10 @@ export function CoursesCatalogClient({
                 key={kw.key}
                 type="button"
                 onClick={() => setCategory(isActive ? "" : kw.key)}
-                className={`transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center rounded-xl sm:rounded-none border sm:border-0 px-3 sm:px-0 active:scale-95 transition-all whitespace-nowrap shrink-0 ${
                   isActive
-                    ? "text-[#D92B2B] font-medium underline underline-offset-4"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-[#D92B2B] bg-[#D92B2B]/10 text-[#D92B2B] sm:bg-transparent font-medium sm:underline underline-offset-4"
+                    : "border-border bg-card sm:bg-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {fa ? kw.labelFa : kw.labelEn}
@@ -205,7 +205,7 @@ export function CoursesCatalogClient({
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => {
             const effectiveStatus =
               c.regStatus === "CLOSED"
@@ -222,7 +222,7 @@ export function CoursesCatalogClient({
             return (
               <article
                 key={c.id}
-                className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 transition-colors"
+                className="group flex flex-col rounded-2xl sm:rounded-lg border border-border bg-card overflow-hidden hover:border-foreground/35 active:scale-[0.99] transition-all"
               >
                 <Link
                   href={`/courses/${c.slug}`}
@@ -243,7 +243,7 @@ export function CoursesCatalogClient({
                   />
                 </Link>
 
-                <div className="flex-1 p-5 flex flex-col justify-between">
+                <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-2">
                       <span>{tierLabel(lang, c.tier)}</span>

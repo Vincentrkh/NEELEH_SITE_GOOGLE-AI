@@ -289,9 +289,9 @@ export function RegisterForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 rounded-lg border border-border bg-card p-6 sm:p-8">
+    <form onSubmit={onSubmit} className="grid gap-5 rounded-2xl sm:rounded-lg border border-border bg-card p-5 sm:p-8">
       {isLoggedIn && (
-        <div className="rounded-md bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-xl sm:rounded-md bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
           {fa
             ? "شما وارد حساب خود شده‌اید — می‌توانید مستقیم ثبت‌نام کنید."
             : "Signed in — your details are pre-filled for quick enrollment."}
@@ -300,7 +300,7 @@ export function RegisterForm({
 
       {/* Optional course selection when registering from /register */}
       {allowGeneralSignup && (
-        <div className="rounded-lg border border-border bg-secondary/20 p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl sm:rounded-lg border border-border bg-secondary/20 p-4 sm:p-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <label htmlFor="reg-course-opt" className="text-xs font-medium text-foreground">
@@ -310,7 +310,7 @@ export function RegisterForm({
                 id="reg-course-opt"
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="bg-background border border-border rounded-md px-3 py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[44px]"
+                className="bg-background border border-border rounded-xl sm:rounded-md px-3.5 py-2.5 text-sm outline-none focus:border-foreground transition-colors min-h-[48px] sm:min-h-[44px]"
               >
                 <option value="">
                   {fa
@@ -787,7 +787,7 @@ export function RegisterForm({
       <button
         type="submit"
         disabled={busy}
-        className="flex min-h-[50px] items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap"
+        className="flex min-h-[52px] sm:min-h-[50px] items-center justify-center gap-2 bg-foreground text-background rounded-xl sm:rounded-md px-6 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 whitespace-nowrap"
       >
         {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         <span>

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
+import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { TmSmoothScroll, TmCursor } from "@/components/tm/tm-effects";
 import { TmCityWheel } from "@/components/tm/tm-motion";
 import { TmStrategyStage } from "@/components/tm/tm-morph-mark";
@@ -110,6 +111,7 @@ export async function TmHome() {
 
       {/* Band 8 */}
       <TmFooter menu={officeFooterMenu} />
+      <MobileStickyCta initialPortalRole={initialPortalRole} />
     </main>
   );
 }

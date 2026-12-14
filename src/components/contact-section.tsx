@@ -88,9 +88,9 @@ export function ContactSection() {
       data-sphere-chapter="contact"
       className="relative z-20 overflow-hidden bg-[#B91C1C] text-white border-t border-black/20"
     >
-      <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12 py-12 sm:py-24">
         {/* Top intro & interactive rotary switchboard */}
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center pb-16 border-b border-white/20">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center pb-12 sm:pb-16 border-b border-white/20">
           {/* Left / End: Interactive Vintage Rotary Dial */}
           <BlockReveal className="lg:col-span-6 flex flex-col items-center">
             <VintageRotaryDial
@@ -101,7 +101,7 @@ export function ContactSection() {
             />
 
             {/* LED Phone Readout & Dial Controls */}
-            <div className="mt-7 w-full max-w-md rounded-lg border border-white/20 bg-black/35 p-4">
+            <div className="mt-6 w-full max-w-md rounded-2xl sm:rounded-lg border border-white/20 bg-black/35 p-4">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs text-white/70">
                   {fa ? "شماره‌گیر خط مستقیم آکادمی" : "Academy Rotary Line"}
@@ -144,7 +144,7 @@ export function ContactSection() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <a
                   href={`tel:${dialed || STUDIO_PHONE}`}
-                  className="flex-1 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-white px-4 py-2 text-xs font-medium text-black hover:bg-amber-100 transition-colors whitespace-nowrap"
+                  className="flex-1 inline-flex min-h-[48px] sm:min-h-[42px] items-center justify-center gap-2 rounded-xl sm:rounded-md bg-white px-4 py-2 text-xs font-medium text-black hover:bg-amber-100 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <PhoneCall className="size-3.5" aria-hidden />
                   <span>
@@ -159,7 +159,7 @@ export function ContactSection() {
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-md border border-white/30 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[48px] sm:min-h-[42px] items-center justify-center rounded-xl sm:rounded-md border border-white/30 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   {fa ? "صفحه کامل تماس" : "Contact page"}
                 </Link>
@@ -172,20 +172,20 @@ export function ContactSection() {
             <div>
               <p className="text-xs text-amber-200 mb-2">{t.contact.availability}</p>
               <h2
-                className={`text-3xl sm:text-5xl text-white leading-[1.1] text-balance ${
+                className={`text-2xl sm:text-5xl text-white leading-[1.15] text-balance ${
                   isRTL ? "fa-serif" : "font-serif-display italic"
                 }`}
               >
                 {t.contact.cta}
               </h2>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-white/85 max-w-xl">
+              <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-white/85 max-w-xl">
                 {t.contact.blurb}
               </p>
             </div>
 
             {/* Address, hours & copyable direct channels */}
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg border border-white/20 bg-black/20 p-4 space-y-1.5">
+              <div className="rounded-2xl sm:rounded-lg border border-white/20 bg-black/20 p-4 space-y-1.5">
                 <div className="text-xs text-white/65">
                   {fa ? "تلفن آکادمی و ساعات پاسخ‌گویی" : "Academy Phone & Hours"}
                 </div>
@@ -218,7 +218,7 @@ export function ContactSection() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-white/20 bg-black/20 p-4 space-y-1.5">
+              <div className="rounded-2xl sm:rounded-lg border border-white/20 bg-black/20 p-4 space-y-1.5">
                 <div className="text-xs text-white/65">{t.contact.writeTo}</div>
                 <div className="flex items-center justify-between gap-2">
                   <a
@@ -257,7 +257,7 @@ export function ContactSection() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col gap-1 rounded-lg border border-white/20 bg-black/20 p-4 hover:bg-white hover:text-black transition-colors"
+                className="group flex flex-col gap-1 rounded-2xl sm:rounded-lg border border-white/20 bg-black/20 p-4 hover:bg-white hover:text-black active:scale-[0.98] transition-all"
               >
                 <span className="text-xs opacity-70 group-hover:opacity-100">{s.label}</span>
                 <span className="text-sm font-medium flex items-center justify-between gap-1">

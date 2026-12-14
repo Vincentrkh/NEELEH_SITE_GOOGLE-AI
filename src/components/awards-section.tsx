@@ -56,11 +56,11 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
     <section
       id="awards"
       data-sphere-chapter="awards"
-      className="relative py-20 sm:py-32 border-t border-border/60 bg-transparent overflow-hidden"
+      className="relative py-12 sm:py-32 border-t border-border/60 bg-transparent overflow-hidden"
     >
-      <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12">
         {/* Heading */}
-        <div className="grid grid-cols-12 gap-6 mb-10 sm:mb-14 items-end">
+        <div className="grid grid-cols-12 gap-4 sm:gap-6 mb-7 sm:mb-14 items-end">
           <div className="col-span-12 md:col-span-3">
             <div className="inline-flex items-center gap-2 rounded-lg border border-black/[0.07] dark:border-white/[0.1] bg-white/55 dark:bg-zinc-900/55 backdrop-blur-md px-3 py-1.5 text-xs text-foreground/80">
               <span className="font-mono tabular-nums">
@@ -114,7 +114,7 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
       {/* Running ticker / تابلوی روان */}
       <div
         dir="ltr"
-        className="mt-16 sm:mt-24 overflow-hidden border-y border-black/[0.08] dark:border-white/[0.1] py-4 sm:py-6 bg-white/70 dark:bg-zinc-900/66 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className="mt-10 sm:mt-24 overflow-hidden border-y border-black/[0.08] dark:border-white/[0.1] py-3.5 sm:py-6 bg-white/70 dark:bg-zinc-900/66 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
       >
         <Marquee isRTL={isRTL}>
           {t.awards.marquee.map((item, i) => (
@@ -206,7 +206,7 @@ function CourseRowCard({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="w-full grid grid-cols-12 gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 text-start min-h-[68px] cursor-pointer"
+        className="w-full grid grid-cols-12 gap-3 sm:gap-4 items-center px-4 sm:px-5 py-4 sm:py-5 text-start min-h-[68px] active:scale-[0.99] transition-transform cursor-pointer"
       >
         {/* Index */}
         <div className="col-span-2 md:col-span-1 text-sm font-mono text-foreground/65 tabular-nums">
@@ -214,7 +214,7 @@ function CourseRowCard({
         </div>
 
         {/* Artwork + Title */}
-        <div className="col-span-10 md:col-span-5 flex items-center gap-3.5 min-w-0">
+        <div className="col-span-8 md:col-span-5 flex items-center gap-3.5 min-w-0">
           <div className="hidden sm:block w-20 h-11 shrink-0 overflow-hidden rounded border border-border/70 bg-secondary/20">
             <ThemedSvgImg
               src={course.bannerUrl}
@@ -237,6 +237,18 @@ function CourseRowCard({
               <span className={statusTone}>{regStatusLabel(lang, course.regStatus)}</span>
             </div>
           </div>
+        </div>
+
+        {/* Mobile expand chevron indicator */}
+        <div className="col-span-2 flex justify-end md:hidden">
+          <span className="grid size-8 place-items-center rounded-full bg-secondary/80 text-foreground/75">
+            <ChevronDown
+              className={`size-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                open ? "rotate-180 text-foreground" : ""
+              }`}
+              aria-hidden
+            />
+          </span>
         </div>
 
         {/* Tier & live capacity */}
@@ -323,7 +335,7 @@ function CourseRowCard({
                   <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-border/70">
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 transition-opacity whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex min-h-[46px] sm:min-h-[40px] items-center justify-center gap-1.5 rounded-xl sm:rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
                     >
                       <span>
                         {isRTL ? "مشاهده صفحه دوره و ثبت‌نام" : "View course & syllabus"}

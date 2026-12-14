@@ -29,10 +29,10 @@ export function StickyNameSection() {
       id="sticky-name"
       data-sphere-chapter="sticky-name"
       ref={ref}
-      className="relative h-[135vh] border-t border-border/60 bg-transparent"
+      className="relative h-[84svh] sm:h-[135vh] border-t border-border/60 bg-transparent"
       aria-label={t.a11y.stickyName}
     >
-      <div className="sticky top-0 h-screen flex flex-col items-center justify-center overflow-hidden px-4">
+      <div className="sticky top-0 h-[84svh] sm:h-screen flex flex-col items-center justify-center overflow-hidden px-4">
         <motion.div
           style={reduced ? undefined : { scale, opacity }}
           className="flex flex-wrap items-baseline justify-center gap-x-4 sm:gap-x-8 gap-y-2 text-center text-foreground max-w-full"

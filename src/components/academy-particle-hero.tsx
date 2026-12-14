@@ -99,7 +99,7 @@ export function AcademyParticleHero({
       id="top"
       data-sphere-chapter="top"
       ref={heroRef}
-      className="relative min-h-[100svh] flex flex-col justify-between bg-transparent border-b border-border/50"
+      className="relative min-h-[calc(100svh-60px)] sm:min-h-[100svh] flex flex-col justify-between bg-transparent border-b border-border/50"
     >
       {/* Subtle top readability scrim under navbar */}
       <div
@@ -113,12 +113,12 @@ export function AcademyParticleHero({
 
       <div
         ref={copyRef}
-        className="relative z-10 flex flex-1 w-full flex-col justify-between mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 pb-10 sm:pb-14 will-change-transform"
+        className="relative z-10 flex flex-1 w-full flex-col justify-between mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12 pt-18 sm:pt-28 pb-6 sm:pb-14 will-change-transform"
       >
         {/* Top editorial row */}
-        <div className="flex items-start justify-between gap-6">
-          <div className="flex items-center gap-3.5">
-            <div className="text-xs leading-relaxed text-foreground/75">
+        <div className="flex items-start justify-between gap-4 sm:gap-6">
+          <div className="flex items-center gap-3">
+            <div className="text-[11px] sm:text-xs leading-relaxed text-foreground/75">
               <div className="font-medium text-foreground">
                 {t.hero.roleA} {t.hero.roleB}
               </div>
@@ -130,15 +130,15 @@ export function AcademyParticleHero({
             </div>
           </div>
 
-          <div className="text-end text-xs leading-relaxed">
+          <div className="text-end text-[11px] sm:text-xs leading-relaxed">
             <div className="font-medium text-foreground">{t.hero.basedIn}</div>
             <div className="text-foreground/75 tabular-nums">{t.hero.workingWith}</div>
           </div>
         </div>
 
         {/* Center primary display focal statement */}
-        <div className="my-auto py-8 grid grid-cols-12 gap-6 lg:gap-10 items-end">
-          <div className="col-span-12 lg:col-span-8 space-y-3">
+        <div className="my-auto py-5 sm:py-8 grid grid-cols-12 gap-5 lg:gap-10 items-end">
+          <div className="col-span-12 lg:col-span-8 space-y-2.5 sm:space-y-3">
             <div className="mask-reveal">
               <SplitText
                 as="h1"
@@ -150,8 +150,8 @@ export function AcademyParticleHero({
                 duration={0.75}
                 className={`font-medium text-foreground text-balance drop-shadow-[0_1px_12px_rgba(0,0,0,0.06)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.55)] ${
                   fa
-                    ? "text-[clamp(2.35rem,6.5vw,5.75rem)] leading-[1.15]"
-                    : "text-[clamp(2.6rem,6.8vw,6.1rem)] tracking-[-0.04em] leading-[0.95]"
+                    ? "text-[clamp(2.15rem,6.5vw,5.75rem)] leading-[1.16]"
+                    : "text-[clamp(2.35rem,6.8vw,6.1rem)] tracking-[-0.04em] leading-[0.96]"
                 }`}
               />
             </div>
@@ -159,57 +159,59 @@ export function AcademyParticleHero({
             <p
               className={`max-w-2xl text-balance ${
                 fa
-                  ? "text-lg sm:text-2xl font-medium leading-[1.45] text-foreground/90"
-                  : "font-serif-display text-2xl sm:text-4xl leading-[1.2] text-foreground/90"
+                  ? "text-base sm:text-2xl font-medium leading-[1.5] text-foreground/90"
+                  : "font-serif-display text-xl sm:text-4xl leading-[1.2] text-foreground/90"
               }`}
             >
               {t.hero.taglineAccent}
             </p>
           </div>
 
-          {/* Right / End focal action */}
-          <HeroBlockEntrance delay={0.18} className="col-span-12 lg:col-span-4 space-y-3">
-            <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
+          {/* Right / End focal action — tactile mobile app buttons */}
+          <HeroBlockEntrance delay={0.18} className="col-span-12 lg:col-span-4 space-y-2.5 sm:space-y-3">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <Link
                 href="/courses"
                 onClick={() => trackClientEvent("cta_click", { label: "hero_explore_courses", lang })}
-                className="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md bg-foreground text-background px-2.5 sm:px-5 py-2.5 text-[11px] sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap min-w-0"
+                className="sm:flex-initial inline-flex min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-md bg-foreground text-background px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap min-w-0 shadow-sm sm:shadow-none"
               >
                 <span className="truncate">
-                  {fa ? "مشاهده کاتالوگ دوره‌ها" : "Explore Courses"}
+                  {fa ? "کاتالوگ دوره‌ها" : "Explore Courses"}
                 </span>
                 <ArrowUpRight
-                  className={`size-3.5 sm:size-4 shrink-0 ${isRTL ? "-scale-x-100" : ""}`}
+                  className={`size-4 shrink-0 ${isRTL ? "-scale-x-100" : ""}`}
                   aria-hidden
                 />
               </Link>
               <CourseGuideDrawer
-                triggerLabel={fa ? "راهنمای انتخاب مسیر" : "Course Path Guide"}
-                triggerClassName="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-border bg-card/90 px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm font-medium text-foreground hover:border-foreground transition-colors whitespace-nowrap min-w-0"
+                triggerLabel={fa ? "راهنمای مسیر" : "Course Path Guide"}
+                triggerClassName="sm:flex-initial inline-flex min-h-[48px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-md border border-border bg-card/90 backdrop-blur-md px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-foreground hover:border-foreground active:scale-[0.98] transition-all whitespace-nowrap min-w-0"
               />
             </div>
-            <div className="flex flex-col items-start gap-1.5">
+
+            <div className="grid sm:flex sm:flex-col items-stretch sm:items-start gap-2 sm:gap-1.5">
+              <Link
+                href="/register"
+                onClick={() => trackClientEvent("cta_click", { label: "hero_general_register", lang })}
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-between sm:justify-start gap-2 rounded-xl sm:rounded-none border border-border/80 sm:border-0 bg-card/80 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none px-3.5 sm:px-0 py-2 sm:py-0 text-xs font-medium text-foreground sm:text-foreground/85 sm:underline sm:underline-offset-4 hover:text-foreground active:scale-[0.99] transition-all"
+              >
+                <span>
+                  {fa
+                    ? "ثبت‌نام سریع در آکادمی (بدون نیاز به انتخاب دوره)"
+                    : "General Academy Registration (No course required)"}
+                </span>
+                <ArrowUpRight className={`sm:hidden size-3.5 shrink-0 text-muted-foreground ${isRTL ? "-scale-x-100" : ""}`} aria-hidden />
+              </Link>
               <Link
                 href="/calendar"
                 onClick={() => trackClientEvent("cta_click", { label: "hero_calendar", lang })}
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-2 rounded-xl sm:rounded-none border border-border/60 sm:border-0 bg-card/65 sm:bg-transparent px-3.5 sm:px-0 py-1.5 sm:py-0 text-xs text-muted-foreground hover:text-foreground active:scale-[0.99] transition-all"
               >
                 <Calendar className="size-3.5 shrink-0" aria-hidden />
                 <span>
                   {fa
                     ? "برنامه نوبت‌های باز (شنبه تا چهارشنبه · ۰۸:۳۰ تا ۱۳:۳۰)"
                     : "View open cohorts (Sat–Wed · 08:30–13:30)"}
-                </span>
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => trackClientEvent("cta_click", { label: "hero_general_register", lang })}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85 underline underline-offset-4 hover:text-foreground transition-colors"
-              >
-                <span>
-                  {fa
-                    ? "ثبت‌نام سریع در آکادمی (بدون نیاز به انتخاب دوره)"
-                    : "General Academy Registration (No course required)"}
                 </span>
               </Link>
             </div>
@@ -219,14 +221,14 @@ export function AcademyParticleHero({
         {/* Bottom discipline strip + interactive formation switcher */}
         <HeroBlockEntrance
           delay={0.28}
-          className="pt-4 border-t border-border/75 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          className="pt-3.5 sm:pt-4 border-t border-border/75 flex flex-col md:flex-row md:items-center justify-between gap-3"
         >
-          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 text-xs sm:text-sm text-foreground/75">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-x-2.5 sm:gap-x-4 gap-y-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 text-xs sm:text-sm text-foreground/75">
             {HERO_CATEGORY_KEYWORDS.map((kw, i) => (
-              <span key={kw.key} className="inline-flex items-center gap-3 sm:gap-4">
+              <span key={kw.key} className="inline-flex shrink-0 items-center gap-2.5 sm:gap-4">
                 <Link
                   href={`/courses/?category=${encodeURIComponent(kw.key)}`}
-                  className={`transition-colors hover:text-[#D92B2B] hover:underline underline-offset-4 ${
+                  className={`inline-flex min-h-[38px] sm:min-h-0 items-center rounded-xl sm:rounded-none border border-border/70 sm:border-0 bg-card/75 sm:bg-transparent px-3 sm:px-0 transition-colors hover:text-[#D92B2B] sm:hover:underline underline-offset-4 whitespace-nowrap active:scale-95 ${
                     i === 0 || i === HERO_CATEGORY_KEYWORDS.length - 1
                       ? "text-foreground font-medium"
                       : ""
@@ -235,7 +237,7 @@ export function AcademyParticleHero({
                   {fa ? kw.labelFa : kw.labelEn}
                 </Link>
                 {i < HERO_CATEGORY_KEYWORDS.length - 1 && (
-                  <span aria-hidden className="text-border">
+                  <span aria-hidden className="hidden sm:inline text-border">
                     /
                   </span>
                 )}
@@ -261,10 +263,10 @@ export function AcademyParticleHero({
                     type="button"
                     onClick={() => onSelectScene?.(idx)}
                     aria-label={fa ? `صحنه ${toFaDigits(idx + 1)}` : `Scene ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all ${
+                    className={`h-2.5 sm:h-2 rounded-full transition-all ${
                       activeScene === idx
-                        ? "w-5 bg-foreground"
-                        : "w-2 bg-foreground/30 hover:bg-foreground/60"
+                        ? "w-6 sm:w-5 bg-foreground"
+                        : "w-2.5 sm:w-2 bg-foreground/30 hover:bg-foreground/60"
                     }`}
                   />
                 ))}
@@ -274,7 +276,7 @@ export function AcademyParticleHero({
             <button
               type="button"
               onClick={() => scrollPageTo("#work")}
-              className="inline-flex items-center gap-2 text-xs font-medium text-foreground/80 hover:text-foreground transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] sm:min-h-0 items-center gap-2 text-xs font-medium text-foreground/80 hover:text-foreground active:scale-95 transition-all whitespace-nowrap shrink-0"
             >
               <span className="tabular-nums">
                 {fa ? `${toFaDigits(countStr)} دوره تخصصی` : `${countStr} courses`}

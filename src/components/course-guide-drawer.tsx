@@ -101,13 +101,14 @@ export function CourseGuideDrawer({
           role="dialog"
           aria-modal="true"
           aria-label={fa ? "راهنمای هوشمند انتخاب دوره" : "AI Course Path Guide"}
-          className="fixed inset-0 z-[100] flex justify-end bg-black/40 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-black/45 backdrop-blur-[2px]"
           onClick={() => setOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex h-full w-full max-w-lg flex-col bg-background border-s border-border p-6 sm:p-8 overflow-y-auto"
+            className="relative flex max-h-[88svh] sm:max-h-full sm:h-full w-full sm:max-w-lg flex-col rounded-t-3xl sm:rounded-none bg-background border-t sm:border-t-0 sm:border-s border-border px-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-8 overflow-y-auto shadow-2xl"
           >
+            <div className="sm:hidden mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden />
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div>
                 <p className="text-xs text-muted-foreground mb-1">
@@ -115,7 +116,7 @@ export function CourseGuideDrawer({
                     ? (fa ? "راهنمای تخصصی دفتر نیله" : "Neeleh Office Advisor")
                     : (fa ? "راهنمای دوره‌های آکادمی نیله" : "Neeleh Course Advisor")}
                 </p>
-                <h2 className="text-xl font-medium tracking-tight">
+                <h2 className="text-lg sm:text-xl font-medium tracking-tight">
                   {office
                     ? (fa ? "پیشنهاد تخصص و سیستم متناسب با پروژه شما" : "Find the right capability or system")
                     : (fa ? "پیشنهاد مسیر آموزشی متناسب با هدف شما" : "Find your learning track")}
@@ -125,14 +126,14 @@ export function CourseGuideDrawer({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={fa ? "بستن پنجره" : "Close dialog"}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border hover:bg-secondary transition-colors"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full sm:rounded-md border border-border hover:bg-secondary active:scale-95 transition-all"
               >
                 <X className="size-4" />
               </button>
             </div>
 
             <div className="mt-5 space-y-5 flex-1">
-              <div className="rounded-md border border-border bg-secondary/40 p-4 text-xs leading-relaxed text-muted-foreground">
+              <div className="rounded-2xl sm:rounded-md border border-border bg-secondary/40 p-4 text-xs leading-relaxed text-muted-foreground">
                 {fa
                   ? "این دستیار فقط بر اساس سرفصل‌ها، مدت و اطلاعات واقعی موجود در کاتالوگ نیله پاسخ می‌دهد."
                   : "Recommendations are grounded strictly in Neeleh's published course catalog, prerequisites, and curriculum."}
@@ -149,7 +150,7 @@ export function CourseGuideDrawer({
                       key={sp}
                       type="button"
                       onClick={() => setQuestion(sp)}
-                      className="text-start text-xs leading-relaxed rounded-md border border-border px-3 py-2.5 hover:border-foreground/50 hover:bg-secondary/40 transition-colors"
+                      className="text-start text-xs leading-relaxed min-h-[44px] rounded-xl sm:rounded-md border border-border px-3.5 py-2.5 hover:border-foreground/50 hover:bg-secondary/40 active:scale-[0.99] transition-all"
                     >
                       {sp}
                     </button>
@@ -178,7 +179,7 @@ export function CourseGuideDrawer({
                         ? "مثلاً: دانشجوی معماری هستم، اتوکد بلدم و می‌خواهم طراحی نما و پارامتریک یاد بگیرم..."
                         : "e.g. Architecture grad with AutoCAD experience aiming for parametric facades..."
                     }
-                    className="w-full rounded-md border border-border bg-transparent p-3 text-sm outline-none focus:border-foreground transition-colors"
+                    className="w-full rounded-xl sm:rounded-md border border-border bg-transparent p-3 text-sm outline-none focus:border-foreground transition-colors"
                   />
                 </div>
 
@@ -199,7 +200,7 @@ export function CourseGuideDrawer({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
                 >
                   {busy && <Loader2 className="size-4 animate-spin" />}
                   {fa ? "دریافت پیشنهاد مسیر" : "Get recommendation"}

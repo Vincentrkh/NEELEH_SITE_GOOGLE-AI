@@ -24,9 +24,9 @@ export async function SiteFooter() {
   const phone = localeNumber(lang, s["contact.phone"]);
 
   return (
-    <footer className="relative z-20 mt-auto border-t border-border bg-background pb-16 md:pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto max-w-[1800px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="relative z-20 mt-auto border-t border-border bg-background pb-24 md:pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-8 lg:px-12 py-10 sm:py-16">
+        <div className="grid gap-8 sm:gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-3">
             <Link

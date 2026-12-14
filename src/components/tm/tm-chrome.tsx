@@ -402,6 +402,7 @@ export function TmHeader({
           aria-modal="true"
           aria-label={fa ? "منوی دفتر نیله" : "Office Menu"}
         >
+          <div className="tm-offcanvas__handle" aria-hidden="true" />
           <button
             type="button"
             className="tm-offcanvas__close"

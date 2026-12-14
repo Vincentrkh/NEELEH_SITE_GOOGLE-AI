@@ -4,6 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  FileText,
+  Home,
+  LayoutDashboard,
+  MessageSquare,
+  Sparkles,
+  User,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { useLang } from "@/components/language-provider";
 import { SmartSearchTrigger } from "@/components/smart-search";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -210,7 +224,7 @@ export function SiteHeader({
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? t.a11y.closeMenu : t.a11y.openMenu}
-              className="flex min-h-[40px] items-center gap-1.5 px-2.5 text-xs font-medium text-foreground border border-border rounded-md hover:bg-secondary/60 transition-colors whitespace-nowrap shrink-0"
+              className="flex min-h-[40px] items-center gap-1.5 px-3 text-xs font-medium text-foreground border border-border rounded-xl sm:rounded-md hover:bg-secondary/60 active:scale-95 transition-all whitespace-nowrap shrink-0"
             >
               <span>{open ? t.menu.close : t.menu.button}</span>
             </button>
@@ -219,7 +233,13 @@ export function SiteHeader({
       </header>
 
       <AnimatePresence>
-        {open && <MenuOverlay items={resolvedItems} onClose={() => setOpen(false)} />}
+        {open && (
+          <MenuOverlay
+            items={resolvedItems}
+            portalRole={portalRole}
+            onClose={() => setOpen(false)}
+          />
+        )}
       </AnimatePresence>
     </>
   );
@@ -232,7 +252,7 @@ function LangToggle() {
       type="button"
       onClick={() => setLang(lang === "en" ? "fa" : "en")}
       aria-label={t.langSwitch.aria}
-      className="flex min-h-[40px] min-w-[40px] items-center justify-center px-2 text-xs font-medium text-foreground hover:opacity-70 transition-opacity whitespace-nowrap shrink-0"
+      className="flex min-h-[40px] min-w-[40px] items-center justify-center px-2 text-xs font-medium text-foreground hover:opacity-70 active:scale-95 transition-all whitespace-nowrap shrink-0"
     >
       {t.langSwitch.to}
     </button>
@@ -241,26 +261,175 @@ function LangToggle() {
 
 function MenuOverlay({
   items,
+  portalRole,
   onClose,
 }: {
   items: MenuItem[];
+  portalRole: PortalRole;
   onClose: () => void;
 }) {
+  const { lang, isRTL, t } = useLang();
+  const fa = lang === "fa";
+  const pathname = usePathname() || "/";
+
+  const quickAppLinks = [
+    { href: "/", label: fa ? "صفحه اصلی آکادمی" : "Academy Home", Icon: Home },
+    { href: "/courses/", label: fa ? "کاتالوگ دوره‌ها" : "Courses Catalog", Icon: BookOpen },
+    { href: "/calendar/", label: fa ? "تقویم نوبت‌های باز" : "Cohort Calendar", Icon: Calendar },
+    { href: "/ai-lab/", label: fa ? "آزمایشگاه هوش مصنوعی" : "AI Studio Lab", Icon: Sparkles },
+    { href: "/blog/", label: fa ? "مجله معماری" : "Journal & Notes", Icon: FileText },
+    { href: "/contact/", label: fa ? "مشاوره و تماس" : "Advising & Contact", Icon: MessageSquare },
+  ];
+
+  const portalHref =
+    portalRole === "staff" ? "/dashboard/" : portalRole === "student" ? "/panel/" : "/login/";
+  const portalTitle =
+    portalRole === "staff"
+      ? fa
+        ? "ورود به پنل مدیریت"
+        : "Open Admin Panel"
+      : portalRole === "student"
+        ? fa
+          ? "پنل هنرجویی من"
+          : "My Student Portal"
+        : fa
+          ? "ورود به حساب کاربری"
+          : "Sign in to Portal";
+
+  const Chevron = isRTL ? ArrowLeft : ArrowRight;
+
   return (
     <motion.div
-      className="fixed inset-0 z-[85]"
+      className="fixed inset-0 z-[95]"
       initial="hidden"
       animate="show"
       exit="exit"
     >
       <button
-        aria-label="Close menu"
+        aria-label={fa ? "بستن منو" : "Close menu"}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/15"
+        className="absolute inset-0 cursor-default bg-black/40 lg:bg-black/15 backdrop-blur-[2px] lg:backdrop-blur-none"
         tabIndex={-1}
       />
 
-      <div className="menu-blocks absolute top-0 end-0 h-full w-full lg:w-1/2">
+      {/* Native Mobile Bottom Sheet (< lg) */}
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={fa ? "منوی اپلیکیشن آکادمی" : "Academy app menu"}
+        initial={{ y: "100%" }}
+        animate={{ y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
+        exit={{ y: "100%", transition: { duration: 0.24, ease: [0.32, 0, 0.67, 0] } }}
+        className="lg:hidden absolute inset-x-0 bottom-0 flex max-h-[86svh] flex-col rounded-t-3xl border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-2xl"
+      >
+        <div className="mx-auto mt-2.5 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden />
+
+        <div className="flex items-center justify-between border-b border-border/70 px-5 py-3">
+          <div>
+            <div className="text-sm font-semibold text-foreground">
+              {fa ? "دسترسی سریع آکادمی" : "Academy Navigation"}
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              {fa ? "آکادمی معماری نیله" : "Neeleh Architecture Academy"}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={fa ? "بستن منو" : "Close menu"}
+            className="grid size-10 place-items-center rounded-full border border-border bg-secondary/40 text-foreground active:scale-95 transition-transform"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+          {/* Primary action buttons */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              href="/register/"
+              onClick={onClose}
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-foreground px-3 text-xs font-medium text-background active:scale-[0.98] transition-transform"
+            >
+              <UserPlus className="size-4 shrink-0" aria-hidden />
+              <span>{fa ? "ثبت‌نام سریع" : "Quick Register"}</span>
+            </Link>
+            <Link
+              href={portalHref}
+              prefetch={false}
+              onClick={onClose}
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-xs font-medium text-foreground active:scale-[0.98] transition-transform"
+            >
+              {portalRole === "staff" ? (
+                <LayoutDashboard className="size-4 shrink-0" aria-hidden />
+              ) : (
+                <User className="size-4 shrink-0" aria-hidden />
+              )}
+              <span className="truncate">{portalTitle}</span>
+            </Link>
+          </div>
+
+          {/* Native tap list */}
+          <nav aria-label={fa ? "بخش‌های آکادمی" : "Academy sections"} className="space-y-1.5">
+            {quickAppLinks.map((link) => {
+              const Icon = link.Icon;
+              const active =
+                link.href === "/" ? pathname === "/" : pathname.startsWith(link.href.replace(/\/$/, ""));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={onClose}
+                  className={`flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-sm font-medium active:scale-[0.99] transition-all ${
+                    active
+                      ? "border-foreground/25 bg-secondary/70 text-foreground"
+                      : "border-border/70 bg-card/60 text-foreground/90 hover:bg-secondary/40"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="grid size-8 place-items-center rounded-xl bg-secondary text-foreground/80">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    <span>{link.label}</span>
+                  </span>
+                  <Chevron className="size-4 text-muted-foreground" aria-hidden />
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Extra admin-configured links if any differ */}
+          {items.length > 0 && (
+            <div className="pt-2 border-t border-border/60">
+              <div className="px-1 mb-2 text-[11px] font-medium text-muted-foreground">
+                {fa ? "میانبرهای بخش‌ها" : "Section Shortcuts"}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {items.map((item, idx) => {
+                  const label = item.labelKey
+                    ? t.menu[item.labelKey]
+                    : fa
+                      ? item.labelFa || item.labelEn || ""
+                      : item.labelEn || item.labelFa || "";
+                  return (
+                    <a
+                      key={`${item.href}-${idx}`}
+                      href={item.href}
+                      onClick={onClose}
+                      className="inline-flex min-h-[40px] items-center rounded-xl border border-border bg-secondary/40 px-3.5 text-xs font-medium text-foreground active:scale-95 transition-transform"
+                    >
+                      {label}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.div>
+
+      {/* Desktop 3-column staircase overlay (>= lg) */}
+      <div className="menu-blocks hidden lg:block absolute top-0 end-0 h-full w-full lg:w-1/2">
         {items.map((item, i) => (
           <MenuBlock
             key={`${item.href}-${i}`}

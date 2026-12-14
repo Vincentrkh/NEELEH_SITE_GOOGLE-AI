@@ -171,12 +171,12 @@ export default async function PanelPage() {
 
   return (
     <main className="min-h-[100svh]">
-      <header className="border-b border-border sticky top-0 bg-background/85 backdrop-blur z-30">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-6">
+      <header className="border-b border-border sticky top-0 bg-background/90 backdrop-blur-md z-30">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12 py-3 sm:py-4 flex items-center justify-between gap-4 sm:gap-6">
           <Link href="/" className="text-sm font-semibold whitespace-nowrap shrink-0">
             {fa ? "آکادمی نیله" : "Neeleh Academy"}
           </Link>
-          <nav className="flex items-center gap-3">
+          <nav className="flex items-center gap-1 sm:gap-3 overflow-x-auto no-scrollbar">
             <Link
               href="/courses/"
               className="flex min-h-[40px] items-center px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
@@ -202,12 +202,12 @@ export default async function PanelPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-10 sm:py-14">
-        <div className="mb-10">
-          <p className="text-xs text-muted-foreground mb-2">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12 py-8 sm:py-14 pb-16">
+        <div className="mb-8 sm:mb-10">
+          <p className="text-xs text-muted-foreground mb-1.5 sm:mb-2">
             {fa ? "پنل هنرجویی" : "Student Portal"}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em]">
+          <h1 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em]">
             {fa ? "سلام،" : "Hello,"} {user.name}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -260,7 +260,7 @@ export default async function PanelPage() {
               </div>
 
               {registrations.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border p-10 text-center">
+                <div className="rounded-2xl sm:rounded-lg border border-dashed border-border p-8 sm:p-10 text-center">
                   <BookOpen className="size-8 mx-auto text-muted-foreground mb-3" />
                   <p className="text-sm text-foreground font-medium mb-1.5">
                     {fa ? "حساب کاربری شما در آکادمی فعال است" : "Your Academy account is active"}
@@ -273,27 +273,27 @@ export default async function PanelPage() {
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <Link
                       href="/courses"
-                      className="inline-flex min-h-[44px] items-center rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 transition-opacity"
+                      className="w-full sm:w-auto inline-flex min-h-[46px] sm:min-h-[44px] items-center justify-center rounded-xl sm:rounded-md bg-foreground text-background px-5 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all"
                     >
                       {fa ? "مشاهده و انتخاب دوره" : "Browse courses"}
                     </Link>
                     <Link
                       href="/contact"
-                      className="inline-flex min-h-[44px] items-center rounded-md border border-border px-5 text-sm font-medium hover:bg-secondary transition-colors"
+                      className="w-full sm:w-auto inline-flex min-h-[46px] sm:min-h-[44px] items-center justify-center rounded-xl sm:rounded-md border border-border px-5 text-sm font-medium hover:bg-secondary active:scale-[0.98] transition-all"
                     >
                       {fa ? "درخواست مشاوره مسیر" : "Request advising"}
                     </Link>
                   </div>
                 </div>
               ) : (
-                <ul className="space-y-5">
+                <ul className="space-y-4 sm:space-y-5">
                   {registrations.map((r) => {
                     const gantt = ganttByRegId.get(r.id) ?? null;
                     const resources = r.status === "CONFIRMED" ? r.course.resources : [];
                     return (
                       <li
                         key={r.id}
-                        className="rounded-lg border border-border bg-card overflow-hidden"
+                        className="rounded-2xl sm:rounded-lg border border-border bg-card overflow-hidden"
                       >
                         <div className="p-5 border-b border-border">
                           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -547,7 +547,7 @@ function StatCard({
   highlight?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
+    <div className="rounded-2xl sm:rounded-lg border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between mb-2">
         <Icon className={`size-4 ${highlight ? "text-emerald-600" : "text-muted-foreground"}`} />
       </div>

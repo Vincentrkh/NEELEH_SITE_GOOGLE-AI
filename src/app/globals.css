@@ -139,6 +139,7 @@
     @apply bg-background text-foreground;
     font-feature-settings: "ss01", "cv01";
     overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
     /* Clip horizontal bleed (orbit tiles fly past the viewport edges on
        narrow screens). `clip` — unlike `hidden` — creates no scrollport,
        so position: sticky keeps working. */
@@ -230,6 +231,14 @@
     content: attr(data-placeholder);
     opacity: 0.5;
     pointer-events: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

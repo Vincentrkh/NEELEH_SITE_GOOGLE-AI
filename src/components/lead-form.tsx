@@ -215,10 +215,10 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
   }`;
 
   const inputClass = isCrimson
-    ? "w-full bg-white/10 border border-white/25 rounded-md px-3 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white transition-colors min-h-[44px]"
+    ? "w-full bg-white/10 border border-white/25 rounded-xl sm:rounded-md px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white transition-colors min-h-[48px] sm:min-h-[44px]"
     : isOffice
-      ? "w-full bg-[var(--tm-white)] border border-[var(--tm-hairline)] rounded-md px-3 py-2.5 text-sm text-[var(--tm-darkest)] placeholder:text-[var(--tm-darkest)]/45 outline-none focus:border-[#e41613] transition-colors min-h-[44px]"
-      : "w-full bg-background border border-border rounded-md px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-foreground transition-colors min-h-[44px]";
+      ? "w-full bg-[var(--tm-white)] border border-[var(--tm-hairline)] rounded-xl sm:rounded-md px-3.5 py-2.5 text-sm text-[var(--tm-darkest)] placeholder:text-[var(--tm-darkest)]/45 outline-none focus:border-[#e41613] transition-colors min-h-[48px] sm:min-h-[44px]"
+      : "w-full bg-background border border-border rounded-xl sm:rounded-md px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-foreground transition-colors min-h-[48px] sm:min-h-[44px]";
 
   const optionClass = isOffice
     ? "text-[var(--tm-darkest)] bg-[var(--tm-white)]"
@@ -230,7 +230,7 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
     <form
       onSubmit={onSubmit}
       data-division={activeDivision}
-      className={`space-y-4 rounded-lg border p-6 sm:p-8 ${
+      className={`space-y-4 rounded-2xl sm:rounded-lg border p-5 sm:p-8 ${
         isCrimson
           ? "border-white/25 bg-black/25 text-white"
           : isOffice
@@ -534,7 +534,7 @@ export function LeadForm({ compact = false, tone = "default", division }: LeadFo
       <button
         type="submit"
         disabled={busy}
-        className={`w-full flex min-h-[48px] items-center justify-center gap-2 rounded-md px-6 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50 whitespace-nowrap ${
+        className={`w-full flex min-h-[50px] sm:min-h-[48px] items-center justify-center gap-2 rounded-xl sm:rounded-md px-6 text-sm font-medium transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50 whitespace-nowrap ${
           isCrimson
             ? "bg-white text-black"
             : isOffice

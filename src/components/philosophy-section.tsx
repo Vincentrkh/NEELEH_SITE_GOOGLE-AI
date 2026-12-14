@@ -25,11 +25,11 @@ export function PhilosophySection() {
       id="philosophy"
       data-sphere-chapter="philosophy"
       ref={ref}
-      className="relative py-24 sm:py-36 overflow-hidden border-t border-border/60 bg-transparent"
+      className="relative py-14 sm:py-36 overflow-hidden border-t border-border/60 bg-transparent"
     >
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 relative z-10">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12 relative z-10">
         {/* Clean editorial section label */}
-        <div className="mb-12 sm:mb-16 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-8 sm:mb-16 flex items-center gap-2 text-xs text-muted-foreground">
           <span className="font-mono tabular-nums">{lang === "fa" ? "۰۳" : "03"}</span>
           <span aria-hidden>·</span>
           <span>{t.philosophy.label}</span>

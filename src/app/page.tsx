@@ -3,6 +3,7 @@ import { FeaturedCoursesSection } from "@/components/home-featured-courses";
 import { LatestPostsSection } from "@/components/home-latest-posts";
 import { ConsultationSection } from "@/components/home-consultation";
 import { SiteFooter } from "@/components/site-footer";
+import { MobileStickyCta } from "@/components/mobile-sticky-cta";
 import { getMenu } from "@/lib/menu";
 import { getSkin } from "@/lib/skin";
 import { getServerLang } from "@/lib/i18n";
@@ -42,6 +43,7 @@ export default async function Home() {
         <LatestPostsSection />
       </HomeInteractive>
       <SiteFooter />
+      <MobileStickyCta initialPortalRole={initialPortalRole} />
     </div>
   );
 }

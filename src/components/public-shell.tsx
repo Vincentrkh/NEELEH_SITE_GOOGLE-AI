@@ -28,6 +28,7 @@ export async function OfficePageShell({
       <TmHeader menu={officeHeaderMenu} initialPortalRole={initialPortalRole} />
       {children}
       <TmFooter menu={officeFooterMenu} />
+      <MobileStickyCta initialPortalRole={initialPortalRole} />
     </div>
   );
 }
@@ -39,7 +40,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
   if (skin === "tresmares") {
     return (
       <OfficePageShell>
-        <main className="flex-1 pt-[72px]">{children}</main>
+        <main className="flex-1 pt-[64px] md:pt-[72px]">{children}</main>
       </OfficePageShell>
     );
   }
@@ -55,7 +56,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
       <SiteHeader menu={headerMenu} initialPortalRole={initialPortalRole} />
       <main className="flex-1 pt-14">{children}</main>
       <SiteFooter />
-      <MobileStickyCta />
+      <MobileStickyCta initialPortalRole={initialPortalRole} />
     </div>
   );
 }
