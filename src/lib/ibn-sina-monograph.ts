@@ -362,31 +362,5 @@ export const IBN_SINA_MONOGRAPH: OfficeProjectMonograph = {
       softwareTag: "Grasshopper · CNC · SVG",
       surfaceTone: "paper",
     },
-    {
-      id: "str-fea-full",
-      category: "STRUCTURAL",
-      url: "/assets/portfolio/ibn-sina/drawings/fea-subframe-full.svg",
-      titleFa: "مدل تحلیلی سه‌بعدی شاسی فلزی نما (نشریه ۷۱۴ و AISC 360-10)",
-      titleEn: "3D FEA Structural Subframe Model — Full Arch Span",
-      captionFa:
-        "نمودار خطی تحلیل توزیع تنش و نسبت ظرفیت (DCR) اعضای کششی، فشاری و بادبندی شاسی پشت پنل‌های سنگین GFRC.",
-      captionEn:
-        "Monochrome B&W vector structural analysis wireframe verifying DCR ratios across GFRC support trusses.",
-      softwareTag: "FEA · Code 714 · SVG",
-      surfaceTone: "paper",
-    },
-    {
-      id: "str-fea-pg",
-      category: "STRUCTURAL",
-      url: "/assets/portfolio/ibn-sina/drawings/fea-subframe-arch-pg.svg",
-      titleFa: "تحلیل بحرانی تاج قوس بزرگ (نهایی‌سازی مقطع Box 80×80×2.5)",
-      titleEn: "Crown Arch Critical Span Analysis — Box 80×80×2.5 Verification",
-      captionFa:
-        "مدل خطی شبیه‌سازی متمرکز بزرگ‌ترین دهانه قوس نمای تاج جهت بهینه‌سازی و نهایی‌سازی مقطع ۸۰×۸۰×۲.۵ میلی‌متر.",
-      captionEn:
-        "Linear B&W vector stress audit of the widest crown arch span finalizing the Box 80×80×2.5 section.",
-      softwareTag: "FEA · Box 80×80×2.5 · SVG",
-      surfaceTone: "paper",
-    },
   ],
 };

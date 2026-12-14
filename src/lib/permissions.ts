@@ -178,6 +178,7 @@ export function permissionForPath(path: string): string | null {
   const map: Record<string, string> = {
     courses: PERMISSIONS.COURSE_VIEW,
     registrations: PERMISSIONS.REGISTRATION_VIEW,
+    "academy-feedback": PERMISSIONS.REGISTRATION_VIEW,
     leads: PERMISSIONS.LEAD_VIEW,
     files: PERMISSIONS.FILE_UPLOAD,
     users: PERMISSIONS.USER_VIEW,

@@ -188,7 +188,7 @@ export function AcademyParticleHero({
                 triggerClassName="flex-1 sm:flex-initial inline-flex min-h-[44px] sm:min-h-[46px] items-center justify-center gap-1.5 sm:gap-2 rounded-md border border-border bg-card/90 px-2.5 sm:px-4 py-2.5 text-[11px] sm:text-sm font-medium text-foreground hover:border-foreground transition-colors whitespace-nowrap min-w-0"
               />
             </div>
-            <div>
+            <div className="flex flex-col items-start gap-1.5">
               <Link
                 href="/calendar"
                 onClick={() => trackClientEvent("cta_click", { label: "hero_calendar", lang })}
@@ -199,6 +199,17 @@ export function AcademyParticleHero({
                   {fa
                     ? "برنامه نوبت‌های باز (شنبه تا چهارشنبه · ۰۸:۳۰ تا ۱۳:۳۰)"
                     : "View open cohorts (Sat–Wed · 08:30–13:30)"}
+                </span>
+              </Link>
+              <Link
+                href="/tour"
+                onClick={() => trackClientEvent("cta_click", { label: "hero_academy_tour", lang })}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85 underline underline-offset-4 hover:text-foreground transition-colors"
+              >
+                <span>
+                  {fa
+                    ? "تور معرفی مسیرهای ثبت‌نام و چک‌لیست دوره تست"
+                    : "Registration Walkthrough & Test Checklist"}
                 </span>
               </Link>
             </div>

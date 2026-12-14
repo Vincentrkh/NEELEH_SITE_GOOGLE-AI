@@ -46,7 +46,7 @@ describe("office portfolio helpers", () => {
     assert.equal(parseProjectMonograph("[]").plates.length, 0);
 
     const parsed = parseProjectMonograph(JSON.stringify(IBN_SINA_MONOGRAPH));
-    assert.equal(parsed.plates.length, 20);
+    assert.equal(parsed.plates.length, 18);
     assert.equal(parsed.materials.length, 4);
     assert.equal(parsed.softwareTools.length, 6);
     assert.equal(parsed.specs.length, 6);

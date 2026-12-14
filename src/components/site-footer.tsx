@@ -119,6 +119,11 @@ export async function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/tour" className="hover:text-foreground transition-colors">
+                  {fa ? "تور معرفی و فرم تست آکادمی" : "Academy Tour & Test Checklist"}
+                </Link>
+              </li>
+              <li>
                 <Link href="/login/" prefetch={false} className="hover:text-foreground transition-colors">
                   {fa ? "ورود / پورتال" : "Student & Staff Portal"}
                 </Link>

@@ -18,6 +18,11 @@ const VisitTracker = dynamic(
   { ssr: false },
 );
 
+const AcademyTourWidget = dynamic(
+  () => import("@/components/academy-tour-widget").then((m) => m.AcademyTourWidget),
+  { ssr: false },
+);
+
 export function LazyGlobalWidgets({
   initialIsAdmin,
   initialRules,
@@ -29,6 +34,7 @@ export function LazyGlobalWidgets({
     <>
       <VisitTracker />
       <SmartSearchDialog />
+      <AcademyTourWidget />
       {initialIsAdmin ? (
         <AdminLiveInspector
           initialIsAdmin={initialIsAdmin}
