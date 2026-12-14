@@ -20,6 +20,7 @@ import {
   ACADEMY_TOUR_SYNC_EVENT,
 } from "@/lib/academy-tour-feedback";
 import {
+  isSurveyDismissedInSession,
   openAcademySurvey,
   readAcademyTourState,
   startAcademyTour,
@@ -52,6 +53,9 @@ export function AcademyTourWidget() {
   const router = useRouter();
   const fa = lang === "fa";
 
+  const isExcluded = EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isAcademy = skin === "neeleh";
+
   const [mounted, setMounted] = React.useState(false);
   const [state, setState] = React.useState<AcademyTourClientState>(() =>
     readAcademyTourState(),
@@ -60,6 +64,22 @@ export function AcademyTourWidget() {
   React.useEffect(() => {
     setMounted(true);
     setState(readAcademyTourState());
+
+    let autoTimer: ReturnType<typeof setTimeout> | undefined;
+    if (
+      isAcademy &&
+      !isExcluded &&
+      !pathname.startsWith("/tour") &&
+      !isSurveyDismissedInSession()
+    ) {
+      const delay = pathname === "/" ? 380 : 120;
+      autoTimer = setTimeout(() => {
+        const current = readAcademyTourState();
+        if (!current.surveyOpen && !isSurveyDismissedInSession()) {
+          setState(openAcademySurvey());
+        }
+      }, delay);
+    }
 
     const onSync = (ev: Event) => {
       const detail = (ev as CustomEvent<AcademyTourClientState>).detail;
@@ -73,13 +93,12 @@ export function AcademyTourWidget() {
     window.addEventListener(ACADEMY_TOUR_SYNC_EVENT, onSync);
     window.addEventListener("storage", onStorage);
     return () => {
+      if (autoTimer) clearTimeout(autoTimer);
       window.removeEventListener(ACADEMY_TOUR_SYNC_EVENT, onSync);
       window.removeEventListener("storage", onStorage);
     };
-  }, []);
+  }, [isAcademy, isExcluded, pathname]);
 
-  const isExcluded = EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-  const isAcademy = skin === "neeleh";
   const currentStep = ACADEMY_TOUR_STEPS[state.stepIndex] ?? ACADEMY_TOUR_STEPS[0];
   const isOnStepRoute = normalizePath(pathname) === normalizePath(currentStep.route);
 

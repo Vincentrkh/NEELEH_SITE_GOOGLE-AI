@@ -92,6 +92,17 @@ export function writeAcademyTourState(
   return next;
 }
 
+const SURVEY_SESSION_DISMISS_KEY = "neeleh-academy-survey-session-dismissed";
+
+export function isSurveyDismissedInSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(SURVEY_SESSION_DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function startAcademyTour(stepIdOrIndex?: string | number): AcademyTourClientState {
   let targetIndex = 0;
   if (typeof stepIdOrIndex === "number") {
@@ -110,6 +121,13 @@ export function startAcademyTour(stepIdOrIndex?: string | number): AcademyTourCl
 }
 
 export function openAcademySurvey(): AcademyTourClientState {
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(SURVEY_SESSION_DISMISS_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }
   return writeAcademyTourState((prev) => ({
     ...prev,
     surveyOpen: true,
@@ -119,6 +137,13 @@ export function openAcademySurvey(): AcademyTourClientState {
 }
 
 export function closeAcademySurvey(): AcademyTourClientState {
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(SURVEY_SESSION_DISMISS_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+  }
   return writeAcademyTourState((prev) => ({
     ...prev,
     surveyOpen: false,
