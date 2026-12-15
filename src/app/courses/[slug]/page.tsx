@@ -32,6 +32,7 @@ import {
   getTehranDateKey,
   resolveSessionInterval,
 } from "@/lib/domain/schedule-conflict";
+import { MobileBackLink } from "@/components/mobile-back-link";
 import {
   Clock,
   CheckCircle2,
@@ -44,6 +45,7 @@ import {
   Cpu,
   Download,
   FileText,
+  Home,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -216,7 +218,7 @@ export default async function CoursePage({
 
       {/* Breadcrumb bar */}
       <div className="border-b border-border bg-secondary/20">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-2 sm:py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href="/courses"
@@ -242,36 +244,36 @@ export default async function CoursePage({
 
       {/* Hero split: Typography + Unclipped Course Illustration + Official Software Links */}
       <section className="relative overflow-hidden border-b border-border bg-secondary/15">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-start">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-4">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 pt-4 pb-8 sm:py-16">
+          <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:items-start">
+            <div className="contents lg:block">
+              <div className="order-1 lg:order-none flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted-foreground mb-0 lg:mb-4">
                 <span>{tierLabel(lang, course.tier)}</span>
                 <span aria-hidden>·</span>
                 <span>
                   <bdi>{lc.category}</bdi>
                 </span>
                 {lc.tags.slice(0, 3).map((tag) => (
-                  <span key={tag} className="inline-flex items-center gap-2">
+                  <span key={tag} className="inline-flex items-center gap-1.5 sm:gap-2">
                     <span aria-hidden>·</span>
                     <span>{tag.trim()}</span>
                   </span>
                 ))}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-balance">
-                <bdi>{lc.title}</bdi>
+              <h1 className="order-2 lg:order-none text-xl sm:text-5xl font-medium tracking-[-0.02em] sm:tracking-[-0.03em] leading-[1.3] sm:leading-[1.08] text-balance">
+                <bdi className="text-xl sm:text-[1em]">{lc.title}</bdi>
               </h1>
 
               {lc.description && (
-                <p className="mt-5 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
+                <p className="order-4 lg:order-none mt-0 lg:mt-5 text-sm sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
                   {linkGlossaryTermsInText(lc.description, lang, glossaryLinker)}
                 </p>
               )}
             </div>
 
-            <div className="space-y-3">
-              <div className="rounded-lg border border-border bg-[#F6F4EF] dark:bg-[#17191E] aspect-[1200/660] relative overflow-hidden">
+            <div className="contents lg:block lg:space-y-3">
+              <div className="order-3 lg:order-none rounded-xl lg:rounded-lg border border-border bg-[#F6F4EF] dark:bg-[#17191E] aspect-[1200/660] relative overflow-hidden">
                 <ThemedSvgImg
                   src={resolveCourseCoverUrl(course)}
                   alt={lc.title}
@@ -279,7 +281,9 @@ export default async function CoursePage({
                   className="size-full object-contain"
                 />
               </div>
-              <CourseSoftwareLinks slug={course.slug} lang={lang} />
+              <div className="order-5 lg:order-none">
+                <CourseSoftwareLinks slug={course.slug} lang={lang} />
+              </div>
             </div>
           </div>
         </div>
@@ -729,7 +733,7 @@ export default async function CoursePage({
               {isOpen ? (
                 <Link
                   href={`/register/${course.slug}`}
-                  className="flex min-h-[50px] sm:min-h-[48px] w-full items-center justify-center gap-2 bg-foreground text-background rounded-xl sm:rounded-md px-6 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
+                  className="hidden md:flex min-h-[48px] w-full items-center justify-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register & reserve seat"}</span>
                   <ArrowUpRight className="size-4 rtl:-scale-x-100" />
@@ -743,10 +747,12 @@ export default async function CoursePage({
                     : fa
                       ? "ظرفیت این نوبت تکمیل شده است."
                       : "This cohort is currently full."}
-                  <br />
-                  <Link href="/contact" className="underline underline-offset-4 text-foreground mt-2 inline-block">
-                    {fa ? "رزرو لیست انتظار / مشاوره" : "Join waitlist / inquire"}
-                  </Link>
+                  <span className="hidden md:inline">
+                    <br />
+                    <Link href="/contact" className="underline underline-offset-4 text-foreground mt-2 inline-block">
+                      {fa ? "رزرو لیست انتظار / مشاوره" : "Join waitlist / inquire"}
+                    </Link>
+                  </span>
                 </div>
               )}
 
@@ -805,48 +811,67 @@ export default async function CoursePage({
         </div>
       </div>
 
-      {/* Course-specific sticky mobile bottom enrollment bar (replaces generic catalog bar on /courses/[slug]) */}
-      {!isOffice && (
-        <div
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/80 bg-background/94 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.35)]"
-          role="region"
-          aria-label={fa ? "ثبت‌نام سریع این دوره" : "Quick course registration"}
-        >
-          <div className="mx-auto flex h-[60px] max-w-lg items-center justify-between gap-3 px-4">
-            <a
-              href="#course-enroll-card"
-              className="min-w-0 flex-1 py-1"
+      {/* Course-specific sticky mobile bottom toolbar (Home + Back + Price/Seats + Register CTA) */}
+      <div
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/80 bg-background/94 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.35)]"
+        role="region"
+        aria-label={fa ? "نوار ابزار دوره و ثبت‌نام" : "Course toolbar & quick registration"}
+      >
+        <div className="mx-auto flex h-[62px] max-w-lg items-center justify-between gap-2 px-2.5">
+          <div className="flex items-center gap-0.5 shrink-0">
+            <Link
+              href="/"
+              className="flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+              aria-label={fa ? "خانه" : "Home"}
             >
-              <div className="truncate text-xs font-semibold text-foreground tabular-nums">
-                {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
-              </div>
-              <div className="truncate text-[11px] text-muted-foreground tabular-nums">
-                {isOpen
-                  ? fa
-                    ? `${localeNumber(lang, remaining)} صندلی باقیمانده`
-                    : `${localeNumber(lang, remaining)} seats left`
-                  : regStatusLabel(lang, effectiveStatus)}
-              </div>
-            </a>
-            {isOpen ? (
-              <Link
-                href={`/register/${course.slug}`}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap shadow-xs"
-              >
-                <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register now"}</span>
-                <ArrowUpRight className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
-              </Link>
-            ) : (
-              <Link
-                href="/contact"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-foreground bg-foreground px-4 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
-              >
-                <span>{fa ? "لیست انتظار / مشاوره" : "Waitlist / Advise"}</span>
-              </Link>
-            )}
+              <Home className="size-[18px]" strokeWidth={1.85} aria-hidden />
+              <span className="text-[10px] leading-none font-medium whitespace-nowrap">
+                {fa ? "خانه" : "Home"}
+              </span>
+            </Link>
+            <MobileBackLink
+              fallbackHref="/courses"
+              label={fa ? "بازگشت" : "Back"}
+              className="flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+            />
           </div>
+
+          <span className="h-7 w-px bg-border/80 shrink-0" aria-hidden />
+
+          <a
+            href="#course-enroll-card"
+            className="min-w-0 flex-1 py-1 px-1"
+          >
+            <div className="truncate text-[11.5px] font-semibold text-foreground tabular-nums">
+              {course.price > 0 ? localePrice(lang, course.price) : fa ? "تماس بگیرید" : "Contact us"}
+            </div>
+            <div className="truncate text-[10.5px] text-muted-foreground tabular-nums">
+              {isOpen
+                ? fa
+                  ? `${localeNumber(lang, remaining)} صندلی باقیمانده`
+                  : `${localeNumber(lang, remaining)} seats left`
+                : regStatusLabel(lang, effectiveStatus)}
+            </div>
+          </a>
+
+          {isOpen ? (
+            <Link
+              href={`/register/${course.slug}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl bg-foreground px-3.5 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap shadow-xs"
+            >
+              <span>{fa ? "ثبت‌نام و رزرو صندلی" : "Register now"}</span>
+              <ArrowUpRight className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
+            </Link>
+          ) : (
+            <Link
+              href="/contact"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border border-foreground bg-foreground px-3.5 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
+            >
+              <span>{fa ? "لیست انتظار / مشاوره" : "Waitlist / Advise"}</span>
+            </Link>
+          )}
         </div>
-      )}
+      </div>
     </PublicShell>
   );
 }
