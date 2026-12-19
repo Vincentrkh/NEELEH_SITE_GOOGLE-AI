@@ -18,6 +18,7 @@ import {
   Wrench,
   BarChart3,
   Briefcase,
+  Layers3,
 } from "lucide-react";
 import type { AdminDivision } from "@/lib/admin-division-shared";
 
@@ -187,6 +188,17 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
         shortLabelEn: "Office Leads",
       },
     },
+  },
+  {
+    href: "/dashboard/production-support",
+    label: "پشتیبانی تولید (B2B)",
+    labelEn: "Production Support",
+    shortLabel: "پشتیبانی تولید",
+    shortLabelEn: "Prod Support",
+    icon: Layers3,
+    roles: ["ADMIN", "EDITOR"],
+    group: "main",
+    divisions: ["office"],
   },
   {
     href: "/dashboard/portfolio",

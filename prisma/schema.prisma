@@ -45,8 +45,11 @@ model User {
   coursesTaught    Course[]                  @relation("CourseInstructor")
   sentMessages     StudentMessage[]          @relation("MessageSender")
   receivedMessages StudentMessageRecipient[] @relation("MessageStudent")
-  examAttempts     ExamAttempt[]
-  certificates     CourseCertificate[]
+  examAttempts         ExamAttempt[]
+  certificates         CourseCertificate[]
+  assignedProdRequests ProductionRequest[]  @relation("ProductionAssignee")
+  createdProdProposals ProductionProposal[] @relation("ProductionProposalAuthor")
+  prodActivities       ProductionActivity[] @relation("ProductionActivityActor")
 }
 
 /// نقش‌ها — پویا. ادمین می‌تواند نقش جدید بسازد و دسترسی اختصاص دهد.
@@ -1170,3 +1173,105 @@ model OfficeProject {
   @@index([status, published])
   @@index([featured, published])
 }
+
+// ─────────────────────── NEELEH Production Support (B2B Office Unit) ───────────────────────
+// مدل‌های افزودنی و مجزا از آکادمی — بدون درگاه پرداخت، بدون آپلود فایل محرمانه و بدون AI خارجی در فاز ۱
+
+model ProductionLead {
+  id                     String   @id @default(cuid())
+  contactName            String
+  companyName            String
+  businessEmail          String
+  companyCountry         String
+  preferredContactMethod String   @default("EMAIL") // EMAIL | PHONE | VIDEO_CALL | MESSENGER
+  source                 String   @default("production-support-form")
+  locale                 String   @default("en") // "en" | "fa"
+  status                 String   @default("NEW") // NEW | QUALIFIED | IN_PROGRESS | CONVERTED | ARCHIVED
+  notes                  String?
+  consentProcessingAt    DateTime
+  authorizedConfirmedAt  DateTime
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  requests ProductionRequest[]
+
+  @@index([businessEmail])
+  @@index([companyCountry])
+  @@index([status, createdAt])
+}
+
+model ProductionRequest {
+  id                    String    @id @default(cuid())
+  referenceCode         String    @unique // e.g. PS-2026-AB12
+  leadId                String
+  serviceCategory       String    // PROJECT_RECOVERY | BIM_CAD_DOCS | PRODUCTION_OVERFLOW | MONTHLY_SUPPORT
+  softwareAndVersion    String
+  projectCountry        String
+  projectStatus         String    // PLANNING | IN_PROGRESS | DELAYED | UNFINISHED_HANDOFF | TENDER | ON_HOLD
+  expectedDeadline      DateTime?
+  estimatedWorkScope    String
+  projectDescription    String
+  technicalRequirements String?
+  workflowStatus        String    @default("NEW")
+  // NEW | AWAITING_INFORMATION | TECHNICAL_REVIEW | COMPLIANCE_REVIEW | PROPOSAL_SENT |
+  // APPROVED | IN_PRODUCTION | QUALITY_CONTROL | DELIVERED | CLOSED | DECLINED
+  assignedToId          String?
+  locale                String    @default("en")
+  consentProcessingAt   DateTime
+  authorizedConfirmedAt DateTime
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  lead       ProductionLead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedTo User?                @relation("ProductionAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  proposals  ProductionProposal[]
+  activities ProductionActivity[]
+
+  @@index([workflowStatus, createdAt])
+  @@index([serviceCategory, workflowStatus])
+  @@index([leadId])
+  @@index([assignedToId])
+}
+
+model ProductionProposal {
+  id             String    @id @default(cuid())
+  proposalNumber String    @unique // e.g. PROP-2026-AB12
+  requestId      String
+  version        Int       @default(1)
+  estimatedHours Float
+  proposedPrice  Float
+  currency       String    @default("USD") // Display/proposal currency only (no online payment in Phase 1)
+  scope          String
+  deliverables   String
+  deadline       DateTime?
+  status         String    @default("DRAFT") // DRAFT | INTERNAL_REVIEW | SENT | ACCEPTED | REJECTED | EXPIRED
+  createdById    String?
+  sentAt         DateTime?
+  respondedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  request   ProductionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  createdBy User?             @relation("ProductionProposalAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([requestId, status])
+}
+
+model ProductionActivity {
+  id         String   @id @default(cuid())
+  requestId  String
+  actorId    String?
+  kind       String   // CREATED | NOTE | STATUS_CHANGE | ASSIGNMENT_CHANGE | PROPOSAL_CREATED | PROPOSAL_UPDATED | LEAD_UPDATED
+  message    String
+  fromStatus String?
+  toStatus   String?
+  metaJson   String?
+  createdAt  DateTime @default(now())
+
+  request ProductionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor   User?             @relation("ProductionActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([actorId])
+}
+

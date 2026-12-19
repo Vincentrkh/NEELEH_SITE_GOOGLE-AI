@@ -1,0 +1,228 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { canTransitionProductionStatus } from "@/lib/domain/production-support";
+import { recordAuditLog } from "@/lib/events/dispatcher";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { adminRequestUpdateSchema } from "@/lib/validation/production-support";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const canView =
+    user.roles.includes("ADMIN") ||
+    hasPermission(user.permissions, PERMISSIONS.PRODUCTION_VIEW);
+  if (!canView) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  if (!id || id.length > 80) {
+    return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
+  }
+
+  const [request, staff] = await Promise.all([
+    db.productionRequest.findUnique({
+      where: { id },
+      include: {
+        lead: true,
+        assignedTo: { select: { id: true, name: true, nameEn: true, email: true } },
+        proposals: {
+          orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+          include: {
+            createdBy: { select: { id: true, name: true, nameEn: true } },
+          },
+        },
+        activities: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            actor: { select: { id: true, name: true, nameEn: true } },
+          },
+        },
+      },
+    }),
+    db.user.findMany({
+      where: {
+        userRoles: {
+          some: { role: { name: { in: ["ADMIN", "EDITOR"] } } },
+        },
+      },
+      select: { id: true, name: true, nameEn: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  if (!request) {
+    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ ok: true, request, staff });
+}
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const canManage =
+    user.roles.includes("ADMIN") ||
+    hasPermission(user.permissions, PERMISSIONS.PRODUCTION_MANAGE);
+  if (!canManage) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  if (!id || id.length > 80) {
+    return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  const parsed = adminRequestUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  const existing = await db.productionRequest.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+  }
+
+  const input = parsed.data;
+  const updateData: Record<string, unknown> = {};
+  const activities: Array<{
+    requestId: string;
+    actorId: string;
+    kind: string;
+    message: string;
+    fromStatus?: string;
+    toStatus?: string;
+  }> = [];
+
+  if (input.workflowStatus && input.workflowStatus !== existing.workflowStatus) {
+    const check = canTransitionProductionStatus(
+      existing.workflowStatus,
+      input.workflowStatus,
+    );
+    if (!check.ok) {
+      return NextResponse.json(
+        { error: check.reason || "Invalid status transition." },
+        { status: 409 },
+      );
+    }
+    updateData.workflowStatus = input.workflowStatus;
+    activities.push({
+      requestId: id,
+      actorId: user.id,
+      kind: "STATUS_CHANGE",
+      message: input.note?.trim()
+        ? `Status changed from ${existing.workflowStatus} to ${input.workflowStatus}. Note: ${input.note.trim()}`
+        : `Status changed from ${existing.workflowStatus} to ${input.workflowStatus}.`,
+      fromStatus: existing.workflowStatus,
+      toStatus: input.workflowStatus,
+    });
+  } else if (input.note?.trim()) {
+    activities.push({
+      requestId: id,
+      actorId: user.id,
+      kind: "NOTE",
+      message: input.note.trim(),
+    });
+  }
+
+  if (input.assignedToId !== undefined) {
+    const nextAssigneeId = input.assignedToId || null;
+    if (nextAssigneeId) {
+      const targetUser = await db.user.findUnique({
+        where: { id: nextAssigneeId },
+        select: { id: true, name: true },
+      });
+      if (!targetUser) {
+        return NextResponse.json({ error: "Assignee user not found." }, { status: 400 });
+      }
+      if (nextAssigneeId !== existing.assignedToId) {
+        activities.push({
+          requestId: id,
+          actorId: user.id,
+          kind: "ASSIGNMENT_CHANGE",
+          message: `Assigned to ${targetUser.name}.`,
+        });
+      }
+    } else if (existing.assignedToId) {
+      activities.push({
+        requestId: id,
+        actorId: user.id,
+        kind: "ASSIGNMENT_CHANGE",
+        message: "Assignee cleared.",
+      });
+    }
+    updateData.assignedToId = nextAssigneeId;
+  }
+
+  if (input.technicalRequirements !== undefined) {
+    updateData.technicalRequirements = input.technicalRequirements || null;
+  }
+  if (input.estimatedWorkScope !== undefined) {
+    updateData.estimatedWorkScope = input.estimatedWorkScope;
+  }
+  if (input.expectedDeadline !== undefined) {
+    updateData.expectedDeadline = input.expectedDeadline
+      ? new Date(input.expectedDeadline)
+      : null;
+  }
+
+  const updated = await db.$transaction(async (tx) => {
+    const reqRow =
+      Object.keys(updateData).length > 0
+        ? await tx.productionRequest.update({
+            where: { id },
+            data: updateData,
+            include: {
+              assignedTo: { select: { id: true, name: true, nameEn: true } },
+            },
+          })
+        : await tx.productionRequest.findUnique({
+            where: { id },
+            include: {
+              assignedTo: { select: { id: true, name: true, nameEn: true } },
+            },
+          });
+
+    for (const act of activities) {
+      await tx.productionActivity.create({ data: act });
+    }
+    return reqRow;
+  });
+
+  await recordAuditLog({
+    actorId: user.id,
+    action: "production.request.updated",
+    entityType: "ProductionRequest",
+    entityId: id,
+    before: {
+      workflowStatus: existing.workflowStatus,
+      assignedToId: existing.assignedToId,
+    },
+    after: updateData,
+  });
+
+  return NextResponse.json({ ok: true, request: updated });
+}

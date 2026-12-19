@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const canView =
+    user.roles.includes("ADMIN") ||
+    hasPermission(user.permissions, PERMISSIONS.PRODUCTION_VIEW);
+  if (!canView) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const sp = req.nextUrl.searchParams;
+  const q = (sp.get("q") ?? "").trim();
+  const status = (sp.get("status") ?? "").trim();
+  const service = (sp.get("service") ?? "").trim();
+  const country = (sp.get("country") ?? "").trim();
+
+  const where: Record<string, unknown> = {};
+  if (status) where.workflowStatus = status;
+  if (service) where.serviceCategory = service;
+  if (country) where.projectCountry = country;
+  if (q) {
+    where.OR = [
+      { referenceCode: { contains: q } },
+      { softwareAndVersion: { contains: q } },
+      { projectDescription: { contains: q } },
+      { lead: { companyName: { contains: q } } },
+      { lead: { contactName: { contains: q } } },
+      { lead: { businessEmail: { contains: q } } },
+    ];
+  }
+
+  const requests = await db.productionRequest.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    include: {
+      lead: {
+        select: {
+          id: true,
+          contactName: true,
+          companyName: true,
+          businessEmail: true,
+          companyCountry: true,
+          preferredContactMethod: true,
+          source: true,
+          status: true,
+        },
+      },
+      assignedTo: { select: { id: true, name: true, nameEn: true } },
+      _count: { select: { proposals: true, activities: true } },
+    },
+  });
+
+  return NextResponse.json({ ok: true, requests });
+}

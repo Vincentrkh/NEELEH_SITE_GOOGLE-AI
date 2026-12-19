@@ -54,6 +54,11 @@ export const PERMISSIONS = {
   AUTOMATION_MANAGE: "automation.manage",
   AUDIT_VIEW: "audit.view",
 
+  // ── پشتیبانی تولید (B2B Office Production Support) ──
+  PRODUCTION_VIEW: "production.view",
+  PRODUCTION_MANAGE: "production.manage",
+  PRODUCTION_PROPOSAL_MANAGE: "production.proposal.manage",
+
   // ── پنل هنرجو (برای کاربر STUDENT) ──
   PANEL_VIEW: "panel.view",
 } as const;
@@ -95,6 +100,9 @@ export const ALL_PERMISSIONS: { key: string; label: string; labelEn: string }[] 
   { key: PERMISSIONS.PAGE_MANAGE, label: "مدیریت صفحات ساکن", labelEn: "Manage static pages" },
   { key: PERMISSIONS.AUTOMATION_MANAGE, label: "مدیریت اتوماسیون و صف تأیید", labelEn: "Manage automation & approvals" },
   { key: PERMISSIONS.AUDIT_VIEW, label: "مشاهده گزارش ممیزی", labelEn: "View audit log" },
+  { key: PERMISSIONS.PRODUCTION_VIEW, label: "مشاهده CRM پشتیبانی تولید", labelEn: "View Production Support CRM" },
+  { key: PERMISSIONS.PRODUCTION_MANAGE, label: "مدیریت درخواست‌ها و وضعیت پشتیبانی تولید", labelEn: "Manage Production Support requests & workflow" },
+  { key: PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE, label: "مدیریت پیشنهادها و برآورد پشتیبانی تولید", labelEn: "Manage Production Support proposals" },
   { key: PERMISSIONS.PANEL_VIEW, label: "دسترسی به پنل هنرجو", labelEn: "Access student panel" },
 ];
 
@@ -153,6 +161,11 @@ export const PERMISSION_GROUPS: {
     permissions: ALL_PERMISSIONS.filter((p) => p.key.startsWith("page.")),
   },
   {
+    label: "پشتیبانی تولید (دفتر B2B)",
+    labelEn: "Production Support (B2B)",
+    permissions: ALL_PERMISSIONS.filter((p) => p.key.startsWith("production.")),
+  },
+  {
     label: "پنل هنرجو",
     labelEn: "Student Panel",
     permissions: ALL_PERMISSIONS.filter((p) => p.key.startsWith("panel.")),
@@ -193,6 +206,7 @@ export function permissionForPath(path: string): string | null {
     assistant: PERMISSIONS.AUTOMATION_MANAGE,
     "ai-connections": PERMISSIONS.SETTING_MANAGE,
     updates: PERMISSIONS.SETTING_MANAGE,
+    "production-support": PERMISSIONS.PRODUCTION_VIEW,
   };
   return map[section] ?? null;
 }

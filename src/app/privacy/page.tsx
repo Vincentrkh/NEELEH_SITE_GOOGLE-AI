@@ -31,12 +31,18 @@ export default function PrivacyPage() {
         "## نگهداری و استفاده از داده‌ها",
         "- اطلاعات تماس و شرح پروژه‌ها صرفاً برای هماهنگی جلسات، برآورد فنی و پشتیبانی پروژه‌های دفتر استفاده می‌شود.",
         "- مدارک و فایل‌های فنی هرگز بدون مجوز صریح در اختیار اشخاص ثالث قرار نمی‌گیرد.",
+        "## مستندات B2B پشتیبانی تولید و مدیریت داده‌های کارفرما (نیازمند بازبینی حقوقی پیش از راه‌اندازی)",
+        "- پیش‌نویس: در فاز ۱ پشتیبانی تولید، تنها اطلاعات اولیه و غیرمحرمانه جهت ارزیابی فنی دریافت می‌شود و آپلود فایل‌های محرمانه CAD/BIM غیرفعال است.",
+        "- پیش‌نویس: مدت نگهداری، حقوق دسترسی/حذف داده، فهرست پردازشگرهای فرعی و ضوابط انتقال فرامرزی داده پیش از بهره‌برداری تجاری رسمی نیازمند بررسی و تأیید مشاور حقوقی واجد شرایط است.",
       ]}
       officeFallbackBodyEn={[
         "Neeleh Architecture Office is committed to strict confidentiality across client drawings, BIM models, and project inquiries.",
         "## Data Use",
         "- Contact details and project briefs are used solely for studio coordination, technical scoping, and consultation.",
         "- Project documents are never shared with third parties without explicit authorization.",
+        "## B2B Production Support & Client Data Handling (Pre-launch legal verification required)",
+        "- Placeholder: Phase 1 Production Support collects only initial, non-confidential scoping information. Confidential CAD/BIM file uploads are intentionally disabled.",
+        "- Placeholder: Retention schedules, data-subject deletion workflows, subprocessor disclosures, and cross-border data-transfer safeguards must be verified by qualified legal counsel prior to commercial launch.",
       ]}
     />
   );
