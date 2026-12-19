@@ -11,6 +11,7 @@ import {
   Calendar,
   FileText,
   Home,
+  Layers3,
   LayoutDashboard,
   MessageSquare,
   Sparkles,
@@ -42,10 +43,25 @@ const ITEMS: MenuItem[] = [
   { num: "1", labelKey: "home", href: "#top", bgColor: "#cbcccd", indicatorFill: true },
   { num: "2", labelKey: "work", href: "#work", bgColor: "#d8d9da", indicatorFill: false },
   { num: "3", labelKey: "contact", href: "#contact", bgColor: "#e6e6e6", indicatorFill: false },
+  {
+    num: "4",
+    labelFa: "پشتیبانی تولید",
+    labelEn: "Production Support",
+    href: "/en/office/production-support/",
+    bgColor: "#dfdfe0",
+    indicatorFill: false,
+  },
   { num: undefined, labelKey: "experiments", href: "/ai-lab", bgColor: "#d8d9da", indicatorFill: false, isArchive: true },
 ];
 
-const HEIGHT_VARS = ["var(--menu-h-1)", "var(--menu-h-2)", "var(--menu-h-3)"];
+const HEIGHT_VARS = [
+  "var(--menu-h-1)",
+  "var(--menu-h-2)",
+  "var(--menu-h-3)",
+  "var(--menu-h-4)",
+  "var(--menu-h-5)",
+  "var(--menu-h-6)",
+];
 const OPEN_BASE_DELAY = 0.0;
 const OPEN_STAGGER = 0.09;
 const OPEN_DURATION = 0.78;
@@ -99,8 +115,14 @@ export function SiteHeader({
     };
   }, [initialPortalRole]);
 
-  const resolveHref = (href: string) =>
-    href.startsWith("#") && pathname !== "/" ? `/${href}` : href;
+  const resolveHref = (href: string) => {
+    if (href.startsWith("#") && pathname !== "/") return `/${href}`;
+    if (/^\/(?:en|fa)\/office\/(?:production-support|start-project)\/?$/.test(href)) {
+      const normalized = href.replace(/^\/(?:en|fa)\//, `/${lang}/`);
+      return normalized.endsWith("/") ? normalized : `${normalized}/`;
+    }
+    return href;
+  };
 
   const resolvedItems: MenuItem[] =
     menu && menu.length > 0
@@ -281,6 +303,11 @@ function MenuOverlay({
     { href: "/", label: fa ? "صفحه اصلی آکادمی" : "Academy Home", Icon: Home },
     { href: "/courses/", label: fa ? "کاتالوگ دوره‌ها" : "Courses Catalog", Icon: BookOpen },
     { href: "/calendar/", label: fa ? "تقویم نوبت‌های باز" : "Cohort Calendar", Icon: Calendar },
+    {
+      href: fa ? "/fa/office/production-support/" : "/en/office/production-support/",
+      label: fa ? "پشتیبانی تولید (B2B)" : "Production Support",
+      Icon: Layers3,
+    },
     { href: "/ai-lab/", label: fa ? "آزمایشگاه هوش مصنوعی" : "AI Studio Lab", Icon: Sparkles },
     { href: "/blog/", label: fa ? "مجله معماری" : "Journal & Notes", Icon: FileText },
     { href: "/contact/", label: fa ? "مشاوره و تماس" : "Advising & Contact", Icon: MessageSquare },
@@ -433,18 +460,31 @@ function MenuOverlay({
         </div>
       </motion.div>
 
-      {/* Desktop 3-column staircase overlay (>= lg) */}
-      <div className="menu-blocks hidden lg:block absolute top-0 end-0 h-full w-full lg:w-1/2">
-        {items.map((item, i) => (
-          <MenuBlock
-            key={`${item.href}-${i}`}
-            item={item}
-            index={i}
-            total={items.length}
-            onClose={onClose}
-          />
-        ))}
-      </div>
+      {/* Desktop staircase overlay (>= lg) */}
+      {(() => {
+        const blockCount = items.filter((it) => !it.isArchive).length;
+        let blockIdx = 0;
+        return (
+          <div
+            data-cols={blockCount > 3 ? blockCount : undefined}
+            className="menu-blocks hidden lg:block absolute top-0 end-0 h-full w-full lg:w-1/2"
+          >
+            {items.map((item, i) => {
+              const slotIndex = item.isArchive ? 0 : blockIdx++;
+              return (
+                <MenuBlock
+                  key={`${item.href}-${i}`}
+                  item={item}
+                  index={i}
+                  slotIndex={slotIndex}
+                  total={items.length}
+                  onClose={onClose}
+                />
+              );
+            })}
+          </div>
+        );
+      })()}
     </motion.div>
   );
 }
@@ -452,11 +492,13 @@ function MenuOverlay({
 function MenuBlock({
   item,
   index,
+  slotIndex,
   total,
   onClose,
 }: {
   item: MenuItem;
   index: number;
+  slotIndex: number;
   total: number;
   onClose: () => void;
 }) {
@@ -478,10 +520,10 @@ function MenuBlock({
         top: item.isArchive ? "auto" : "var(--menu-top)",
         insetInlineStart: item.isArchive
           ? "var(--menu-archive-x)"
-          : `calc(${index} * var(--menu-w))`,
+          : `calc(${slotIndex} * var(--menu-w))`,
         bottom: item.isArchive ? 0 : "auto",
         width: "var(--menu-w)",
-        height: item.isArchive ? "var(--menu-h-arch)" : (HEIGHT_VARS[index] ?? "var(--menu-h-3)"),
+        height: item.isArchive ? "var(--menu-h-arch)" : (HEIGHT_VARS[slotIndex] ?? "var(--menu-h-4)"),
         backgroundColor: item.bgColor,
       }}
       className="group block overflow-hidden text-black"

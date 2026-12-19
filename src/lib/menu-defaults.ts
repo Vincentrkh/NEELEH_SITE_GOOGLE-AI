@@ -89,13 +89,24 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
   },
   {
     location: "header",
+    labelFa: "پشتیبانی تولید",
+    labelEn: "Production Support",
+    href: "/en/office/production-support/",
+    bgColor: "#dfdfe0",
+    kind: "block",
+    fillIndicator: false,
+    order: 3,
+    isActive: true,
+  },
+  {
+    location: "header",
     labelFa: "آزمایشگاه AI",
     labelEn: "AI Lab",
     href: "/ai-lab",
     bgColor: "#d8d9da",
     kind: "archive",
     fillIndicator: false,
-    order: 3,
+    order: 4,
     isActive: true,
   },
 
@@ -198,7 +209,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#e6e6e6",
     kind: "block",
     fillIndicator: false,
-    order: 2,
+    order: 3,
     isActive: true,
   },
   {
@@ -209,7 +220,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#e6e6e6",
     kind: "block",
     fillIndicator: false,
-    order: 3,
+    order: 4,
     isActive: true,
   },
   {
@@ -220,7 +231,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#d8d9da",
     kind: "block",
     fillIndicator: false,
-    order: 4,
+    order: 5,
     isActive: true,
   },
   {
@@ -231,7 +242,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 4,
+    order: 6,
     isActive: true,
   },
   {
@@ -242,7 +253,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#d8d9da",
     kind: "block",
     fillIndicator: false,
-    order: 5,
+    order: 7,
     isActive: true,
   },
   {
@@ -253,7 +264,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#e6e6e6",
     kind: "block",
     fillIndicator: false,
-    order: 6,
+    order: 8,
     isActive: true,
   },
 
@@ -288,7 +299,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 1,
+    order: 2,
     isActive: true,
   },
   {
@@ -299,7 +310,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 2,
+    order: 3,
     isActive: true,
   },
   {
@@ -310,7 +321,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 2,
+    order: 4,
     isActive: true,
   },
   {
@@ -321,7 +332,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 3,
+    order: 5,
     isActive: true,
   },
   {
@@ -332,7 +343,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 4,
+    order: 6,
     isActive: true,
   },
   {
@@ -343,7 +354,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 5,
+    order: 7,
     isActive: true,
   },
   {
@@ -354,7 +365,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 6,
+    order: 8,
     isActive: true,
   },
   {
@@ -365,7 +376,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 7,
+    order: 9,
     isActive: true,
   },
   {
@@ -376,7 +387,7 @@ export const PRESET_MENU: Omit<PublicMenuItem, "id">[] = [
     bgColor: "#cbcccd",
     kind: "block",
     fillIndicator: false,
-    order: 8,
+    order: 10,
     isActive: true,
   },
 ];
