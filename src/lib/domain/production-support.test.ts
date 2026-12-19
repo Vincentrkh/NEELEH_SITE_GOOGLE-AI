@@ -5,7 +5,7 @@ import {
   canTransitionProductionStatus,
   generateProductionCode,
   parseServiceCategoryQuery,
-} from "./production-support.ts";
+} from "./production-support";
 
 test("production workflow contains all 11 required statuses", () => {
   assert.deepEqual(PRODUCTION_WORKFLOW_STATUSES, [

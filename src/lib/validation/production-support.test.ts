@@ -4,7 +4,7 @@ import {
   adminProposalCreateSchema,
   adminRequestUpdateSchema,
   buildProductionIntakeSchema,
-} from "./production-support.ts";
+} from "./production-support";
 
 const validIntake = {
   contactName: "Test Architect",
