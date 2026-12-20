@@ -51,8 +51,20 @@ function run(cmd) {
 
 const hasDb = fs.existsSync(dbFile) && fs.statSync(dbFile).size > 4096;
 
-const localPrisma = path.join(root, "node_modules", ".bin", "prisma");
-const prismaBin = fs.existsSync(localPrisma) ? `"${localPrisma}"` : "npx --no-install prisma";
+const localPrismaBin = path.join(root, "node_modules", ".bin", "prisma");
+const localPrismaJs = path.join(root, "node_modules", "prisma", "build", "index.js");
+const prismaClientPkg = path.join(root, "node_modules", "@prisma", "client");
+
+if (!fs.existsSync(prismaClientPkg) || (!fs.existsSync(localPrismaBin) && !fs.existsSync(localPrismaJs))) {
+  console.log("[ensure-db] Missing Prisma dependencies — running npm install...");
+  run("npm install");
+}
+
+const prismaBin = fs.existsSync(localPrismaBin)
+  ? `"${localPrismaBin}"`
+  : fs.existsSync(localPrismaJs)
+    ? `"${process.execPath}" "${localPrismaJs}"`
+    : "npx --no-install prisma";
 
 if (!fs.existsSync(path.join(root, "node_modules", ".prisma"))) {
   run(`${prismaBin} generate`);

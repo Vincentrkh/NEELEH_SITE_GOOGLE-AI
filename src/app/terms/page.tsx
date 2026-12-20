@@ -1,8 +1,42 @@
+import type { Metadata } from "next";
 import { StaticCmsPage } from "@/components/static-cms-page";
+import { LegalFrameworkDocument } from "@/components/legal-framework-section";
+import { getServerLang } from "@/lib/i18n";
+import { buildCanonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export default function TermsPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const fa = lang === "fa";
+  const url = buildCanonicalUrl("/terms/");
+  return {
+    title: fa
+      ? "قوانین و شرایط همکاری بین‌المللی B2B | نیله"
+      : "Terms of Service & International B2B Engagement | Neeleh",
+    description: fa
+      ? "قوانین ثبت‌نام آکادمی و چارچوب کامل شرایط همکاری تجاری B2B دفتر معماری نیله (مالکیت فکری، NDA، انطباق فرامرزی و حل اختلاف)."
+      : "Academy enrollment terms and the international B2B Production Support engagement framework covering IP, NDA, cross-border compliance, and dispute resolution.",
+    alternates: { canonical: url },
+    openGraph: {
+      title: fa
+        ? "قوانین و شرایط همکاری | نیله"
+        : "Terms & B2B Engagement | Neeleh",
+      url,
+      type: "website",
+    },
+  };
+}
+
+export default async function TermsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
+  const [serverLang, sp] = await Promise.all([getServerLang(), searchParams]);
+  const docLocale =
+    sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+
   return (
     <StaticCmsPage
       slug="terms"
@@ -27,19 +61,14 @@ export default function TermsPage() {
         "## مالکیت فکری و فایل‌های استاندارد",
         "- الگوها، استانداردهای BIM و خروجی‌های فنی مطابق محدوده توافق‌شده در قرارداد پروژه به کارفرما یا تیم همکار تحویل داده می‌شوند.",
         "- هرگونه تغییر در محدوده پروژه یا زمان‌بندی تحویل پیش از آغاز فاز اجرایی با هماهنگی مستقیم دفتر انجام می‌پذیرد.",
-        "## شرایط همکاری پشتیبانی تولید B2B (نیازمند بازبینی حقوقی پیش از راه‌اندازی)",
-        "- پیش‌نویس: ارسال فرم درخواست پروژه به منزله قرارداد قطعی، صدور فاکتور یا دریافت پرداخت نیست؛ تمام پیشنهادها صرفاً برای بررسی اولیه صادر می‌شوند.",
-        "- پیش‌نویس: شرایط قرارداد، قانون حاکم، مالکیت فکری، محرمانگی (NDA)، انطباق تحریم/پرداخت و روش تسویه پیش از آغاز هر همکاری رسمی نیازمند تأیید حقوقی مستقل است.",
       ]}
       officeFallbackBodyEn={[
         "Architectural design, Phase-2 documentation, BIM coordination, and computational system engagements at Neeleh Office are governed by agreed technical scopes and schedules.",
         "## Deliverables & Intellectual Property",
         "- BIM templates, drawing packages, and parametric tools are delivered under the agreed project scope.",
         "- Scope adjustments or schedule updates prior to milestone delivery are coordinated directly with our project desk.",
-        "## B2B Production Support Terms (Pre-launch legal verification required)",
-        "- Placeholder: Submitting a Production Support intake form does not create a binding contract, invoice, or payment obligation. Proposals are issued strictly for offline review.",
-        "- Placeholder: Governing law, entity contracting terms, NDA obligations, intellectual property assignment, sanctions/payment eligibility, and invoicing terms require independent legal verification before commercial launch.",
       ]}
+      extra={<LegalFrameworkDocument doc="terms" locale={docLocale} />}
     />
   );
 }

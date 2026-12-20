@@ -101,6 +101,27 @@ if (fs.existsSync(distStaticDir)) {
 }
 
 const localNextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
+if (!fs.existsSync(localNextBin)) {
+  const hasBunLock = fs.existsSync(path.join(root, "bun.lock"));
+  const installer = hasBunLock ? "bun" : isWin ? "npm.cmd" : "npm";
+  console.log(
+    `[build-standalone] Local node_modules/next missing — running "${installer} install" before build...`,
+  );
+  const installRes = spawnSync(installer, ["install"], {
+    cwd: root,
+    stdio: "inherit",
+    shell: isWin,
+  });
+  if (installRes.status !== 0 && hasBunLock) {
+    console.warn("[build-standalone] bun install failed; falling back to npm install...");
+    spawnSync(isWin ? "npm.cmd" : "npm", ["install"], {
+      cwd: root,
+      stdio: "inherit",
+      shell: isWin,
+    });
+  }
+}
+
 const cleanEnv = createCleanBuildEnv(distDir);
 const buildRes = fs.existsSync(localNextBin)
   ? spawnSync(process.execPath, [localNextBin, "build"], {
@@ -108,12 +129,12 @@ const buildRes = fs.existsSync(localNextBin)
       stdio: "inherit",
       env: cleanEnv,
     })
-  : spawnSync(isWin ? "npx.cmd" : "npx", ["next", "build"], {
-      cwd: root,
-      stdio: "inherit",
-      shell: isWin,
-      env: cleanEnv,
-    });
+  : (() => {
+      console.error(
+        "[build-standalone] Local Next.js binary is still missing after install (expected node_modules/next/dist/bin/next).",
+      );
+      return { status: 1 };
+    })();
 
 if (buildRes.status !== 0) {
   if (fs.existsSync(preserveDir)) {

@@ -9,7 +9,7 @@ import {
   FileCheck2,
   Globe,
   Layers3,
-  ShieldAlert,
+  Scale,
 } from "lucide-react";
 import {
   LEGAL_BOUNDARIES_NOTICE,
@@ -402,21 +402,30 @@ export function ProductionSupportLanding({
         )}
       </section>
 
-      {/* Pre-launch Legal & Data Boundaries Notice */}
+      {/* Legal, Privacy & Cross-Border Governance Framework */}
       <section
+        id="legal-governance"
         aria-labelledby="legal-boundaries-heading"
-        className="max-w-[1360px] mx-auto px-5 sm:px-8 py-12 border-b border-[var(--tm-hairline)]"
+        className="max-w-[1360px] mx-auto px-5 sm:px-8 py-14 sm:py-16 border-b border-[var(--tm-hairline)]"
       >
-        <div className="border border-amber-600/30 bg-amber-50/70 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <h2
-              id="legal-boundaries-heading"
-              className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[var(--tm-darkest)]"
-            >
-              <ShieldAlert className="size-4 text-amber-700 shrink-0" aria-hidden />
-              {fa ? LEGAL_BOUNDARIES_NOTICE.headingFa : LEGAL_BOUNDARIES_NOTICE.headingEn}
-            </h2>
-            <span className="border border-amber-700/30 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-900">
+        <div className="border border-[var(--tm-border-strong)] bg-[var(--tm-lightest)] p-6 sm:p-10 space-y-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--tm-hairline)]">
+            <div className="max-w-3xl">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--tm-main)] mb-2">
+                <Scale className="size-3.5 shrink-0" aria-hidden />
+                <span>
+                  {fa ? LEGAL_BOUNDARIES_NOTICE.eyebrowFa : LEGAL_BOUNDARIES_NOTICE.eyebrowEn}
+                </span>
+              </p>
+              <h2
+                id="legal-boundaries-heading"
+                className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[var(--tm-darkest)]"
+              >
+                {fa ? LEGAL_BOUNDARIES_NOTICE.headingFa : LEGAL_BOUNDARIES_NOTICE.headingEn}
+              </h2>
+            </div>
+
+            <span className="self-start lg:self-auto border border-[var(--tm-border-strong)] bg-[var(--tm-white)] px-3 py-1.5 text-[11px] font-medium text-[var(--tm-darkest)] whitespace-nowrap">
               {fa ? LEGAL_BOUNDARIES_NOTICE.badgeFa : LEGAL_BOUNDARIES_NOTICE.badgeEn}
             </span>
           </div>
@@ -425,24 +434,75 @@ export function ProductionSupportLanding({
             {fa ? LEGAL_BOUNDARIES_NOTICE.introFa : LEGAL_BOUNDARIES_NOTICE.introEn}
           </p>
 
-          <div className="mt-5 grid sm:grid-cols-3 gap-4">
-            {LEGAL_BOUNDARIES_NOTICE.items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="border border-[var(--tm-hairline)] bg-white p-4 hover:border-[var(--tm-darkest)] transition-colors"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--tm-darkest)]">
-                    {fa ? item.titleFa : item.titleEn}
-                  </span>
-                  <FileCheck2 className="size-3.5 text-[var(--tm-muted)] shrink-0" aria-hidden />
-                </div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--tm-dark)]">
-                  {fa ? item.statusFa : item.statusEn}
-                </p>
-              </Link>
+          {/* 4 operational safeguards strip */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[var(--tm-hairline)] bg-[var(--tm-white)] divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--tm-hairline)]">
+            {LEGAL_BOUNDARIES_NOTICE.principles.map((p) => (
+              <div key={p.labelEn} className="p-4 space-y-1">
+                <dt className="text-xs font-semibold text-[var(--tm-darkest)] flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-[var(--tm-main)] shrink-0" aria-hidden />
+                  <span>{fa ? p.labelFa : p.labelEn}</span>
+                </dt>
+                <dd className="text-[11px] leading-relaxed text-[var(--tm-dark)]">
+                  {fa ? p.detailFa : p.detailEn}
+                </dd>
+              </div>
             ))}
+          </dl>
+
+          {/* 6 anchored governance links */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {LEGAL_BOUNDARIES_NOTICE.items.map((item) => {
+              const targetHref = `${item.path}?lang=${locale}${item.hash}`;
+              return (
+                <Link
+                  key={`${item.path}${item.hash}`}
+                  href={targetHref}
+                  className="group border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-5 flex flex-col justify-between hover:border-[var(--tm-main)] transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--tm-hairline)]">
+                      <span className="font-mono text-[11px] font-semibold text-[var(--tm-main)] tabular-nums">
+                        {item.code}
+                      </span>
+                      <FileCheck2
+                        className="size-3.5 text-[var(--tm-muted)] group-hover:text-[var(--tm-main)] transition-colors shrink-0"
+                        aria-hidden
+                      />
+                    </div>
+                    <h3 className="mt-3 text-sm font-semibold text-[var(--tm-darkest)] group-hover:text-[var(--tm-main)] transition-colors">
+                      {fa ? item.titleFa : item.titleEn}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--tm-dark)]">
+                      {fa ? item.statusFa : item.statusEn}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--tm-darkest)] group-hover:text-[var(--tm-main)] transition-colors">
+                    <span>{fa ? "مطالعه کامل بند" : "Read full clause"}</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-4 border-t border-[var(--tm-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-[11px] leading-relaxed text-[var(--tm-muted)] max-w-4xl">
+              {fa ? LEGAL_BOUNDARIES_NOTICE.footnoteFa : LEGAL_BOUNDARIES_NOTICE.footnoteEn}
+            </p>
+            <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
+              <Link
+                href={`/terms/?lang=${locale}`}
+                className="text-[var(--tm-darkest)] hover:text-[var(--tm-main)] underline underline-offset-4 transition-colors whitespace-nowrap"
+              >
+                {fa ? "متن کامل قوانین" : "Full Terms"}
+              </Link>
+              <Link
+                href={`/privacy/?lang=${locale}`}
+                className="text-[var(--tm-darkest)] hover:text-[var(--tm-main)] underline underline-offset-4 transition-colors whitespace-nowrap"
+              >
+                {fa ? "متن کامل حریم خصوصی" : "Full Privacy"}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

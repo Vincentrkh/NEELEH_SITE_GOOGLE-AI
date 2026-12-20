@@ -1,8 +1,42 @@
+import type { Metadata } from "next";
 import { StaticCmsPage } from "@/components/static-cms-page";
+import { LegalFrameworkDocument } from "@/components/legal-framework-section";
+import { getServerLang } from "@/lib/i18n";
+import { buildCanonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export default function PrivacyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const fa = lang === "fa";
+  const url = buildCanonicalUrl("/privacy/");
+  return {
+    title: fa
+      ? "حریم خصوصی، حفاظت از داده‌ها و مدیریت اطلاعات کارفرما | نیله"
+      : "Privacy, Data Protection & Client Data Handling | Neeleh",
+    description: fa
+      ? "سیاست حریم خصوصی آکادمی و دفتر معماری نیله و چارچوب بین‌المللی حفاظت از داده‌های B2B (مبتنی بر اصول GDPR، نگهداری داده و حقوق صاحبان اطلاعات)."
+      : "Privacy notice for Neeleh Academy & Office and the international B2B Production Support data-protection framework aligned with GDPR principles.",
+    alternates: { canonical: url },
+    openGraph: {
+      title: fa
+        ? "حریم خصوصی و حفاظت از داده | نیله"
+        : "Privacy & Data Protection | Neeleh",
+      url,
+      type: "website",
+    },
+  };
+}
+
+export default async function PrivacyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
+  const [serverLang, sp] = await Promise.all([getServerLang(), searchParams]);
+  const docLocale =
+    sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+
   return (
     <StaticCmsPage
       slug="privacy"
@@ -31,19 +65,14 @@ export default function PrivacyPage() {
         "## نگهداری و استفاده از داده‌ها",
         "- اطلاعات تماس و شرح پروژه‌ها صرفاً برای هماهنگی جلسات، برآورد فنی و پشتیبانی پروژه‌های دفتر استفاده می‌شود.",
         "- مدارک و فایل‌های فنی هرگز بدون مجوز صریح در اختیار اشخاص ثالث قرار نمی‌گیرد.",
-        "## مستندات B2B پشتیبانی تولید و مدیریت داده‌های کارفرما (نیازمند بازبینی حقوقی پیش از راه‌اندازی)",
-        "- پیش‌نویس: در فاز ۱ پشتیبانی تولید، تنها اطلاعات اولیه و غیرمحرمانه جهت ارزیابی فنی دریافت می‌شود و آپلود فایل‌های محرمانه CAD/BIM غیرفعال است.",
-        "- پیش‌نویس: مدت نگهداری، حقوق دسترسی/حذف داده، فهرست پردازشگرهای فرعی و ضوابط انتقال فرامرزی داده پیش از بهره‌برداری تجاری رسمی نیازمند بررسی و تأیید مشاور حقوقی واجد شرایط است.",
       ]}
       officeFallbackBodyEn={[
         "Neeleh Architecture Office is committed to strict confidentiality across client drawings, BIM models, and project inquiries.",
         "## Data Use",
         "- Contact details and project briefs are used solely for studio coordination, technical scoping, and consultation.",
         "- Project documents are never shared with third parties without explicit authorization.",
-        "## B2B Production Support & Client Data Handling (Pre-launch legal verification required)",
-        "- Placeholder: Phase 1 Production Support collects only initial, non-confidential scoping information. Confidential CAD/BIM file uploads are intentionally disabled.",
-        "- Placeholder: Retention schedules, data-subject deletion workflows, subprocessor disclosures, and cross-border data-transfer safeguards must be verified by qualified legal counsel prior to commercial launch.",
       ]}
+      extra={<LegalFrameworkDocument doc="privacy" locale={docLocale} />}
     />
   );
 }
