@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   ACTIVITY_KIND_LABELS,
+  BUDGET_RANGE_LABELS,
   CONTACT_METHOD_LABELS,
   PRODUCTION_ALLOWED_TRANSITIONS,
   PRODUCTION_CURRENCIES,
@@ -23,6 +24,7 @@ import {
   SERVICE_CATEGORY_LABELS,
   WORKFLOW_STATUS_LABELS,
   type ProductionActivityKind,
+  type ProductionBudgetRange,
   type ProductionContactMethod,
   type ProductionCurrency,
   type ProductionProjectStatus,
@@ -73,6 +75,8 @@ export type DetailRequest = {
   projectStatus: string;
   expectedDeadline: string | null;
   estimatedWorkScope: string;
+  budgetRange: string | null;
+  preferredTimezone: string | null;
   projectDescription: string;
   technicalRequirements: string | null;
   workflowStatus: string;
@@ -87,6 +91,7 @@ export type DetailRequest = {
     contactName: string;
     companyName: string;
     businessEmail: string;
+    companyWebsite: string | null;
     companyCountry: string;
     preferredContactMethod: string;
     source: string;
@@ -359,6 +364,26 @@ export function RequestDetailWorkspace({
                 <dt className="text-muted-foreground">{fa ? "کشور پروژه" : "Project Country"}</dt>
                 <dd className="font-medium mt-0.5">{reqData.projectCountry}</dd>
               </div>
+              {reqData.budgetRange && (
+                <div>
+                  <dt className="text-muted-foreground">{fa ? "بازه بودجه تقریبی" : "Estimated Budget"}</dt>
+                  <dd className="font-medium mt-0.5">
+                    {BUDGET_RANGE_LABELS[reqData.budgetRange as ProductionBudgetRange]
+                      ? fa
+                        ? BUDGET_RANGE_LABELS[reqData.budgetRange as ProductionBudgetRange].fa
+                        : BUDGET_RANGE_LABELS[reqData.budgetRange as ProductionBudgetRange].en
+                      : reqData.budgetRange}
+                  </dd>
+                </div>
+              )}
+              {reqData.preferredTimezone && (
+                <div>
+                  <dt className="text-muted-foreground">{fa ? "منطقه زمانی ترجیحی" : "Preferred Timezone"}</dt>
+                  <dd className="font-medium mt-0.5" dir="ltr">
+                    {reqData.preferredTimezone}
+                  </dd>
+                </div>
+              )}
             </dl>
 
             <div className="pt-3 border-t border-border">
@@ -809,6 +834,22 @@ export function RequestDetailWorkspace({
                   {reqData.lead.businessEmail}
                 </dd>
               </div>
+              {reqData.lead.companyWebsite &&
+                /^https?:\/\//i.test(reqData.lead.companyWebsite) && (
+                  <div>
+                    <dt className="text-muted-foreground">{fa ? "وب‌سایت / LinkedIn" : "Website / LinkedIn"}</dt>
+                    <dd className="truncate" dir="ltr">
+                      <a
+                        href={reqData.lead.companyWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:opacity-75"
+                      >
+                        {reqData.lead.companyWebsite}
+                      </a>
+                    </dd>
+                  </div>
+                )}
               <div>
                 <dt className="text-muted-foreground">{fa ? "کشور شرکت" : "Company Country"}</dt>
                 <dd>{reqData.lead.companyCountry}</dd>

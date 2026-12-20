@@ -12,6 +12,7 @@ export const PRODUCTION_SUPPORT_SQLITE_DDL: readonly string[] = [
     "companyName" TEXT NOT NULL,
     "businessEmail" TEXT NOT NULL,
     "companyCountry" TEXT NOT NULL,
+    "companyWebsite" TEXT,
     "preferredContactMethod" TEXT NOT NULL DEFAULT 'EMAIL',
     "source" TEXT NOT NULL DEFAULT 'production-support-form',
     "locale" TEXT NOT NULL DEFAULT 'en',
@@ -32,6 +33,8 @@ export const PRODUCTION_SUPPORT_SQLITE_DDL: readonly string[] = [
     "projectStatus" TEXT NOT NULL,
     "expectedDeadline" DATETIME,
     "estimatedWorkScope" TEXT NOT NULL,
+    "budgetRange" TEXT,
+    "preferredTimezone" TEXT,
     "projectDescription" TEXT NOT NULL,
     "technicalRequirements" TEXT,
     "workflowStatus" TEXT NOT NULL DEFAULT 'NEW',
@@ -122,8 +125,11 @@ export function isMissingProductionTableError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const code = (err as { code?: unknown }).code;
   const message = err instanceof Error ? err.message : String(err);
-  if (code === "P2021") return true;
+  if (code === "P2021" || code === "P2022") return true;
   if (/no such table:\s*["'`]?Production(Lead|Request|Proposal|Activity)/i.test(message)) {
+    return true;
+  }
+  if (/(no such column|does not exist).*(companyWebsite|budgetRange|preferredTimezone)/i.test(message)) {
     return true;
   }
   if (/does not exist in the current database/i.test(message) && /Production/i.test(message)) {
@@ -132,20 +138,40 @@ export function isMissingProductionTableError(err: unknown): boolean {
   return false;
 }
 
+const OPTIONAL_SQLITE_COLUMNS: readonly { table: string; column: string; sqlType: string }[] = [
+  { table: "ProductionLead", column: "companyWebsite", sqlType: "TEXT" },
+  { table: "ProductionRequest", column: "budgetRange", sqlType: "TEXT" },
+  { table: "ProductionRequest", column: "preferredTimezone", sqlType: "TEXT" },
+];
+
+async function ensureOptionalColumnsSqlite(): Promise<void> {
+  for (const spec of OPTIONAL_SQLITE_COLUMNS) {
+    const info = (await db.$queryRawUnsafe(
+      `PRAGMA table_info("${spec.table}")`,
+    )) as Array<{ name?: string }>;
+    const exists = Array.isArray(info) && info.some((col) => col.name === spec.column);
+    if (!exists) {
+      await db.$executeRawUnsafe(
+        `ALTER TABLE "${spec.table}" ADD COLUMN "${spec.column}" ${spec.sqlType}`,
+      );
+    }
+  }
+}
+
 const globalSchemaState = globalThis as unknown as {
   __neelehProductionSchemaReady?: boolean;
   __neelehProductionSchemaPromise?: Promise<void> | null;
 };
 
 /**
- * Safely creates the 4 Production Support tables & indexes in SQLite if missing.
- * Idempotent and memoized across the running process.
+ * Safely creates the 4 Production Support tables, indexes & additive optional columns
+ * in SQLite if missing. Idempotent and memoized across the running process.
  */
 export async function ensureProductionSupportSchema(): Promise<void> {
   if (isPostgresDatabase()) {
     throw new ProductionSchemaUnavailableError(
       "TABLE_MISSING",
-      "Production Support tables are missing on PostgreSQL; run the migration manually.",
+      "Production Support tables or columns are missing on PostgreSQL; run the migration manually.",
     );
   }
   if (globalSchemaState.__neelehProductionSchemaReady) return;
@@ -157,6 +183,7 @@ export async function ensureProductionSupportSchema(): Promise<void> {
     for (const stmt of PRODUCTION_SUPPORT_SQLITE_DDL) {
       await db.$executeRawUnsafe(stmt);
     }
+    await ensureOptionalColumnsSqlite();
     globalSchemaState.__neelehProductionSchemaReady = true;
   })();
 

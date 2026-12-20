@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   Globe,
   Info,
   Loader2,
@@ -14,12 +16,16 @@ import {
 import { TurnstileField } from "@/components/turnstile-field";
 import { COMMON_COUNTRIES, type ProductionLocale } from "@/config/production-support";
 import {
+  BUDGET_RANGE_LABELS,
+  COMMON_TIMEZONES,
   CONTACT_METHOD_LABELS,
+  PRODUCTION_BUDGET_RANGES,
   PRODUCTION_CONTACT_METHODS,
   PRODUCTION_PROJECT_STATUSES,
   PRODUCTION_SERVICE_CATEGORIES,
   PROJECT_STATUS_LABELS,
   SERVICE_CATEGORY_LABELS,
+  type ProductionBudgetRange,
   type ProductionContactMethod,
   type ProductionProjectStatus,
   type ProductionServiceCategory,
@@ -29,6 +35,7 @@ type FormState = {
   contactName: string;
   companyName: string;
   businessEmail: string;
+  companyWebsite: string;
   companyCountry: string;
   projectCountry: string;
   requestedService: ProductionServiceCategory | "";
@@ -36,6 +43,8 @@ type FormState = {
   projectStatus: ProductionProjectStatus | "";
   expectedDeadline: string;
   estimatedWorkScope: string;
+  budgetRange: ProductionBudgetRange | "";
+  preferredTimezone: string;
   projectDescription: string;
   preferredContactMethod: ProductionContactMethod | "";
   consentProcessing: boolean;
@@ -44,6 +53,24 @@ type FormState = {
 };
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
+
+type SubmissionResult = {
+  referenceCode: string;
+  duplicatePrevented: boolean;
+  serviceLabel: string;
+  businessEmail: string;
+};
+
+function isValidOptionalHttpUrl(raw: string): boolean {
+  const s = raw.trim();
+  if (!s) return true;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export function ProductionSupportIntakeForm({
   locale,
@@ -62,6 +89,7 @@ export function ProductionSupportIntakeForm({
     contactName: "",
     companyName: "",
     businessEmail: "",
+    companyWebsite: "",
     companyCountry: "",
     projectCountry: "",
     requestedService: initialService || "",
@@ -69,6 +97,8 @@ export function ProductionSupportIntakeForm({
     projectStatus: "",
     expectedDeadline: "",
     estimatedWorkScope: "",
+    budgetRange: "",
+    preferredTimezone: "",
     projectDescription: "",
     preferredContactMethod: "EMAIL",
     consentProcessing: false,
@@ -80,7 +110,9 @@ export function ProductionSupportIntakeForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [referenceCode, setReferenceCode] = useState<string | null>(null);
+  const submitLockRef = useRef(false);
+  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const handleTurnstileToken = useCallback((token: string) => {
     setTurnstileToken(token);
@@ -114,6 +146,11 @@ export function ProductionSupportIntakeForm({
       next.businessEmail = fa
         ? "نشانی ایمیل کاری معتبر وارد کنید."
         : "Please enter a valid business email address.";
+    }
+    if (!isValidOptionalHttpUrl(form.companyWebsite)) {
+      next.companyWebsite = fa
+        ? "نشانی وب‌سایت یا LinkedIn باید با https:// یا http:// شروع شود."
+        : "Website or LinkedIn URL must start with https:// or http://.";
     }
     if (form.companyCountry.trim().length < 2) {
       next.companyCountry = fa
@@ -175,6 +212,8 @@ export function ProductionSupportIntakeForm({
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitLockRef.current || submitting) return;
+
     const clientErrors = validateClient();
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
@@ -186,6 +225,7 @@ export function ProductionSupportIntakeForm({
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
     setFormError(null);
     setErrors({});
@@ -198,6 +238,7 @@ export function ProductionSupportIntakeForm({
           contactName: form.contactName.trim(),
           companyName: form.companyName.trim(),
           businessEmail: form.businessEmail.trim(),
+          companyWebsite: form.companyWebsite.trim(),
           companyCountry: form.companyCountry.trim(),
           projectCountry: form.projectCountry.trim(),
           requestedService: form.requestedService,
@@ -205,6 +246,8 @@ export function ProductionSupportIntakeForm({
           projectStatus: form.projectStatus,
           expectedDeadline: form.expectedDeadline,
           estimatedWorkScope: form.estimatedWorkScope.trim(),
+          budgetRange: form.budgetRange,
+          preferredTimezone: form.preferredTimezone,
           projectDescription: form.projectDescription.trim(),
           preferredContactMethod: form.preferredContactMethod,
           consentProcessing: form.consentProcessing,
@@ -219,6 +262,7 @@ export function ProductionSupportIntakeForm({
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
         referenceCode?: string;
+        duplicatePrevented?: boolean;
         error?: string;
         fieldErrors?: Record<string, string>;
       } | null;
@@ -236,7 +280,19 @@ export function ProductionSupportIntakeForm({
         return;
       }
 
-      setReferenceCode(data.referenceCode || "PS-RECEIVED");
+      const svc = form.requestedService
+        ? fa
+          ? SERVICE_CATEGORY_LABELS[form.requestedService].fa
+          : SERVICE_CATEGORY_LABELS[form.requestedService].en
+        : "";
+
+      setResult({
+        referenceCode: data.referenceCode || "PS-RECEIVED",
+        duplicatePrevented: Boolean(data.duplicatePrevented),
+        serviceLabel: svc,
+        businessEmail: form.businessEmail.trim(),
+      });
+      setCopied(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setFormError(
@@ -245,13 +301,26 @@ export function ProductionSupportIntakeForm({
           : "Network error while submitting your request. Please try again.",
       );
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
+    }
+  }
+
+  async function handleCopyRef() {
+    if (!result?.referenceCode) return;
+    try {
+      await navigator.clipboard.writeText(result.referenceCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable — reference remains selectable text
     }
   }
 
   const inputBase =
     "w-full border border-[var(--tm-border-strong)] bg-[var(--tm-white)] px-3.5 py-2.5 text-sm text-[var(--tm-darkest)] placeholder:text-[var(--tm-muted)] focus:border-[var(--tm-darkest)] focus:outline-none";
-  const labelBase = "block text-xs font-semibold text-[var(--tm-darkest)] mb-1.5";
+  const labelBase = "block text-xs font-semibold text-[var(--tm-darkest)] mb-1";
+  const hintBase = "text-[11px] text-[var(--tm-muted)] mb-1.5 leading-relaxed";
   const errText = "mt-1 text-xs text-[var(--tm-main-dark)]";
 
   return (
@@ -280,34 +349,113 @@ export function ProductionSupportIntakeForm({
       </div>
 
       <section className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-10 sm:pt-12">
-        {referenceCode ? (
+        {result ? (
           <div
             role="status"
             aria-live="polite"
-            className="border border-emerald-600/30 bg-emerald-50/60 p-8 sm:p-10 space-y-5"
+            className="border border-emerald-700/25 bg-[var(--tm-lightest)] p-6 sm:p-10 space-y-8"
           >
-            <div className="inline-flex items-center gap-2 text-emerald-800 text-sm font-semibold">
-              <CheckCircle2 className="size-5" aria-hidden />
-              {fa ? "درخواست پروژه با موفقیت ثبت شد" : "Project Request Received"}
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[var(--tm-darkest)]">
-              {fa
-                ? "سپاس از ارسال شرح اولیه پروژه"
-                : "Thank you for submitting your initial project brief."}
-            </h1>
-            <p className="text-sm text-[var(--tm-dark)] max-w-2xl leading-relaxed">
-              {fa
-                ? "درخواست شما برای ارزیابی فنی اولیه در صف بررسی دفتر نیله ثبت شد. لطفاً کد رهگیری زیر را در مکاتبات بعدی نگه‌دارید."
-                : "Your inquiry has been logged for initial technical review by Neeleh Office. Please keep the reference code below for future correspondence."}
-            </p>
-            <div className="inline-block border border-[var(--tm-hairline)] bg-white px-5 py-3">
-              <div className="text-[11px] text-[var(--tm-muted)] mb-0.5">
-                {fa ? "کد رهگیری درخواست" : "Reference Code"}
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-emerald-800 text-xs font-semibold">
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+                {result.duplicatePrevented
+                  ? fa
+                    ? "درخواست مشابه اخیراً ثبت شده است"
+                    : "Existing Recent Request Returned"
+                  : fa
+                    ? "درخواست پروژه با موفقیت ثبت شد"
+                    : "Project Request Received"}
               </div>
-              <div className="text-lg font-semibold font-mono text-[var(--tm-darkest)]" dir="ltr">
-                {referenceCode}
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[var(--tm-darkest)]">
+                {fa
+                  ? "سپاس از ارسال شرح اولیه پروژه"
+                  : "Thank you for submitting your initial project brief."}
+              </h1>
+              <p className="text-sm text-[var(--tm-dark)] leading-relaxed">
+                {result.duplicatePrevented
+                  ? fa
+                    ? "برای جلوگیری از ثبت درخواست تکراری، همان کد رهگیری قبلی برای شما نمایش داده شد. نیازی به ارسال مجدد فرم نیست."
+                    : "To prevent accidental duplicate submissions, we returned your existing reference code from the brief submitted moments ago. No duplicate record was created."
+                  : fa
+                    ? "درخواست شما در صف بررسی امکان‌سنجی فنی ثبت شد. لطفاً کد رهگیری زیر را در مکاتبات بعدی نگه‌دارید."
+                    : "Your non-confidential brief has been logged for technical feasibility review. Please keep the reference code below for future correspondence."}
+              </p>
             </div>
+
+            <div className="grid sm:grid-cols-[auto_1fr] gap-4 items-stretch border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-4 sm:border-e border-[var(--tm-hairline)] sm:pe-6">
+                <div>
+                  <div className="text-[11px] text-[var(--tm-muted)] mb-0.5">
+                    {fa ? "کد رهگیری درخواست" : "Reference Code"}
+                  </div>
+                  <div className="text-xl font-semibold font-mono text-[var(--tm-darkest)]" dir="ltr">
+                    {result.referenceCode}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyRef}
+                  className="inline-flex items-center gap-1.5 border border-[var(--tm-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--tm-darkest)] hover:border-[var(--tm-darkest)] transition-colors"
+                >
+                  {copied ? <Check className="size-3.5 text-emerald-700" /> : <Copy className="size-3.5" />}
+                  {copied ? (fa ? "کپی شد" : "Copied") : fa ? "کپی کد" : "Copy"}
+                </button>
+              </div>
+              <dl className="grid sm:grid-cols-2 gap-3 text-xs self-center">
+                <div>
+                  <dt className="text-[var(--tm-muted)]">{fa ? "خدمت انتخاب‌شده" : "Requested Service"}</dt>
+                  <dd className="font-medium text-[var(--tm-darkest)] mt-0.5">{result.serviceLabel}</dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--tm-muted)]">{fa ? "ایمیل تماس ثبت‌شده" : "Contact Email"}</dt>
+                  <dd className="font-mono text-[var(--tm-darkest)] mt-0.5" dir="ltr">
+                    {result.businessEmail}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-[var(--tm-darkest)]">
+                {fa ? "مراحل بعدی" : "What Happens Next"}
+              </h2>
+              <ol className="grid md:grid-cols-3 gap-4 text-xs leading-relaxed">
+                <li className="border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-4 space-y-1">
+                  <span className="font-mono text-[var(--tm-main)] font-semibold">01</span>
+                  <div className="font-semibold text-[var(--tm-darkest)]">
+                    {fa ? "بررسی امکان‌سنجی فنی" : "Technical Feasibility Review"}
+                  </div>
+                  <p className="text-[var(--tm-dark)]">
+                    {fa
+                      ? "هر درخواست از نظر سازگاری نرم‌افزار، حجم کار، خروجی‌ها و نیاز به سؤالات تکمیلی بررسی می‌شود."
+                      : "Each request undergoes a structured technical feasibility review covering software compatibility, deliverables, and clarifying questions."}
+                  </p>
+                </li>
+                <li className="border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-4 space-y-1">
+                  <span className="font-mono text-[var(--tm-main)] font-semibold">02</span>
+                  <div className="font-semibold text-[var(--tm-darkest)]">
+                    {fa ? "بررسی انطباق و محرمانگی" : "Eligibility & NDA Alignment"}
+                  </div>
+                  <p className="text-[var(--tm-dark)]">
+                    {fa
+                      ? "پیش از دریافت فایل‌های محرمانه یا آغاز تولید، شرایط حقوقی، NDA و روش انتقال امن فایل هماهنگ می‌شود."
+                      : "Before confidential drawings are exchanged, mutual NDA terms, cross-border eligibility, and secure transfer channels are aligned."}
+                  </p>
+                </li>
+                <li className="border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-4 space-y-1">
+                  <span className="font-mono text-[var(--tm-main)] font-semibold">03</span>
+                  <div className="font-semibold text-[var(--tm-darkest)]">
+                    {fa ? "پیشنهاد مکتوب غیرالزام‌آور" : "Written Scope & Proposal"}
+                  </div>
+                  <p className="text-[var(--tm-dark)]">
+                    {fa
+                      ? "در صورت مناسب بودن همکاری، برآورد ساعات، محدوده و زمان‌بندی پیشنهادی به‌صورت مکتوب ارسال خواهد شد. هیچ پرداخت آنلاینی در این فاز فعال نیست."
+                      : "If eligible, a written scope, estimated hours, and schedule proposal are sent offline for review. No response-time guarantee or payment applies in Phase 1."}
+                  </p>
+                </li>
+              </ol>
+            </div>
+
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
                 href={backHref}
@@ -318,11 +466,12 @@ export function ProductionSupportIntakeForm({
               <button
                 type="button"
                 onClick={() => {
-                  setReferenceCode(null);
+                  setResult(null);
                   setForm({
                     contactName: "",
                     companyName: "",
                     businessEmail: "",
+                    companyWebsite: "",
                     companyCountry: "",
                     projectCountry: "",
                     requestedService: initialService || "",
@@ -330,6 +479,8 @@ export function ProductionSupportIntakeForm({
                     projectStatus: "",
                     expectedDeadline: "",
                     estimatedWorkScope: "",
+                    budgetRange: "",
+                    preferredTimezone: "",
                     projectDescription: "",
                     preferredContactMethod: "EMAIL",
                     consentProcessing: false,
@@ -348,21 +499,24 @@ export function ProductionSupportIntakeForm({
             <div>
               <header className="mb-8">
                 <p className="text-xs font-medium text-[var(--tm-main)] mb-2">
-                  {fa ? "پشتیبانی تولید نیله · فرم ارزیابی اولیه" : "NEELEH PRODUCTION SUPPORT · INTAKE"}
+                  {fa ? "پشتیبانی تولید نیله · فرم ارزیابی اولیه" : "NEELEH PRODUCTION SUPPORT · INITIAL INTAKE"}
                 </p>
                 <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[var(--tm-darkest)]">
                   {fa ? "شروع درخواست پروژه" : "Start a Project Request"}
                 </h1>
                 <p className="mt-3 text-sm text-[var(--tm-dark)] leading-relaxed">
                   {fa
-                    ? "صرفاً اطلاعات لازم برای ارزیابی فنی و برآورد اولیه را وارد کنید. از ارسال اطلاعات هویتی، گذرنامه، داده‌های مالی شخصی یا فایل‌های محرمانه خودداری کنید."
-                    : "Provide only the information needed for initial technical scoping. Do not share passports, ID documents, personal financial data, or confidential project files."}
+                    ? "صرفاً اطلاعات لازم برای بررسی امکان‌سنجی فنی و برآورد اولیه را وارد کنید. این فرم غیرالزام‌آور است و در این مرحله هیچ فایل محرمانه‌ای آپلود نمی‌شود."
+                    : "Share non-confidential scope details so each request can undergo a structured technical feasibility review. This inquiry is non-binding and requires no file uploads."}
                 </p>
               </header>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                {/* Honeypot anti-spam trap */}
-                <div className="sr-only" aria-hidden="true">
+                {/* Honeypot anti-spam trap — positioned off-screen and fully hidden from ordinary visitors */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] top-auto h-px w-px overflow-hidden opacity-0"
+                >
                   <label htmlFor="websiteTrap">Leave this field empty</label>
                   <input
                     id="websiteTrap"
@@ -457,6 +611,29 @@ export function ProductionSupportIntakeForm({
                     </div>
 
                     <div>
+                      <label htmlFor="companyWebsite" className={labelBase}>
+                        {fa ? "وب‌سایت شرکت یا LinkedIn (اختیاری)" : "Company website or LinkedIn (optional)"}
+                      </label>
+                      <input
+                        id="companyWebsite"
+                        type="url"
+                        dir="ltr"
+                        autoComplete="url"
+                        value={form.companyWebsite}
+                        onChange={(e) => updateField("companyWebsite", e.target.value)}
+                        aria-invalid={Boolean(errors.companyWebsite)}
+                        aria-describedby={errors.companyWebsite ? "err-companyWebsite" : undefined}
+                        className={inputBase}
+                        placeholder="https://studio.com"
+                      />
+                      {errors.companyWebsite && (
+                        <p id="err-companyWebsite" className={errText}>{errors.companyWebsite}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
                       <label htmlFor="preferredContactMethod" className={labelBase}>
                         {fa ? "روش تماس ترجیحی *" : "Preferred contact method *"}
                       </label>
@@ -482,6 +659,27 @@ export function ProductionSupportIntakeForm({
                       {errors.preferredContactMethod && (
                         <p className={errText}>{errors.preferredContactMethod}</p>
                       )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="preferredTimezone" className={labelBase}>
+                        {fa ? "منطقه زمانی / ساعات کاری ترجیحی (اختیاری)" : "Preferred working hours / timezone (optional)"}
+                      </label>
+                      <select
+                        id="preferredTimezone"
+                        value={form.preferredTimezone}
+                        onChange={(e) => updateField("preferredTimezone", e.target.value)}
+                        className={inputBase}
+                      >
+                        <option value="">
+                          {fa ? "انتخاب اختیاری..." : "Select optionally..."}
+                        </option>
+                        {COMMON_TIMEZONES.map((tz) => (
+                          <option key={tz} value={tz}>
+                            {tz}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
@@ -542,7 +740,7 @@ export function ProductionSupportIntakeForm({
 
                 <fieldset className="border border-[var(--tm-hairline)] bg-[var(--tm-card-surface)] p-5 sm:p-6 space-y-5">
                   <legend className="px-2 text-xs font-semibold text-[var(--tm-darkest)]">
-                    {fa ? "۲. مشخصات فنی و محدوده پروژه" : "2. Technical Scope & Timeline"}
+                    {fa ? "۲. مشخصات فنی، محدوده و بودجه" : "2. Technical Scope, Timeline & Optional Budget"}
                   </legend>
 
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -649,33 +847,66 @@ export function ProductionSupportIntakeForm({
                     </div>
                   </div>
 
-                  <div>
-                    <label htmlFor="estimatedWorkScope" className={labelBase}>
-                      {fa ? "برآورد اولیه حجم کار *" : "Estimated work scope *"}
-                    </label>
-                    <input
-                      id="estimatedWorkScope"
-                      type="text"
-                      required
-                      value={form.estimatedWorkScope}
-                      onChange={(e) => updateField("estimatedWorkScope", e.target.value)}
-                      aria-invalid={Boolean(errors.estimatedWorkScope)}
-                      className={inputBase}
-                      placeholder={
-                        fa
-                          ? "مثال: حدود ۲۰ شیت فاز ۲، مساحت ۳,۰۰۰ مترمربع، یا ۸۰ ساعت در ماه"
-                          : "e.g., ~25 permit sheets, 3,000 m² BIM LOD 300, or ~80 hrs/month"
-                      }
-                    />
-                    {errors.estimatedWorkScope && (
-                      <p className={errText}>{errors.estimatedWorkScope}</p>
-                    )}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="estimatedWorkScope" className={labelBase}>
+                        {fa ? "برآورد اولیه حجم کار *" : "Estimated work scope *"}
+                      </label>
+                      <input
+                        id="estimatedWorkScope"
+                        type="text"
+                        required
+                        value={form.estimatedWorkScope}
+                        onChange={(e) => updateField("estimatedWorkScope", e.target.value)}
+                        aria-invalid={Boolean(errors.estimatedWorkScope)}
+                        className={inputBase}
+                        placeholder={
+                          fa
+                            ? "مثال: حدود ۲۰ شیت فاز ۲ یا ۸۰ ساعت در ماه"
+                            : "e.g., ~25 permit sheets or ~80 hrs/month"
+                        }
+                      />
+                      {errors.estimatedWorkScope && (
+                        <p className={errText}>{errors.estimatedWorkScope}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="budgetRange" className={labelBase}>
+                        {fa ? "بازه بودجه تقریبی (اختیاری)" : "Estimated budget range (optional)"}
+                      </label>
+                      <select
+                        id="budgetRange"
+                        value={form.budgetRange}
+                        onChange={(e) =>
+                          updateField(
+                            "budgetRange",
+                            e.target.value as ProductionBudgetRange | "",
+                          )
+                        }
+                        className={inputBase}
+                      >
+                        <option value="">
+                          {fa ? "انتخاب اختیاری..." : "Prefer not to share / optional..."}
+                        </option>
+                        {PRODUCTION_BUDGET_RANGES.map((range) => (
+                          <option key={range} value={range}>
+                            {fa ? BUDGET_RANGE_LABELS[range].fa : BUDGET_RANGE_LABELS[range].en}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   <div>
                     <label htmlFor="projectDescription" className={labelBase}>
                       {fa ? "شرح غیرمحرمانه پروژه *" : "Project description (non-confidential) *"}
                     </label>
+                    <p className={hintBase}>
+                      {fa
+                        ? "نوع ساختمان، مرحله فعلی مدارک و خروجی‌های مدنظر را بدون ذکر نام کارفرمای نهایی یا لینک فایل‌های خصوصی شرح دهید."
+                        : "Summarize typology, current drawing stage, main bottleneck, and required deliverables. Exclude client names and private file links."}
+                    </p>
                     <textarea
                       id="projectDescription"
                       rows={5}
@@ -686,8 +917,8 @@ export function ProductionSupportIntakeForm({
                       className={inputBase}
                       placeholder={
                         fa
-                          ? "نوع ساختمان، مرحله فعلی مدارک، چالش اصلی و خروجی مورد نیاز را بدون ذکر اطلاعات حساس یا محرمانه شرح دهید..."
-                          : "Briefly summarize building typology, current deliverable stage, main bottleneck, and required outputs. Do not include confidential client details or links to private files."
+                          ? "شرح کوتاه پروژه و نیاز فنی..."
+                          : "Brief summary of the production task and key constraints..."
                       }
                     />
                     {errors.projectDescription && (
@@ -712,8 +943,18 @@ export function ProductionSupportIntakeForm({
                       {fa ? (
                         <>
                           با پردازش اطلاعات ثبت‌شده در این فرم جهت ارزیابی اولیه درخواست موافقم و{" "}
-                          <Link href="/privacy/" className="underline hover:text-[var(--tm-main)]">
-                            اطلاعیه حریم خصوصی
+                          <Link
+                            href={`/${locale}/office/legal/privacy/`}
+                            className="underline hover:text-[var(--tm-main)]"
+                          >
+                            اطلاعیه حریم خصوصی B2B
+                          </Link>{" "}
+                          و{" "}
+                          <Link
+                            href={`/${locale}/office/legal/data-handling/`}
+                            className="underline hover:text-[var(--tm-main)]"
+                          >
+                            سیاست مدیریت داده‌ها
                           </Link>{" "}
                           را مطالعه کرده‌ام. *
                         </>
@@ -721,8 +962,18 @@ export function ProductionSupportIntakeForm({
                         <>
                           I consent to the processing of the information submitted in this form for
                           initial project assessment in accordance with the{" "}
-                          <Link href="/privacy/" className="underline hover:text-[var(--tm-main)]">
-                            Privacy Notice
+                          <Link
+                            href={`/${locale}/office/legal/privacy/`}
+                            className="underline hover:text-[var(--tm-main)]"
+                          >
+                            B2B Privacy Notice
+                          </Link>{" "}
+                          and{" "}
+                          <Link
+                            href={`/${locale}/office/legal/data-handling/`}
+                            className="underline hover:text-[var(--tm-main)]"
+                          >
+                            Data Handling Policy
                           </Link>
                           . *
                         </>
@@ -742,7 +993,7 @@ export function ProductionSupportIntakeForm({
                     />
                     <span>
                       {fa
-                        ? "تأیید می‌کنم که مجاز به اشتراک‌گذاری این اطلاعات پروژه با دفتر نیله برای بررسی اولیه هستم و اطلاعات محرمانه یا مدارک هویتی ارسال نکرده‌ام. *"
+                        ? "تأیید می‌کنم که مجاز به اشتراک‌گذاری این اطلاعات پروژه برای بررسی اولیه هستم و اطلاعات محرمانه یا مدارک هویتی ارسال نکرده‌ام. *"
                         : "I confirm that I am authorized to share this project information for initial assessment and have excluded sensitive personal or confidential file data. *"}
                     </span>
                   </label>
@@ -785,9 +1036,23 @@ export function ProductionSupportIntakeForm({
                 </div>
                 <p className="text-xs leading-relaxed text-[var(--tm-dark)]">
                   {fa
-                    ? "برای حفاظت از حقوق مالکیت فکری و اسناد محرمانه دفاتر معماری، امکان آپلود فایل‌های DWG/RVT/BIM/PDF در این مرحله غیرفعال است. پس از ارزیابی اولیه و توافق محرمانگی و حقوقی، روش تبادل فایل هماهنگ می‌شود."
-                    : "To protect intellectual property and confidential architectural drawings, CAD/BIM/PDF uploads are intentionally disabled during initial intake. Secure exchange channels are arranged only after assessment and agreed contractual terms."}
+                    ? "برای حفاظت از حقوق مالکیت فکری و اسناد محرمانه، امکان آپلود فایل‌های DWG/RVT/BIM/PDF در این مرحله غیرفعال است. پس از بررسی اولیه و توافق محرمانگی و حقوقی، روش تبادل فایل هماهنگ می‌شود."
+                    : "To protect intellectual property and confidential architectural drawings, CAD/BIM/PDF uploads are intentionally disabled during initial intake. Secure exchange channels are arranged only after assessment and agreed written terms."}
                 </p>
+                <div className="pt-2 border-t border-[var(--tm-hairline)] flex flex-wrap gap-3 text-[11px] font-medium">
+                  <Link
+                    href={`/${locale}/office/legal/terms/`}
+                    className="underline underline-offset-4 hover:text-[var(--tm-main)]"
+                  >
+                    {fa ? "شرایط B2B" : "B2B Terms"}
+                  </Link>
+                  <Link
+                    href={`/${locale}/office/legal/data-handling/`}
+                    className="underline underline-offset-4 hover:text-[var(--tm-main)]"
+                  >
+                    {fa ? "مدیریت داده‌ها" : "Data Handling"}
+                  </Link>
+                </div>
               </div>
 
               <div className="border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-6 space-y-3">

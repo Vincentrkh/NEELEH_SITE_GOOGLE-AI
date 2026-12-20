@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { StaticCmsPage } from "@/components/static-cms-page";
-import { LegalFrameworkDocument } from "@/components/legal-framework-section";
 import { getServerLang } from "@/lib/i18n";
 import { buildCanonicalUrl } from "@/lib/seo";
 
@@ -11,17 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const fa = lang === "fa";
   const url = buildCanonicalUrl("/terms/");
   return {
-    title: fa
-      ? "قوانین و شرایط همکاری بین‌المللی B2B | نیله"
-      : "Terms of Service & International B2B Engagement | Neeleh",
+    title: fa ? "قوانین و شرایط استفاده | نیله" : "Terms of Service | Neeleh",
     description: fa
-      ? "قوانین ثبت‌نام آکادمی و چارچوب کامل شرایط همکاری تجاری B2B دفتر معماری نیله (مالکیت فکری، NDA، انطباق فرامرزی و حل اختلاف)."
-      : "Academy enrollment terms and the international B2B Production Support engagement framework covering IP, NDA, cross-border compliance, and dispute resolution.",
+      ? "قوانین ثبت‌نام آکادمی و شرایط عمومی وب‌سایت نیله. شرایط مستقل همکاری تجاری B2B پشتیبانی تولید در مسیر /fa/office/legal/terms/ در دسترس است."
+      : "Academy enrollment terms and general site policy. Standalone B2B Production Support terms are published at /en/office/legal/terms/.",
     alternates: { canonical: url },
     openGraph: {
-      title: fa
-        ? "قوانین و شرایط همکاری | نیله"
-        : "Terms & B2B Engagement | Neeleh",
+      title: fa ? "قوانین و شرایط استفاده | نیله" : "Terms of Service | Neeleh",
       url,
       type: "website",
     },
@@ -34,8 +31,8 @@ export default async function TermsPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   const [serverLang, sp] = await Promise.all([getServerLang(), searchParams]);
-  const docLocale =
-    sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+  const docLocale = sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+  const fa = docLocale === "fa";
 
   return (
     <StaticCmsPage
@@ -66,9 +63,34 @@ export default async function TermsPage({
         "Architectural design, Phase-2 documentation, BIM coordination, and computational system engagements at Neeleh Office are governed by agreed technical scopes and schedules.",
         "## Deliverables & Intellectual Property",
         "- BIM templates, drawing packages, and parametric tools are delivered under the agreed project scope.",
-        "- Scope adjustments or schedule updates prior to milestone delivery are coordinated directly with our project desk.",
+        "- Scope adjustments or schedule updates prior to milestone delivery are coordinated directly with our project lead.",
       ]}
-      extra={<LegalFrameworkDocument doc="terms" locale={docLocale} />}
+      extra={
+        <div
+          dir={fa ? "rtl" : "ltr"}
+          className="border border-border bg-secondary/40 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+        >
+          <div className="space-y-1 max-w-2xl">
+            <h2 className="text-sm font-semibold text-foreground">
+              {fa
+                ? "شرایط مستقل همکاری تجاری B2B (پشتیبانی تولید نیله)"
+                : "Standalone B2B Production Support Terms"}
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {fa
+                ? "مقررات مستقل قراردادهای تجاری، مالکیت فکری (WIPO)، محرمانگی (NDA) و انطباق فرامرزی ویژه خدمات B2B دفتر نیله در مسیر جداگانه منتشر شده‌اند."
+                : "Independent B2B engagement terms covering non-binding intake, IP ownership, mutual NDA, quality control, and cross-border compliance (separate from Neeleh Academy) are published on dedicated Office legal pages."}
+            </p>
+          </div>
+          <Link
+            href={`/${docLocale}/office/legal/terms/`}
+            className="inline-flex items-center gap-1 border border-border bg-background px-3.5 py-2 text-xs font-medium hover:border-foreground transition-colors shrink-0"
+          >
+            {fa ? "مشاهده شرایط B2B" : "View B2B Terms"}
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+      }
     />
   );
 }

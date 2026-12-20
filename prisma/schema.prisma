@@ -1183,6 +1183,7 @@ model ProductionLead {
   companyName            String
   businessEmail          String
   companyCountry         String
+  companyWebsite         String?
   preferredContactMethod String   @default("EMAIL") // EMAIL | PHONE | VIDEO_CALL | MESSENGER
   source                 String   @default("production-support-form")
   locale                 String   @default("en") // "en" | "fa"
@@ -1210,6 +1211,8 @@ model ProductionRequest {
   projectStatus         String    // PLANNING | IN_PROGRESS | DELAYED | UNFINISHED_HANDOFF | TENDER | ON_HOLD
   expectedDeadline      DateTime?
   estimatedWorkScope    String
+  budgetRange           String?
+  preferredTimezone     String?
   projectDescription    String
   technicalRequirements String?
   workflowStatus        String    @default("NEW")

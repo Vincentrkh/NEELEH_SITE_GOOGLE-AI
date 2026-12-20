@@ -100,13 +100,13 @@ export function ProductionSupportLanding({
             <p className="mt-5 text-base sm:text-lg text-[var(--tm-dark)] max-w-2xl leading-relaxed">
               {fa
                 ? "پشتیبانی تولید معماری و BIM برای دفاتر و استودیوهای معماری و مهندسی."
-                : "Architectural & BIM Production Support for Architecture and Engineering Studios."}
+                : "Remote B2B Architectural & BIM Production Support for Studios."}
             </p>
 
             <p className="mt-3 text-sm text-[var(--tm-dark)] max-w-2xl leading-relaxed">
               {fa
                 ? "کمک فنی ساختاریافته برای احیای پروژه‌های عقب‌مانده، تکمیل مستندات ناتمام، پوشش ظرفیت تولید در اوج کار و همراهی فنی مستمر — با حفظ تمرکز تیم اصلی شما روی طراحی و کارفرما."
-                : "Structured technical capacity to recover delayed packages, complete unfinished documentation, absorb production peaks, and maintain steady BIM/CAD throughput while your studio leads design and client relationships."}
+                : "Structured technical support to recover delayed packages, complete unfinished documentation, absorb production peaks, and maintain steady BIM/CAD throughput while your studio leads design and client relationships."}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -155,12 +155,12 @@ export function ProductionSupportLanding({
                 <CheckCircle2 className="size-4 text-[var(--tm-main)] shrink-0 mt-0.5" aria-hidden />
                 <div>
                   <dt className="font-semibold text-[var(--tm-darkest)]">
-                    {fa ? "پایگاه واقعی عملیات" : "Verified Operator Base"}
+                    {fa ? "مدل همکاری غیرحضوری و شفاف" : "Remote B2B Delivery"}
                   </dt>
                   <dd className="text-[var(--tm-dark)]">
                     {fa
-                      ? "دفتر نیله مستقر در دامغان، ایران با همکاری فنی آنلاین."
-                      : "Operated by Neeleh Office in Damghan, Iran, supporting remote workflows."}
+                      ? "راهبری مستقیم مؤسس با پشتیبانی متخصصان پروژه‌ای در دامغان، ایران و همکاری آنلاین."
+                      : "Founder-led coordination with project-based specialist support under documented workflows."}
                   </dd>
                 </div>
               </div>
@@ -449,13 +449,13 @@ export function ProductionSupportLanding({
             ))}
           </dl>
 
-          {/* 6 anchored governance links */}
+          {/* 6 anchored governance links to standalone B2B legal routes */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {LEGAL_BOUNDARIES_NOTICE.items.map((item) => {
-              const targetHref = `${item.path}?lang=${locale}${item.hash}`;
+              const targetHref = `/${locale}/office/legal/${item.doc}/${item.hash}`;
               return (
                 <Link
-                  key={`${item.path}${item.hash}`}
+                  key={`${item.doc}${item.hash}`}
                   href={targetHref}
                   className="group border border-[var(--tm-hairline)] bg-[var(--tm-white)] p-5 flex flex-col justify-between hover:border-[var(--tm-main)] transition-colors"
                 >
@@ -489,18 +489,24 @@ export function ProductionSupportLanding({
             <p className="text-[11px] leading-relaxed text-[var(--tm-muted)] max-w-4xl">
               {fa ? LEGAL_BOUNDARIES_NOTICE.footnoteFa : LEGAL_BOUNDARIES_NOTICE.footnoteEn}
             </p>
-            <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold shrink-0">
               <Link
-                href={`/terms/?lang=${locale}`}
+                href={`/${locale}/office/legal/terms/`}
                 className="text-[var(--tm-darkest)] hover:text-[var(--tm-main)] underline underline-offset-4 transition-colors whitespace-nowrap"
               >
-                {fa ? "متن کامل قوانین" : "Full Terms"}
+                {fa ? "شرایط B2B" : "B2B Terms"}
               </Link>
               <Link
-                href={`/privacy/?lang=${locale}`}
+                href={`/${locale}/office/legal/privacy/`}
                 className="text-[var(--tm-darkest)] hover:text-[var(--tm-main)] underline underline-offset-4 transition-colors whitespace-nowrap"
               >
-                {fa ? "متن کامل حریم خصوصی" : "Full Privacy"}
+                {fa ? "حریم خصوصی B2B" : "B2B Privacy"}
+              </Link>
+              <Link
+                href={`/${locale}/office/legal/data-handling/`}
+                className="text-[var(--tm-darkest)] hover:text-[var(--tm-main)] underline underline-offset-4 transition-colors whitespace-nowrap"
+              >
+                {fa ? "مدیریت داده‌ها" : "Data Handling"}
               </Link>
             </div>
           </div>

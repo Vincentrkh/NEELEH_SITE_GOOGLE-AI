@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { StaticCmsPage } from "@/components/static-cms-page";
-import { LegalFrameworkDocument } from "@/components/legal-framework-section";
 import { getServerLang } from "@/lib/i18n";
 import { buildCanonicalUrl } from "@/lib/seo";
 
@@ -11,17 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const fa = lang === "fa";
   const url = buildCanonicalUrl("/privacy/");
   return {
-    title: fa
-      ? "حریم خصوصی، حفاظت از داده‌ها و مدیریت اطلاعات کارفرما | نیله"
-      : "Privacy, Data Protection & Client Data Handling | Neeleh",
+    title: fa ? "حریم خصوصی و حفاظت از داده‌ها | نیله" : "Privacy & Data Protection | Neeleh",
     description: fa
-      ? "سیاست حریم خصوصی آکادمی و دفتر معماری نیله و چارچوب بین‌المللی حفاظت از داده‌های B2B (مبتنی بر اصول GDPR، نگهداری داده و حقوق صاحبان اطلاعات)."
-      : "Privacy notice for Neeleh Academy & Office and the international B2B Production Support data-protection framework aligned with GDPR principles.",
+      ? "سیاست حریم خصوصی آکادمی و وب‌سایت عمومی نیله. مستندات حقوقی مستقل پشتیبانی تولید B2B در مسیر /fa/office/legal/privacy/ در دسترس است."
+      : "Privacy notice for Neeleh Academy and general site inquiries. Standalone B2B Production Support privacy documentation is published at /en/office/legal/privacy/.",
     alternates: { canonical: url },
     openGraph: {
-      title: fa
-        ? "حریم خصوصی و حفاظت از داده | نیله"
-        : "Privacy & Data Protection | Neeleh",
+      title: fa ? "حریم خصوصی و حفاظت از داده | نیله" : "Privacy & Data Protection | Neeleh",
       url,
       type: "website",
     },
@@ -34,8 +31,8 @@ export default async function PrivacyPage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   const [serverLang, sp] = await Promise.all([getServerLang(), searchParams]);
-  const docLocale =
-    sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+  const docLocale = sp.lang === "fa" ? "fa" : sp.lang === "en" ? "en" : serverLang;
+  const fa = docLocale === "fa";
 
   return (
     <StaticCmsPage
@@ -72,7 +69,41 @@ export default async function PrivacyPage({
         "- Contact details and project briefs are used solely for studio coordination, technical scoping, and consultation.",
         "- Project documents are never shared with third parties without explicit authorization.",
       ]}
-      extra={<LegalFrameworkDocument doc="privacy" locale={docLocale} />}
+      extra={
+        <div
+          dir={fa ? "rtl" : "ltr"}
+          className="border border-border bg-secondary/40 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+        >
+          <div className="space-y-1 max-w-2xl">
+            <h2 className="text-sm font-semibold text-foreground">
+              {fa
+                ? "مستندات مستقل حریم خصوصی و داده برای پشتیبانی تولید (B2B)"
+                : "Standalone B2B Privacy & Data Handling Documents"}
+            </h2>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {fa
+                ? "برای بررسی اطلاعیه حریم خصوصی و کنترل‌های فنی مخصوص خدمات B2B «پشتیبانی تولید نیله» (مجزا از آکادمی)، به صفحات حقوقی اختصاصی دفتر مراجعه کنید."
+                : "For Production Support B2B privacy, subprocessors, retention, and verified technical data-handling disclosures (separate from Neeleh Academy), see our dedicated Office legal pages."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium shrink-0">
+            <Link
+              href={`/${docLocale}/office/legal/privacy/`}
+              className="inline-flex items-center gap-1 border border-border bg-background px-3.5 py-2 hover:border-foreground transition-colors"
+            >
+              {fa ? "حریم خصوصی B2B" : "B2B Privacy Notice"}
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </Link>
+            <Link
+              href={`/${docLocale}/office/legal/data-handling/`}
+              className="inline-flex items-center gap-1 border border-border bg-background px-3.5 py-2 hover:border-foreground transition-colors"
+            >
+              {fa ? "مدیریت داده‌ها" : "Data Handling Policy"}
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      }
     />
   );
 }

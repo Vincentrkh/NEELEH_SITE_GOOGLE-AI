@@ -53,7 +53,7 @@ export const PRODUCTION_SUPPORT_SERVICES: readonly ProductionServiceCard[] = [
     subtitleEn: "Production-grade models and drawing sets",
     subtitleFa: "مدل‌سازی دقیق و مجموعه‌نقشه‌های آماده اجرا",
     descriptionEn:
-      "Dedicated architectural modeling and construction documentation prepared against your studio templates, naming conventions, and agreed LOD requirements.",
+      "Structured architectural modeling and construction documentation prepared against your studio templates, naming conventions, and agreed LOD requirements.",
     descriptionFa:
       "مدل‌سازی معماری و تهیه مستندات اجرایی منطبق با تمپلیت، استاندارد نام‌گذاری و سطح جزئیات (LOD) مورد توافق دفتر شما.",
     scopePointsEn: [
@@ -75,16 +75,16 @@ export const PRODUCTION_SUPPORT_SERVICES: readonly ProductionServiceCard[] = [
     index: "03",
     titleEn: "Production Overflow",
     titleFa: "پشتیبانی ظرفیت تولید در اوج کار",
-    subtitleEn: "Flexible burst capacity without permanent hiring",
+    subtitleEn: "Project-based burst capacity without permanent hiring",
     subtitleFa: "افزایش انعطاف‌پذیر ظرفیت تولید بدون استخدام دائمی",
     descriptionEn:
-      "Short-term technical production capacity when deadlines cluster, tender submissions overlap, or internal architects need to focus on design and client reviews.",
+      "Short-term, founder-coordinated production support with project-based specialists when deadlines cluster, tender submissions overlap, or your architects need to focus on design and client reviews.",
     descriptionFa:
-      "تأمین ظرفیت فنی موقت برای زمان‌هایی که ددلاین‌ها هم‌زمان می‌شوند، مناقصه‌ها فشرده است یا تیم اصلی باید روی طراحی و کارفرما متمرکز بماند.",
+      "پشتیبانی فنی موقت با هماهنگی مؤسس و همکاری متخصصان پروژه‌ای برای زمان‌هایی که ددلاین‌ها هم‌زمان می‌شوند، مناقصه‌ها فشرده است یا تمرکز اصلی دفتر روی طراحی و کارفرما است.",
     scopePointsEn: [
       "Milestone-based support for tender and permit packages",
       "Parallel drafting, annotation, and sheet formatting",
-      "Clear handoff notes aligned with your internal managers",
+      "Clear handoff notes aligned with your project leads",
     ],
     scopePointsFa: [
       "پشتیبانی مبتنی بر مایلستون برای بسته‌های مناقصه و ارائه",
@@ -103,9 +103,9 @@ export const PRODUCTION_SUPPORT_SERVICES: readonly ProductionServiceCard[] = [
     subtitleEn: "Ongoing technical continuity on agreed scope",
     subtitleFa: "همراهی فنی مستمر در چارچوب محدوده توافق‌شده",
     descriptionEn:
-      "Recurring monthly production hours for practices with steady documentation queues, model updates, template maintenance, and technical drafting revisions.",
+      "Recurring monthly production hours agreed in writing for practices with steady documentation queues, model updates, template maintenance, and technical drafting revisions.",
     descriptionFa:
-      "تخصیص ساعات فنی ماهانه برای دفاتری که به‌طور مستمر نیاز به به‌روزرسانی مدل، اصلاح نقشه‌ها، نگهداری تمپلیت‌ها و تولید اسناد فنی دارند.",
+      "تخصیص ساعات فنی ماهانه به‌صورت مکتوب برای دفاتری که به‌طور مستمر نیاز به به‌روزرسانی مدل، اصلاح نقشه‌ها، نگهداری تمپلیت‌ها و تولید اسناد فنی دارند.",
     scopePointsEn: [
       "Defined monthly hour allocation agreed in writing",
       "Template, family, and CAD standard upkeep",
@@ -141,12 +141,12 @@ export const PRODUCTION_WORKFLOW_STEPS: readonly WorkflowStep[] = [
   },
   {
     number: "02",
-    titleEn: "Technical Assessment",
-    titleFa: "ارزیابی فنی",
+    titleEn: "Technical Feasibility Review",
+    titleFa: "بررسی امکان‌سنجی فنی",
     descEn:
-      "Our technical desk reviews feasibility, software compatibility, required deliverables, and any clarifying questions before scoping.",
+      "Each request undergoes a structured technical feasibility review covering software compatibility, required deliverables, and any clarifying questions before scoping.",
     descFa:
-      "تیم فنی امکان‌سنجی، سازگاری نرم‌افزارها، خروجی‌های لازم و سؤالات تکمیلی را پیش از برآورد بررسی می‌کند.",
+      "هر درخواست یک بررسی امکان‌سنجی فنی ساختاریافته شامل سازگاری نرم‌افزارها، خروجی‌های لازم و سؤالات تکمیلی را پیش از برآورد طی می‌کند.",
   },
   {
     number: "03",
@@ -162,18 +162,18 @@ export const PRODUCTION_WORKFLOW_STEPS: readonly WorkflowStep[] = [
     titleEn: "Production",
     titleFa: "تولید و اجرای فنی",
     descEn:
-      "Once approved and compliant onboarding is complete, production proceeds against your agreed standards and milestone checkpoints.",
+      "Once approved and onboarding checks are complete, founder-led production proceeds with project-based specialist support where required by scope.",
     descFa:
-      "پس از تأیید نهایی و تکمیل فرآیند انطباق و هماهنگی، تولید فنی مطابق استانداردهای توافق‌شده و نقاط کنترل پیش می‌رود.",
+      "پس از تأیید نهایی و تکمیل فرآیند انطباق و هماهنگی، تولید فنی با راهبری مؤسس و در صورت نیاز با همکاری متخصصان پروژه‌ای مطابق استانداردهای توافق‌شده پیش می‌رود.",
   },
   {
     number: "05",
     titleEn: "Quality Control",
     titleFa: "کنترل کیفیت (QC)",
     descEn:
-      "Internal technical review checks drawing completeness, annotations, layering, schedules, and consistency against your brief.",
+      "A structured quality-control review checks drawing completeness, annotations, layering, schedules, and consistency against your brief prior to release.",
     descFa:
-      "بازبینی داخلی فنی شامل کنترل کامل بودن شیت‌ها، اندازه‌گذاری، لایه‌بندی، جدول‌ها و انطباق با شرح خدمات انجام می‌شود.",
+      "بازبینی ساختاریافته کنترل کیفیت (QC) پیش از تحویل، کامل بودن شیت‌ها، اندازه‌گذاری، لایه‌بندی، جدول‌ها و انطباق با شرح خدمات را بررسی می‌کند.",
   },
   {
     number: "06",
@@ -188,7 +188,7 @@ export const PRODUCTION_WORKFLOW_STEPS: readonly WorkflowStep[] = [
 
 /**
  * Strictly factual points grounded in existing NEELEH Office workflows and documented portfolio records.
- * No invented certifications, foreign offices, testimonials, or statistical claims.
+ * Founder-led structure with project-based specialist support; no invented certifications, foreign offices, or team claims.
  */
 export const WHY_NEELEH_POINTS = [
   {
@@ -202,35 +202,35 @@ export const WHY_NEELEH_POINTS = [
   },
   {
     index: "02",
-    titleEn: "Structured Process With Internal QC Gates",
-    titleFa: "فرآیند ساختاریافته همراه با کنترل کیفیت داخلی",
+    titleEn: "Founder-Led Review & Structured QC Process",
+    titleFa: "مدیریت مستقیم مؤسس و فرآیند کنترل کیفیت ساختاریافته",
     descEn:
-      "Every Production Support request follows an explicit 11-stage internal workflow covering technical review, compliance review, proposal approval, production, and quality control before delivery.",
+      "Every request is reviewed directly under a founder-led workflow supported by project-based specialists when needed, with tracked feasibility review, compliance checks, proposal approval, and quality control prior to delivery.",
     descFa:
-      "هر درخواست پشتیبانی تولید در یک گردش‌کار ۱۱ مرحله‌ای شامل بررسی فنی، بررسی انطباق، تأیید پروپوزال، تولید و کنترل کیفیت پیش از تحویل مدیریت می‌شود.",
+      "هر درخواست زیر نظر مستقیم مؤسس و با پشتیبانی متخصصان پروژه‌ای در صورت نیاز بررسی می‌شود و مراحل امکان‌سنجی، انطباق، تأیید پروپوزال و کنترل کیفیت (QC) پیش از تحویل به‌صورت مستند دنبال می‌شوند.",
   },
   {
     index: "03",
-    titleEn: "Transparent Scope & Operator Information",
-    titleFa: "شفافیت در محدوده همکاری و اطلاعات بهره‌بردار",
+    titleEn: "Transparent Scope & Independent B2B Legal Docs",
+    titleFa: "شفافیت محدوده همکاری و مستندات حقوقی مستقل",
     descEn:
-      "We publish clear boundaries on what Phase 1 covers: initial scoping and written proposals only, with honest disclosure of our base studio location in Damghan, Iran, and remote collaboration model.",
+      "Phase 1 covers initial scoping and written proposals only, with dedicated B2B terms, privacy, and verified data-handling disclosures separated from Neeleh Academy policies.",
     descFa:
-      "محدوده فاز ۱ کاملاً شفاف است: صرفاً ارزیابی اولیه و ارائه پیشنهاد مکتوب، با معرفی واقعی پایگاه استودیو در دامغان (ایران) و مدل همکاری آنلاین.",
+      "محدوده فاز ۱ کاملاً شفاف است: صرفاً ارزیابی اولیه و ارائه پیشنهاد مکتوب، همراه با مستندات حقوقی، حریم خصوصی و مدیریت داده‌های مستقل از آکادمی و افشای واقعی پایگاه عملیاتی در دامغان، ایران.",
   },
 ] as const;
 
 export const LEGAL_BOUNDARIES_NOTICE = {
   eyebrowEn: "LEGAL & DATA GOVERNANCE",
   eyebrowFa: "حاکمیت حقوقی و حفاظت از داده‌ها",
-  headingEn: "Legal, Privacy & Cross-Border Governance Framework",
-  headingFa: "چارچوب حقوقی، حریم خصوصی و حاکمیت همکاری فرامرزی",
-  badgeEn: "International B2B Principles · Contract Required",
-  badgeFa: "مبتنی بر اصول بین‌المللی B2B · نیازمند قرارداد رسمی",
+  headingEn: "Standalone B2B Legal, Privacy & Data Handling Framework",
+  headingFa: "چارچوب مستقل حقوقی، حریم خصوصی و مدیریت داده‌های B2B",
+  badgeEn: "Separate From Academy · Contract Required",
+  badgeFa: "مجزا از آکادمی · نیازمند قرارداد رسمی",
   introEn:
-    "NEELEH Production Support operates under transparent, internationally recognized principles spanning GDPR (EU) 2016/679, UK GDPR awareness, WIPO/Berne Convention IP protection, and UNIDROIT/ICC B2B contracting norms. Phase 1 intake is strictly non-binding and collects non-confidential scoping metadata only; binding commercial terms, NDA, and any jurisdictional eligibility checks are completed in writing before production begins.",
+    "NEELEH Production Support publishes independent B2B legal documentation separate from Neeleh Academy. Phase 1 intake is non-binding and collects non-confidential scoping metadata only; binding commercial terms, NDA, and jurisdictional eligibility reviews are completed in writing before production begins.",
   introFa:
-    "واحد پشتیبانی تولید نیله بر پایه اصول شفاف و شناخته‌شده بین‌المللی شامل GDPR اتحادیه اروپا (2016/679)، آگاهی از UK GDPR، اصول مالکیت فکری کنوانسیون برن / WIPO و استانداردهای قراردادهای تجاری UNIDROIT/ICC عمل می‌کند. فرم اولیه فاز ۱ کاملاً غیرالزام‌آور است و صرفاً فراداده‌های غیرمحرمانه برآورد پروژه را دریافت می‌کند؛ شرایط تجاری قطعی، توافق‌نامه محرمانگی (NDA) و بررسی‌های انطباق پیش از آغاز تولید به‌صورت مکتوب نهایی می‌شوند.",
+    "واحد پشتیبانی تولید نیله مستندات حقوقی مستقل B2B و مجزا از آکادمی نیله ارائه می‌دهد. فرم اولیه فاز ۱ کاملاً غیرالزام‌آور است و صرفاً فراداده‌های غیرمحرمانه برآورد پروژه را دریافت می‌کند؛ شرایط تجاری قطعی، توافق‌نامه محرمانگی (NDA) و بررسی‌های انطباق پیش از آغاز تولید به‌صورت مکتوب نهایی می‌شوند.",
   principles: [
     {
       labelEn: "Non-Binding Intake",
@@ -262,7 +262,7 @@ export const LEGAL_BOUNDARIES_NOTICE = {
       code: "01",
       titleEn: "B2B Terms of Engagement",
       titleFa: "شرایط عمومی همکاری تجاری (B2B)",
-      path: "/terms/",
+      doc: "terms",
       hash: "#b2b-production-terms",
       statusEn: "Operator transparency, non-binding proposals, scope, warranties & dispute framework",
       statusFa: "شفافیت بهره‌بردار، پیشنهاد غیرالزام‌آور، محدوده کار، ضمانت‌ها و حل اختلاف",
@@ -271,7 +271,7 @@ export const LEGAL_BOUNDARIES_NOTICE = {
       code: "02",
       titleEn: "IP Ownership & Mutual NDA",
       titleFa: "مالکیت فکری و محرمانگی (NDA)",
-      path: "/terms/",
+      doc: "terms",
       hash: "#ip-confidentiality",
       statusEn: "WIPO / Berne principles, background IP retention, portfolio restrictions & NDA",
       statusFa: "اصول WIPO/برن، مالکیت ابزارهای پایه، منع انتشار بدون مجوز و NDA",
@@ -280,7 +280,7 @@ export const LEGAL_BOUNDARIES_NOTICE = {
       code: "03",
       titleEn: "Compliance & Cross-Border Trade",
       titleFa: "انطباق، تحریم‌ها و تجارت فرامرزی",
-      path: "/terms/",
+      doc: "terms",
       hash: "#compliance-eligibility",
       statusEn: "Export controls, AML/KYC, sanctions & payment-eligibility verification policy",
       statusFa: "کنترل صادرات، AML/KYC، بررسی انطباق تحریم و مجاز بودن پرداخت",
@@ -289,34 +289,34 @@ export const LEGAL_BOUNDARIES_NOTICE = {
       code: "04",
       titleEn: "Privacy & Data Protection Notice",
       titleFa: "اطلاعیه حریم خصوصی و حفاظت از داده",
-      path: "/privacy/",
+      doc: "privacy",
       hash: "#b2b-privacy-notice",
       statusEn: "GDPR Art. 5 & 6 lawful bases, controller identity & international transfer disclosures",
       statusFa: "مبانی قانونی مواد ۵ و ۶ GDPR، هویت کنترل‌کننده و انتقال فرامرزی",
     },
     {
       code: "05",
-      titleEn: "Client Data Handling & Security",
-      titleFa: "مدیریت داده‌ها و امنیت فنی کارفرما",
-      path: "/privacy/",
-      hash: "#client-data-handling",
-      statusEn: "RBAC, audit logs, rate limits & Phase 1 prohibition on confidential file uploads",
-      statusFa: "RBAC، لاگ ممیزی، محدودیت نرخ درخواست و عدم آپلود فایل محرمانه",
+      titleEn: "Data Handling & Verified Controls",
+      titleFa: "مدیریت داده‌ها و کنترل‌های تأییدشده",
+      doc: "data-handling",
+      hash: "#verified-technical-controls",
+      statusEn: "RBAC, scrypt/HMAC sessions, rate limits, upload ban & transparent limitations",
+      statusFa: "RBAC، نشست‌های امن، محدودیت نرخ، منع آپلود و محدودیت‌های شفاف",
     },
     {
       code: "06",
-      titleEn: "Retention & Data-Subject Rights",
-      titleFa: "نگهداری داده و حقوق صاحبان اطلاعات",
-      path: "/privacy/",
-      hash: "#data-subject-rights",
-      statusEn: "Retention schedule plus GDPR Art. 15–22 access, rectification, erasure & complaint rights",
-      statusFa: "جدول نگهداری داده و حقوق دسترسی، اصلاح، حذف و اعتراض (مواد ۱۵ تا ۲۲)",
+      titleEn: "Retention & Subprocessors",
+      titleFa: "نگهداری داده و پردازشگرهای فرعی",
+      doc: "data-handling",
+      hash: "#subprocessors-table",
+      statusEn: "Conditional processors, manual retention targets & data-subject rights procedure",
+      statusFa: "پردازشگرهای مشروط، سیاست دستی نگهداری داده و حقوق صاحبان اطلاعات",
     },
   ],
   footnoteEn:
-    "Binding terms, governing law, and cross-border legal eligibility remain subject to independent review by qualified counsel and formal written execution (MSA/SOW, NDA, DPA) prior to any commercial production. Neeleh does not claim ISO 27001, SOC 2, or automated sanctions-screening certification.",
+    "Binding terms, governing law, and cross-border legal eligibility remain subject to independent review by qualified counsel and formal written execution (MSA/SOW, NDA, DPA) prior to any commercial production. Neeleh does not claim GDPR certification, ISO 27001, SOC 2, or automated sanctions-screening certification.",
   footnoteFa:
-    "شرایط الزام‌آور، قانون حاکم و انطباق قانونی همکاری‌های فرامرزی پیش از آغاز هر تولید تجاری رسمی نیازمند بررسی مشاور حقوقی واجد شرایط و امضای قرارداد کتبی (MSA/SOW، NDA و DPA) است. نیله ادعای دریافت گواهی‌نامه رسمی ISO 27001، SOC 2 یا سامانه خودکار غربالگری تحریم ندارد.",
+    "شرایط الزام‌آور، قانون حاکم و انطباق قانونی همکاری‌های فرامرزی پیش از آغاز هر تولید تجاری رسمی نیازمند بررسی مشاور حقوقی واجد شرایط و امضای قرارداد کتبی (MSA/SOW، NDA و DPA) است. نیله ادعای دریافت گواهی‌نامه رسمی GDPR، ISO 27001، SOC 2 یا سامانه خودکار غربالگری تحریم ندارد.",
 } as const;
 
 export const COMMON_COUNTRIES = [
@@ -355,9 +355,9 @@ export const COMMON_COUNTRIES = [
 export const PRODUCTION_SEO = {
   landing: {
     en: {
-      title: "Neeleh Production Support | Architectural & BIM Production Capacity",
+      title: "Neeleh Production Support | Remote B2B Architectural & BIM Support",
       description:
-        "B2B architectural & BIM production support for studios: project recovery, CAD/BIM documentation, production overflow, and monthly studio support.",
+        "Remote B2B architectural & BIM production support for studios: project recovery, CAD/BIM documentation, production overflow, and monthly studio support.",
     },
     fa: {
       title: "پشتیبانی تولید نیله | ظرفیت فنی معماری و BIM برای دفاتر و استودیوها",
@@ -369,7 +369,7 @@ export const PRODUCTION_SEO = {
     en: {
       title: "Start a Production Support Request | Neeleh Office",
       description:
-        "Submit an initial non-confidential B2B project brief for architectural or BIM production support assessment.",
+        "Submit an initial non-confidential B2B project brief for architectural or BIM production support feasibility review.",
     },
     fa: {
       title: "شروع درخواست پشتیبانی تولید | دفتر نیله",

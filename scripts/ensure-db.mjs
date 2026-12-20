@@ -95,33 +95,49 @@ async function ensureAdditiveProductionTables(absDbFile) {
       `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('ProductionLead','ProductionRequest','ProductionProposal','ProductionActivity')`,
     );
     const existing = new Set((rows || []).map((r) => r.name));
-    if (
+    const tablesReady =
       existing.has("ProductionLead") &&
       existing.has("ProductionRequest") &&
       existing.has("ProductionProposal") &&
-      existing.has("ProductionActivity")
-    ) {
-      return;
+      existing.has("ProductionActivity");
+
+    if (!tablesReady) {
+      console.log("[ensure-db] Adding missing Production Support tables safely (additive SQL)...");
+      const rawSql = fs.readFileSync(migrationFile, "utf8");
+      const statements = rawSql
+        .replace(/--.*$/gm, "")
+        .split(";")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) =>
+          s
+            .replace(/^CREATE\s+TABLE\s+"/i, 'CREATE TABLE IF NOT EXISTS "')
+            .replace(/^CREATE\s+UNIQUE\s+INDEX\s+"/i, 'CREATE UNIQUE INDEX IF NOT EXISTS "')
+            .replace(/^CREATE\s+INDEX\s+"/i, 'CREATE INDEX IF NOT EXISTS "'),
+        );
+
+      for (const stmt of statements) {
+        await prisma.$executeRawUnsafe(stmt);
+      }
     }
 
-    console.log("[ensure-db] Adding missing Production Support tables safely (additive SQL)...");
-    const rawSql = fs.readFileSync(migrationFile, "utf8");
-    const statements = rawSql
-      .replace(/--.*$/gm, "")
-      .split(";")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((s) =>
-        s
-          .replace(/^CREATE\s+TABLE\s+"/i, 'CREATE TABLE IF NOT EXISTS "')
-          .replace(/^CREATE\s+UNIQUE\s+INDEX\s+"/i, 'CREATE UNIQUE INDEX IF NOT EXISTS "')
-          .replace(/^CREATE\s+INDEX\s+"/i, 'CREATE INDEX IF NOT EXISTS "'),
-      );
-
-    for (const stmt of statements) {
-      await prisma.$executeRawUnsafe(stmt);
+    const additiveCols = [
+      { table: "ProductionLead", column: "companyWebsite", sqlType: "TEXT" },
+      { table: "ProductionRequest", column: "budgetRange", sqlType: "TEXT" },
+      { table: "ProductionRequest", column: "preferredTimezone", sqlType: "TEXT" },
+    ];
+    for (const col of additiveCols) {
+      const info = await prisma.$queryRawUnsafe(`PRAGMA table_info("${col.table}")`);
+      const hasCol = Array.isArray(info) && info.some((r) => r.name === col.column);
+      if (!hasCol) {
+        await prisma.$executeRawUnsafe(
+          `ALTER TABLE "${col.table}" ADD COLUMN "${col.column}" ${col.sqlType}`,
+        );
+      }
     }
-    console.log("[ensure-db] Production Support tables verified.");
+    if (!tablesReady) {
+      console.log("[ensure-db] Production Support tables verified.");
+    }
   } catch (err) {
     console.warn(
       "[ensure-db] Production Support table check warning:",

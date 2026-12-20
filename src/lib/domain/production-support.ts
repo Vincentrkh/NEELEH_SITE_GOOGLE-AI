@@ -77,6 +77,44 @@ export type ProductionProposalStatus =
 export const PRODUCTION_CURRENCIES = ["USD", "EUR", "GBP", "IRR"] as const;
 export type ProductionCurrency = (typeof PRODUCTION_CURRENCIES)[number];
 
+export const PRODUCTION_BUDGET_RANGES = [
+  "UNDER_1500",
+  "1500_5000",
+  "5000_15000",
+  "15000_PLUS",
+  "TO_BE_SCOPED",
+] as const;
+
+export type ProductionBudgetRange = (typeof PRODUCTION_BUDGET_RANGES)[number];
+
+export const BUDGET_RANGE_LABELS: Record<
+  ProductionBudgetRange,
+  { en: string; fa: string }
+> = {
+  UNDER_1500: { en: "Under $1,500 USD (small recovery / quick package)", fa: "کمتر از ۱,۵۰۰ دلار (بسته کوچک / رفع تأخیر محدود)" },
+  "1500_5000": { en: "$1,500 – $5,000 USD", fa: "۱,۵۰۰ تا ۵,۰۰۰ دلار" },
+  "5000_15000": { en: "$5,000 – $15,000 USD", fa: "۵,۰۰۰ تا ۱۵,۰۰۰ دلار" },
+  "15000_PLUS": { en: "$15,000+ USD (multi-phase / recurring)", fa: "بیش از ۱۵,۰۰۰ دلار (چندفازی / مستمر)" },
+  TO_BE_SCOPED: { en: "Not sure yet — scope first", fa: "نامشخص — پس از ارزیابی فنی مشخص شود" },
+};
+
+export const COMMON_TIMEZONES = [
+  "UTC+00:00 (London / Dublin / Lisbon)",
+  "UTC+01:00 (CET — Berlin / Paris / Amsterdam / Madrid)",
+  "UTC+02:00 (EET — Athens / Helsinki / Cairo)",
+  "UTC+03:00 (Istanbul / Riyadh / Doha / Kuwait)",
+  "UTC+03:30 (Tehran — IRST)",
+  "UTC+04:00 (Dubai / Abu Dhabi / Muscat)",
+  "UTC+05:30 (India — IST)",
+  "UTC+08:00 (Singapore / Kuala Lumpur)",
+  "UTC+09:00 (Tokyo / Seoul)",
+  "UTC+10:00 (Sydney / Melbourne)",
+  "UTC-05:00 (EST — New York / Toronto)",
+  "UTC-06:00 (CST — Chicago)",
+  "UTC-08:00 (PST — Los Angeles / Vancouver)",
+  "Flexible / Async communication",
+] as const;
+
 export const PRODUCTION_ACTIVITY_KINDS = [
   "CREATED",
   "NOTE",

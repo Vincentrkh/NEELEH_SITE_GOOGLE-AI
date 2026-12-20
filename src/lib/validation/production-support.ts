@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  PRODUCTION_BUDGET_RANGES,
   PRODUCTION_CONTACT_METHODS,
   PRODUCTION_CURRENCIES,
   PRODUCTION_LEAD_STATUSES,
@@ -49,6 +50,28 @@ export function buildProductionIntakeSchema(lang: IntakeLocale) {
       .trim()
       .min(2, fa ? "کشور محل شرکت الزامی است." : "Company country is required.")
       .max(80),
+    companyWebsite: z
+      .string()
+      .trim()
+      .max(240, fa ? "نشانی وب‌سایت بیش از حد طولانی است." : "Website URL is too long.")
+      .optional()
+      .or(z.literal(""))
+      .refine(
+        (val) => {
+          if (!val) return true;
+          try {
+            const parsed = new URL(val);
+            return parsed.protocol === "https:" || parsed.protocol === "http:";
+          } catch {
+            return false;
+          }
+        },
+        {
+          message: fa
+            ? "نشانی وب‌سایت یا LinkedIn باید با https:// یا http:// شروع شود."
+            : "Website or LinkedIn URL must start with https:// or http://.",
+        },
+      ),
     projectCountry: z
       .string()
       .trim()
@@ -78,6 +101,16 @@ export function buildProductionIntakeSchema(lang: IntakeLocale) {
       .trim()
       .min(4, fa ? "لطفاً برآورد اولیه حجم کار را وارد کنید." : "Please describe the estimated work scope.")
       .max(400),
+    budgetRange: z
+      .enum(PRODUCTION_BUDGET_RANGES)
+      .optional()
+      .or(z.literal("")),
+    preferredTimezone: z
+      .string()
+      .trim()
+      .max(120)
+      .optional()
+      .or(z.literal("")),
     projectDescription: z
       .string()
       .trim()

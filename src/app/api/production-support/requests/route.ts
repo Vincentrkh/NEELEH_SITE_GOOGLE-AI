@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { generateProductionCode } from "@/lib/domain/production-support";
+import {
+  generateProductionCode,
+  SERVICE_CATEGORY_LABELS,
+} from "@/lib/domain/production-support";
 import { emitDomainEvent, recordAuditLog } from "@/lib/events/dispatcher";
+import { dispatchEmailNotification } from "@/lib/messaging";
 import {
   ProductionSchemaUnavailableError,
   withProductionSchema,
@@ -16,10 +20,12 @@ import { buildProductionIntakeSchema } from "@/lib/validation/production-support
 
 export const dynamic = "force-dynamic";
 
+const DUPLICATE_WINDOW_MS = 5 * 60_000;
+
 export async function POST(req: NextRequest) {
   const ip = extractClientIp(req.headers);
 
-  // Dual sliding-window rate limits per IP
+  // Dual sliding-window rate limits per IP (in-memory; see data-handling disclosures)
   const perMinute = checkSlidingRateLimit("prod-intake:1m", ip, 4, 60_000);
   if (!perMinute.allowed) {
     return NextResponse.json(
@@ -98,13 +104,41 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
+  const duplicateSince = new Date(now.getTime() - DUPLICATE_WINDOW_MS);
   const expectedDeadlineDate = new Date(input.expectedDeadline);
   const sourceValue = (input.source || `web:${locale}:start-project`).slice(0, 80);
+  const companyWebsite = input.companyWebsite ? input.companyWebsite.trim() : null;
+  const budgetRange = input.budgetRange ? input.budgetRange : null;
+  const preferredTimezone = input.preferredTimezone ? input.preferredTimezone.trim() : null;
 
   let referenceCode = generateProductionCode("PS");
 
   try {
-    const created = await withProductionSchema(async () => {
+    const result = await withProductionSchema(async () => {
+      // Prevent accidental duplicate submissions within 5 minutes
+      const existingRecent = await db.productionRequest.findFirst({
+        where: {
+          serviceCategory: input.requestedService,
+          softwareAndVersion: input.softwareAndVersion,
+          projectDescription: input.projectDescription,
+          createdAt: { gte: duplicateSince },
+          lead: {
+            businessEmail: input.businessEmail,
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, referenceCode: true, leadId: true },
+      });
+
+      if (existingRecent) {
+        return {
+          duplicatePrevented: true as const,
+          leadId: existingRecent.leadId,
+          requestId: existingRecent.id,
+          referenceCode: existingRecent.referenceCode,
+        };
+      }
+
       // Ensure referenceCode uniqueness before transaction
       for (let attempt = 0; attempt < 5; attempt++) {
         const exists = await db.productionRequest.findUnique({
@@ -115,13 +149,14 @@ export async function POST(req: NextRequest) {
         referenceCode = generateProductionCode("PS");
       }
 
-      return db.$transaction(async (tx) => {
+      const created = await db.$transaction(async (tx) => {
         const lead = await tx.productionLead.create({
           data: {
             contactName: input.contactName,
             companyName: input.companyName,
             businessEmail: input.businessEmail,
             companyCountry: input.companyCountry,
+            companyWebsite,
             preferredContactMethod: input.preferredContactMethod,
             source: sourceValue,
             locale,
@@ -142,6 +177,8 @@ export async function POST(req: NextRequest) {
             projectStatus: input.projectStatus,
             expectedDeadline: expectedDeadlineDate,
             estimatedWorkScope: input.estimatedWorkScope,
+            budgetRange,
+            preferredTimezone,
             projectDescription: input.projectDescription,
             workflowStatus: "NEW",
             locale,
@@ -164,19 +201,33 @@ export async function POST(req: NextRequest) {
 
         return { leadId: lead.id, requestId: request.id, referenceCode: request.referenceCode };
       });
+
+      return { duplicatePrevented: false as const, ...created };
     });
+
+    if (result.duplicatePrevented) {
+      return NextResponse.json({
+        ok: true,
+        duplicatePrevented: true,
+        referenceCode: result.referenceCode,
+      });
+    }
+
+    const serviceLabel = SERVICE_CATEGORY_LABELS[input.requestedService];
 
     await recordAuditLog({
       actorId: null,
       action: "production.request.created",
       entityType: "ProductionRequest",
-      entityId: created.requestId,
+      entityId: result.requestId,
       after: {
-        referenceCode: created.referenceCode,
-        leadId: created.leadId,
+        referenceCode: result.referenceCode,
+        leadId: result.leadId,
         serviceCategory: input.requestedService,
         companyCountry: input.companyCountry,
         projectCountry: input.projectCountry,
+        budgetRange,
+        preferredTimezone,
         locale,
       },
     });
@@ -184,9 +235,9 @@ export async function POST(req: NextRequest) {
     await emitDomainEvent({
       name: "production.request.created",
       entityType: "ProductionRequest",
-      entityId: created.requestId,
+      entityId: result.requestId,
       payload: {
-        referenceCode: created.referenceCode,
+        referenceCode: result.referenceCode,
         serviceCategory: input.requestedService,
         companyName: input.companyName,
         companyCountry: input.companyCountry,
@@ -198,7 +249,7 @@ export async function POST(req: NextRequest) {
     // Optional HTTPS-only webhook notification (no-op when CRM_WEBHOOK_URL is unset)
     forwardLeadToCrmWebhook({
       event: "production.request.created",
-      referenceCode: created.referenceCode,
+      referenceCode: result.referenceCode,
       companyName: input.companyName,
       companyCountry: input.companyCountry,
       projectCountry: input.projectCountry,
@@ -206,10 +257,69 @@ export async function POST(req: NextRequest) {
       locale,
     }).catch(() => {});
 
-    // Return only the public tracking code — never expose internal database IDs
+    // Optional non-blocking SMTP notifications (no-op when SMTP env vars are unset)
+    const notifyTo =
+      process.env.PRODUCTION_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim() || "";
+
+    const requesterSubject =
+      locale === "fa"
+        ? `تأیید ثبت درخواست پشتیبانی تولید (${result.referenceCode})`
+        : `Production Support Request Received (${result.referenceCode})`;
+    const requesterBody =
+      locale === "fa"
+        ? `درخواست اولیه شما برای «${serviceLabel.fa}» با کد رهگیری ${result.referenceCode} ثبت شد.\n\nدرخواست شما در صف بررسی امکان‌سنجی فنی دفتر نیله قرار گرفته است. لطفاً این کد رهگیری را برای مکاتبات بعدی نگه دارید و در این مرحله هیچ فایل محرمانه‌ای ارسال نکنید.`
+        : `Your initial project brief for "${serviceLabel.en}" has been logged under reference code ${result.referenceCode}.\n\nEach request undergoes a structured technical feasibility review before any written scope or proposal is prepared. Please keep this reference code for future correspondence and do not email confidential drawings until an NDA and secure exchange channel are agreed.`;
+
+    const [ackRes, opsRes] = await Promise.all([
+      dispatchEmailNotification({
+        to: input.businessEmail,
+        subject: requesterSubject,
+        text: requesterBody,
+        studentName: input.contactName,
+        division: "office",
+        locale,
+      }).catch(() => ({ status: "FAILED" as const })),
+      notifyTo
+        ? dispatchEmailNotification({
+            to: notifyTo,
+            subject: `[Production Support] New request ${result.referenceCode} — ${input.companyName}`,
+            text: [
+              `Reference: ${result.referenceCode}`,
+              `Company: ${input.companyName} (${input.companyCountry})`,
+              `Project Country: ${input.projectCountry}`,
+              `Service: ${serviceLabel.en}`,
+              `Software: ${input.softwareAndVersion}`,
+              budgetRange ? `Budget range: ${budgetRange}` : null,
+              preferredTimezone ? `Preferred timezone: ${preferredTimezone}` : null,
+              `Locale: ${locale}`,
+              ``,
+              `Review the full brief inside the authenticated CRM dashboard.`,
+            ]
+              .filter((line): line is string => line !== null)
+              .join("\n"),
+            studentName: "Neeleh Office",
+            division: "office",
+            locale: "en",
+          }).catch(() => ({ status: "FAILED" as const }))
+        : Promise.resolve({ status: "NOT_CONFIGURED" as const }),
+    ]);
+
+    await db.productionActivity
+      .create({
+        data: {
+          requestId: result.requestId,
+          actorId: null,
+          kind: "NOTE",
+          message: `Email notification status — requester: ${ackRes.status}, operator: ${opsRes.status}.`,
+        },
+      })
+      .catch(() => {});
+
+    // Return only the public tracking code — never expose internal database IDs or SMTP config
     return NextResponse.json({
       ok: true,
-      referenceCode: created.referenceCode,
+      referenceCode: result.referenceCode,
+      duplicatePrevented: false,
     });
   } catch (err) {
     console.error("[production-support/requests POST]", err);

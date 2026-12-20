@@ -117,6 +117,8 @@ export default async function DashboardProductionSupportDetailPage({
       ? request.expectedDeadline.toISOString()
       : null,
     estimatedWorkScope: request.estimatedWorkScope,
+    budgetRange: request.budgetRange,
+    preferredTimezone: request.preferredTimezone,
     projectDescription: request.projectDescription,
     technicalRequirements: request.technicalRequirements,
     workflowStatus: request.workflowStatus,
@@ -131,6 +133,7 @@ export default async function DashboardProductionSupportDetailPage({
       contactName: request.lead.contactName,
       companyName: request.lead.companyName,
       businessEmail: request.lead.businessEmail,
+      companyWebsite: request.lead.companyWebsite,
       companyCountry: request.lead.companyCountry,
       preferredContactMethod: request.lead.preferredContactMethod,
       source: request.lead.source,

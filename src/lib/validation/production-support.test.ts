@@ -50,6 +50,40 @@ test("intake schema rejects missing consents or short description", () => {
   );
 });
 
+test("intake schema accepts valid optional fields and rejects unsafe URL schemes", () => {
+  const schema = buildProductionIntakeSchema("en");
+  assert.equal(
+    schema.safeParse({
+      ...validIntake,
+      companyWebsite: "https://example.test/studio",
+      budgetRange: "1500_5000",
+      preferredTimezone: "UTC+01:00 (CET — Berlin / Paris / Amsterdam / Madrid)",
+    }).success,
+    true,
+  );
+  assert.equal(
+    schema.safeParse({
+      ...validIntake,
+      companyWebsite: "javascript:alert(1)",
+    }).success,
+    false,
+  );
+  assert.equal(
+    schema.safeParse({
+      ...validIntake,
+      companyWebsite: "data:text/html,<script>alert(1)</script>",
+    }).success,
+    false,
+  );
+  assert.equal(
+    schema.safeParse({
+      ...validIntake,
+      budgetRange: "INVALID_RANGE",
+    }).success,
+    false,
+  );
+});
+
 test("proposal schema validates numeric bounds and currencies", () => {
   assert.equal(
     adminProposalCreateSchema.safeParse({
