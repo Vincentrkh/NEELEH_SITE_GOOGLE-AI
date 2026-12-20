@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
 
 export const dynamic = "force-dynamic";
 
@@ -38,27 +42,40 @@ export async function GET(req: NextRequest) {
     ];
   }
 
-  const requests = await db.productionRequest.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    include: {
-      lead: {
-        select: {
-          id: true,
-          contactName: true,
-          companyName: true,
-          businessEmail: true,
-          companyCountry: true,
-          preferredContactMethod: true,
-          source: true,
-          status: true,
+  try {
+    const requests = await withProductionSchema(() =>
+      db.productionRequest.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take: 200,
+        include: {
+          lead: {
+            select: {
+              id: true,
+              contactName: true,
+              companyName: true,
+              businessEmail: true,
+              companyCountry: true,
+              preferredContactMethod: true,
+              source: true,
+              status: true,
+            },
+          },
+          assignedTo: { select: { id: true, name: true, nameEn: true } },
+          _count: { select: { proposals: true, activities: true } },
         },
-      },
-      assignedTo: { select: { id: true, name: true, nameEn: true } },
-      _count: { select: { proposals: true, activities: true } },
-    },
-  });
+      }),
+    );
 
-  return NextResponse.json({ ok: true, requests });
+    return NextResponse.json({ ok: true, requests });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: 503 },
+      );
+    }
+    console.error("[dashboard/production-support/requests GET]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
+  }
 }

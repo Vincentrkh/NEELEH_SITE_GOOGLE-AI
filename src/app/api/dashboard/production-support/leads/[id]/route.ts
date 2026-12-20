@@ -3,6 +3,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/events/dispatcher";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
 import { adminLeadUpdateSchema } from "@/lib/validation/production-support";
 
 export const dynamic = "force-dynamic";
@@ -42,10 +46,23 @@ export async function PATCH(
     );
   }
 
-  const existing = await db.productionLead.findUnique({
-    where: { id },
-    include: { requests: { select: { id: true }, take: 5 } },
-  });
+  let existing;
+  try {
+    existing = await withProductionSchema(() =>
+      db.productionLead.findUnique({
+        where: { id },
+        include: { requests: { select: { id: true }, take: 5 } },
+      }),
+    );
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: 503 },
+      );
+    }
+    throw err;
+  }
   if (!existing) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   }

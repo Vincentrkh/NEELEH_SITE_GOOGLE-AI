@@ -4,6 +4,10 @@ import { db } from "@/lib/db";
 import { canTransitionProductionStatus } from "@/lib/domain/production-support";
 import { recordAuditLog } from "@/lib/events/dispatcher";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
 import { adminRequestUpdateSchema } from "@/lib/validation/production-support";
 
 export const dynamic = "force-dynamic";
@@ -28,42 +32,55 @@ export async function GET(
     return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
   }
 
-  const [request, staff] = await Promise.all([
-    db.productionRequest.findUnique({
-      where: { id },
-      include: {
-        lead: true,
-        assignedTo: { select: { id: true, name: true, nameEn: true, email: true } },
-        proposals: {
-          orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+  try {
+    const [request, staff] = await withProductionSchema(() =>
+      Promise.all([
+        db.productionRequest.findUnique({
+          where: { id },
           include: {
-            createdBy: { select: { id: true, name: true, nameEn: true } },
+            lead: true,
+            assignedTo: { select: { id: true, name: true, nameEn: true, email: true } },
+            proposals: {
+              orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+              include: {
+                createdBy: { select: { id: true, name: true, nameEn: true } },
+              },
+            },
+            activities: {
+              orderBy: { createdAt: "desc" },
+              include: {
+                actor: { select: { id: true, name: true, nameEn: true } },
+              },
+            },
           },
-        },
-        activities: {
-          orderBy: { createdAt: "desc" },
-          include: {
-            actor: { select: { id: true, name: true, nameEn: true } },
+        }),
+        db.user.findMany({
+          where: {
+            userRoles: {
+              some: { role: { name: { in: ["ADMIN", "EDITOR"] } } },
+            },
           },
-        },
-      },
-    }),
-    db.user.findMany({
-      where: {
-        userRoles: {
-          some: { role: { name: { in: ["ADMIN", "EDITOR"] } } },
-        },
-      },
-      select: { id: true, name: true, nameEn: true },
-      orderBy: { name: "asc" },
-    }),
-  ]);
+          select: { id: true, name: true, nameEn: true },
+          orderBy: { name: "asc" },
+        }),
+      ]),
+    );
 
-  if (!request) {
-    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+    if (!request) {
+      return NextResponse.json({ error: "Request not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ ok: true, request, staff });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: 503 },
+      );
+    }
+    console.error("[dashboard/production-support/requests/[id] GET]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
   }
-
-  return NextResponse.json({ ok: true, request, staff });
 }
 
 export async function PATCH(

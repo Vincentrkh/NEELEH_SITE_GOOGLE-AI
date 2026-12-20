@@ -1263,10 +1263,50 @@ export async function applyZeroDowntimeUpdate(params: {
           d.isDirectory() &&
           fs.existsSync(path.join(migrationsDir, d.name, "migration.sql")),
       );
-    const syncCmd = hasSqlMigrations ? ["migrate", "deploy"] : ["db", "push"];
+    const isPostgres = Boolean(
+      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("postgres"),
+    );
 
-    if (schemaHashAfter && schemaHashAfter !== schemaHashBefore) {
-      await runPrisma(syncCmd, 90_000);
+    const runSafeSchemaSync = async (timeoutMs: number) => {
+      if (hasSqlMigrations) {
+        try {
+          await runPrisma(["migrate", "deploy"], timeoutMs);
+        } catch (migErr) {
+          const msg = migErr instanceof Error ? migErr.message : String(migErr);
+          const isUnbaselinedExistingDb =
+            /P3005|database schema is not empty|already exists/i.test(msg);
+          if (!isUnbaselinedExistingDb) {
+            throw migErr;
+          }
+          console.warn(
+            "[system-updater] Existing DB has no Prisma migration baseline (P3005); running non-destructive `prisma db push`...",
+          );
+          await runPrisma(["db", "push"], timeoutMs);
+        }
+      } else {
+        await runPrisma(["db", "push"], timeoutMs);
+      }
+
+      if (!isPostgres) {
+        const { ensureProductionSupportSchema } = await import(
+          "@/lib/production-support-schema"
+        );
+        await ensureProductionSupportSchema().catch((err) => {
+          console.warn(
+            "[system-updater] Additive Production Support schema check warning:",
+            err instanceof Error ? err.message : String(err),
+          );
+        });
+      }
+    };
+
+    const clientDts = path.join(root, "node_modules", ".prisma", "client", "index.d.ts");
+    const clientNeedsRegen =
+      !fs.existsSync(clientDts) ||
+      !fs.readFileSync(clientDts, "utf8").includes("productionRequest");
+
+    if ((schemaHashAfter && schemaHashAfter !== schemaHashBefore) || clientNeedsRegen) {
+      await runSafeSchemaSync(90_000);
       try {
         await runPrisma(["generate"], 90_000);
       } catch (err) {
@@ -1277,7 +1317,12 @@ export async function applyZeroDowntimeUpdate(params: {
         console.warn("[system-updater] Windows locked Prisma DLL during generate; continuing build.");
       }
     } else {
-      await runPrisma(syncCmd, 60_000).catch(() => {});
+      await runSafeSchemaSync(60_000).catch((err) => {
+        console.warn(
+          "[system-updater] Background schema sync warning:",
+          err instanceof Error ? err.message : String(err),
+        );
+      });
       await runPrisma(["generate"], 60_000).catch(() => {});
     }
 

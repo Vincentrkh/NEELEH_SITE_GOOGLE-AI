@@ -1,7 +1,12 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
 import {
   ProductionCrmOverview,
   type CrmLeadRow,
@@ -27,38 +32,63 @@ export default async function DashboardProductionSupportPage() {
     );
   }
 
-  const [requests, leads] = await Promise.all([
-    db.productionRequest.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        lead: {
-          select: {
-            id: true,
-            contactName: true,
-            companyName: true,
-            businessEmail: true,
-            companyCountry: true,
-            preferredContactMethod: true,
-            source: true,
-            status: true,
-          },
-        },
-        assignedTo: { select: { id: true, name: true, nameEn: true } },
-        _count: { select: { proposals: true, activities: true } },
-      },
-    }),
-    db.productionLead.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        _count: { select: { requests: true } },
-        requests: {
-          select: { id: true, referenceCode: true },
-          orderBy: { createdAt: "desc" },
-          take: 1,
-        },
-      },
-    }),
-  ]);
+  let data: {
+    requests: Awaited<ReturnType<typeof loadRequests>>;
+    leads: Awaited<ReturnType<typeof loadLeads>>;
+  };
+  try {
+    data = await withProductionSchema(async () => {
+      const [requests, leads] = await Promise.all([loadRequests(), loadLeads()]);
+      return { requests, leads };
+    });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return (
+        <div className="mx-auto max-w-2xl rounded-lg border border-amber-500/40 bg-amber-500/5 p-6 space-y-3">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-amber-700 dark:text-amber-400">
+            {fa ? "نیازمند تکمیل بروزرسانی دیتابیس" : "DATABASE MIGRATION REQUIRED"}
+          </p>
+          <h1 className="text-lg font-medium tracking-[-0.02em]">
+            {fa
+              ? "جداول CRM پشتیبانی تولید هنوز در دیتابیس فعال نشده‌اند"
+              : "Production Support CRM tables are not initialized yet"}
+          </h1>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {err.code === "CLIENT_STALE"
+              ? fa
+                ? "نسخه کلاینت Prisma روی سرور قدیمی است. دستور زیر را در ریشه پروژه اجرا کرده و سرویس را ری‌استارت کنید:"
+                : "The generated Prisma Client on this server is outdated. Run the command below in the project root and restart the server:"
+              : fa
+                ? "برای فعال‌سازی جداول جدید بدون آسیب به داده‌های فعلی، دستور زیر را در ریشه پروژه اجرا کرده و سپس صفحه را رفرش کنید:"
+                : "To create the new tables without modifying existing data, run this additive command in the project root and reload:"}
+          </p>
+          <pre
+            dir="ltr"
+            className="overflow-x-auto rounded-md border border-border bg-card px-3 py-2.5 text-[11px] font-mono text-foreground"
+          >
+            {`npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261219093000_add_production_support/migration.sql && npx prisma generate`}
+          </pre>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              href="/dashboard/production-support/"
+              className="rounded-md bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
+            >
+              {fa ? "تلاش مجدد" : "Retry"}
+            </Link>
+            <Link
+              href="/dashboard/"
+              className="rounded-md border border-border bg-card px-3.5 py-1.5 text-xs font-medium"
+            >
+              {fa ? "بازگشت به داشبورد" : "Back to Dashboard"}
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    throw err;
+  }
+
+  const { requests, leads } = data;
 
   const serializedRequests: CrmRequestRow[] = requests.map((r) => ({
     id: r.id,
@@ -164,4 +194,40 @@ function KpiCard({
       <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
     </div>
   );
+}
+
+function loadRequests() {
+  return db.productionRequest.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      lead: {
+        select: {
+          id: true,
+          contactName: true,
+          companyName: true,
+          businessEmail: true,
+          companyCountry: true,
+          preferredContactMethod: true,
+          source: true,
+          status: true,
+        },
+      },
+      assignedTo: { select: { id: true, name: true, nameEn: true } },
+      _count: { select: { proposals: true, activities: true } },
+    },
+  });
+}
+
+function loadLeads() {
+  return db.productionLead.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: { select: { requests: true } },
+      requests: {
+        select: { id: true, referenceCode: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
 }

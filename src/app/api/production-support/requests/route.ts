@@ -3,6 +3,10 @@ import { db } from "@/lib/db";
 import { generateProductionCode } from "@/lib/domain/production-support";
 import { emitDomainEvent, recordAuditLog } from "@/lib/events/dispatcher";
 import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
+import {
   checkSlidingRateLimit,
   extractClientIp,
   forwardLeadToCrmWebhook,
@@ -98,65 +102,68 @@ export async function POST(req: NextRequest) {
   const sourceValue = (input.source || `web:${locale}:start-project`).slice(0, 80);
 
   let referenceCode = generateProductionCode("PS");
-  // Ensure referenceCode uniqueness before transaction
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const exists = await db.productionRequest.findUnique({
-      where: { referenceCode },
-      select: { id: true },
-    });
-    if (!exists) break;
-    referenceCode = generateProductionCode("PS");
-  }
 
   try {
-    const created = await db.$transaction(async (tx) => {
-      const lead = await tx.productionLead.create({
-        data: {
-          contactName: input.contactName,
-          companyName: input.companyName,
-          businessEmail: input.businessEmail,
-          companyCountry: input.companyCountry,
-          preferredContactMethod: input.preferredContactMethod,
-          source: sourceValue,
-          locale,
-          status: "NEW",
-          consentProcessingAt: now,
-          authorizedConfirmedAt: now,
-        },
-        select: { id: true },
-      });
+    const created = await withProductionSchema(async () => {
+      // Ensure referenceCode uniqueness before transaction
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const exists = await db.productionRequest.findUnique({
+          where: { referenceCode },
+          select: { id: true },
+        });
+        if (!exists) break;
+        referenceCode = generateProductionCode("PS");
+      }
 
-      const request = await tx.productionRequest.create({
-        data: {
-          referenceCode,
-          leadId: lead.id,
-          serviceCategory: input.requestedService,
-          softwareAndVersion: input.softwareAndVersion,
-          projectCountry: input.projectCountry,
-          projectStatus: input.projectStatus,
-          expectedDeadline: expectedDeadlineDate,
-          estimatedWorkScope: input.estimatedWorkScope,
-          projectDescription: input.projectDescription,
-          workflowStatus: "NEW",
-          locale,
-          consentProcessingAt: now,
-          authorizedConfirmedAt: now,
-        },
-        select: { id: true, referenceCode: true },
-      });
+      return db.$transaction(async (tx) => {
+        const lead = await tx.productionLead.create({
+          data: {
+            contactName: input.contactName,
+            companyName: input.companyName,
+            businessEmail: input.businessEmail,
+            companyCountry: input.companyCountry,
+            preferredContactMethod: input.preferredContactMethod,
+            source: sourceValue,
+            locale,
+            status: "NEW",
+            consentProcessingAt: now,
+            authorizedConfirmedAt: now,
+          },
+          select: { id: true },
+        });
 
-      await tx.productionActivity.create({
-        data: {
-          requestId: request.id,
-          actorId: null,
-          kind: "CREATED",
-          message: `Initial intake submitted via ${sourceValue}.`,
-          fromStatus: null,
-          toStatus: "NEW",
-        },
-      });
+        const request = await tx.productionRequest.create({
+          data: {
+            referenceCode,
+            leadId: lead.id,
+            serviceCategory: input.requestedService,
+            softwareAndVersion: input.softwareAndVersion,
+            projectCountry: input.projectCountry,
+            projectStatus: input.projectStatus,
+            expectedDeadline: expectedDeadlineDate,
+            estimatedWorkScope: input.estimatedWorkScope,
+            projectDescription: input.projectDescription,
+            workflowStatus: "NEW",
+            locale,
+            consentProcessingAt: now,
+            authorizedConfirmedAt: now,
+          },
+          select: { id: true, referenceCode: true },
+        });
 
-      return { leadId: lead.id, requestId: request.id, referenceCode: request.referenceCode };
+        await tx.productionActivity.create({
+          data: {
+            requestId: request.id,
+            actorId: null,
+            kind: "CREATED",
+            message: `Initial intake submitted via ${sourceValue}.`,
+            fromStatus: null,
+            toStatus: "NEW",
+          },
+        });
+
+        return { leadId: lead.id, requestId: request.id, referenceCode: request.referenceCode };
+      });
     });
 
     await recordAuditLog({
@@ -206,6 +213,18 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[production-support/requests POST]", err);
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            locale === "fa"
+              ? "سرویس ثبت درخواست موقتاً در حال تکمیل بروزرسانی دیتابیس است. لطفاً کمی بعد دوباره تلاش کنید."
+              : "Project intake is temporarily unavailable while the database update completes. Please retry shortly.",
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       {
         ok: false,

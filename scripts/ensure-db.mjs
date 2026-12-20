@@ -66,8 +66,70 @@ const prismaBin = fs.existsSync(localPrismaBin)
     ? `"${process.execPath}" "${localPrismaJs}"`
     : "npx --no-install prisma";
 
-if (!fs.existsSync(path.join(root, "node_modules", ".prisma"))) {
+const prismaClientIndex = path.join(root, "node_modules", ".prisma", "client", "index.d.ts");
+const clientMissingProdModels =
+  fs.existsSync(prismaClientIndex) &&
+  !fs.readFileSync(prismaClientIndex, "utf8").includes("productionRequest");
+
+if (!fs.existsSync(path.join(root, "node_modules", ".prisma")) || clientMissingProdModels) {
   run(`${prismaBin} generate`);
+}
+
+async function ensureAdditiveProductionTables(absDbFile) {
+  const migrationFile = path.join(
+    root,
+    "prisma",
+    "migrations",
+    "20261219093000_add_production_support",
+    "migration.sql",
+  );
+  if (!fs.existsSync(migrationFile)) return;
+  if (process.env.DATABASE_URL?.trim().toLowerCase().startsWith("postgres")) return;
+
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient({
+    datasources: { db: { url: `file:${absDbFile}` } },
+  });
+  try {
+    const rows = await prisma.$queryRawUnsafe(
+      `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('ProductionLead','ProductionRequest','ProductionProposal','ProductionActivity')`,
+    );
+    const existing = new Set((rows || []).map((r) => r.name));
+    if (
+      existing.has("ProductionLead") &&
+      existing.has("ProductionRequest") &&
+      existing.has("ProductionProposal") &&
+      existing.has("ProductionActivity")
+    ) {
+      return;
+    }
+
+    console.log("[ensure-db] Adding missing Production Support tables safely (additive SQL)...");
+    const rawSql = fs.readFileSync(migrationFile, "utf8");
+    const statements = rawSql
+      .replace(/--.*$/gm, "")
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) =>
+        s
+          .replace(/^CREATE\s+TABLE\s+"/i, 'CREATE TABLE IF NOT EXISTS "')
+          .replace(/^CREATE\s+UNIQUE\s+INDEX\s+"/i, 'CREATE UNIQUE INDEX IF NOT EXISTS "')
+          .replace(/^CREATE\s+INDEX\s+"/i, 'CREATE INDEX IF NOT EXISTS "'),
+      );
+
+    for (const stmt of statements) {
+      await prisma.$executeRawUnsafe(stmt);
+    }
+    console.log("[ensure-db] Production Support tables verified.");
+  } catch (err) {
+    console.warn(
+      "[ensure-db] Production Support table check warning:",
+      err instanceof Error ? err.message : String(err),
+    );
+  } finally {
+    await prisma.$disconnect().catch(() => {});
+  }
 }
 
 if (!hasDb) {
@@ -96,6 +158,7 @@ if (!hasDb) {
   run(`node scripts/sync-catalog-runner.mjs --mode=FULL_CATALOG --force`);
   console.log("[ensure-db] Database initialized and seeded.");
 } else {
+  await ensureAdditiveProductionTables(dbFile);
   const expectedHash = computeSeedFingerprint();
   let savedHash = "";
   try {
