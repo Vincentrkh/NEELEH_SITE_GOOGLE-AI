@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
 import { SKIN_COOKIE, type Skin } from "@/lib/skin-shared";
 
 type SkinContextValue = {
@@ -26,7 +25,6 @@ export function SkinProvider({
   skin: Skin;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const [skin, setSkinState] = useState<Skin>(initialSkin);
 
   useEffect(() => {
@@ -39,17 +37,35 @@ export function SkinProvider({
 
   const setSkin = useCallback(
     (next: Skin) => {
+      if (typeof window === "undefined") return;
+
+      const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+      const onHome = currentPath === "/";
+
       setSkinState(next);
       document.documentElement.dataset.skin = next;
-      const isHttps =
-        typeof window !== "undefined" && window.location.protocol === "https:";
+
+      const isHttps = window.location.protocol === "https:";
       const attrs = isHttps
         ? "path=/; max-age=31536000; SameSite=None; Secure"
         : "path=/; max-age=31536000; SameSite=Lax";
       document.cookie = `${SKIN_COOKIE}=${next}; ${attrs}`;
-      router.refresh();
+
+      try {
+        window.sessionStorage.setItem("neeleh_seen_preloader", "1");
+      } catch {
+        /* ignore storage restrictions */
+      }
+
+      if (next === skin && onHome) {
+        return;
+      }
+
+      // Immediate full navigation sends the updated skin cookie straight to "/"
+      // without stale Next.js router cache, refresh delay, or exit animations.
+      window.location.assign("/");
     },
-    [router]
+    [skin]
   );
 
   const value = useMemo(() => ({ skin, setSkin }), [skin, setSkin]);
