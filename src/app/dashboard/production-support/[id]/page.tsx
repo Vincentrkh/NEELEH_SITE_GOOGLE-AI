@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerLang } from "@/lib/i18n";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { listEligibleProductionAssignees } from "@/lib/production-support-auth";
 import {
   ProductionSchemaUnavailableError,
   withProductionSchema,
@@ -53,6 +54,7 @@ export default async function DashboardProductionSupportDetailPage({
             lead: true,
             assignedTo: { select: { id: true, name: true, nameEn: true } },
             proposals: {
+              where: { archivedAt: null },
               orderBy: [{ version: "desc" }, { createdAt: "desc" }],
               include: { createdBy: { select: { id: true, name: true, nameEn: true } } },
             },
@@ -62,15 +64,7 @@ export default async function DashboardProductionSupportDetailPage({
             },
           },
         }),
-        db.user.findMany({
-          where: {
-            userRoles: {
-              some: { role: { name: { in: ["ADMIN", "EDITOR"] } } },
-            },
-          },
-          select: { id: true, name: true, nameEn: true },
-          orderBy: { name: "asc" },
-        }),
+        listEligibleProductionAssignees(db),
       ]),
     );
   } catch (err) {

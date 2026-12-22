@@ -38,14 +38,26 @@ export async function ensureDefaultWorkflows() {
   }
 }
 
-export async function recordAuditLog(params: {
+export type AuditLogWriter = {
+  auditLog: {
+    create: typeof db.auditLog.create;
+  };
+};
+
+export interface AuditLogInput {
   actorId?: string | null;
   action: string;
   entityType: string;
   entityId: string;
   before?: unknown;
   after?: unknown;
-}) {
+}
+
+/**
+ * Best-effort audit log write for legacy non-transactional Academy routes.
+ * Do NOT use for security-sensitive CRM mutations — use recordAuditLogTx instead.
+ */
+export async function recordAuditLog(params: AuditLogInput) {
   await db.auditLog
     .create({
       data: {
@@ -53,11 +65,29 @@ export async function recordAuditLog(params: {
         action: params.action,
         entityType: params.entityType,
         entityId: params.entityId,
-        beforeJson: params.before ? JSON.stringify(params.before) : null,
-        afterJson: params.after ? JSON.stringify(params.after) : null,
+        beforeJson: params.before !== undefined ? JSON.stringify(params.before) : null,
+        afterJson: params.after !== undefined ? JSON.stringify(params.after) : null,
       },
     })
     .catch(() => {});
+}
+
+/**
+ * Strict, transaction-bound audit log writer.
+ * MUST be invoked inside prisma.$transaction(...) using the transaction client `tx`.
+ * Never swallows errors: any failure throws so the surrounding transaction rolls back atomically.
+ */
+export async function recordAuditLogTx(tx: AuditLogWriter, params: AuditLogInput) {
+  return tx.auditLog.create({
+    data: {
+      actorId: params.actorId ?? null,
+      action: params.action,
+      entityType: params.entityType,
+      entityId: params.entityId,
+      beforeJson: params.before !== undefined ? JSON.stringify(params.before) : null,
+      afterJson: params.after !== undefined ? JSON.stringify(params.after) : null,
+    },
+  });
 }
 
 export async function emitDomainEvent(params: {

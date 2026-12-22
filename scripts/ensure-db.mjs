@@ -121,10 +121,54 @@ async function ensureAdditiveProductionTables(absDbFile) {
       }
     }
 
+    const phase1aFile = path.join(
+      root,
+      "prisma",
+      "migrations",
+      "20261222120000_phase1a_crm_foundation",
+      "migration.sql",
+    );
+    const phase1Rows = await prisma.$queryRawUnsafe(
+      `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('ProductionCompany','ProductionContact','ProductionProposalRevision')`,
+    );
+    const existingP1 = new Set((phase1Rows || []).map((r) => r.name));
+    if (
+      fs.existsSync(phase1aFile) &&
+      (!existingP1.has("ProductionCompany") ||
+        !existingP1.has("ProductionContact") ||
+        !existingP1.has("ProductionProposalRevision"))
+    ) {
+      const p1Sql = fs.readFileSync(phase1aFile, "utf8");
+      const p1Statements = p1Sql
+        .replace(/--.*$/gm, "")
+        .split(/;\s*\n/)
+        .map((s) => s.trim())
+        .filter((s) => /^CREATE\s+TABLE\b/i.test(s))
+        .map((s) => s.replace(/^CREATE\s+TABLE\s+"/i, 'CREATE TABLE IF NOT EXISTS "'));
+      for (const stmt of p1Statements) {
+        await prisma.$executeRawUnsafe(stmt);
+      }
+    }
+
     const additiveCols = [
       { table: "ProductionLead", column: "companyWebsite", sqlType: "TEXT" },
+      { table: "ProductionLead", column: "companyId", sqlType: "TEXT" },
+      { table: "ProductionLead", column: "contactId", sqlType: "TEXT" },
+      { table: "ProductionLead", column: "normalizedEmail", sqlType: "TEXT" },
+      { table: "ProductionLead", column: "companyDomain", sqlType: "TEXT" },
+      { table: "ProductionLead", column: "archivedAt", sqlType: "DATETIME" },
       { table: "ProductionRequest", column: "budgetRange", sqlType: "TEXT" },
       { table: "ProductionRequest", column: "preferredTimezone", sqlType: "TEXT" },
+      { table: "ProductionRequest", column: "companyId", sqlType: "TEXT" },
+      { table: "ProductionRequest", column: "contactId", sqlType: "TEXT" },
+      { table: "ProductionRequest", column: "archivedAt", sqlType: "DATETIME" },
+      { table: "ProductionProposal", column: "currentRevisionId", sqlType: "TEXT" },
+      { table: "ProductionProposal", column: "archivedAt", sqlType: "DATETIME" },
+      { table: "ProductionProposal", column: "archiveReason", sqlType: "TEXT" },
+      { table: "ProductionActivity", column: "companyId", sqlType: "TEXT" },
+      { table: "ProductionActivity", column: "contactId", sqlType: "TEXT" },
+      { table: "ProductionActivity", column: "leadId", sqlType: "TEXT" },
+      { table: "ProductionActivity", column: "proposalId", sqlType: "TEXT" },
     ];
     for (const col of additiveCols) {
       const info = await prisma.$queryRawUnsafe(`PRAGMA table_info("${col.table}")`);
@@ -149,30 +193,10 @@ async function ensureAdditiveProductionTables(absDbFile) {
 }
 
 if (!hasDb) {
-  console.log("[ensure-db] Initializing missing SQLite database at db/custom.db...");
-  fs.mkdirSync(dbDir, { recursive: true });
-
-  const hasBun = (() => {
-    try {
-      execSync("command -v bun", { stdio: "ignore" });
-      return true;
-    } catch {
-      return false;
-    }
-  })();
-
-  run(`${prismaBin} db push --accept-data-loss`);
-  if (hasBun) {
-    run("bun scripts/seed.ts");
-  } else {
-    try {
-      run("npx tsx scripts/seed.ts");
-    } catch {
-      console.warn("[ensure-db] scripts/seed.ts skipped (no bun/tsx); running catalog sync...");
-    }
-  }
-  run(`node scripts/sync-catalog-runner.mjs --mode=FULL_CATALOG --force`);
-  console.log("[ensure-db] Database initialized and seeded.");
+  console.error(
+    "[ensure-db] Missing db/custom.db. Refusing to run destructive 'prisma db push --accept-data-loss'. Apply versioned SQL migrations or 'npx prisma migrate deploy', then run seed scripts.",
+  );
+  process.exit(1);
 } else {
   await ensureAdditiveProductionTables(dbFile);
   const expectedHash = computeSeedFingerprint();

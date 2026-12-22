@@ -1,0 +1,246 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { recordAuditLogTx } from "@/lib/events/dispatcher";
+import { PERMISSIONS } from "@/lib/permissions";
+import {
+  hasProductionAccess,
+  validateProductionAssignee,
+} from "@/lib/production-support-auth";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
+import { adminLeadExtendedUpdateSchema } from "@/lib/validation/production-support";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasProductionAccess(user, PERMISSIONS.PRODUCTION_VIEW)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  if (!id || id.length > 80) {
+    return NextResponse.json({ error: "Invalid lead ID" }, { status: 400 });
+  }
+
+  try {
+    const lead = await withProductionSchema(() =>
+      db.productionLead.findUnique({
+        where: { id },
+        include: {
+          company: true,
+          contact: true,
+          owner: { select: { id: true, name: true, nameEn: true } },
+          requests: {
+            orderBy: { createdAt: "desc" },
+            include: {
+              proposals: {
+                where: { archivedAt: null },
+                orderBy: { version: "desc" },
+                select: { id: true, proposalNumber: true, version: true, status: true, proposedPrice: true, currency: true },
+              },
+            },
+          },
+          activities: {
+            orderBy: { createdAt: "desc" },
+            take: 80,
+            include: { actor: { select: { id: true, name: true, nameEn: true } } },
+          },
+          comms: {
+            orderBy: { createdAt: "desc" },
+            take: 50,
+            include: { sentBy: { select: { id: true, name: true, nameEn: true } } },
+          },
+        },
+      }),
+    );
+
+    if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+    return NextResponse.json({ ok: true, lead });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: 503 });
+    }
+    console.error("[dashboard/production-support/leads/[id] GET]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (
+    !hasProductionAccess(user, [
+      PERMISSIONS.PRODUCTION_LEAD_MANAGE,
+      PERMISSIONS.PRODUCTION_MANAGE,
+    ])
+  ) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  if (!id || id.length > 80) {
+    return NextResponse.json({ error: "Invalid lead ID" }, { status: 400 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  const parsed = adminLeadExtendedUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  const input = parsed.data;
+
+  try {
+    const result = await withProductionSchema(() =>
+      db.$transaction(async (tx) => {
+        const existing = await tx.productionLead.findUnique({
+          where: { id },
+          include: {
+            requests: {
+              select: { id: true },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+            },
+          },
+        });
+        if (!existing) return { status: 404 as const, error: "Lead not found" };
+
+        if (input.ownerId) {
+          const check = await validateProductionAssignee(tx, input.ownerId);
+          if (!check.ok) {
+            return { status: 400 as const, error: check.reason };
+          }
+        }
+
+        const data: Record<string, unknown> = {};
+        if (input.status !== undefined) data.status = input.status;
+        if (input.notes !== undefined) data.notes = input.notes || null;
+        if (input.preferredContactMethod !== undefined) {
+          data.preferredContactMethod = input.preferredContactMethod;
+        }
+        if (input.ownerId !== undefined) data.ownerId = input.ownerId || null;
+        if (input.salesStage !== undefined) {
+          data.salesStage = input.salesStage;
+          if (input.salesStage === "WON" && !existing.convertedAt) {
+            data.convertedAt = new Date();
+          }
+        }
+        if (input.leadScore !== undefined) data.leadScore = input.leadScore;
+        if (input.qualificationStatus !== undefined) {
+          data.qualificationStatus = input.qualificationStatus;
+        }
+        if (input.nextFollowUpAt !== undefined) {
+          data.nextFollowUpAt = input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null;
+        }
+        if (input.lastContactedAt !== undefined) {
+          data.lastContactedAt = input.lastContactedAt ? new Date(input.lastContactedAt) : null;
+        }
+        if (input.lostReason !== undefined) data.lostReason = input.lostReason || null;
+        if (input.companyId !== undefined) data.companyId = input.companyId || null;
+        if (input.contactId !== undefined) data.contactId = input.contactId || null;
+
+        if (Object.keys(data).length === 0) {
+          return { status: 200 as const, lead: existing };
+        }
+
+        const updated = await tx.productionLead.update({ where: { id }, data });
+
+        const changes: string[] = [];
+        if (input.status && input.status !== existing.status) {
+          changes.push(`status ${existing.status} → ${input.status}`);
+        }
+        if (input.salesStage && input.salesStage !== existing.salesStage) {
+          changes.push(`stage ${existing.salesStage} → ${input.salesStage}`);
+        }
+        if (input.ownerId !== undefined && (input.ownerId || null) !== existing.ownerId) {
+          changes.push("owner updated");
+        }
+        if (input.nextFollowUpAt !== undefined) {
+          changes.push("follow-up date updated");
+        }
+        if (input.leadScore !== undefined && input.leadScore !== existing.leadScore) {
+          changes.push(`score ${existing.leadScore} → ${input.leadScore}`);
+        }
+        if (
+          input.notes !== undefined &&
+          (input.notes || null) !== existing.notes
+        ) {
+          changes.push("notes updated");
+        }
+
+        if (changes.length > 0) {
+          await tx.productionActivity.create({
+            data: {
+              leadId: existing.id,
+              companyId: updated.companyId,
+              contactId: updated.contactId,
+              requestId: existing.requests[0]?.id ?? null,
+              actorId: user.id,
+              kind:
+                input.salesStage && input.salesStage !== existing.salesStage
+                  ? "LEAD_STAGE_CHANGED"
+                  : "LEAD_UPDATED",
+              fromStatus: existing.salesStage,
+              toStatus: updated.salesStage,
+              message: `Lead updated (${changes.join(", ")}).`,
+            },
+          });
+        }
+
+        await recordAuditLogTx(tx, {
+          actorId: user.id,
+          action: "production.lead.updated",
+          entityType: "ProductionLead",
+          entityId: id,
+          before: {
+            status: existing.status,
+            salesStage: existing.salesStage,
+            ownerId: existing.ownerId,
+            leadScore: existing.leadScore,
+            hasNotes: Boolean(existing.notes),
+          },
+          after: {
+            status: updated.status,
+            salesStage: updated.salesStage,
+            ownerId: updated.ownerId,
+            leadScore: updated.leadScore,
+            qualificationStatus: updated.qualificationStatus,
+          },
+        });
+
+        return { status: 200 as const, lead: updated };
+      }),
+    );
+
+    if (result.status !== 200) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    return NextResponse.json({ ok: true, lead: result.lead });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json({ ok: false, error: err.message, code: err.code }, { status: 503 });
+    }
+    console.error("[dashboard/production-support/leads/[id] PATCH]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
+  }
+}

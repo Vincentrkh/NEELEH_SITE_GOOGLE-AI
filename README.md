@@ -38,8 +38,9 @@ bun install
 # ۲. کپی متغیرهای محیطی
 cp .env.example .env
 
-# ۳. اعمال اسکیمای دیتابیس
-bunx prisma db push --accept-data-loss
+# ۳. اعمال مایگریشن‌های نسخه‌بندی‌شده دیتابیس (هرگز از --accept-data-loss استفاده نکنید)
+npx prisma migrate deploy
+npx prisma generate
 
 # ۴. اجرای seed (ادمین + نقش‌ها + تم + تنظیمات)
 bunx tsx scripts/seed.ts
@@ -59,24 +60,17 @@ bash .zscripts/dev.sh
 بلاگ، دسته‌بندی‌ها، برچسب‌ها و صفحات ساکن از طریق API ساخته می‌شوند:
 
 ```bash
-ADMIN_PHONE=09121234567 ADMIN_PASSWORD=Neeleh@1404 node scripts/seed-content.mjs
+ADMIN_PHONE=<admin-phone> ADMIN_PASSWORD=<strong-password-from-env> node scripts/seed-content.mjs
 bunx tsx scripts/seed-en-cats-tags.ts
 bunx tsx scripts/seed-en-posts.ts
 bunx tsx scripts/seed-en-excerpts.ts
 ```
 
-### دیتابیس آماده (میان‌بر)
+### سیاست دیتابیس و امنیت
 
-فایل `db/custom.db` همراه ریپو است — اگر کلون کردید، بعد از `bun install`
-و `cp .env.example .env` سایت **بدون هیچ seed** کاملاً آماده است (۹ دوره،
-۶ مقاله دوزبانه، ادمین و تنظیمات).
-
-اگر دیتابیس به‌هم ریخت یا خالی شد، با یک دستور از روی seedها بازسازی می‌شود
-(نیازمند سرور روشن):
-
-```bash
-bash scripts/restore-db.sh
-```
+- فایل `db/custom.db` **هرگز** نباید در Git کامیت شود (در `.gitignore` مسدود است).
+- اجرای `prisma db push --accept-data-loss` در تولید و محیط‌های دارای داده **ممنوع** است؛ تنها از فایل‌های SQL مایگریشن نسخه‌بندی‌شده یا `prisma migrate deploy` استفاده کنید.
+- پیش از هر تغییر اسکیمای تولید، بکاپ تاییدشده با `bash scripts/backup-db.sh` تهیه کنید.
 
 ### ورود ادمین پیش‌فرض
 - شماره موبایل: ` `
@@ -229,8 +223,8 @@ nano .env
 # ← SESSION_SECRET="<openssl rand -hex 32>"
 # ← NEXT_PUBLIC_SITE_URL="https://neeleh.academy"
 
-# اعمال اسکیمای دیتابیس
-bunx prisma db push --accept-data-loss
+# اعمال امن مایگریشن‌های دیتابیس (بدون --accept-data-loss)
+npx prisma migrate deploy
 bunx prisma generate
 
 # اجرای seed

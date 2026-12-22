@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   const service = (sp.get("service") ?? "").trim();
   const country = (sp.get("country") ?? "").trim();
 
-  const where: Record<string, unknown> = {};
+  const where: Record<string, unknown> = { archivedAt: null };
   if (status) where.workflowStatus = status;
   if (service) where.serviceCategory = service;
   if (country) where.projectCountry = country;
@@ -62,7 +62,12 @@ export async function GET(req: NextRequest) {
             },
           },
           assignedTo: { select: { id: true, name: true, nameEn: true } },
-          _count: { select: { proposals: true, activities: true } },
+          _count: {
+            select: {
+              proposals: { where: { archivedAt: null } },
+              activities: true,
+            },
+          },
         },
       }),
     );

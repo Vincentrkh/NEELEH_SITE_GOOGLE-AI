@@ -3,9 +3,11 @@ node_modules/
 .next/
 .next-blue/
 .next-live/
+.next-static-preserve/
 out/
 .turbo/
 .vercel/
+public/uploads/
 
 # Environment & secrets
 .env

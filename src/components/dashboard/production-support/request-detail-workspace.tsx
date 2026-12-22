@@ -6,10 +6,14 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  Ban,
+  CheckCircle2,
   FileText,
+  History,
   Loader2,
   MessageSquarePlus,
   Plus,
+  Printer,
   Trash2,
 } from "lucide-react";
 import {
@@ -18,7 +22,6 @@ import {
   CONTACT_METHOD_LABELS,
   PRODUCTION_ALLOWED_TRANSITIONS,
   PRODUCTION_CURRENCIES,
-  PRODUCTION_PROPOSAL_STATUSES,
   PROJECT_STATUS_LABELS,
   PROPOSAL_STATUS_LABELS,
   SERVICE_CATEGORY_LABELS,
@@ -32,11 +35,26 @@ import {
   type ProductionServiceCategory,
   type ProductionWorkflowStatus,
 } from "@/lib/domain/production-support";
+import { ProductionCrmNav } from "./production-crm-nav";
 
 export type DetailStaffUser = {
   id: string;
   name: string;
   nameEn: string | null;
+};
+
+export type DetailProposalRevision = {
+  id: string;
+  revisionNumber: number;
+  estimatedHours: number;
+  proposedPrice: number;
+  currency: string;
+  scope: string;
+  deliverables: string;
+  statusSnapshot: string;
+  changeSummary: string | null;
+  createdAt: string;
+  createdBy: DetailStaffUser | null;
 };
 
 export type DetailProposal = {
@@ -50,10 +68,13 @@ export type DetailProposal = {
   deliverables: string;
   deadline: string | null;
   status: string;
+  voidReason: string | null;
   sentAt: string | null;
   respondedAt: string | null;
   createdAt: string;
   createdBy: DetailStaffUser | null;
+  project: { id: string; projectCode: string; status: string } | null;
+  revisions: DetailProposalRevision[];
 };
 
 export type DetailActivity = {
@@ -86,6 +107,9 @@ export type DetailRequest = {
   authorizedConfirmedAt: string;
   createdAt: string;
   updatedAt: string;
+  company: { id: string; name: string } | null;
+  contact: { id: string; fullName: string } | null;
+  project: { id: string; projectCode: string; status: string } | null;
   lead: {
     id: string;
     contactName: string;
@@ -102,6 +126,14 @@ export type DetailRequest = {
   proposals: DetailProposal[];
   activities: DetailActivity[];
 };
+
+const EDITABLE_PROPOSAL_STATUSES: ProductionProposalStatus[] = [
+  "DRAFT",
+  "INTERNAL_REVIEW",
+  "SENT",
+  "REJECTED",
+  "EXPIRED",
+];
 
 export function RequestDetailWorkspace({
   lang,
@@ -144,8 +176,14 @@ export function RequestDetailWorkspace({
   const [propDeliverables, setPropDeliverables] = useState("");
   const [propDeadline, setPropDeadline] = useState("");
   const [propStatus, setPropStatus] = useState<ProductionProposalStatus>("DRAFT");
+  const [propChangeSummary, setPropChangeSummary] = useState("");
   const [savingProposal, setSavingProposal] = useState(false);
   const [proposalError, setProposalError] = useState<string | null>(null);
+
+  const [voidingId, setVoidingId] = useState<string | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [expandedRevId, setExpandedRevId] = useState<string | null>(null);
 
   const currentStatus = reqData.workflowStatus as ProductionWorkflowStatus;
   const allowedNext = Array.from(
@@ -230,6 +268,7 @@ export function RequestDetailWorkspace({
     setPropDeliverables("");
     setPropDeadline(reqData.expectedDeadline ? reqData.expectedDeadline.slice(0, 10) : "");
     setPropStatus("DRAFT");
+    setPropChangeSummary("");
     setProposalError(null);
     setShowProposalForm(true);
   }
@@ -243,6 +282,7 @@ export function RequestDetailWorkspace({
     setPropDeliverables(p.deliverables);
     setPropDeadline(p.deadline ? p.deadline.slice(0, 10) : "");
     setPropStatus((p.status as ProductionProposalStatus) || "DRAFT");
+    setPropChangeSummary("");
     setProposalError(null);
     setShowProposalForm(true);
   }
@@ -266,6 +306,7 @@ export function RequestDetailWorkspace({
           deliverables: propDeliverables.trim(),
           deadline: propDeadline || null,
           status: propStatus,
+          changeSummary: propChangeSummary.trim() || undefined,
         }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
@@ -282,13 +323,68 @@ export function RequestDetailWorkspace({
     }
   }
 
-  async function handleDeleteProposal(id: string) {
+  async function handleAcceptProposal(proposalId: string) {
+    setAcceptingId(proposalId);
+    setProposalError(null);
+    try {
+      const res = await fetch(
+        `/api/dashboard/production-support/proposals/${proposalId}/accept/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        project?: { id: string };
+      } | null;
+      if (!res.ok || !data?.ok) {
+        setProposalError(data?.error || "Could not accept proposal.");
+        return;
+      }
+      await refreshDetail();
+    } finally {
+      setAcceptingId(null);
+    }
+  }
+
+  async function handleVoidProposal(proposalId: string) {
+    if (voidReason.trim().length < 3) {
+      setProposalError(fa ? "دلیل ابطال الزامی است." : "A void reason (min 3 chars) is required.");
+      return;
+    }
+    setProposalError(null);
+    const res = await fetch(
+      `/api/dashboard/production-support/proposals/${proposalId}/void/`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: voidReason.trim() }),
+      },
+    );
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!res.ok || !data?.ok) {
+      setProposalError(data?.error || "Could not void proposal.");
+      return;
+    }
+    setVoidingId(null);
+    setVoidReason("");
+    await refreshDetail();
+  }
+
+  async function handleArchiveProposal(id: string) {
+    setProposalError(null);
     const res = await fetch(`/api/dashboard/production-support/proposals/${id}/`, {
       method: "DELETE",
     });
-    if (res.ok) {
-      await refreshDetail();
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!res.ok) {
+      setProposalError(data?.error || "Cannot archive proposal.");
+      return;
     }
+    await refreshDetail();
   }
 
   const statusMeta = WORKFLOW_STATUS_LABELS[currentStatus];
@@ -300,7 +396,9 @@ export function RequestDetailWorkspace({
     CONTACT_METHOD_LABELS[reqData.lead.preferredContactMethod as ProductionContactMethod];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <ProductionCrmNav lang={lang} />
+
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-border">
         <div>
@@ -313,7 +411,16 @@ export function RequestDetailWorkspace({
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-lg sm:text-xl font-medium tracking-[-0.02em]">
-              {reqData.lead.companyName}
+              {reqData.company ? (
+                <Link
+                  href={`/dashboard/production-support/companies/${reqData.company.id}/`}
+                  className="hover:underline"
+                >
+                  {reqData.company.name}
+                </Link>
+              ) : (
+                reqData.lead.companyName
+              )}
             </h1>
             <span className="font-mono text-xs text-muted-foreground" dir="ltr">
               {reqData.referenceCode}
@@ -327,12 +434,21 @@ export function RequestDetailWorkspace({
             </span>
           </div>
         </div>
+
+        {reqData.project && (
+          <Link
+            href={`/dashboard/production-support/projects/${reqData.project.id}/`}
+            className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700"
+          >
+            <CheckCircle2 className="size-3.5" />
+            {fa ? `پروژه اجرایی: ${reqData.project.projectCode}` : `Open Project ${reqData.project.projectCode}`}
+          </Link>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-5 items-start">
-        {/* Left column: Brief, Proposals, Activity Timeline */}
+        {/* Left column */}
         <div className="space-y-5">
-          {/* Request Brief & Technical Requirements */}
           <section className="rounded-lg border border-border bg-card p-5 space-y-4">
             <h2 className="text-sm font-semibold">
               {fa ? "جزئیات فنی درخواست" : "Project Request Details"}
@@ -432,11 +548,6 @@ export function RequestDetailWorkspace({
                 disabled={!canManage}
                 value={techReq}
                 onChange={(e) => setTechReq(e.target.value)}
-                placeholder={
-                  fa
-                    ? "استاندارد نام‌گذاری، LOD، تمپلیت‌ها، فرمت خروجی و نکات کنترل کیفیت..."
-                    : "Naming standards, LOD target, templates, deliverable formats, QC gates..."
-                }
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs disabled:opacity-60"
               />
             </div>
@@ -448,12 +559,12 @@ export function RequestDetailWorkspace({
               <div>
                 <h2 className="text-sm font-semibold flex items-center gap-1.5">
                   <FileText className="size-4 text-muted-foreground" />
-                  {fa ? "مدیریت پروپوزال‌ها" : "Proposal Management"}
+                  {fa ? "مدیریت پروپوزال‌ها و نسخه‌های تغییرناپذیر" : "Proposals & Immutable Revisions"}
                 </h2>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
                   {fa
-                    ? "فقط ثبت و پیگیری پیشنهاد مکتوب — هیچ پرداخت خودکاری در فاز ۱ فعال نیست."
-                    : "Offline proposal tracking only — no automatic payment collection in Phase 1."}
+                    ? "تأیید پروپوزال ارسال‌شده به‌صورت اتمی یک پروژه اجرایی می‌سازد. حذف پروپوزال ارسال‌شده/تأییدشده مسدود است."
+                    : "Accepting a SENT proposal atomically creates 1 operational project. SENT/ACCEPTED proposals cannot be deleted."}
                 </p>
               </div>
               {canManageProposals && (
@@ -468,22 +579,23 @@ export function RequestDetailWorkspace({
               )}
             </div>
 
+            {proposalError && (
+              <div className="rounded border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {proposalError}
+              </div>
+            )}
+
             {showProposalForm && canManageProposals && (
               <div className="rounded-md border border-border bg-muted/30 p-4 space-y-3">
                 <div className="text-xs font-semibold">
                   {editingProposalId
                     ? fa
-                      ? "ویرایش پروپوزال"
-                      : "Edit Proposal"
+                      ? "ویرایش پروپوزال (ایجاد Revision جدید)"
+                      : "Edit Proposal (Creates New Revision Snapshot)"
                     : fa
                       ? "ایجاد پروپوزال جدید"
                       : "Create Proposal"}
                 </div>
-                {proposalError && (
-                  <div className="rounded border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                    {proposalError}
-                  </div>
-                )}
                 <div className="grid sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium mb-1">
@@ -553,7 +665,7 @@ export function RequestDetailWorkspace({
                       onChange={(e) => setPropStatus(e.target.value as ProductionProposalStatus)}
                       className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs"
                     >
-                      {PRODUCTION_PROPOSAL_STATUSES.map((st) => (
+                      {EDITABLE_PROPOSAL_STATUSES.map((st) => (
                         <option key={st} value={st}>
                           {fa ? PROPOSAL_STATUS_LABELS[st].fa : PROPOSAL_STATUS_LABELS[st].en}
                         </option>
@@ -582,6 +694,17 @@ export function RequestDetailWorkspace({
                     rows={2}
                     value={propDeliverables}
                     onChange={(e) => setPropDeliverables(e.target.value)}
+                    className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium mb-1">
+                    {fa ? "خلاصه تغییرات نسخه" : "Revision Change Summary"}
+                  </label>
+                  <input
+                    value={propChangeSummary}
+                    onChange={(e) => setPropChangeSummary(e.target.value)}
                     className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs"
                   />
                 </div>
@@ -615,10 +738,12 @@ export function RequestDetailWorkspace({
               <div className="space-y-3">
                 {reqData.proposals.map((p) => {
                   const pMeta = PROPOSAL_STATUS_LABELS[p.status as ProductionProposalStatus];
+                  const isTerminal = ["ACCEPTED", "REJECTED", "EXPIRED", "VOIDED"].includes(p.status);
+                  const canArchive = !["ACCEPTED", "SENT"].includes(p.status);
                   return (
-                    <div key={p.id} className="rounded-md border border-border p-4 space-y-2 text-xs">
+                    <div key={p.id} className="rounded-md border border-border p-4 space-y-2.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono font-semibold" dir="ltr">
                             {p.proposalNumber}
                           </span>
@@ -626,12 +751,56 @@ export function RequestDetailWorkspace({
                           <span className="rounded border border-border px-2 py-0.5 text-[11px] font-medium">
                             {pMeta ? (fa ? pMeta.fa : pMeta.en) : p.status}
                           </span>
-                        </div>
-                        <div className="flex items-center gap-2">
                           <span className="font-semibold tabular-nums" dir="ltr">
                             {p.estimatedHours} hrs · {p.proposedPrice.toLocaleString()} {p.currency}
                           </span>
-                          {canManageProposals && (
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <a
+                            href={`/api/dashboard/production-support/proposals/${p.id}/document?type=proposal`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] hover:bg-muted"
+                          >
+                            <Printer className="size-3" />
+                            PDF
+                          </a>
+                          <a
+                            href={`/api/dashboard/production-support/proposals/${p.id}/document?type=agreement-sheet`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded border border-border px-2 py-0.5 text-[11px] hover:bg-muted"
+                          >
+                            {fa ? "پیش‌نویس توافق" : "Agreement"}
+                          </a>
+                          {p.revisions.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedRevId((cur) => (cur === p.id ? null : p.id))
+                              }
+                              className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] hover:bg-muted"
+                            >
+                              <History className="size-3" />
+                              {p.revisions.length} rev
+                            </button>
+                          )}
+                          {canManageProposals && p.status === "SENT" && (
+                            <button
+                              type="button"
+                              disabled={acceptingId === p.id}
+                              onClick={() => handleAcceptProposal(p.id)}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-700 px-2.5 py-0.5 text-[11px] font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                              {acceptingId === p.id ? (
+                                <Loader2 className="size-3 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="size-3" />
+                              )}
+                              {fa ? "تأیید و ساخت پروژه" : "Accept → Project"}
+                            </button>
+                          )}
+                          {canManageProposals && !isTerminal && (
                             <>
                               <button
                                 type="button"
@@ -642,16 +811,55 @@ export function RequestDetailWorkspace({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleDeleteProposal(p.id)}
-                                className="rounded border border-border p-1 text-muted-foreground hover:text-destructive"
-                                aria-label="Delete proposal"
+                                onClick={() => {
+                                  setVoidingId((cur) => (cur === p.id ? null : p.id));
+                                  setVoidReason("");
+                                }}
+                                className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-[11px] text-amber-800 hover:bg-amber-500/10"
                               >
-                                <Trash2 className="size-3.5" />
+                                <Ban className="size-3" />
+                                {fa ? "ابطال" : "Void"}
                               </button>
                             </>
                           )}
+                          {canManageProposals && canArchive && (
+                            <button
+                              type="button"
+                              onClick={() => handleArchiveProposal(p.id)}
+                              className="rounded border border-border p-1 text-muted-foreground hover:text-destructive"
+                              aria-label="Archive proposal"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
+
+                      {p.voidReason && (
+                        <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-800">
+                          {fa ? "دلیل ابطال: " : "Void reason: "}
+                          {p.voidReason}
+                        </div>
+                      )}
+
+                      {voidingId === p.id && (
+                        <div className="flex flex-wrap gap-2 rounded border border-border bg-muted/30 p-2.5">
+                          <input
+                            value={voidReason}
+                            onChange={(e) => setVoidReason(e.target.value)}
+                            placeholder={fa ? "دلیل ابطال را وارد کنید..." : "Enter required void reason..."}
+                            className="flex-1 rounded border border-border bg-background px-2.5 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleVoidProposal(p.id)}
+                            className="rounded bg-amber-700 px-3 py-1 text-xs font-medium text-white"
+                          >
+                            {fa ? "تأیید ابطال" : "Confirm Void"}
+                          </button>
+                        </div>
+                      )}
+
                       <p className="text-muted-foreground">
                         <strong className="text-foreground">{fa ? "محدوده: " : "Scope: "}</strong>
                         {p.scope}
@@ -660,15 +868,42 @@ export function RequestDetailWorkspace({
                         <strong className="text-foreground">{fa ? "خروجی‌ها: " : "Deliverables: "}</strong>
                         {p.deliverables}
                       </p>
-                      <div className="flex flex-wrap gap-4 text-[11px] text-muted-foreground pt-1">
-                        {p.deadline && (
-                          <span dir="ltr">Deadline: {p.deadline.slice(0, 10)}</span>
-                        )}
-                        {p.sentAt && <span dir="ltr">Sent: {p.sentAt.slice(0, 10)}</span>}
-                        {p.respondedAt && (
-                          <span dir="ltr">Responded: {p.respondedAt.slice(0, 10)}</span>
-                        )}
-                      </div>
+
+                      {expandedRevId === p.id && p.revisions.length > 0 && (
+                        <div className="rounded border border-border bg-muted/20 p-3 space-y-2">
+                          <div className="text-[11px] font-semibold">
+                            {fa ? "تاریخچه نسخه‌های تغییرناپذیر" : "Immutable Revision History & Compare"}
+                          </div>
+                          <div className="divide-y divide-border">
+                            {p.revisions.map((rev) => (
+                              <div key={rev.id} className="py-2 text-[11px] space-y-0.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-mono font-semibold">
+                                    Rev #{rev.revisionNumber} · {rev.statusSnapshot}
+                                  </span>
+                                  <span className="tabular-nums" dir="ltr">
+                                    {rev.estimatedHours}h · {rev.proposedPrice.toLocaleString()} {rev.currency}
+                                  </span>
+                                </div>
+                                {rev.changeSummary && (
+                                  <div className="text-muted-foreground">{rev.changeSummary}</div>
+                                )}
+                                <div className="text-[10px] text-muted-foreground" dir="ltr">
+                                  {rev.createdAt.slice(0, 16).replace("T", " ")} UTC ·{" "}
+                                  <a
+                                    href={`/api/dashboard/production-support/proposals/${p.id}/document?type=proposal&revisionId=${rev.id}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                  >
+                                    Snapshot PDF
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -676,12 +911,11 @@ export function RequestDetailWorkspace({
             )}
           </section>
 
-          {/* Internal Notes & Activity Timeline */}
+          {/* Activity Timeline */}
           <section className="rounded-lg border border-border bg-card p-5 space-y-4">
             <h2 className="text-sm font-semibold">
               {fa ? "یادداشت‌های داخلی و تاریخچه" : "Internal Notes & Activity Timeline"}
             </h2>
-
             {canManage && (
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -728,13 +962,12 @@ export function RequestDetailWorkspace({
           </section>
         </div>
 
-        {/* Right column: Workflow Controls + Contact Card */}
+        {/* Right column */}
         <aside className="space-y-4">
           <section className="rounded-lg border border-border bg-card p-5 space-y-4">
             <h2 className="text-sm font-semibold">
               {fa ? "کنترل گردش‌کار و ارجاع" : "Workflow & Assignment"}
             </h2>
-
             {requestMsg && (
               <div
                 className={`rounded border px-3 py-2 text-xs ${
@@ -746,7 +979,6 @@ export function RequestDetailWorkspace({
                 {requestMsg.text}
               </div>
             )}
-
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-medium mb-1">
@@ -760,14 +992,11 @@ export function RequestDetailWorkspace({
                 >
                   {allowedNext.map((st) => (
                     <option key={st} value={st}>
-                      {fa
-                        ? WORKFLOW_STATUS_LABELS[st].fa
-                        : WORKFLOW_STATUS_LABELS[st].en}
+                      {fa ? WORKFLOW_STATUS_LABELS[st].fa : WORKFLOW_STATUS_LABELS[st].en}
                     </option>
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="block text-xs font-medium mb-1">
                   {fa ? "مسئول پیگیری" : "Responsible Person"}
@@ -786,7 +1015,6 @@ export function RequestDetailWorkspace({
                   ))}
                 </select>
               </div>
-
               {canManage && (
                 <div>
                   <label className="block text-xs font-medium mb-1">
@@ -800,7 +1028,6 @@ export function RequestDetailWorkspace({
                   />
                 </div>
               )}
-
               {canManage && (
                 <button
                   type="button"
@@ -822,11 +1049,29 @@ export function RequestDetailWorkspace({
             <dl className="space-y-2.5">
               <div>
                 <dt className="text-muted-foreground">{fa ? "نام مخاطب" : "Contact Name"}</dt>
-                <dd className="font-medium">{reqData.lead.contactName}</dd>
+                <dd className="font-medium">
+                  <Link
+                    href={`/dashboard/production-support/leads/${reqData.lead.id}/`}
+                    className="hover:underline"
+                  >
+                    {reqData.lead.contactName}
+                  </Link>
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{fa ? "شرکت" : "Company"}</dt>
-                <dd className="font-medium">{reqData.lead.companyName}</dd>
+                <dd className="font-medium">
+                  {reqData.company ? (
+                    <Link
+                      href={`/dashboard/production-support/companies/${reqData.company.id}/`}
+                      className="hover:underline"
+                    >
+                      {reqData.company.name}
+                    </Link>
+                  ) : (
+                    reqData.lead.companyName
+                  )}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{fa ? "ایمیل کاری" : "Business Email"}</dt>
@@ -863,20 +1108,6 @@ export function RequestDetailWorkspace({
                       : contactMethodMeta.en
                     : reqData.lead.preferredContactMethod}
                 </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">{fa ? "منبع لید" : "Lead Source"}</dt>
-                <dd className="font-mono text-[11px]" dir="ltr">
-                  {reqData.lead.source}
-                </dd>
-              </div>
-              <div className="pt-2 border-t border-border text-[11px] text-muted-foreground space-y-1">
-                <div dir="ltr">
-                  Consent recorded: {reqData.consentProcessingAt.slice(0, 10)}
-                </div>
-                <div dir="ltr">
-                  Authorization confirmed: {reqData.authorizedConfirmedAt.slice(0, 10)}
-                </div>
               </div>
             </dl>
           </section>

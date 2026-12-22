@@ -80,6 +80,62 @@ export const PRODUCTION_SUPPORT_SQLITE_DDL: readonly string[] = [
     CONSTRAINT "ProductionActivity_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "ProductionRequest" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "ProductionActivity_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
   )`,
+  `CREATE TABLE IF NOT EXISTS "ProductionCompany" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "normalizedName" TEXT NOT NULL,
+    "companyDomain" TEXT,
+    "country" TEXT NOT NULL,
+    "website" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "notes" TEXT,
+    "archivedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "ProductionContact" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "companyId" TEXT NOT NULL,
+    "fullName" TEXT NOT NULL,
+    "businessEmail" TEXT NOT NULL,
+    "normalizedEmail" TEXT NOT NULL,
+    "roleTitle" TEXT,
+    "preferredContactMethod" TEXT NOT NULL DEFAULT 'EMAIL',
+    "locale" TEXT NOT NULL DEFAULT 'en',
+    "isPrimary" BOOLEAN NOT NULL DEFAULT false,
+    "consentProcessingAt" DATETIME,
+    "authorizedConfirmedAt" DATETIME,
+    "archivedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "ProductionContact_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "ProductionCompany" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+  )`,
+  `CREATE TABLE IF NOT EXISTS "ProductionProposalRevision" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "proposalId" TEXT NOT NULL,
+    "revisionNumber" INTEGER NOT NULL,
+    "estimatedHours" REAL NOT NULL,
+    "proposedPrice" REAL NOT NULL,
+    "currency" TEXT NOT NULL DEFAULT 'USD',
+    "scope" TEXT NOT NULL,
+    "deliverables" TEXT NOT NULL,
+    "deadline" DATETIME,
+    "statusSnapshot" TEXT NOT NULL DEFAULT 'DRAFT',
+    "changeSummary" TEXT,
+    "createdById" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ProductionProposalRevision_proposalId_fkey" FOREIGN KEY ("proposalId") REFERENCES "ProductionProposal" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "ProductionProposalRevision_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "ProductionCompany_companyDomain_key" ON "ProductionCompany"("companyDomain")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionCompany_normalizedName_country_idx" ON "ProductionCompany"("normalizedName", "country")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionCompany_status_archivedAt_idx" ON "ProductionCompany"("status", "archivedAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "ProductionContact_normalizedEmail_key" ON "ProductionContact"("normalizedEmail")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionContact_companyId_idx" ON "ProductionContact"("companyId")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionContact_archivedAt_idx" ON "ProductionContact"("archivedAt")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "ProductionProposalRevision_proposalId_revisionNumber_key" ON "ProductionProposalRevision"("proposalId", "revisionNumber")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionProposalRevision_proposalId_createdAt_idx" ON "ProductionProposalRevision"("proposalId", "createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "ProductionProposalRevision_createdById_idx" ON "ProductionProposalRevision"("createdById")`,
   `CREATE INDEX IF NOT EXISTS "ProductionLead_businessEmail_idx" ON "ProductionLead"("businessEmail")`,
   `CREATE INDEX IF NOT EXISTS "ProductionLead_companyCountry_idx" ON "ProductionLead"("companyCountry")`,
   `CREATE INDEX IF NOT EXISTS "ProductionLead_status_createdAt_idx" ON "ProductionLead"("status", "createdAt")`,
@@ -114,9 +170,12 @@ export function isPostgresDatabase(): boolean {
 export function hasProductionDelegates(): boolean {
   const client = db as unknown as Record<string, { findMany?: unknown } | undefined>;
   return Boolean(
-    typeof client.productionLead?.findMany === "function" &&
+    typeof client.productionCompany?.findMany === "function" &&
+      typeof client.productionContact?.findMany === "function" &&
+      typeof client.productionLead?.findMany === "function" &&
       typeof client.productionRequest?.findMany === "function" &&
       typeof client.productionProposal?.findMany === "function" &&
+      typeof client.productionProposalRevision?.findMany === "function" &&
       typeof client.productionActivity?.findMany === "function",
   );
 }
@@ -126,10 +185,14 @@ export function isMissingProductionTableError(err: unknown): boolean {
   const code = (err as { code?: unknown }).code;
   const message = err instanceof Error ? err.message : String(err);
   if (code === "P2021" || code === "P2022") return true;
-  if (/no such table:\s*["'`]?Production(Lead|Request|Proposal|Activity)/i.test(message)) {
+  if (/no such table:\s*["'`]?Production(Company|Contact|Lead|Request|Proposal|ProposalRevision|Activity)/i.test(message)) {
     return true;
   }
-  if (/(no such column|does not exist).*(companyWebsite|budgetRange|preferredTimezone)/i.test(message)) {
+  if (
+    /(no such column|does not exist).*(companyWebsite|budgetRange|preferredTimezone|companyId|contactId|normalizedEmail|companyDomain|archivedAt|archiveReason|currentRevisionId|proposalId|leadId)/i.test(
+      message,
+    )
+  ) {
     return true;
   }
   if (/does not exist in the current database/i.test(message) && /Production/i.test(message)) {
@@ -140,8 +203,23 @@ export function isMissingProductionTableError(err: unknown): boolean {
 
 const OPTIONAL_SQLITE_COLUMNS: readonly { table: string; column: string; sqlType: string }[] = [
   { table: "ProductionLead", column: "companyWebsite", sqlType: "TEXT" },
+  { table: "ProductionLead", column: "companyId", sqlType: "TEXT" },
+  { table: "ProductionLead", column: "contactId", sqlType: "TEXT" },
+  { table: "ProductionLead", column: "normalizedEmail", sqlType: "TEXT" },
+  { table: "ProductionLead", column: "companyDomain", sqlType: "TEXT" },
+  { table: "ProductionLead", column: "archivedAt", sqlType: "DATETIME" },
   { table: "ProductionRequest", column: "budgetRange", sqlType: "TEXT" },
   { table: "ProductionRequest", column: "preferredTimezone", sqlType: "TEXT" },
+  { table: "ProductionRequest", column: "companyId", sqlType: "TEXT" },
+  { table: "ProductionRequest", column: "contactId", sqlType: "TEXT" },
+  { table: "ProductionRequest", column: "archivedAt", sqlType: "DATETIME" },
+  { table: "ProductionProposal", column: "currentRevisionId", sqlType: "TEXT" },
+  { table: "ProductionProposal", column: "archivedAt", sqlType: "DATETIME" },
+  { table: "ProductionProposal", column: "archiveReason", sqlType: "TEXT" },
+  { table: "ProductionActivity", column: "companyId", sqlType: "TEXT" },
+  { table: "ProductionActivity", column: "contactId", sqlType: "TEXT" },
+  { table: "ProductionActivity", column: "leadId", sqlType: "TEXT" },
+  { table: "ProductionActivity", column: "proposalId", sqlType: "TEXT" },
 ];
 
 async function ensureOptionalColumnsSqlite(): Promise<void> {

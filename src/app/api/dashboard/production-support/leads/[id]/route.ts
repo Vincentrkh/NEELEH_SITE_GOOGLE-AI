@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { recordAuditLog } from "@/lib/events/dispatcher";
+import { recordAuditLogTx } from "@/lib/events/dispatcher";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
   ProductionSchemaUnavailableError,
@@ -46,14 +46,101 @@ export async function PATCH(
     );
   }
 
-  let existing;
   try {
-    existing = await withProductionSchema(() =>
-      db.productionLead.findUnique({
-        where: { id },
-        include: { requests: { select: { id: true }, take: 5 } },
-      }),
-    );
+    const result = await withProductionSchema(async () => {
+      return db.$transaction(async (tx) => {
+        const existing = await tx.productionLead.findUnique({
+          where: { id },
+          include: {
+            requests: {
+              select: { id: true },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+            },
+          },
+        });
+        if (!existing) {
+          return { notFound: true as const };
+        }
+
+        const data: Record<string, unknown> = {};
+        if (parsed.data.status !== undefined) data.status = parsed.data.status;
+        if (parsed.data.notes !== undefined) data.notes = parsed.data.notes || null;
+        if (parsed.data.preferredContactMethod !== undefined) {
+          data.preferredContactMethod = parsed.data.preferredContactMethod;
+        }
+
+        if (Object.keys(data).length === 0) {
+          return { notFound: false as const, lead: existing };
+        }
+
+        const updated = await tx.productionLead.update({
+          where: { id },
+          data,
+        });
+
+        const changes: string[] = [];
+        if (parsed.data.status && parsed.data.status !== existing.status) {
+          changes.push(`status ${existing.status} → ${parsed.data.status}`);
+        }
+        if (
+          parsed.data.preferredContactMethod &&
+          parsed.data.preferredContactMethod !== existing.preferredContactMethod
+        ) {
+          changes.push(
+            `contact method ${existing.preferredContactMethod} → ${parsed.data.preferredContactMethod}`,
+          );
+        }
+        const notesChanged =
+          parsed.data.notes !== undefined &&
+          (parsed.data.notes || null) !== existing.notes;
+        if (notesChanged) {
+          changes.push("lead notes updated");
+        }
+
+        if (changes.length > 0) {
+          await tx.productionActivity.create({
+            data: {
+              leadId: existing.id,
+              companyId: existing.companyId,
+              contactId: existing.contactId,
+              requestId: existing.requests[0]?.id ?? null,
+              actorId: user.id,
+              kind: "LEAD_UPDATED",
+              message: `Lead updated (${changes.join(", ")}).`,
+            },
+          });
+        }
+
+        // Redact raw notes text from AuditLog while preserving change visibility.
+        await recordAuditLogTx(tx, {
+          actorId: user.id,
+          action: "production.lead.updated",
+          entityType: "ProductionLead",
+          entityId: id,
+          before: {
+            status: existing.status,
+            preferredContactMethod: existing.preferredContactMethod,
+            hasNotes: Boolean(existing.notes),
+          },
+          after: {
+            ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
+            ...(parsed.data.preferredContactMethod !== undefined
+              ? { preferredContactMethod: parsed.data.preferredContactMethod }
+              : {}),
+            ...(notesChanged ? { notesChanged: true } : {}),
+          },
+        });
+
+        return { notFound: false as const, lead: updated };
+      });
+    });
+
+    if (result.notFound) {
+      return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ ok: true, lead: result.lead });
   } catch (err) {
     if (err instanceof ProductionSchemaUnavailableError) {
       return NextResponse.json(
@@ -61,67 +148,7 @@ export async function PATCH(
         { status: 503 },
       );
     }
-    throw err;
+    console.error("[dashboard/production-support/leads/[id] PATCH]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
   }
-  if (!existing) {
-    return NextResponse.json({ error: "Lead not found" }, { status: 404 });
-  }
-
-  const data: Record<string, unknown> = {};
-  if (parsed.data.status !== undefined) data.status = parsed.data.status;
-  if (parsed.data.notes !== undefined) data.notes = parsed.data.notes || null;
-  if (parsed.data.preferredContactMethod !== undefined) {
-    data.preferredContactMethod = parsed.data.preferredContactMethod;
-  }
-
-  if (Object.keys(data).length === 0) {
-    return NextResponse.json({ ok: true, lead: existing });
-  }
-
-  const updated = await db.productionLead.update({
-    where: { id },
-    data,
-  });
-
-  if (existing.requests[0]) {
-    const changes: string[] = [];
-    if (parsed.data.status && parsed.data.status !== existing.status) {
-      changes.push(`status ${existing.status} → ${parsed.data.status}`);
-    }
-    if (
-      parsed.data.preferredContactMethod &&
-      parsed.data.preferredContactMethod !== existing.preferredContactMethod
-    ) {
-      changes.push(
-        `contact method ${existing.preferredContactMethod} → ${parsed.data.preferredContactMethod}`,
-      );
-    }
-    if (parsed.data.notes !== undefined && parsed.data.notes !== existing.notes) {
-      changes.push("lead notes updated");
-    }
-    if (changes.length > 0) {
-      await db.productionActivity.create({
-        data: {
-          requestId: existing.requests[0].id,
-          actorId: user.id,
-          kind: "LEAD_UPDATED",
-          message: `Lead updated (${changes.join(", ")}).`,
-        },
-      });
-    }
-  }
-
-  await recordAuditLog({
-    actorId: user.id,
-    action: "production.lead.updated",
-    entityType: "ProductionLead",
-    entityId: id,
-    before: {
-      status: existing.status,
-      preferredContactMethod: existing.preferredContactMethod,
-    },
-    after: data,
-  });
-
-  return NextResponse.json({ ok: true, lead: updated });
 }

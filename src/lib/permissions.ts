@@ -57,7 +57,14 @@ export const PERMISSIONS = {
   // ── پشتیبانی تولید (B2B Office Production Support) ──
   PRODUCTION_VIEW: "production.view",
   PRODUCTION_MANAGE: "production.manage",
+  PRODUCTION_LEAD_MANAGE: "production.lead.manage",
+  PRODUCTION_COMPANY_MANAGE: "production.company.manage",
   PRODUCTION_PROPOSAL_MANAGE: "production.proposal.manage",
+  PRODUCTION_PROJECT_MANAGE: "production.project.manage",
+  PRODUCTION_TASK_ASSIGN: "production.task.assign",
+  PRODUCTION_QC_REVIEW: "production.qc.review",
+  PRODUCTION_EXPORT: "production.export",
+  PRODUCTION_SETTINGS_MANAGE: "production.settings.manage",
 
   // ── پنل هنرجو (برای کاربر STUDENT) ──
   PANEL_VIEW: "panel.view",
@@ -102,7 +109,14 @@ export const ALL_PERMISSIONS: { key: string; label: string; labelEn: string }[] 
   { key: PERMISSIONS.AUDIT_VIEW, label: "مشاهده گزارش ممیزی", labelEn: "View audit log" },
   { key: PERMISSIONS.PRODUCTION_VIEW, label: "مشاهده CRM پشتیبانی تولید", labelEn: "View Production Support CRM" },
   { key: PERMISSIONS.PRODUCTION_MANAGE, label: "مدیریت درخواست‌ها و وضعیت پشتیبانی تولید", labelEn: "Manage Production Support requests & workflow" },
+  { key: PERMISSIONS.PRODUCTION_LEAD_MANAGE, label: "مدیریت لیدها و پایپ‌لاین فروش", labelEn: "Manage B2B leads & sales pipeline" },
+  { key: PERMISSIONS.PRODUCTION_COMPANY_MANAGE, label: "مدیریت شرکت‌ها و مخاطبین", labelEn: "Manage companies & contacts" },
   { key: PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE, label: "مدیریت پیشنهادها و برآورد پشتیبانی تولید", labelEn: "Manage Production Support proposals" },
+  { key: PERMISSIONS.PRODUCTION_PROJECT_MANAGE, label: "مدیریت پروژه‌ها و عملیات تولید", labelEn: "Manage production projects & operations" },
+  { key: PERMISSIONS.PRODUCTION_TASK_ASSIGN, label: "تخصیص تسک‌های تولید", labelEn: "Assign production tasks" },
+  { key: PERMISSIONS.PRODUCTION_QC_REVIEW, label: "کنترل کیفیت و تأیید خروجی‌ها", labelEn: "Review QC & approve deliverables" },
+  { key: PERMISSIONS.PRODUCTION_EXPORT, label: "خروجی گزارش‌ها و داده‌های B2B", labelEn: "Export Production CRM data" },
+  { key: PERMISSIONS.PRODUCTION_SETTINGS_MANAGE, label: "تنظیمات اداری پشتیبانی تولید", labelEn: "Manage Production Support settings" },
   { key: PERMISSIONS.PANEL_VIEW, label: "دسترسی به پنل هنرجو", labelEn: "Access student panel" },
 ];
 

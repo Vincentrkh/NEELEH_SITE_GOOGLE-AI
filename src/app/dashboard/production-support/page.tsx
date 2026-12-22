@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  formatCurrencyTotals,
+  sumAmountsByCurrency,
+} from "@/lib/domain/production-support";
 import { getServerLang } from "@/lib/i18n";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { hasProductionAccess } from "@/lib/production-support-auth";
 import {
   ProductionSchemaUnavailableError,
   withProductionSchema,
@@ -12,6 +18,7 @@ import {
   type CrmLeadRow,
   type CrmRequestRow,
 } from "@/components/dashboard/production-support/crm-overview";
+import { ProductionCrmNav } from "@/components/dashboard/production-support/production-crm-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +30,7 @@ export default async function DashboardProductionSupportPage() {
     isAdmin || Boolean(user && hasPermission(user.permissions, PERMISSIONS.PRODUCTION_VIEW));
   const canManage =
     isAdmin || Boolean(user && hasPermission(user.permissions, PERMISSIONS.PRODUCTION_MANAGE));
+  const canExport = hasProductionAccess(user, PERMISSIONS.PRODUCTION_EXPORT);
 
   if (!canView) {
     return (
@@ -35,11 +43,18 @@ export default async function DashboardProductionSupportPage() {
   let data: {
     requests: Awaited<ReturnType<typeof loadRequests>>;
     leads: Awaited<ReturnType<typeof loadLeads>>;
+    projects: Awaited<ReturnType<typeof loadProjects>>;
+    acceptedProposals: Awaited<ReturnType<typeof loadAcceptedProposals>>;
   };
   try {
     data = await withProductionSchema(async () => {
-      const [requests, leads] = await Promise.all([loadRequests(), loadLeads()]);
-      return { requests, leads };
+      const [requests, leads, projects, acceptedProposals] = await Promise.all([
+        loadRequests(),
+        loadLeads(),
+        loadProjects(),
+        loadAcceptedProposals(),
+      ]);
+      return { requests, leads, projects, acceptedProposals };
     });
   } catch (err) {
     if (err instanceof ProductionSchemaUnavailableError) {
@@ -53,42 +68,25 @@ export default async function DashboardProductionSupportPage() {
               ? "جداول CRM پشتیبانی تولید هنوز در دیتابیس فعال نشده‌اند"
               : "Production Support CRM tables are not initialized yet"}
           </h1>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {err.code === "CLIENT_STALE"
-              ? fa
-                ? "نسخه کلاینت Prisma روی سرور قدیمی است. دستور زیر را در ریشه پروژه اجرا کرده و سرویس را ری‌استارت کنید:"
-                : "The generated Prisma Client on this server is outdated. Run the command below in the project root and restart the server:"
-              : fa
-                ? "برای فعال‌سازی جداول جدید بدون آسیب به داده‌های فعلی، دستور زیر را در ریشه پروژه اجرا کرده و سپس صفحه را رفرش کنید:"
-                : "To create the new tables without modifying existing data, run this additive command in the project root and reload:"}
-          </p>
           <pre
             dir="ltr"
             className="overflow-x-auto rounded-md border border-border bg-card px-3 py-2.5 text-[11px] font-mono text-foreground"
           >
-            {`npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261219093000_add_production_support/migration.sql && npx prisma generate`}
+            {`npx prisma migrate deploy && npx prisma generate`}
           </pre>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Link
-              href="/dashboard/production-support/"
-              className="rounded-md bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
-            >
-              {fa ? "تلاش مجدد" : "Retry"}
-            </Link>
-            <Link
-              href="/dashboard/"
-              className="rounded-md border border-border bg-card px-3.5 py-1.5 text-xs font-medium"
-            >
-              {fa ? "بازگشت به داشبورد" : "Back to Dashboard"}
-            </Link>
-          </div>
+          <Link
+            href="/dashboard/production-support/"
+            className="inline-block rounded-md bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
+          >
+            {fa ? "تلاش مجدد" : "Retry"}
+          </Link>
         </div>
       );
     }
     throw err;
   }
 
-  const { requests, leads } = data;
+  const { requests, leads, projects, acceptedProposals } = data;
 
   const serializedRequests: CrmRequestRow[] = requests.map((r) => ({
     id: r.id,
@@ -125,40 +123,105 @@ export default async function DashboardProductionSupportPage() {
     latestReferenceCode: l.requests[0]?.referenceCode ?? null,
   }));
 
+  // Sales KPIs (strictly separated from Production KPIs, currency-isolated)
+  const activeLeadsCount = leads.filter((l) => !["WON", "LOST"].includes(l.salesStage)).length;
+  const wonCount = leads.filter((l) => l.salesStage === "WON").length;
+  const lostCount = leads.filter((l) => l.salesStage === "LOST").length;
+  const winRate =
+    wonCount + lostCount > 0 ? Math.round((wonCount / (wonCount + lostCount)) * 100) : null;
+  const overdueFollowUps = leads.filter(
+    (l) =>
+      l.nextFollowUpAt &&
+      !["WON", "LOST"].includes(l.salesStage) &&
+      l.nextFollowUpAt.getTime() < Date.now(),
+  ).length;
+  const acceptedTotals = sumAmountsByCurrency(
+    acceptedProposals.map((p) => ({ amount: p.proposedPrice, currency: p.currency })),
+  );
+
+  // Production KPIs
   const newCount = requests.filter((r) => r.workflowStatus === "NEW").length;
   const reviewCount = requests.filter((r) =>
     ["AWAITING_INFORMATION", "TECHNICAL_REVIEW", "COMPLIANCE_REVIEW"].includes(
       r.workflowStatus,
     ),
   ).length;
-  const activeProductionCount = requests.filter((r) =>
-    ["APPROVED", "IN_PRODUCTION", "QUALITY_CONTROL"].includes(r.workflowStatus),
-  ).length;
   const proposalSentCount = requests.filter(
     (r) => r.workflowStatus === "PROPOSAL_SENT",
+  ).length;
+  const activeOpsCount = projects.filter((p) =>
+    ["APPROVED", "PLANNING", "IN_PRODUCTION", "QUALITY_CONTROL"].includes(p.status),
   ).length;
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
-          {fa ? "دفتر نیله · پشتیبانی تولید B2B" : "NEELEH OFFICE · B2B PRODUCTION SUPPORT"}
-        </p>
-        <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
-          {fa ? "CRM پشتیبانی تولید" : "Production Support CRM"}
-        </h1>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {fa
-            ? "مدیریت لیدها، درخواست‌های پروژه، گردش‌کار ۱۱ مرحله‌ای، یادداشت‌های داخلی و پروپوزال‌ها (بدون درگاه پرداخت خودکار)."
-            : "Manage B2B leads, project requests, 11-stage workflow, internal notes, and offline proposals (no automatic payment collection)."}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-0.5">
+            {fa ? "دفتر نیله · پشتیبانی تولید B2B" : "NEELEH OFFICE · B2B PRODUCTION SUPPORT"}
+          </p>
+          <h1 className="text-lg sm:text-xl font-medium tracking-[-0.025em]">
+            {fa ? "CRM پشتیبانی تولید" : "Production Support CRM"}
+          </h1>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {fa
+              ? "مدیریت یکپارچه شرکت‌ها، پایپ‌لاین فروش، درخواست‌ها، پروپوزال‌ها، پروژه‌های اجرایی و QC (بدون درگاه پرداخت آنلاین)."
+              : "Unified B2B accounts, 8-stage sales pipeline, requests, immutable proposals, operational projects, and QC gates."}
+          </p>
+        </div>
+
+        {canExport && (
+          <div className="flex flex-wrap gap-1.5">
+            {(["requests", "leads", "companies", "projects"] as const).map((entity) => (
+              <a
+                key={entity}
+                href={`/api/dashboard/production-support/export?entity=${entity}`}
+                className="inline-flex items-center gap-1 rounded border border-border bg-card px-2.5 py-1 text-[11px] hover:bg-muted"
+              >
+                <Download className="size-3" />
+                {entity}.csv
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <KpiCard label={fa ? "درخواست‌های جدید" : "New Requests"} value={newCount} tone="blue" />
-        <KpiCard label={fa ? "در حال بررسی" : "In Review / Info"} value={reviewCount} tone="amber" />
-        <KpiCard label={fa ? "پروپوزال ارسال‌شده" : "Proposal Sent"} value={proposalSentCount} />
-        <KpiCard label={fa ? "تولید / کنترل کیفیت" : "Active / QC"} value={activeProductionCount} tone="emerald" />
+      <ProductionCrmNav lang={fa ? "fa" : "en"} />
+
+      {/* Sales KPIs */}
+      <div className="space-y-1.5">
+        <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          {fa ? "شاخص‌های فروش (تفکیک‌شده از تولید)" : "Sales KPIs (Currency-Isolated)"}
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <KpiCard label={fa ? "لیدهای باز" : "Open Sales Leads"} value={activeLeadsCount} tone="blue" />
+          <KpiCard label={fa ? "پیگیری عقب‌افتاده" : "Overdue Follow-ups"} value={overdueFollowUps} tone="amber" />
+          <KpiCard
+            label={fa ? "نرخ تبدیل (Win Rate)" : "Win Rate (Won / Decided)"}
+            value={winRate !== null ? `${winRate}%` : "—"}
+          />
+          <div className="rounded-lg border border-border bg-card p-3">
+            <div className="text-sm font-medium tabular-nums" dir="ltr">
+              {formatCurrencyTotals(acceptedTotals)}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {fa ? "ارزش پروپوزال‌های تأییدشده" : "Accepted Proposal Value"}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Production KPIs */}
+      <div className="space-y-1.5">
+        <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          {fa ? "شاخص‌های عملیات تولید" : "Production KPIs"}
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <KpiCard label={fa ? "درخواست‌های جدید" : "New Requests"} value={newCount} tone="blue" />
+          <KpiCard label={fa ? "در حال بررسی" : "Under Review"} value={reviewCount} tone="amber" />
+          <KpiCard label={fa ? "پروپوزال ارسال‌شده" : "Proposals Sent"} value={proposalSentCount} />
+          <KpiCard label={fa ? "پروژه‌های فعال / QC" : "Active Projects / QC"} value={activeOpsCount} tone="emerald" />
+        </div>
       </div>
 
       <ProductionCrmOverview
@@ -177,7 +240,7 @@ function KpiCard({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   tone?: "blue" | "amber" | "emerald";
 }) {
   const cls =
@@ -198,6 +261,7 @@ function KpiCard({
 
 function loadRequests() {
   return db.productionRequest.findMany({
+    where: { archivedAt: null },
     orderBy: { createdAt: "desc" },
     include: {
       lead: {
@@ -213,21 +277,42 @@ function loadRequests() {
         },
       },
       assignedTo: { select: { id: true, name: true, nameEn: true } },
-      _count: { select: { proposals: true, activities: true } },
+      _count: {
+        select: {
+          proposals: { where: { archivedAt: null } },
+          activities: true,
+        },
+      },
     },
   });
 }
 
 function loadLeads() {
   return db.productionLead.findMany({
+    where: { archivedAt: null },
     orderBy: { createdAt: "desc" },
     include: {
-      _count: { select: { requests: true } },
+      _count: { select: { requests: { where: { archivedAt: null } } } },
       requests: {
+        where: { archivedAt: null },
         select: { id: true, referenceCode: true },
         orderBy: { createdAt: "desc" },
         take: 1,
       },
     },
+  });
+}
+
+function loadProjects() {
+  return db.productionProject.findMany({
+    where: { archivedAt: null },
+    select: { id: true, status: true },
+  });
+}
+
+function loadAcceptedProposals() {
+  return db.productionProposal.findMany({
+    where: { archivedAt: null, status: "ACCEPTED" },
+    select: { proposedPrice: true, currency: true },
   });
 }

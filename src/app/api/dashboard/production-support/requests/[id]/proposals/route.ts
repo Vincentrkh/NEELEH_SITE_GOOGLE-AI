@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { generateProductionCode } from "@/lib/domain/production-support";
-import { recordAuditLog } from "@/lib/events/dispatcher";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { createProposalWithRevision } from "@/lib/production-support-revisions";
+import {
+  ProductionSchemaUnavailableError,
+  withProductionSchema,
+} from "@/lib/production-support-schema";
 import { adminProposalCreateSchema } from "@/lib/validation/production-support";
 
 export const dynamic = "force-dynamic";
@@ -43,39 +46,19 @@ export async function POST(
     );
   }
 
-  const existing = await db.productionRequest.findUnique({
-    where: { id },
-    select: { id: true, _count: { select: { proposals: true } } },
-  });
-  if (!existing) {
-    return NextResponse.json({ error: "Request not found" }, { status: 404 });
-  }
-
-  const maxRow = await db.productionProposal.aggregate({
-    where: { requestId: id },
-    _max: { version: true },
-  });
-  const version = (maxRow._max.version ?? 0) + 1;
-
-  let proposalNumber = generateProductionCode("PROP");
-  for (let i = 0; i < 5; i++) {
-    const dup = await db.productionProposal.findUnique({
-      where: { proposalNumber },
-      select: { id: true },
-    });
-    if (!dup) break;
-    proposalNumber = generateProductionCode("PROP");
-  }
-
   const input = parsed.data;
-  const now = new Date();
+  if (input.status === "ACCEPTED") {
+    return NextResponse.json(
+      { error: "Proposals cannot be created directly in ACCEPTED status." },
+      { status: 409 },
+    );
+  }
 
-  const proposal = await db.$transaction(async (tx) => {
-    const row = await tx.productionProposal.create({
-      data: {
-        proposalNumber,
+  try {
+    const proposal = await withProductionSchema(() =>
+      createProposalWithRevision(db, {
         requestId: id,
-        version,
+        actorId: user.id,
         estimatedHours: input.estimatedHours,
         proposedPrice: input.proposedPrice,
         currency: input.currency,
@@ -83,43 +66,26 @@ export async function POST(
         deliverables: input.deliverables,
         deadline: input.deadline ? new Date(input.deadline) : null,
         status: input.status,
-        createdById: user.id,
-        sentAt: input.status === "SENT" ? now : null,
-        respondedAt:
-          input.status === "ACCEPTED" || input.status === "REJECTED" ? now : null,
-      },
-      include: {
-        createdBy: { select: { id: true, name: true, nameEn: true } },
-      },
-    });
+        changeSummary: input.changeSummary,
+      }),
+    );
 
-    await tx.productionActivity.create({
-      data: {
-        requestId: id,
-        actorId: user.id,
-        kind: "PROPOSAL_CREATED",
-        message: `Proposal ${row.proposalNumber} (v${version}) created — ${input.estimatedHours} hrs, ${input.proposedPrice} ${input.currency} (${input.status}).`,
-      },
-    });
-
-    return row;
-  });
-
-  await recordAuditLog({
-    actorId: user.id,
-    action: "production.proposal.created",
-    entityType: "ProductionProposal",
-    entityId: proposal.id,
-    after: {
-      requestId: id,
-      proposalNumber: proposal.proposalNumber,
-      version,
-      estimatedHours: input.estimatedHours,
-      proposedPrice: input.proposedPrice,
-      currency: input.currency,
-      status: input.status,
-    },
-  });
-
-  return NextResponse.json({ ok: true, proposal });
+    return NextResponse.json({ ok: true, proposal });
+  } catch (err) {
+    if (err instanceof ProductionSchemaUnavailableError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: 503 },
+      );
+    }
+    if (
+      err &&
+      typeof err === "object" &&
+      (err as { code?: unknown }).code === "NOT_FOUND"
+    ) {
+      return NextResponse.json({ error: "Request not found" }, { status: 404 });
+    }
+    console.error("[dashboard/production-support/requests/[id]/proposals POST]", err);
+    return NextResponse.json({ ok: false, error: "Database error" }, { status: 500 });
+  }
 }

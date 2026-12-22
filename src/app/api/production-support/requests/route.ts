@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
+  extractCompanyDomain,
   generateProductionCode,
+  normalizeBusinessEmail,
   SERVICE_CATEGORY_LABELS,
 } from "@/lib/domain/production-support";
-import { emitDomainEvent, recordAuditLog } from "@/lib/events/dispatcher";
+import { emitDomainEvent, recordAuditLogTx } from "@/lib/events/dispatcher";
 import { dispatchEmailNotification } from "@/lib/messaging";
 import {
   ProductionSchemaUnavailableError,
@@ -110,6 +112,8 @@ export async function POST(req: NextRequest) {
   const companyWebsite = input.companyWebsite ? input.companyWebsite.trim() : null;
   const budgetRange = input.budgetRange ? input.budgetRange : null;
   const preferredTimezone = input.preferredTimezone ? input.preferredTimezone.trim() : null;
+  const normalizedEmail = normalizeBusinessEmail(input.businessEmail);
+  const companyDomain = extractCompanyDomain(normalizedEmail, companyWebsite);
 
   let referenceCode = generateProductionCode("PS");
 
@@ -123,7 +127,10 @@ export async function POST(req: NextRequest) {
           projectDescription: input.projectDescription,
           createdAt: { gte: duplicateSince },
           lead: {
-            businessEmail: input.businessEmail,
+            OR: [
+              { normalizedEmail },
+              { businessEmail: input.businessEmail },
+            ],
           },
         },
         orderBy: { createdAt: "desc" },
@@ -155,6 +162,8 @@ export async function POST(req: NextRequest) {
             contactName: input.contactName,
             companyName: input.companyName,
             businessEmail: input.businessEmail,
+            normalizedEmail,
+            companyDomain,
             companyCountry: input.companyCountry,
             companyWebsite,
             preferredContactMethod: input.preferredContactMethod,
@@ -191,11 +200,29 @@ export async function POST(req: NextRequest) {
         await tx.productionActivity.create({
           data: {
             requestId: request.id,
+            leadId: lead.id,
             actorId: null,
             kind: "CREATED",
             message: `Initial intake submitted via ${sourceValue}.`,
             fromStatus: null,
             toStatus: "NEW",
+          },
+        });
+
+        await recordAuditLogTx(tx, {
+          actorId: null,
+          action: "production.request.created",
+          entityType: "ProductionRequest",
+          entityId: request.id,
+          after: {
+            referenceCode: request.referenceCode,
+            leadId: lead.id,
+            serviceCategory: input.requestedService,
+            companyCountry: input.companyCountry,
+            projectCountry: input.projectCountry,
+            budgetRange,
+            preferredTimezone,
+            locale,
           },
         });
 
@@ -214,23 +241,6 @@ export async function POST(req: NextRequest) {
     }
 
     const serviceLabel = SERVICE_CATEGORY_LABELS[input.requestedService];
-
-    await recordAuditLog({
-      actorId: null,
-      action: "production.request.created",
-      entityType: "ProductionRequest",
-      entityId: result.requestId,
-      after: {
-        referenceCode: result.referenceCode,
-        leadId: result.leadId,
-        serviceCategory: input.requestedService,
-        companyCountry: input.companyCountry,
-        projectCountry: input.projectCountry,
-        budgetRange,
-        preferredTimezone,
-        locale,
-      },
-    });
 
     await emitDomainEvent({
       name: "production.request.created",
