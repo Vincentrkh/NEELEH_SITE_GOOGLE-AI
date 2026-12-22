@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { faNumber, faDate } from "@/lib/format";
+import { useLang } from "@/components/language-provider";
+import { localeNumber, localeDate, roleLabel } from "@/lib/format";
 import {
   Search,
   Loader2,
@@ -46,6 +47,8 @@ export function UsersManager({
   canDelete: boolean;
 }) {
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [users, setUsers] = useState<UserRow[]>(initialUsers);
   const [busy, setBusy] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -77,7 +80,7 @@ export function UsersManager({
         body: JSON.stringify({ roleIds: newRoleIds }),
       });
       if (!res.ok) {
-        toast({ title: "خطا", variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", variant: "destructive" });
         return;
       }
       setUsers((list) =>
@@ -92,24 +95,31 @@ export function UsersManager({
             : x
         )
       );
-      toast({ title: "به‌روزرسانی شد" });
+      toast({ title: fa ? "به‌روزرسانی شد" : "Updated" });
     } finally {
       setBusy(null);
     }
   }
 
   async function deleteUser(id: string) {
-    if (!confirm("این کاربر حذف شود؟ تمام ثبت‌نام‌ها و داده‌های مرتبط هم حذف می‌شوند.")) return;
+    if (
+      !confirm(
+        fa
+          ? "این کاربر حذف شود؟ تمام ثبت‌نام‌ها و داده‌های مرتبط هم حذف می‌شوند."
+          : "Delete this user? All related registrations and data will also be deleted."
+      )
+    )
+      return;
     setBusy(id);
     try {
       const res = await fetch(`/api/dashboard/users/${id}`, { method: "DELETE" });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast({ title: "خطا", description: data.error, variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", description: data.error, variant: "destructive" });
         return;
       }
       setUsers((list) => list.filter((u) => u.id !== id));
-      toast({ title: "حذف شد" });
+      toast({ title: fa ? "حذف شد" : "Deleted" });
     } finally {
       setBusy(null);
     }
@@ -124,27 +134,31 @@ export function UsersManager({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="جستجو در نام، موبایل یا ایمیل..."
+            placeholder={fa ? "جستجو در نام، موبایل یا ایمیل..." : "Search name, phone, or email..."}
             className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-7 min-h-0"
           />
         </div>
         <div className="text-[11px] text-muted-foreground tabular-nums">
-          {faNumber(filtered.length)} از {faNumber(users.length)} کاربر
+          {fa
+            ? `${localeNumber("fa", filtered.length)} از ${localeNumber("fa", users.length)} کاربر`
+            : `${filtered.length} of ${users.length} users`}
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-6 text-center">
           <User className="size-5 mx-auto text-muted-foreground mb-1.5" />
-          <p className="text-xs text-muted-foreground">کاربری یافت نشد.</p>
+          <p className="text-xs text-muted-foreground">
+            {fa ? "کاربری یافت نشد." : "No users found."}
+          </p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="hidden md:grid grid-cols-12 gap-2 border-b border-border bg-secondary/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-            <div className="col-span-4">کاربر</div>
-            <div className="col-span-3">نقش‌ها</div>
-            <div className="col-span-3 text-center">آمار</div>
-            <div className="col-span-2 text-end">تاریخ</div>
+            <div className="col-span-4">{fa ? "کاربر" : "User"}</div>
+            <div className="col-span-3">{fa ? "نقش‌ها" : "Roles"}</div>
+            <div className="col-span-3 text-center">{fa ? "آمار" : "Stats"}</div>
+            <div className="col-span-2 text-end">{fa ? "تاریخ" : "Joined"}</div>
           </div>
           <ul className="divide-y divide-border">
             {filtered.map((u) => {
@@ -164,7 +178,9 @@ export function UsersManager({
                         <span className="text-xs font-medium truncate">
                           {u.name}
                           {u.isSelf && (
-                            <span className="ms-1 text-[10px] text-muted-foreground">(شما)</span>
+                            <span className="ms-1 text-[10px] text-muted-foreground">
+                              {fa ? "(شما)" : "(You)"}
+                            </span>
                           )}
                         </span>
                         <span dir="ltr" className="text-[11px] text-muted-foreground truncate tabular-nums">
@@ -176,32 +192,34 @@ export function UsersManager({
                     <div className="col-span-6 md:col-span-3 flex flex-wrap gap-2 text-[11px]">
                       {u.rolesArray.map((r) => (
                         <span key={r.id} className={ROLE_TEXT[r.name] ?? "text-foreground"}>
-                          {r.label}
+                          {roleLabel(lang, r.name, r.label)}
                         </span>
                       ))}
                       {u.rolesArray.length === 0 && (
-                        <span className="text-muted-foreground">بدون نقش</span>
+                        <span className="text-muted-foreground">
+                          {fa ? "بدون نقش" : "No role"}
+                        </span>
                       )}
                     </div>
 
                     <div className="col-span-6 md:col-span-3 flex items-center justify-center gap-2.5 text-[11px] text-muted-foreground tabular-nums">
-                      <span className="flex items-center gap-1" title="ثبت‌نام‌ها">
+                      <span className="flex items-center gap-1" title={fa ? "ثبت‌نام‌ها" : "Registrations"}>
                         <BookOpen className="size-3" />
-                        {faNumber(u.registrationCount)}
+                        {localeNumber(lang, u.registrationCount)}
                       </span>
-                      <span className="flex items-center gap-1" title="مقالات">
+                      <span className="flex items-center gap-1" title={fa ? "مقالات" : "Posts"}>
                         <Newspaper className="size-3" />
-                        {faNumber(u.postCount)}
+                        {localeNumber(lang, u.postCount)}
                       </span>
-                      <span className="flex items-center gap-1" title="فایل‌ها">
+                      <span className="flex items-center gap-1" title={fa ? "فایل‌ها" : "Files"}>
                         <FileText className="size-3" />
-                        {faNumber(u.fileCount)}
+                        {localeNumber(lang, u.fileCount)}
                       </span>
                     </div>
 
                     <div className="col-span-12 md:col-span-2 flex items-center justify-end gap-2">
                       <span className="text-[11px] text-muted-foreground tabular-nums">
-                        {faDate(u.createdAt)}
+                        {localeDate(lang, u.createdAt)}
                       </span>
                       {busy === u.id && <Loader2 className="size-3 animate-spin text-muted-foreground" />}
                     </div>
@@ -223,7 +241,7 @@ export function UsersManager({
                                   : "border-border hover:bg-secondary/40"
                               }`}
                             >
-                              {r.label}
+                              {roleLabel(lang, r.name, r.label)}
                             </button>
                           );
                         })}
@@ -235,7 +253,7 @@ export function UsersManager({
                           className="flex h-6 min-h-0 items-center gap-1 text-[11px] text-destructive hover:bg-destructive/5 rounded px-2 transition-colors"
                         >
                           <Trash2 className="size-3" />
-                          حذف کاربر
+                          {fa ? "حذف کاربر" : "Delete user"}
                         </button>
                       )}
                     </div>

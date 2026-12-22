@@ -1,3 +1,5 @@
+import { localeYearFromShamsi, toEnDigits } from "@/lib/format";
+
 export const OFFICE_DISCIPLINES = [
   "ARCHITECTURE",
   "BIM",
@@ -197,6 +199,43 @@ export function splitDeliverables(raw: string | null | undefined): string[] {
     .split(/\r?\n|\|/)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+const OFFICE_AREA_EXACT_EN: Record<string, string> = {
+  "۳ طبقه (درمانگاه + مسکونی + پارکینگ)": "3 floors (Clinic + Residential + Parking)",
+  "خانه خانوادگی (حیاط + ایوان + زیرزمین)": "Family dwelling (Courtyard + Terrace + Basement)",
+  "۱۲+ پروژه فعال": "12+ active projects",
+};
+
+/** Format OfficeProject.year for active locale (converts Shamsi Persian digits to Gregorian in EN). */
+export function formatOfficeYear(lang: "en" | "fa", raw: string | null | undefined): string {
+  const value = String(raw ?? "").trim();
+  if (!value || lang === "fa") return value;
+  const ascii = toEnDigits(value);
+  return ascii.replace(/\b(1[34]\d{2})\b/g, (m) => {
+    const n = Number(m);
+    if (!Number.isFinite(n)) return m;
+    return String(localeYearFromShamsi("en", n));
+  });
+}
+
+/** Format OfficeProject.areaSqm for active locale (converts Persian digits and units in EN). */
+export function formatOfficeArea(lang: "en" | "fa", raw: string | null | undefined): string {
+  const value = String(raw ?? "").trim();
+  if (!value || lang === "fa") return value;
+  if (OFFICE_AREA_EXACT_EN[value]) return OFFICE_AREA_EXACT_EN[value];
+  return toEnDigits(value)
+    .replace(/مترمربع|متر مربع/g, "m²")
+    .replace(/پروژه فعال/g, "active projects")
+    .replace(/درمانگاه/g, "Clinic")
+    .replace(/مسکونی/g, "Residential")
+    .replace(/پارکینگ/g, "Parking")
+    .replace(/اداری/g, "Office")
+    .replace(/تجاری/g, "Commercial")
+    .replace(/طبقه/g, "floors")
+    .replace(/پروژه/g, "projects")
+    .replace(/واحد/g, "units")
+    .replace(/٬/g, ",");
 }
 
 const VALID_CATEGORIES = new Set<string>(OFFICE_PLATE_CATEGORIES);

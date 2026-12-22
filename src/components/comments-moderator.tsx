@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { faDateTime, COMMENT_STATUS_LABEL } from "@/lib/format";
+import { useLang } from "@/components/language-provider";
+import { localeDateTime, localeNumber, commentStatusLabel } from "@/lib/format";
 import {
   Check,
   X,
@@ -36,6 +37,8 @@ export function CommentsModerator({
   initialComments: Comment[];
 }) {
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [busy, setBusy] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("PENDING");
@@ -65,29 +68,29 @@ export function CommentsModerator({
         body: JSON.stringify({ status }),
       });
       if (!res.ok) {
-        toast({ title: "خطا", variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", variant: "destructive" });
         return;
       }
       setComments((list) =>
         list.map((c) => (c.id === id ? { ...c, status: status as Comment["status"] } : c))
       );
-      toast({ title: "به‌روزرسانی شد" });
+      toast({ title: fa ? "به‌روزرسانی شد" : "Updated" });
     } finally {
       setBusy(null);
     }
   }
 
   async function deleteComment(id: string) {
-    if (!confirm("این نظر حذف شود؟")) return;
+    if (!confirm(fa ? "این نظر حذف شود؟" : "Delete this comment?")) return;
     setBusy(id);
     try {
       const res = await fetch(`/api/dashboard/comments/${id}`, { method: "DELETE" });
       if (!res.ok) {
-        toast({ title: "خطا", variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", variant: "destructive" });
         return;
       }
       setComments((list) => list.filter((c) => c.id !== id));
-      toast({ title: "حذف شد" });
+      toast({ title: fa ? "حذف شد" : "Deleted" });
     } finally {
       setBusy(null);
     }
@@ -98,13 +101,13 @@ export function CommentsModerator({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-md border border-border p-0.5 bg-card">
           {[
-            { value: "PENDING", label: "در انتظار" },
-            { value: "APPROVED", label: "تأیید شده" },
-            { value: "SPAM", label: "اسپم" },
-            { value: "", label: "همه" },
+            { value: "PENDING", label: fa ? "در انتظار" : "Pending" },
+            { value: "APPROVED", label: fa ? "تأیید شده" : "Approved" },
+            { value: "SPAM", label: fa ? "اسپم" : "Spam" },
+            { value: "", label: fa ? "همه" : "All" },
           ].map((opt) => (
             <button
-              key={opt.label}
+              key={opt.value || "ALL"}
               type="button"
               onClick={() => setStatusFilter(opt.value)}
               className={`h-7 px-2.5 text-xs rounded whitespace-nowrap transition-colors ${
@@ -125,12 +128,12 @@ export function CommentsModerator({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجو..."
+              placeholder={fa ? "جستجو..." : "Search..."}
               className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-7 min-h-0"
             />
           </div>
           <span className="text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
-            {filtered.length} مورد
+            {fa ? `${localeNumber("fa", filtered.length)} مورد` : `${filtered.length} items`}
           </span>
         </div>
       </div>
@@ -139,7 +142,9 @@ export function CommentsModerator({
         <div className="rounded-lg border border-dashed border-border p-6 text-center">
           <MessageSquare className="size-5 mx-auto text-muted-foreground mb-1.5" />
           <p className="text-xs text-muted-foreground">
-            {comments.length === 0 ? "هنوز نظری ثبت نشده است." : "موردی یافت نشد."}
+            {comments.length === 0
+              ? fa ? "هنوز نظری ثبت نشده است." : "No comments yet."
+              : fa ? "موردی یافت نشد." : "No matching comments found."}
           </p>
         </div>
       ) : (
@@ -151,7 +156,7 @@ export function CommentsModerator({
                   <div className="flex items-center gap-2 flex-wrap text-xs">
                     <span className="font-medium">{c.name}</span>
                     <span className={`text-[11px] font-medium ${STATUS_TEXT[c.status]}`}>
-                      {COMMENT_STATUS_LABEL[c.status]}
+                      {commentStatusLabel(lang, c.status)}
                     </span>
                     <span className="text-[11px] text-muted-foreground">·</span>
                     <Link
@@ -161,7 +166,7 @@ export function CommentsModerator({
                       {c.post.title}
                     </Link>
                     <span className="text-[11px] text-muted-foreground tabular-nums">
-                      {faDateTime(c.createdAt)}
+                      {localeDateTime(lang, c.createdAt)}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{c.content}</p>
@@ -176,7 +181,7 @@ export function CommentsModerator({
                       className="flex h-6 min-h-0 items-center gap-1 rounded border border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40 px-2 text-[11px] text-emerald-800 dark:text-emerald-200 hover:opacity-90"
                     >
                       <Check className="size-3" />
-                      تأیید
+                      {fa ? "تأیید" : "Approve"}
                     </button>
                   )}
                   {c.status !== "SPAM" && (
@@ -186,7 +191,7 @@ export function CommentsModerator({
                       className="flex h-6 min-h-0 items-center gap-1 rounded border border-rose-300 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40 px-2 text-[11px] text-rose-800 dark:text-rose-200 hover:opacity-90"
                     >
                       <X className="size-3" />
-                      اسپم
+                      {fa ? "اسپم" : "Spam"}
                     </button>
                   )}
                   <button
@@ -195,7 +200,7 @@ export function CommentsModerator({
                     className="flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] text-destructive hover:bg-destructive/5"
                   >
                     <Trash2 className="size-3" />
-                    حذف
+                    {fa ? "حذف" : "Delete"}
                   </button>
                 </div>
               </li>

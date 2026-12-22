@@ -2,7 +2,8 @@
 
 import { useState, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { faDateTime, formatFileSize } from "@/lib/format";
+import { useLang } from "@/components/language-provider";
+import { localeDateTime, localeFileSize, localeNumber } from "@/lib/format";
 import {
   Upload,
   File as FileIcon,
@@ -15,7 +16,6 @@ import {
   Loader2,
   Copy,
   Check,
-  X,
 } from "lucide-react";
 
 type FileAsset = {
@@ -49,6 +49,8 @@ export function FilesManager({
   canDelete: boolean;
 }) {
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [files, setFiles] = useState<FileAsset[]>(initialFiles);
   const [busy, setBusy] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export function FilesManager({
         const res = await fetch("/api/dashboard/files", { method: "POST", body: fd });
         const data = (await res.json()) as { error?: string; file?: FileAsset };
         if (!res.ok) {
-          toast({ title: "آپلود نشد", description: data.error, variant: "destructive" });
+          toast({ title: fa ? "آپلود نشد" : "Upload failed", description: data.error, variant: "destructive" });
           return;
         }
         if (data.file) {
@@ -73,15 +75,19 @@ export function FilesManager({
             { ...data.file!, uploaderName: null, usedCount: 0 },
             ...list,
           ]);
-          toast({ title: "فایل آپلود شد", description: file.name });
+          toast({ title: fa ? "فایل آپلود شد" : "File uploaded", description: file.name });
         }
       } catch {
-        toast({ title: "خطا", description: "ارتباط برقرار نشد", variant: "destructive" });
+        toast({
+          title: fa ? "خطا" : "Error",
+          description: fa ? "ارتباط برقرار نشد" : "Connection failed",
+          variant: "destructive",
+        });
       } finally {
         setBusy(false);
       }
     },
-    [toast]
+    [toast, fa]
   );
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,17 +114,17 @@ export function FilesManager({
   };
 
   async function deleteFile(id: string) {
-    if (!confirm("این فایل حذف شود؟")) return;
+    if (!confirm(fa ? "این فایل حذف شود؟" : "Delete this file?")) return;
     setDeleteBusy(id);
     try {
       const res = await fetch(`/api/dashboard/files/${id}`, { method: "DELETE" });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast({ title: "حذف نشد", description: data.error, variant: "destructive" });
+        toast({ title: fa ? "حذف نشد" : "Delete failed", description: data.error, variant: "destructive" });
         return;
       }
       setFiles((list) => list.filter((f) => f.id !== id));
-      toast({ title: "حذف شد" });
+      toast({ title: fa ? "حذف شد" : "Deleted" });
     } finally {
       setDeleteBusy(null);
     }
@@ -131,7 +137,7 @@ export function FilesManager({
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      toast({ title: "کپی نشد", variant: "destructive" });
+      toast({ title: fa ? "کپی نشد" : "Copy failed", variant: "destructive" });
     }
   }
 
@@ -168,14 +174,18 @@ export function FilesManager({
             <Upload className="size-4 text-muted-foreground" />
           )}
           <span className="text-xs font-medium">
-            {busy ? "در حال آپلود..." : "فایل‌ها را اینجا رها کنید، کلیک کنید یا Ctrl+V بزنید"}
+            {busy
+              ? fa ? "در حال آپلود..." : "Uploading..."
+              : fa
+                ? "فایل‌ها را اینجا رها کنید، کلیک کنید یا Ctrl+V بزنید"
+                : "Drop files here, click to browse, or press Ctrl+V"}
           </span>
           <span className="text-[11px] text-muted-foreground hidden sm:inline">
-            (حداکثر ۵۰ مگابایت)
+            {fa ? "(حداکثر ۵۰ مگابایت)" : "(Max 50 MB)"}
           </span>
         </div>
         <div className="text-[11px] text-muted-foreground tabular-nums">
-          {files.length} فایل · {formatFileSize(totalSize)}
+          {fa ? `${localeNumber("fa", files.length)} فایل` : `${files.length} files`} · {localeFileSize(lang, totalSize)}
         </div>
       </div>
 
@@ -183,7 +193,9 @@ export function FilesManager({
       {files.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-5 text-center">
           <FileIcon className="size-5 mx-auto text-muted-foreground mb-1.5" />
-          <p className="text-xs text-muted-foreground">هنوز فایلی آپلود نشده است.</p>
+          <p className="text-xs text-muted-foreground">
+            {fa ? "هنوز فایلی آپلود نشده است." : "No files uploaded yet."}
+          </p>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-2">
@@ -209,7 +221,7 @@ export function FilesManager({
                   )}
                   {f.usedCount > 0 && (
                     <span className="absolute top-1 end-1 text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-200 px-1.5 py-0.5 rounded tabular-nums">
-                      {f.usedCount} استفاده
+                      {fa ? `${localeNumber("fa", f.usedCount)} استفاده` : `${f.usedCount} used`}
                     </span>
                   )}
                 </div>
@@ -219,8 +231,8 @@ export function FilesManager({
                     {f.filename}
                   </div>
                   <div className="text-[10px] text-muted-foreground mt-0.5 flex items-center justify-between tabular-nums">
-                    <span>{formatFileSize(f.size)}</span>
-                    <span>{faDateTime(f.createdAt)}</span>
+                    <span>{localeFileSize(lang, f.size)}</span>
+                    <span>{localeDateTime(lang, f.createdAt)}</span>
                   </div>
 
                   <div className="mt-1.5 flex items-center gap-1">
@@ -231,13 +243,13 @@ export function FilesManager({
                       className="flex h-6 flex-1 items-center justify-center gap-1 rounded border border-border text-[11px] hover:bg-secondary transition-colors"
                     >
                       <FileIcon className="size-3" />
-                      باز کردن
+                      {fa ? "باز کردن" : "Open"}
                     </a>
                     <button
                       type="button"
                       onClick={() => copyUrl(f.url, f.id)}
                       className="flex size-6 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors"
-                      aria-label="کپی URL"
+                      aria-label={fa ? "کپی URL" : "Copy URL"}
                     >
                       {copiedId === f.id ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     </button>
@@ -247,7 +259,7 @@ export function FilesManager({
                         onClick={() => deleteFile(f.id)}
                         disabled={deleteBusy === f.id}
                         className="flex size-6 items-center justify-center text-destructive hover:bg-destructive/5 rounded transition-colors disabled:opacity-50"
-                        aria-label="حذف فایل"
+                        aria-label={fa ? "حذف فایل" : "Delete file"}
                       >
                         {deleteBusy === f.id ? (
                           <Loader2 className="size-3 animate-spin" />

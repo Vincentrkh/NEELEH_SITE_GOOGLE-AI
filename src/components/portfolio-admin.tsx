@@ -711,7 +711,7 @@ export function PortfolioAdmin({
                   <input
                     value={form.areaSqm}
                     onChange={(e) => setForm((f) => ({ ...f, areaSqm: e.target.value }))}
-                    placeholder="۱۴,۵۰۰ مترمربع"
+                    placeholder={fa ? "۱۴,۵۰۰ مترمربع" : "14,500 m²"}
                     className="w-full h-8 rounded-md border border-border bg-background px-2.5 outline-none focus:border-foreground"
                   />
                 </div>

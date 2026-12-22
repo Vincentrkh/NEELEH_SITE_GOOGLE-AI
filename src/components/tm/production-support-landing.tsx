@@ -18,6 +18,7 @@ import {
   WHY_NEELEH_POINTS,
   type ProductionLocale,
 } from "@/config/production-support";
+import { formatOfficeYear } from "@/lib/office-portfolio";
 
 export type VerifiedPortfolioHighlight = {
   slug: string;
@@ -380,7 +381,7 @@ export function ProductionSupportLanding({
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--tm-muted)] mb-2">
                       <span>{project.discipline}</span>
-                      <span className="tabular-nums">{project.year}</span>
+                      <span className="tabular-nums">{formatOfficeYear(locale, project.year)}</span>
                     </div>
                     <h4 className="text-sm sm:text-base font-medium text-[var(--tm-darkest)] group-hover:text-[var(--tm-main)] transition-colors leading-snug">
                       {fa ? project.titleFa : project.titleEn}

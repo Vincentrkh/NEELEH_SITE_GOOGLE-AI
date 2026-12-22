@@ -114,10 +114,10 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
             <header className="flex flex-wrap items-start justify-between gap-6 border-b border-neutral-200 pb-6">
               <div>
                 <div className="text-[11px] uppercase tracking-[0.22em] text-neutral-500">
-                  NEELEH ARCHITECTURE ACADEMY
+                  {fa ? "آکادمی تخصصی معماری نیله" : "NEELEH ARCHITECTURE ACADEMY"}
                 </div>
                 <div className="text-xl font-semibold mt-1">
-                  آکادمی تخصصی معماری نیله
+                  {fa ? "آکادمی تخصصی معماری نیله" : "Neeleh Architecture Academy"}
                 </div>
               </div>
 
@@ -143,18 +143,22 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
               <div className="space-y-6">
                 <div className="space-y-1.5">
                   <div className="text-xs text-neutral-500 tracking-wide">
-                    گواهینامه پایان دوره و موفقیت در آزمون نهایی · CERTIFICATE OF COMPLETION
+                    {fa
+                      ? "گواهینامه پایان دوره و موفقیت در آزمون نهایی"
+                      : "CERTIFICATE OF COMPLETION & FINAL ASSESSMENT"}
                   </div>
                   <p className="text-sm text-neutral-700">
-                    بدین‌وسیله گواهی می‌شود که سرکار خانم / جناب آقای
+                    {fa
+                      ? "بدین‌وسیله گواهی می‌شود که سرکار خانم / جناب آقای"
+                      : "This certifies that"}
                   </p>
                 </div>
 
                 <div>
                   <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-950">
-                    {data.studentName}
+                    {fa ? data.studentName : data.studentNameEn || data.studentName}
                   </h1>
-                  {data.studentNameEn && (
+                  {fa && data.studentNameEn && (
                     <div className="text-sm font-mono uppercase tracking-wider text-neutral-500 mt-1" dir="ltr">
                       {data.studentNameEn}
                     </div>
@@ -162,24 +166,44 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
                 </div>
 
                 <p className="text-sm sm:text-base leading-loose text-neutral-800">
-                  دوره تخصصی{" "}
-                  <strong className="font-semibold text-neutral-950">
-                    «{data.courseTitle}»
-                  </strong>{" "}
-                  {data.courseTitleEn ? (
-                    <span dir="ltr" className="font-mono text-xs text-neutral-600">
-                      ({data.courseTitleEn})
-                    </span>
-                  ) : null}{" "}
-                  به مدت{" "}
-                  <strong className="font-semibold tabular-nums">
-                    {localeNumber("fa", data.durationHrs)} ساعت
-                  </strong>{" "}
-                  را با موفقیت به پایان رسانده و در آزمون ارزیابی نهایی نمره{" "}
-                  <strong className="font-semibold tabular-nums text-emerald-900">
-                    {localeNumber("fa", data.scorePercent)}٪
-                  </strong>{" "}
-                  را کسب نموده‌اند.
+                  {fa ? (
+                    <>
+                      دوره تخصصی{" "}
+                      <strong className="font-semibold text-neutral-950">
+                        «{data.courseTitle}»
+                      </strong>{" "}
+                      {data.courseTitleEn ? (
+                        <span dir="ltr" className="font-mono text-xs text-neutral-600">
+                          ({data.courseTitleEn})
+                        </span>
+                      ) : null}{" "}
+                      به مدت{" "}
+                      <strong className="font-semibold tabular-nums">
+                        {localeNumber("fa", data.durationHrs)} ساعت
+                      </strong>{" "}
+                      را با موفقیت به پایان رسانده و در آزمون ارزیابی نهایی نمره{" "}
+                      <strong className="font-semibold tabular-nums text-emerald-900">
+                        {localeNumber("fa", data.scorePercent)}٪
+                      </strong>{" "}
+                      را کسب نموده‌اند.
+                    </>
+                  ) : (
+                    <>
+                      has successfully completed the professional course{" "}
+                      <strong className="font-semibold text-neutral-950">
+                        &ldquo;{data.courseTitleEn || data.courseTitle}&rdquo;
+                      </strong>{" "}
+                      spanning{" "}
+                      <strong className="font-semibold tabular-nums">
+                        {localeNumber("en", data.durationHrs)} hours
+                      </strong>{" "}
+                      and achieved a final assessment score of{" "}
+                      <strong className="font-semibold tabular-nums text-emerald-900">
+                        {localeNumber("en", data.scorePercent)}%
+                      </strong>
+                      .
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -200,7 +224,7 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
                   NEELEH SEAL
                 </div>
                 <div className="text-[11px] font-medium text-neutral-800 mt-0.5">
-                  مهر رسمی آکادمی
+                  {fa ? "مهر رسمی آکادمی" : "Official Academy Seal"}
                 </div>
               </div>
             </div>
@@ -208,15 +232,21 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
             {/* Footer Metadata */}
             <footer className="grid sm:grid-cols-3 gap-6 border-t border-neutral-200 pt-6 text-xs">
               <div>
-                <div className="text-neutral-500">تاریخ صدور / Issue Date</div>
-                <div className="mt-1 font-medium text-neutral-950">{issueFa}</div>
-                <div className="text-[11px] text-neutral-500 font-mono" dir="ltr">
-                  {issueEn}
+                <div className="text-neutral-500">{fa ? "تاریخ صدور" : "Issue Date"}</div>
+                <div className="mt-1 font-medium text-neutral-950">
+                  {fa ? issueFa : issueEn}
                 </div>
+                {fa && (
+                  <div className="text-[11px] text-neutral-500 font-mono" dir="ltr">
+                    {issueEn}
+                  </div>
+                )}
               </div>
 
               <div>
-                <div className="text-neutral-500">کد یکتای استعلام / Serial No.</div>
+                <div className="text-neutral-500">
+                  {fa ? "کد یکتای استعلام" : "Serial No."}
+                </div>
                 <div className="mt-1 font-mono font-semibold text-neutral-950" dir="ltr">
                   {data.certificateCode}
                 </div>
@@ -233,9 +263,11 @@ export function CertificateView({ data }: { data: CertificateViewData }) {
               </div>
 
               <div className="sm:text-end">
-                <div className="text-neutral-500">تاییدیه مدیریت آموزش</div>
+                <div className="text-neutral-500">
+                  {fa ? "تاییدیه مدیریت آموزش" : "Authorized By"}
+                </div>
                 <div className="mt-2 font-semibold text-neutral-950">
-                  آکادمی معماری نیله
+                  {fa ? "آکادمی معماری نیله" : "Neeleh Architecture Academy"}
                 </div>
                 <div className="text-[11px] text-neutral-500">
                   Academic Director & Curriculum Board

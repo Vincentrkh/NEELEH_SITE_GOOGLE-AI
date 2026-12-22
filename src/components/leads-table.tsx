@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { faDateTime, LEAD_STATUS_LABEL } from "@/lib/format";
+import { useLang } from "@/components/language-provider";
+import { leadStatusLabel, localeNumber } from "@/lib/format";
 import { parseLeadDivision, type SectionDivision } from "@/lib/skin-shared";
 import {
   Search,
@@ -45,6 +46,8 @@ export function LeadsTable({
   canDelete: boolean;
 }) {
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [busy, setBusy] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -82,27 +85,31 @@ export function LeadsTable({
       });
       if (!res.ok) {
         const data = (await res.json()) as { error?: string };
-        toast({ title: "خطا", description: data.error, variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", description: data.error, variant: "destructive" });
         return;
       }
       setLeads((list) => list.map((l) => (l.id === id ? { ...l, status: status as Lead["status"] } : l)));
-      toast({ title: "به‌روزرسانی شد" });
+      toast({ title: fa ? "به‌روزرسانی شد" : "Updated" });
     } finally {
       setBusy(null);
     }
   }
 
   async function deleteLead(id: string) {
-    if (!confirm("این لید حذف شود؟")) return;
+    if (!confirm(fa ? "این لید حذف شود؟" : "Delete this inquiry?")) return;
     setBusy(id);
     try {
       const res = await fetch(`/api/dashboard/leads/${id}`, { method: "DELETE" });
       if (!res.ok) {
-        toast({ title: "خطا", description: "حذف نشد", variant: "destructive" });
+        toast({
+          title: fa ? "خطا" : "Error",
+          description: fa ? "حذف نشد" : "Could not delete",
+          variant: "destructive",
+        });
         return;
       }
       setLeads((list) => list.filter((l) => l.id !== id));
-      toast({ title: "حذف شد" });
+      toast({ title: fa ? "حذف شد" : "Deleted" });
     } finally {
       setBusy(null);
     }
@@ -118,7 +125,7 @@ export function LeadsTable({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="نام، موبایل یا پیام..."
+              placeholder={fa ? "نام، موبایل یا پیام..." : "Name, phone, or message..."}
               className="w-full bg-card border border-border rounded-md py-1 ps-8 pe-2.5 text-xs outline-none focus:border-foreground transition-colors h-7 min-h-0"
             />
           </div>
@@ -127,25 +134,26 @@ export function LeadsTable({
             onChange={(e) => setDivisionFilter(e.target.value as "" | SectionDivision)}
             className="bg-card border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground h-7 min-h-0"
           >
-            <option value="">همه بخش‌ها</option>
-            <option value="office">دفتر نیله</option>
-            <option value="academy">آکادمی نیله</option>
+            <option value="">{fa ? "همه بخش‌ها" : "All divisions"}</option>
+            <option value="office">{fa ? "دفتر نیله" : "Neeleh Office"}</option>
+            <option value="academy">{fa ? "آکادمی نیله" : "Neeleh Academy"}</option>
           </select>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="bg-card border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground h-7 min-h-0"
           >
-            <option value="">همه وضعیت‌ها</option>
-            <option value="NEW">جدید</option>
-            <option value="CONTACTED">تماس گرفته شد</option>
-            <option value="CONVERTED">تبدیل شده</option>
+            <option value="">{fa ? "همه وضعیت‌ها" : "All statuses"}</option>
+            <option value="NEW">{fa ? "جدید" : "New"}</option>
+            <option value="CONTACTED">{fa ? "تماس گرفته شد" : "Contacted"}</option>
+            <option value="CONVERTED">{fa ? "تبدیل شده" : "Converted"}</option>
           </select>
         </div>
 
         <span className="text-[11px] text-muted-foreground tabular-nums">
-          {faDateTime(null) ? "" : ""}
-          {filtered.length} از {leads.length} درخواست
+          {fa
+            ? `${localeNumber("fa", filtered.length)} از ${localeNumber("fa", leads.length)} درخواست`
+            : `${filtered.length} of ${leads.length} inquiries`}
         </span>
       </div>
 
@@ -153,7 +161,9 @@ export function LeadsTable({
         <div className="rounded-lg border border-dashed border-border p-6 text-center">
           <Inbox className="size-5 mx-auto text-muted-foreground mb-1.5" />
           <p className="text-xs text-muted-foreground">
-            {leads.length === 0 ? "هنوز درخواستی ثبت نشده است." : "موردی یافت نشد."}
+            {leads.length === 0
+              ? fa ? "هنوز درخواستی ثبت نشده است." : "No inquiries yet."
+              : fa ? "موردی یافت نشد." : "No matching inquiries found."}
           </p>
         </div>
       ) : (
@@ -187,15 +197,16 @@ export function LeadsTable({
                             {l.phone}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
-                            {isOffice ? "دفتر" : "آکادمی"}
+                            {isOffice ? (fa ? "دفتر" : "Office") : (fa ? "آکادمی" : "Academy")}
                           </span>
                           <span className={`text-[11px] font-medium ${STATUS_TEXT[l.status]}`}>
-                            {LEAD_STATUS_LABEL[l.status]}
+                            {leadStatusLabel(lang, l.status)}
                           </span>
                           <span className="text-[10px] text-muted-foreground tabular-nums">
-                            {new Intl.DateTimeFormat("fa-IR", {
+                            {new Intl.DateTimeFormat(fa ? "fa-IR-u-ca-persian" : "en-US", {
                               month: "short",
                               day: "numeric",
+                              timeZone: "Asia/Tehran",
                             }).format(new Date(l.createdAt))}
                           </span>
                         </div>
@@ -214,7 +225,7 @@ export function LeadsTable({
                           className="flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] hover:bg-secondary whitespace-nowrap"
                         >
                           <Phone className="size-3" />
-                          تماس گرفتم
+                          {fa ? "تماس گرفتم" : "Mark contacted"}
                         </button>
                       )}
                       {canUpdate && l.status !== "CONVERTED" && (
@@ -224,13 +235,16 @@ export function LeadsTable({
                           className="flex h-6 min-h-0 items-center gap-1 rounded border border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40 px-2 text-[11px] text-emerald-800 dark:text-emerald-200 hover:opacity-90 whitespace-nowrap"
                         >
                           <UserPlus className="size-3" />
-                          {isOffice ? "تبدیل به پروژه" : "تبدیل به هنرجو"}
+                          {isOffice
+                            ? fa ? "تبدیل به پروژه" : "Convert to project"
+                            : fa ? "تبدیل به هنرجو" : "Convert to student"}
                         </button>
                       )}
                       {canDelete && (
                         <button
                           type="button"
                           onClick={() => deleteLead(l.id)}
+                          aria-label={fa ? "حذف" : "Delete"}
                           className="flex h-6 min-h-0 items-center gap-1 rounded border border-border px-2 text-[11px] text-destructive hover:bg-destructive/5"
                         >
                           <Trash2 className="size-3" />

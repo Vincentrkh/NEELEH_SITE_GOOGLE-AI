@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useLang } from "@/components/language-provider";
+import { localeNumber } from "@/lib/format";
 import {
   Loader2,
   Check,
@@ -58,18 +60,25 @@ const DEFAULT_CONFIG: Config = {
   adminPassword: "",
   adminPasswordConfirm: "",
   siteUrl: "http://localhost:3000",
-  siteTitle: "آکادمی نیله",
+  siteTitle: "Neeleh Academy",
   contactEmail: "",
   sessionSecret: "",
   seedCourses: true,
 };
 
-const STEPS = ["محیط", "دیتابیس", "ادمین", "سایت", "امنیت", "نصب"];
+const STEPS_FA = ["محیط", "دیتابیس", "ادمین", "سایت", "امنیت", "نصب"];
+const STEPS_EN = ["Environment", "Database", "Admin", "Site", "Security", "Install"];
 
 export function InstallerWizard() {
   const router = useRouter();
+  const { lang } = useLang();
+  const fa = lang === "fa";
+  const STEPS = fa ? STEPS_FA : STEPS_EN;
   const [step, setStep] = useState(0);
-  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<Config>(() => ({
+    ...DEFAULT_CONFIG,
+    siteTitle: fa ? "آکادمی نیله" : "Neeleh Academy",
+  }));
   const [csrf, setCsrf] = useState("");
   const [checks, setChecks] = useState<EnvCheck[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,10 +103,10 @@ export function InstallerWizard() {
         setLoading(false);
       })
       .catch(() => {
-        setError("ارتباط با سرور برقرار نشد.");
+        setError(fa ? "ارتباط با سرور برقرار نشد." : "Failed to connect to the server.");
         setLoading(false);
       });
-  }, []);
+  }, [fa]);
 
   function update<K extends keyof Config>(key: K, value: Config[K]) {
     setConfig((c) => ({ ...c, [key]: value }));
@@ -152,7 +161,10 @@ export function InstallerWizard() {
       const data = await res.json();
       setDbTestResult(data);
     } catch {
-      setDbTestResult({ success: false, error: "ارتباط برقرار نشد." });
+      setDbTestResult({
+        success: false,
+        error: fa ? "ارتباط برقرار نشد." : "Connection failed.",
+      });
     }
   }
 
@@ -187,16 +199,11 @@ export function InstallerWizard() {
       setInstallResult({ success: data.success, error: data.error });
       if (data.success) {
         setStep(5); // Done
-        // بعد از ۵ ثانیه، به صفحه ورود هدایت کن
-        // (این به کاربر فرصت می‌دهد خلاصه را ببیند)
-        // اما چون page.tsx در رندر بعدی هدایت می‌شود،
-        // این تایمر فقط در صورتی کار می‌کند که صفحه رفرش نشود.
-        // برای امنیت، این رفتار قابل قبول است — نصب‌کننده باید قفل شود.
       } else {
-        setError(data.error || "نصب ناموفق بود.");
+        setError(data.error || (fa ? "نصب ناموفق بود." : "Installation failed."));
       }
     } catch {
-      setError("ارتباط برقرار نشد.");
+      setError(fa ? "ارتباط برقرار نشد." : "Connection failed.");
     } finally {
       setInstalling(false);
     }
@@ -215,13 +222,13 @@ export function InstallerWizard() {
       <div className="min-h-[100svh] flex items-center justify-center px-5">
         <div className="max-w-md text-center">
           <AlertTriangle className="size-10 mx-auto text-amber-600 mb-4" />
-          <h1 className="text-xl font-medium mb-2">خطا</h1>
+          <h1 className="text-xl font-medium mb-2">{fa ? "خطا" : "Error"}</h1>
           <p className="text-sm text-muted-foreground mb-6">{error}</p>
           <button
             onClick={() => router.push("/login")}
             className="inline-flex min-h-[44px] items-center rounded-md bg-foreground text-background px-6 text-sm font-medium"
           >
-            ورود
+            {fa ? "ورود" : "Sign in"}
           </button>
         </div>
       </div>
@@ -235,14 +242,16 @@ export function InstallerWizard() {
         <div className="mx-auto max-w-3xl px-5 sm:px-8 py-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-md bg-foreground text-background font-bold text-lg">
-              ن
+              {fa ? "ن" : "N"}
             </span>
             <div>
-              <div className="text-sm font-medium">آکادمی نیله</div>
-              <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">ویزارد نصب</div>
+              <div className="text-sm font-medium">{fa ? "آکادمی نیله" : "Neeleh Academy"}</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                {fa ? "ویزارد نصب" : "Setup Wizard"}
+              </div>
             </div>
           </div>
-          <div className="text-xs text-muted-foreground">نسخه ۱.۰</div>
+          <div className="text-xs text-muted-foreground">{fa ? "نسخه ۱.۰" : "v1.0"}</div>
         </div>
       </header>
 
@@ -261,7 +270,7 @@ export function InstallerWizard() {
                       : "bg-secondary text-muted-foreground"
                   }`}
                 >
-                  {i < step ? <Check className="size-4" /> : i + 1}
+                  {i < step ? <Check className="size-4" /> : localeNumber(lang, i + 1)}
                 </div>
                 <span className={`text-[10px] ${i <= step ? "text-foreground" : "text-muted-foreground"}`}>{s}</span>
               </div>
@@ -273,26 +282,28 @@ export function InstallerWizard() {
         </div>
 
         {/* Step content */}
-        {step === 0 && <StepEnv checks={checks} />}
+        {step === 0 && <StepEnv checks={checks} fa={fa} />}
         {step === 1 && (
           <StepDb
             config={config}
             update={update}
             testDb={testDb}
             dbTestResult={dbTestResult}
+            fa={fa}
           />
         )}
-        {step === 2 && <StepAdmin config={config} update={update} />}
-        {step === 3 && <StepSite config={config} update={update} />}
+        {step === 2 && <StepAdmin config={config} update={update} fa={fa} />}
+        {step === 3 && <StepSite config={config} update={update} fa={fa} />}
         {step === 4 && (
           <StepSecurity
             config={config}
             update={update}
             regenerateSecret={regenerateSecret}
+            fa={fa}
           />
         )}
         {step === 5 && installResult && (
-          <StepDone config={config} installResult={installResult} />
+          <StepDone config={config} installResult={installResult} fa={fa} />
         )}
 
         {/* Error display */}
@@ -310,8 +321,8 @@ export function InstallerWizard() {
               disabled={step === 0}
               className="flex min-h-[44px] items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
             >
-              <ArrowRight className="size-4 rtl:-scale-x-100" />
-              قبلی
+              <ArrowRight className="size-4 ltr:rotate-180" />
+              {fa ? "قبلی" : "Previous"}
             </button>
 
             {step === 4 ? (
@@ -321,7 +332,9 @@ export function InstallerWizard() {
                 className="flex min-h-[48px] items-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {installing ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}
-                {installing ? "در حال نصب..." : "شروع نصب"}
+                {installing
+                  ? fa ? "در حال نصب..." : "Installing..."
+                  : fa ? "شروع نصب" : "Start Installation"}
               </button>
             ) : (
               <button
@@ -329,8 +342,8 @@ export function InstallerWizard() {
                 disabled={!canProceed()}
                 className="flex min-h-[48px] items-center gap-2 bg-foreground text-background rounded-md px-6 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                بعدی
-                <ArrowLeft className="size-4 rtl:-scale-x-100" />
+                {fa ? "بعدی" : "Next"}
+                <ArrowLeft className="size-4 ltr:rotate-180" />
               </button>
             )}
           </div>
@@ -357,19 +370,24 @@ export function InstallerWizard() {
 
 // ── Step 0: Environment ──
 
-function StepEnv({ checks }: { checks: EnvCheck[] }) {
+function StepEnv({ checks, fa }: { checks: EnvCheck[]; fa: boolean }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-medium tracking-tight mb-2">به نصب‌کننده خوش آمدید</h2>
+        <h2 className="text-2xl font-medium tracking-tight mb-2">
+          {fa ? "به نصب‌کننده خوش آمدید" : "Welcome to the installer"}
+        </h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          این ویزارد شما را در مراحل نصب آکادمی نیله راهنمایی می‌کند — از پیکربندی دیتابیس تا
-          ساخت حساب ادمین. در پایان، سایت شما آماده استفاده خواهد بود.
+          {fa
+            ? "این ویزارد شما را در مراحل نصب آکادمی نیله راهنمایی می‌کند — از پیکربندی دیتابیس تا ساخت حساب ادمین. در پایان، سایت شما آماده استفاده خواهد بود."
+            : "This wizard guides you through setting up Neeleh Academy — from database configuration to creating the administrator account."}
         </p>
       </div>
 
       <div>
-        <h3 className="text-xs uppercase tracking-[0.14em] text-muted-foreground mb-3">بررسی محیط</h3>
+        <h3 className="text-xs uppercase tracking-[0.14em] text-muted-foreground mb-3">
+          {fa ? "بررسی محیط" : "Environment checks"}
+        </h3>
         <ul className="space-y-2">
           {checks.map((c) => (
             <li key={c.name} className="flex items-center gap-3 p-3 rounded-md border border-border bg-card">
@@ -395,21 +413,27 @@ function StepDb({
   update,
   testDb,
   dbTestResult,
+  fa,
 }: {
   config: Config;
   update: <K extends keyof Config>(key: K, value: Config[K]) => void;
   testDb: () => void;
   dbTestResult: { success: boolean; message?: string; error?: string } | null;
+  fa: boolean;
 }) {
   return (
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2 mb-2">
           <Database className="size-5 text-muted-foreground" />
-          <h2 className="text-2xl font-medium tracking-tight">پیکربندی دیتابیس</h2>
+          <h2 className="text-2xl font-medium tracking-tight">
+            {fa ? "پیکربندی دیتابیس" : "Database configuration"}
+          </h2>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          نوع دیتابیس را انتخاب کنید. برای توسعه SQLite کافی است؛ برای سرور واقعی PostgreSQL پیشنهاد می‌شود.
+          {fa
+            ? "نوع دیتابیس را انتخاب کنید. برای توسعه SQLite کافی است؛ برای سرور واقعی PostgreSQL پیشنهاد می‌شود."
+            : "Choose your database engine. SQLite works out of the box for development; PostgreSQL is recommended for production."}
         </p>
       </div>
 
@@ -427,7 +451,9 @@ function StepDb({
           <div className={`size-4 rounded-full border-2 mt-0.5 ${config.dbType === "sqlite" ? "border-foreground bg-foreground" : "border-border"}`} />
           <div>
             <div className="text-sm font-medium">SQLite</div>
-            <div className="text-xs text-muted-foreground mt-0.5">توسعه — فایل محلی، بدون نیاز به سرور</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {fa ? "توسعه — فایل محلی، بدون نیاز به سرور" : "Development — local file, zero setup"}
+            </div>
           </div>
         </button>
         <button
@@ -442,7 +468,9 @@ function StepDb({
           <div className={`size-4 rounded-full border-2 mt-0.5 ${config.dbType === "postgres" ? "border-foreground bg-foreground" : "border-border"}`} />
           <div>
             <div className="text-sm font-medium">PostgreSQL</div>
-            <div className="text-xs text-muted-foreground mt-0.5">تولید — مقیاس‌پذیر و امن</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {fa ? "تولید — مقیاس‌پذیر و امن" : "Production — scalable and reliable"}
+            </div>
           </div>
         </button>
       </div>
@@ -451,7 +479,11 @@ function StepDb({
       {config.dbType === "sqlite" && (
         <div className="rounded-md border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800">
           <CheckCircle2 className="size-4 inline me-2" />
-          دیتابیس SQLite در مسیر <code dir="ltr">db/neeleh.db</code> ایجاد می‌شود. نیازی به پیکربندی اضافه نیست.
+          {fa ? (
+            <>دیتابیس SQLite در مسیر <code dir="ltr">db/neeleh.db</code> ایجاد می‌شود. نیازی به پیکربندی اضافه نیست.</>
+          ) : (
+            <>The SQLite database will be created at <code dir="ltr">db/neeleh.db</code>. No extra setup required.</>
+          )}
         </div>
       )}
 
@@ -459,7 +491,7 @@ function StepDb({
       {config.dbType === "postgres" && (
         <div className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="هاست">
+            <Field label={fa ? "هاست" : "Host"}>
               <input
                 type="text"
                 value={config.postgres.host}
@@ -469,7 +501,7 @@ function StepDb({
                 className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground min-h-[44px] text-start"
               />
             </Field>
-            <Field label="پورت">
+            <Field label={fa ? "پورت" : "Port"}>
               <input
                 type="text"
                 value={config.postgres.port}
@@ -480,7 +512,7 @@ function StepDb({
               />
             </Field>
           </div>
-          <Field label="نام دیتابیس">
+          <Field label={fa ? "نام دیتابیس" : "Database name"}>
             <input
               type="text"
               value={config.postgres.database}
@@ -491,7 +523,7 @@ function StepDb({
             />
           </Field>
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="نام کاربری">
+            <Field label={fa ? "نام کاربری" : "Username"}>
               <input
                 type="text"
                 value={config.postgres.user}
@@ -501,7 +533,7 @@ function StepDb({
                 className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground min-h-[44px] text-start"
               />
             </Field>
-            <Field label="رمز عبور">
+            <Field label={fa ? "رمز عبور" : "Password"}>
               <input
                 type="password"
                 value={config.postgres.password}
@@ -519,7 +551,7 @@ function StepDb({
             className="flex min-h-[44px] items-center gap-2 border border-border rounded-md px-5 text-sm hover:bg-secondary transition-colors"
           >
             <Database className="size-4" />
-            تست اتصال
+            {fa ? "تست اتصال" : "Test connection"}
           </button>
 
           {dbTestResult && (
@@ -533,12 +565,12 @@ function StepDb({
               {dbTestResult.success ? (
                 <>
                   <CheckCircle2 className="size-4 inline me-2" />
-                  {dbTestResult.message || "اتصال موفق بود."}
+                  {dbTestResult.message || (fa ? "اتصال موفق بود." : "Connection successful.")}
                 </>
               ) : (
                 <>
                   <X className="size-4 inline me-2" />
-                  {dbTestResult.error || "اتصال ناموفق بود."}
+                  {dbTestResult.error || (fa ? "اتصال ناموفق بود." : "Connection failed.")}
                 </>
               )}
             </div>
@@ -554,9 +586,11 @@ function StepDb({
 function StepAdmin({
   config,
   update,
+  fa,
 }: {
   config: Config;
   update: <K extends keyof Config>(key: K, value: Config[K]) => void;
+  fa: boolean;
 }) {
   const [showPass, setShowPass] = useState(false);
   const strength = getStrength(config.adminPassword);
@@ -567,24 +601,26 @@ function StepAdmin({
       <div>
         <div className="flex items-center gap-2 mb-2">
           <User className="size-5 text-muted-foreground" />
-          <h2 className="text-2xl font-medium tracking-tight">حساب ادمین</h2>
+          <h2 className="text-2xl font-medium tracking-tight">{fa ? "حساب ادمین" : "Admin account"}</h2>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          حساب مدیریت اصلی را بسازید. این حساب دسترسی کامل به پنل مدیریت خواهد داشت.
+          {fa
+            ? "حساب مدیریت اصلی را بسازید. این حساب دسترسی کامل به پنل مدیریت خواهد داشت."
+            : "Create the primary administrator account with full dashboard access."}
         </p>
       </div>
 
-      <Field label="نام و نام خانوادگی">
+      <Field label={fa ? "نام و نام خانوادگی" : "Full name"}>
         <input
           type="text"
           value={config.adminName}
           onChange={(e) => update("adminName", e.target.value)}
-          placeholder="مثلاً مدیر آکادمی نیله"
+          placeholder={fa ? "مثلاً مدیر آکادمی نیله" : "e.g. Neeleh Academy Director"}
           className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground min-h-[44px]"
         />
       </Field>
 
-      <Field label="شماره موبایل (نام کاربری)">
+      <Field label={fa ? "شماره موبایل (نام کاربری)" : "Phone number (username)"}>
         <input
           type="tel"
           inputMode="tel"
@@ -596,14 +632,14 @@ function StepAdmin({
         />
       </Field>
 
-      <Field label="رمز عبور">
+      <Field label={fa ? "رمز عبور" : "Password"}>
         <div className="relative">
           <input
             type={showPass ? "text" : "password"}
             value={config.adminPassword}
             onChange={(e) => update("adminPassword", e.target.value)}
             dir="ltr"
-            placeholder="حداقل ۸ کاراکتر با حرف و عدد"
+            placeholder={fa ? "حداقل ۸ کاراکتر با حرف و عدد" : "Min 8 characters with letters & numbers"}
             className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground min-h-[44px] text-start pe-10"
           />
           <button
@@ -624,19 +660,23 @@ function StepAdmin({
               />
             </div>
             <span className={`text-xs ${strength === "weak" ? "text-destructive" : strength === "medium" ? "text-amber-600" : "text-emerald-600"}`}>
-              {strength === "weak" ? "ضعیف" : strength === "medium" ? "متوسط" : "قوی"}
+              {strength === "weak"
+                ? fa ? "ضعیف" : "Weak"
+                : strength === "medium"
+                  ? fa ? "متوسط" : "Medium"
+                  : fa ? "قوی" : "Strong"}
             </span>
           </div>
         )}
       </Field>
 
-      <Field label="تکرار رمز عبور">
+      <Field label={fa ? "تکرار رمز عبور" : "Confirm password"}>
         <input
           type={showPass ? "text" : "password"}
           value={config.adminPasswordConfirm}
           onChange={(e) => update("adminPasswordConfirm", e.target.value)}
           dir="ltr"
-          placeholder="رمز عبور را تکرار کنید"
+          placeholder={fa ? "رمز عبور را تکرار کنید" : "Re-enter password"}
           className={`w-full bg-transparent border-b py-3 text-sm outline-none min-h-[44px] text-start ${
             config.adminPasswordConfirm.length > 0 && !passwordsMatch
               ? "border-destructive focus:border-destructive"
@@ -644,7 +684,9 @@ function StepAdmin({
           }`}
         />
         {config.adminPasswordConfirm.length > 0 && !passwordsMatch && (
-          <p className="mt-1 text-xs text-destructive">رمز عبور هم‌خوانی ندارد.</p>
+          <p className="mt-1 text-xs text-destructive">
+            {fa ? "رمز عبور هم‌خوانی ندارد." : "Passwords do not match."}
+          </p>
         )}
       </Field>
     </div>
@@ -669,23 +711,27 @@ function getStrength(pass: string): "weak" | "medium" | "strong" {
 function StepSite({
   config,
   update,
+  fa,
 }: {
   config: Config;
   update: <K extends keyof Config>(key: K, value: Config[K]) => void;
+  fa: boolean;
 }) {
   return (
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2 mb-2">
           <Globe className="size-5 text-muted-foreground" />
-          <h2 className="text-2xl font-medium tracking-tight">تنظیمات سایت</h2>
+          <h2 className="text-2xl font-medium tracking-tight">{fa ? "تنظیمات سایت" : "Site settings"}</h2>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          اطلاعات اصلی سایت را وارد کنید. این مقادیر بعداً از پنل مدیریت قابل تغییر هستند.
+          {fa
+            ? "اطلاعات اصلی سایت را وارد کنید. این مقادیر بعداً از پنل مدیریت قابل تغییر هستند."
+            : "Enter core site details. You can update these anytime from the dashboard."}
         </p>
       </div>
 
-      <Field label="آدرس سایت (URL)">
+      <Field label={fa ? "آدرس سایت (URL)" : "Site URL"}>
         <input
           type="text"
           value={config.siteUrl}
@@ -696,17 +742,17 @@ function StepSite({
         />
       </Field>
 
-      <Field label="عنوان سایت">
+      <Field label={fa ? "عنوان سایت" : "Site title"}>
         <input
           type="text"
           value={config.siteTitle}
           onChange={(e) => update("siteTitle", e.target.value)}
-          placeholder="آکادمی نیله"
+          placeholder={fa ? "آکادمی نیله" : "Neeleh Academy"}
           className="w-full bg-transparent border-b border-border py-3 text-sm outline-none focus:border-foreground min-h-[44px]"
         />
       </Field>
 
-      <Field label="ایمیل تماس (اختیاری)">
+      <Field label={fa ? "ایمیل تماس (اختیاری)" : "Contact email (optional)"}>
         <input
           type="email"
           value={config.contactEmail}
@@ -724,7 +770,9 @@ function StepSite({
           onChange={(e) => update("seedCourses", e.target.checked)}
           className="size-4 accent-foreground"
         />
-        <span className="text-sm">بارگذاری ۲۱ دوره پیش‌فرض آکادمی نیله</span>
+        <span className="text-sm">
+          {fa ? "بارگذاری ۲۱ دوره پیش‌فرض آکادمی نیله" : "Seed default Neeleh Academy courses"}
+        </span>
       </label>
     </div>
   );
@@ -736,10 +784,12 @@ function StepSecurity({
   config,
   update,
   regenerateSecret,
+  fa,
 }: {
   config: Config;
   update: <K extends keyof Config>(key: K, value: Config[K]) => void;
   regenerateSecret: () => void;
+  fa: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -748,6 +798,7 @@ function StepSecurity({
     if (!config.sessionSecret) {
       regenerateSecret();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function copySecret() {
@@ -762,18 +813,19 @@ function StepSecurity({
       <div>
         <div className="flex items-center gap-2 mb-2">
           <Lock className="size-5 text-muted-foreground" />
-          <h2 className="text-2xl font-medium tracking-tight">امنیت</h2>
+          <h2 className="text-2xl font-medium tracking-tight">{fa ? "امنیت" : "Security"}</h2>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          کلید امضای نشست به‌صورت خودکار با ۲۵۶ بیت تصادفی تولید شده است. این کلید برای
-          امنیت کوکی‌ها و نشست‌های کاربران ضروری است.
+          {fa
+            ? "کلید امضای نشست به‌صورت خودکار با ۲۵۶ بیت تصادفی تولید شده است. این کلید برای امنیت کوکی‌ها و نشست‌های کاربران ضروری است."
+            : "A 256-bit random session signing secret has been generated to protect cookies and user sessions."}
         </p>
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            SESSION_SECRET (۲۵۶ بیت)
+            {fa ? "SESSION_SECRET (۲۵۶ بیت)" : "SESSION_SECRET (256-bit)"}
           </label>
           <button
             type="button"
@@ -781,7 +833,7 @@ function StepSecurity({
             className="flex min-h-[36px] items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <RefreshCw className="size-3" />
-            تولید مجدد
+            {fa ? "تولید مجدد" : "Regenerate"}
           </button>
         </div>
         <div className="flex items-center gap-2 bg-card border border-border rounded-md p-3">
@@ -800,16 +852,28 @@ function StepSecurity({
 
       {/* Security checklist */}
       <div className="rounded-md border border-border bg-card p-5 space-y-3">
-        <h3 className="text-xs uppercase tracking-[0.14em] text-muted-foreground">اقدامات امنیتی</h3>
+        <h3 className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          {fa ? "اقدامات امنیتی" : "Security measures"}
+        </h3>
         <ul className="space-y-2 text-sm">
-          {[
-            "فایل .env با مجوز ۰۶۰۰ ایجاد می‌شود (فقط مالک دسترسی دارد).",
-            "رمز عبور با scrypt + salt تصادفی هش می‌شود.",
-            "نشست‌ها در دیتابیس ذخیره می‌شوند — قابل ابطال فوری.",
-            "پس از نصب، فایل .installed ایجاد می‌شود و ویزارد قفل می‌شود.",
-            "CSRF token در همه فرم‌ها اعمال می‌شود.",
-            "Rate limiting روی ورود و API فعال است.",
-          ].map((item, i) => (
+          {(fa
+            ? [
+                "فایل .env با مجوز ۰۶۰۰ ایجاد می‌شود (فقط مالک دسترسی دارد).",
+                "رمز عبور با scrypt + salt تصادفی هش می‌شود.",
+                "نشست‌ها در دیتابیس ذخیره می‌شوند — قابل ابطال فوری.",
+                "پس از نصب، فایل .installed ایجاد می‌شود و ویزارد قفل می‌شود.",
+                "CSRF token در همه فرم‌ها اعمال می‌شود.",
+                "Rate limiting روی ورود و API فعال است.",
+              ]
+            : [
+                ".env file is created with 0600 permissions (owner-only).",
+                "Passwords are hashed with scrypt and a random salt.",
+                "Sessions are stored in the database and can be revoked instantly.",
+                ".installed lockfile disables this wizard after setup completes.",
+                "CSRF tokens are enforced on forms.",
+                "Rate limiting is enabled on login and API endpoints.",
+              ]
+          ).map((item, i) => (
             <li key={i} className="flex items-start gap-2">
               <Shield className="size-3.5 text-emerald-600 shrink-0 mt-0.5" />
               <span className="text-muted-foreground">{item}</span>
@@ -822,7 +886,9 @@ function StepSecurity({
       {config.siteUrl.startsWith("http://") && !config.siteUrl.includes("localhost") && (
         <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
           <AlertTriangle className="size-4 inline me-2" />
-          آدرس سایت HTTP است. برای تولید، HTTPS پیشنهاد می‌شود.
+          {fa
+            ? "آدرس سایت HTTP است. برای تولید، HTTPS پیشنهاد می‌شود."
+            : "Site URL uses HTTP. HTTPS is strongly recommended for production."}
         </div>
       )}
     </div>
@@ -833,10 +899,11 @@ function StepSecurity({
 
 function StepDone({
   config,
-  installResult,
+  fa,
 }: {
   config: Config;
   installResult: { success: boolean; error?: string };
+  fa: boolean;
 }) {
   const router = useRouter();
 
@@ -847,28 +914,34 @@ function StepDone({
       </div>
 
       <div>
-        <h2 className="text-2xl font-medium tracking-tight mb-2">نصب کامل شد! 🎉</h2>
+        <h2 className="text-2xl font-medium tracking-tight mb-2">
+          {fa ? "نصب کامل شد! 🎉" : "Installation complete!"}
+        </h2>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">
-          آکادمی نیله با موفقیت نصب شد. شما اکنون می‌توانید وارد پنل مدیریت شوید.
+          {fa
+            ? "آکادمی نیله با موفقیت نصب شد. شما اکنون می‌توانید وارد پنل مدیریت شوید."
+            : "Neeleh Academy has been installed successfully. You can now sign in to the dashboard."}
         </p>
       </div>
 
       <div className="rounded-md border border-border bg-card p-5 text-start space-y-2 max-w-md mx-auto">
-        <div className="text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">خلاصه</div>
+        <div className="text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+          {fa ? "خلاصه" : "Summary"}
+        </div>
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">نام ادمین:</span>
+          <span className="text-muted-foreground">{fa ? "نام ادمین:" : "Admin name:"}</span>
           <span className="font-medium">{config.adminName}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">شماره موبایل:</span>
+          <span className="text-muted-foreground">{fa ? "شماره موبایل:" : "Phone:"}</span>
           <span dir="ltr" className="font-medium">{config.adminPhone}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">دیتابیس:</span>
+          <span className="text-muted-foreground">{fa ? "دیتابیس:" : "Database:"}</span>
           <span className="font-medium">{config.dbType === "sqlite" ? "SQLite" : "PostgreSQL"}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">آدرس سایت:</span>
+          <span className="text-muted-foreground">{fa ? "آدرس سایت:" : "Site URL:"}</span>
           <span dir="ltr" className="font-medium">{config.siteUrl}</span>
         </div>
       </div>
@@ -878,13 +951,17 @@ function StepDone({
           onClick={() => router.push("/login")}
           className="flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 bg-foreground text-background rounded-md px-8 text-sm font-medium hover:opacity-90 transition-opacity"
         >
-          ورود به پنل مدیریت
-          <ArrowLeft className="size-4 rtl:-scale-x-100" />
+          {fa ? "ورود به پنل مدیریت" : "Go to Dashboard Login"}
+          <ArrowLeft className="size-4 ltr:rotate-180" />
         </button>
       </div>
 
       <p className="text-xs text-muted-foreground mt-4">
-        برای امنیت، ویزارد نصب قفل شده است. برای نصب مجدد، فایل <code dir="ltr">.installed</code> را حذف کنید.
+        {fa ? (
+          <>برای امنیت، ویزارد نصب قفل شده است. برای نصب مجدد، فایل <code dir="ltr">.installed</code> را حذف کنید.</>
+        ) : (
+          <>For security, the setup wizard is now locked. Remove <code dir="ltr">.installed</code> to re-run it.</>
+        )}
       </p>
     </div>
   );

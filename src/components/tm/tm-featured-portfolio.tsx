@@ -6,6 +6,8 @@ import { useLang } from "@/components/language-provider";
 import { CourseSoftwareArtwork } from "@/components/course-software-svg";
 import {
   OFFICE_DISCIPLINE_META,
+  formatOfficeArea,
+  formatOfficeYear,
   normalizeOfficeDiscipline,
   parseProjectMonograph,
   type OfficeProjectDTO,
@@ -59,7 +61,9 @@ export function TmFeaturedPortfolio({
                     <span className="font-semibold text-[var(--tm-main)] tabular-nums">
                       {String(idx + 1).padStart(2, "0")} · {fa ? discMeta.shortFa : discMeta.shortEn}
                     </span>
-                    <span className="text-[var(--tm-muted)] tabular-nums">{proj.year}</span>
+                    <span className="text-[var(--tm-muted)] tabular-nums">
+                      {formatOfficeYear(lang, proj.year)}
+                    </span>
                   </div>
 
                   <div className="h-44 mb-4 overflow-hidden border border-[var(--tm-hairline)] bg-[var(--tm-white)]">
@@ -91,7 +95,7 @@ export function TmFeaturedPortfolio({
                           ? ` · ${plateCount} رندر و نقشه`
                           : ` · ${plateCount} plates`
                         : proj.areaSqm
-                          ? ` · ${proj.areaSqm}`
+                          ? ` · ${formatOfficeArea(lang, proj.areaSqm)}`
                           : ""}
                     </span>
                   </div>

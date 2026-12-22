@@ -1,5 +1,9 @@
 import { db } from "@/lib/db";
 import { IBN_SINA_MONOGRAPH, IBN_SINA_SLUG } from "@/lib/ibn-sina-monograph";
+import {
+  HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH,
+  HOUSE_OF_SOFT_THRESHOLDS_SLUG,
+} from "@/lib/house-of-soft-thresholds-monograph";
 
 const IBN_SINA_SEED_RECORD = {
   slug: IBN_SINA_SLUG,
@@ -39,8 +43,48 @@ const IBN_SINA_SEED_RECORD = {
   sortOrder: 0,
 };
 
+const HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD = {
+  slug: HOUSE_OF_SOFT_THRESHOLDS_SLUG,
+  titleFa: "خانه آستانه‌های نرم (آقای تسلیمی) · معماری آجری، فولاد و تحلیل سایت",
+  titleEn: "House of Soft Thresholds (Mr. Taslimi) · Brick, Steel & Courtyard Dwelling",
+  discipline: "ARCHITECTURE",
+  status: "COMPLETED",
+  clientFa: "آقای تسلیمی",
+  clientEn: "Mr. Taslimi",
+  locationFa: "بافت مسکونی کم‌ارتفاع · پلاک ۳/۳",
+  locationEn: "Low-Rise Residential District · No. 3/3",
+  year: "۱۴۰۱",
+  areaSqm: "خانه خانوادگی (حیاط + ایوان + زیرزمین)",
+  lodLevel: "Site Analysis + Phase-2 Details (1:5–1:30)",
+  softwareStack: "AutoCAD · Rhino · SketchUp · GIS · Lumion · Enscape",
+  artworkKey: "autocad",
+  coverImageUrl:
+    "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__1__28cbd8ed.webp",
+  summaryFa:
+    "خانه‌ای خانوادگی با کانسپت توالی آستانه‌های آرام میان زیست درونی و جهان بیرون؛ تلفیق آجر روشن، قوس‌های کم‌عمق و پرگولای فولادی مشکی، سنگ‌فرش هندسی حیاط و تحلیل کامل بستر شهری (برای آقای تسلیمی، ۱۴۰۱).",
+  summaryEn:
+    "A family dwelling conceived as a sequence of quiet thresholds between interior life and the outer world—light-toned brick arches, restrained black steel pergola, geometric courtyard paving, and full urban site analysis (For Mr. Taslimi, 1401).",
+  challengeFa:
+    "برقراری تعادل میان گشودگی بصری و حریم خصوصی در یک بافت مسکونی فشرده، مهار نویز محورهای اصلی مجاور، و حل دقیق جزئیات اجرایی پایه‌های ۴۲ سانتی‌متری آجری–سنگی همراه با هسته سازه‌ای فولادی و عایق حرارتی.",
+  challengeEn:
+    "Balancing visual openness with domestic privacy inside a compact residential grain, buffering traffic noise from nearby arterial roads, and resolving thermal-break detailing for 42 cm brick-and-stone facade piers.",
+  solutionFa:
+    "شکل‌دهی جداره بیرونی با پنل‌های طوسی و کورتن و دروازه چوب–برنز به‌عنوان نخستین آستانه، سازمان‌دهی پنج دهانه قوسی ۱۰۷ سانتی‌متری رو به حیاط با پرگولای خطی مشکی، و مستندسازی دقیق شیت‌های A، B01، D02، D03 و D04 از مقیاس ۱:۳۰ تا ۱:۵.",
+  solutionEn:
+    "Composed a quiet street threshold in grey cladding, weathered Corten, and bronze/timber gate; articulated five 107 cm arched courtyard bays with a black steel pergola; and delivered complete construction sheets A, B01, D02, D03, and D04 (1:30 to 1:5).",
+  deliverablesFa:
+    "تحلیل بستر شهری، بافت مسکونی، معابر، نور، باد و همجواری فضای سبز (دفترچه PDF و ۵ لایه GIS)\nشیت نمای اصلی و پلان افقی ایوان و حیاط با مدول دهانه‌های ۱۰۷ سانتی‌متری (Sheet A · 1:30)\nجزئیات اجرایی پایه‌های آجری، بلوک‌های سنگی، هسته فولادی ۱۲×۱۲ و عایق XPS (B01 / D02 / D03 / D04)\nرندرهای روز و گرگ‌ومیش حیاط، ایوان سرپوشیده با آشپزخانه فضای باز و دیوار معبر (پلاک ۳/۳)",
+  deliverablesEn:
+    "Urban context, residential fabric, road hierarchy, solar/wind & green-space site analysis (PDF dossier & 5 GIS layers)\nFront courtyard elevation & horizontal top-view plan at 107 cm modular bay spacing (Sheet A · 1:30)\nConstruction detailing of brick piers, stone plinth blocks, 12×12 cm steel SHS core & XPS insulation (Sheets B01–D04)\nDaylight & dusk architectural visualization of courtyard, covered loggia terrace & street entry wall (No. 3/3)",
+  galleryJson: JSON.stringify(HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH),
+  featured: true,
+  published: true,
+  sortOrder: 1,
+};
+
 const SEED_OFFICE_PROJECTS = [
   IBN_SINA_SEED_RECORD,
+  HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
   {
     slug: "zaferanieh-bim-mixed-tower",
     titleFa: "برج مسکونی–اداری زعفرانیه · مهندسی BIM",
@@ -75,7 +119,7 @@ const SEED_OFFICE_PROJECTS = [
       "Federated Revit LOD 350 multi-discipline model\nResolved clash detection dossier (Arch / Str / MEP)\nLive model-linked 5D BOQ schedules\nSite-ready coordinated construction sheet set",
     featured: true,
     published: true,
-    sortOrder: 1,
+    sortOrder: 2,
   },
   {
     slug: "damghan-parametric-brick-pavilion",
@@ -111,7 +155,7 @@ const SEED_OFFICE_PROJECTS = [
       "Parametric Grasshopper geometry & Ladybug solar study\nNumbered brick-course erection templates\nSeismic steel substructure & anchor detailing\nComplete architectural concept & Phase-2 dossier",
     featured: true,
     published: true,
-    sortOrder: 2,
+    sortOrder: 3,
   },
   {
     slug: "mashhad-specialist-clinic-phase2",
@@ -147,7 +191,7 @@ const SEED_OFFICE_PROJECTS = [
       "140+ Phase-2 architectural & interior finish sheets\nAcoustic partition schedules, medical doors & ceiling details\nPre-construction Enscape lighting & material renders\nMedical gas & HVAC ceiling coordination overlays",
     featured: true,
     published: true,
-    sortOrder: 3,
+    sortOrder: 4,
   },
   {
     slug: "isfahan-plaza-gfrc-canopy",
@@ -183,7 +227,7 @@ const SEED_OFFICE_PROJECTS = [
       "Rationalized NURBS surface & mold clustering optimization\nCNC shop drawings and GFRC panel anchorage details\n3D surveying coordinate schedules for site erection\nStructural facade engineer coordination package",
     featured: true,
     published: true,
-    sortOrder: 4,
+    sortOrder: 5,
   },
   {
     slug: "neeleh-ai-phase2-qa-pipeline",
@@ -219,7 +263,7 @@ const SEED_OFFICE_PROJECTS = [
       "Dynamo sheet-generation & auto-tagging scripts\nAutomated BIM model QA/QC health validator\nDigital compliance checklist for National Building Codes\nTeam deployment playbook & workflow handover",
     featured: true,
     published: true,
-    sortOrder: 5,
+    sortOrder: 6,
   },
   {
     slug: "shiraz-mixed-use-digital-twin",
@@ -255,12 +299,13 @@ const SEED_OFFICE_PROJECTS = [
       "Unified commercial & hospitality BIM model\n4D construction staging sequence simulation\nDay & dusk architectural visualization suite\nFacility-management (FM) structured asset hierarchy",
     featured: false,
     published: true,
-    sortOrder: 6,
+    sortOrder: 7,
   },
 ];
 
 let seededOnce = false;
 let ibnSinaSyncedOnce = false;
+let softThresholdsSyncedOnce = false;
 
 export async function ensureOfficePortfolioSeeded(): Promise<number> {
   if (!ibnSinaSyncedOnce) {
@@ -284,21 +329,46 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
     ibnSinaSyncedOnce = true;
   }
 
+  if (!softThresholdsSyncedOnce) {
+    const existingSoftThresholds = await db.officeProject.findUnique({
+      where: { slug: HOUSE_OF_SOFT_THRESHOLDS_SLUG },
+      select: { id: true, galleryJson: true, coverImageUrl: true },
+    });
+    if (
+      !existingSoftThresholds ||
+      existingSoftThresholds.coverImageUrl !==
+        HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD.coverImageUrl ||
+      existingSoftThresholds.galleryJson !==
+        HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD.galleryJson
+    ) {
+      await db.officeProject.upsert({
+        where: { slug: HOUSE_OF_SOFT_THRESHOLDS_SLUG },
+        update: {
+          ...HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
+        },
+        create: HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
+      });
+    }
+    softThresholdsSyncedOnce = true;
+  }
+
   if (seededOnce) {
     const existing = await db.officeProject.count();
     if (existing > 0) return existing;
   }
 
   const count = await db.officeProject.count();
-  if (count > 1) {
+  if (count > 2) {
     seededOnce = true;
     return count;
   }
 
   for (const item of SEED_OFFICE_PROJECTS) {
+    const isFlagship =
+      item.slug === IBN_SINA_SLUG || item.slug === HOUSE_OF_SOFT_THRESHOLDS_SLUG;
     await db.officeProject.upsert({
       where: { slug: item.slug },
-      update: item.slug === IBN_SINA_SLUG ? item : {},
+      update: isFlagship ? item : {},
       create: item,
     });
   }

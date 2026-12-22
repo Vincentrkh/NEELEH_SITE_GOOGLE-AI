@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useLang } from "@/components/language-provider";
 import { StudioSessionManager } from "@/components/studio-session-manager";
 import { AiCourseStudioPanel } from "@/components/ai-course-studio-panel";
 import { COURSE_SVG_LIBRARY, type SanitizedAiCourseDraft } from "@/lib/domain/ai-course-schema";
@@ -101,6 +102,8 @@ const EMPTY_COURSE: CourseData = {
 export function CourseEditor({ initial }: { initial?: CourseData }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [data, setData] = useState<CourseData>(
     initial
       ? {

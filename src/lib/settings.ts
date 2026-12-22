@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
+import { toEnDigits } from "@/lib/format";
 
 /**
  * تنظیمات سایت — key-value از دیتابیس با کش React + Next.js (site-settings).
@@ -147,5 +148,6 @@ export function localizedSetting(
   const faVal = settings[key] ?? "";
   if (lang !== "en") return faVal;
   const enVal = settings[key + "En"];
-  return enVal && enVal.trim() ? enVal : faVal;
+  if (enVal && enVal.trim()) return enVal;
+  return toEnDigits(faVal);
 }

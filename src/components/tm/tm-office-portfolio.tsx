@@ -13,6 +13,8 @@ import {
   OFFICE_DISCIPLINE_META,
   OFFICE_PROJECT_STATUSES,
   OFFICE_STATUS_META,
+  formatOfficeArea,
+  formatOfficeYear,
   normalizeOfficeDiscipline,
   normalizeOfficeStatus,
   parseProjectMonograph,
@@ -212,7 +214,7 @@ export function TmOfficePortfolio({
                         {indexLabel} · {fa ? discMeta.shortFa : discMeta.shortEn}
                       </span>
                       <span className="text-[11.5px] font-medium text-[var(--tm-dark)] tabular-nums">
-                        {proj.year} · {fa ? statusMeta.fa : statusMeta.en}
+                        {formatOfficeYear(lang, proj.year)} · {fa ? statusMeta.fa : statusMeta.en}
                       </span>
                     </div>
 
@@ -246,7 +248,7 @@ export function TmOfficePortfolio({
                               ? ` · ${plateCount} رندر و نقشه`
                               : ` · ${plateCount} plates`
                             : proj.areaSqm
-                              ? ` · ${proj.areaSqm}`
+                              ? ` · ${formatOfficeArea(lang, proj.areaSqm)}`
                               : ""}
                         </span>
                       </p>
@@ -330,7 +332,7 @@ export function TmOfficePortfolio({
                     ? OFFICE_DISCIPLINE_META[normalizeOfficeDiscipline(selected.discipline)].fa
                     : OFFICE_DISCIPLINE_META[normalizeOfficeDiscipline(selected.discipline)].en}
                   {" · "}
-                  {selected.year}
+                  {formatOfficeYear(lang, selected.year)}
                 </span>
                 <button
                   type="button"
@@ -367,13 +369,13 @@ export function TmOfficePortfolio({
                 <div>
                   <span className="tm-drawer-kicker">{fa ? "موقعیت و سال" : "LOCATION"}</span>
                   <p>
-                    {(fa ? selected.locationFa : selected.locationEn) || "—"} ({selected.year})
+                    {(fa ? selected.locationFa : selected.locationEn) || "—"} ({formatOfficeYear(lang, selected.year)})
                   </p>
                 </div>
                 <div>
                   <span className="tm-drawer-kicker">{fa ? "زیربنا / مقیاس" : "SCALE / LOD"}</span>
                   <p className="tabular-nums">
-                    {[selected.areaSqm, selected.lodLevel].filter(Boolean).join(" · ") || "—"}
+                    {[formatOfficeArea(lang, selected.areaSqm), selected.lodLevel].filter(Boolean).join(" · ") || "—"}
                   </p>
                 </div>
                 <div>

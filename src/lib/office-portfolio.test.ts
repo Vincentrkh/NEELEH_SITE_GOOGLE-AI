@@ -10,6 +10,7 @@ import {
   splitDeliverables,
 } from "./office-portfolio";
 import { IBN_SINA_MONOGRAPH } from "./ibn-sina-monograph";
+import { HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH } from "./house-of-soft-thresholds-monograph";
 
 describe("office portfolio helpers", () => {
   it("normalizes discipline and status safely with defaults", () => {
@@ -71,6 +72,26 @@ describe("office portfolio helpers", () => {
       } else {
         assert.ok(plate.url.endsWith(".svg"), `Expected .svg B&W drawing for ${plate.id}`);
       }
+    }
+  });
+
+  it("verifies House of Soft Thresholds monograph structure and all 14 webp assets <= 300KB", () => {
+    const parsed = parseProjectMonograph(
+      JSON.stringify(HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH),
+    );
+    assert.equal(parsed.plates.length, 14);
+    assert.equal(parsed.materials.length, 4);
+    assert.equal(parsed.softwareTools.length, 6);
+    assert.equal(parsed.specs.length, 6);
+
+    const publicDir = path.join(process.cwd(), "public");
+    const maxBytes = 300 * 1024;
+    for (const plate of HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH.plates) {
+      const rel = plate.url.replace(/^\/+/, "");
+      const fullPath = path.join(publicDir, rel);
+      assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
+      const size = fs.statSync(fullPath).size;
+      assert.ok(size <= maxBytes, `Asset ${plate.url} exceeds 300KB (${size} bytes)`);
     }
   });
 });

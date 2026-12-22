@@ -627,11 +627,11 @@ export function QuickBankAdmin({
                 onChange={(e) => setItemForm({ ...itemForm, pricingModel: e.target.value })}
                 className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
-                <option value="OPEN_SOURCE">OPEN_SOURCE (رایگان متن‌باز)</option>
-                <option value="FREE">FREE (رایگان)</option>
-                <option value="FREEMIUM">FREEMIUM (پایه رایگان)</option>
-                <option value="PAID">PAID (پولی)</option>
-                <option value="OFFICIAL">OFFICIAL (سند رسمی / صنعتی)</option>
+                <option value="OPEN_SOURCE">{fa ? "OPEN_SOURCE (رایگان متن‌باز)" : "OPEN_SOURCE (Free & Open Source)"}</option>
+                <option value="FREE">{fa ? "FREE (رایگان)" : "FREE (Free)"}</option>
+                <option value="FREEMIUM">{fa ? "FREEMIUM (پایه رایگان)" : "FREEMIUM (Freemium)"}</option>
+                <option value="PAID">{fa ? "PAID (پولی)" : "PAID (Paid / Commercial)"}</option>
+                <option value="OFFICIAL">{fa ? "OFFICIAL (سند رسمی / صنعتی)" : "OFFICIAL (Official / Standard)"}</option>
               </select>
             </label>
 
@@ -712,10 +712,10 @@ export function QuickBankAdmin({
                     onChange={(e) => setItemForm({ ...itemForm, availableInIran: e.target.value })}
                     className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   >
-                    <option value="AVAILABLE">AVAILABLE (موجود در ایران)</option>
-                    <option value="LIMITED_IMPORT">LIMITED_IMPORT (واردات محدود / سفارشی)</option>
-                    <option value="NOT_IN_IRAN">NOT_IN_IRAN (فعلاً در ایران نیست)</option>
-                    <option value="NA">NA (نامشخص / بین‌المللی)</option>
+                    <option value="AVAILABLE">{fa ? "AVAILABLE (موجود در ایران)" : "AVAILABLE (Available in Iran)"}</option>
+                    <option value="LIMITED_IMPORT">{fa ? "LIMITED_IMPORT (واردات محدود / سفارشی)" : "LIMITED_IMPORT (Limited Import)"}</option>
+                    <option value="NOT_IN_IRAN">{fa ? "NOT_IN_IRAN (فعلاً در ایران نیست)" : "NOT_IN_IRAN (Not Yet in Iran)"}</option>
+                    <option value="NA">{fa ? "NA (نامشخص / بین‌المللی)" : "NA (Global / N/A)"}</option>
                   </select>
                 </label>
 
@@ -724,7 +724,7 @@ export function QuickBankAdmin({
                   <input
                     value={itemForm.materialPropertiesFa}
                     onChange={(e) => setItemForm({ ...itemForm, materialPropertiesFa: e.target.value })}
-                    placeholder="مقاومت خمشی بالا | وزن کم | ضدحریق کلاس A1"
+                    placeholder={fa ? "مقاومت خمشی بالا | وزن کم | ضدحریق کلاس A1" : "High flexural strength | Lightweight | Fire class A1"}
                     className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
                   />
                 </label>
@@ -877,16 +877,16 @@ export function QuickBankAdmin({
                 onChange={(e) => setSourceForm({ ...sourceForm, kind: e.target.value })}
                 className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
-                <option value="PORTAL">PORTAL (پرتال و مارکت‌پلیس جهانی)</option>
-                <option value="DYNAMO_PKG">DYNAMO_PKG (رجیستری DynamoPackages)</option>
-                <option value="BLENDER_EXT">BLENDER_EXT (مخزن Blender Extensions)</option>
-                <option value="NPM_REGISTRY">NPM_REGISTRY (پکیج‌های npm WebBIM)</option>
-                <option value="PYPI_JSON">PYPI_JSON (پکیج‌های پایتون PyPI)</option>
-                <option value="HF_SPACES">HF_SPACES (اپ‌های هوش مصنوعی HuggingFace)</option>
-                <option value="GITHUB_TOPIC">GITHUB_TOPIC (کشف موضوعی مخازن گیت‌هاب)</option>
-                <option value="GITHUB">GITHUB (مخزن مشخص گیت‌هاب)</option>
-                <option value="RSS">RSS (فید RSS/Atom خودکار)</option>
-                <option value="IR_REGISTRY">IR_REGISTRY (مرجع رسمی ایران)</option>
+                <option value="PORTAL">{fa ? "PORTAL (پرتال و مارکت‌پلیس جهانی)" : "PORTAL (Global Hub / Marketplace)"}</option>
+                <option value="DYNAMO_PKG">{fa ? "DYNAMO_PKG (رجیستری DynamoPackages)" : "DYNAMO_PKG (DynamoPackages Registry)"}</option>
+                <option value="BLENDER_EXT">{fa ? "BLENDER_EXT (مخزن Blender Extensions)" : "BLENDER_EXT (Blender Extensions API)"}</option>
+                <option value="NPM_REGISTRY">{fa ? "NPM_REGISTRY (پکیج‌های npm WebBIM)" : "NPM_REGISTRY (npm WebBIM Packages)"}</option>
+                <option value="PYPI_JSON">{fa ? "PYPI_JSON (پکیج‌های پایتون PyPI)" : "PYPI_JSON (PyPI Python Registry)"}</option>
+                <option value="HF_SPACES">{fa ? "HF_SPACES (اپ‌های هوش مصنوعی HuggingFace)" : "HF_SPACES (HuggingFace AI Spaces)"}</option>
+                <option value="GITHUB_TOPIC">{fa ? "GITHUB_TOPIC (کشف موضوعی مخازن گیت‌هاب)" : "GITHUB_TOPIC (GitHub Topic Discovery)"}</option>
+                <option value="GITHUB">{fa ? "GITHUB (مخزن مشخص گیت‌هاب)" : "GITHUB (GitHub Repository)"}</option>
+                <option value="RSS">{fa ? "RSS (فید RSS/Atom خودکار)" : "RSS (Auto RSS/Atom Feed)"}</option>
+                <option value="IR_REGISTRY">{fa ? "IR_REGISTRY (مرجع رسمی ایران)" : "IR_REGISTRY (Iran Official Registry)"}</option>
               </select>
             </label>
             <label className="space-y-1">
@@ -896,11 +896,11 @@ export function QuickBankAdmin({
                 onChange={(e) => setSourceForm({ ...sourceForm, ecosystemGroup: e.target.value })}
                 className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               >
-                <option value="PLUGIN_HUB">PLUGIN_HUB (مارکت‌پلیس افزونه‌ها)</option>
-                <option value="CODE_AND_PACKAGES">CODE_AND_PACKAGES (کد، پکیج‌ها و سایت‌های مستقل)</option>
-                <option value="AI_DIRECTORY">AI_DIRECTORY (دایرکتوری‌های هوش مصنوعی)</option>
-                <option value="MATERIAL_DATABASE">MATERIAL_DATABASE (بانک‌های جهانی مصالح)</option>
-                <option value="CODES_AND_IR">CODES_AND_IR (استانداردها و مراجع ایران)</option>
+                <option value="PLUGIN_HUB">{fa ? "PLUGIN_HUB (مارکت‌پلیس افزونه‌ها)" : "PLUGIN_HUB (Plugin Marketplaces)"}</option>
+                <option value="CODE_AND_PACKAGES">{fa ? "CODE_AND_PACKAGES (کد، پکیج‌ها و سایت‌های مستقل)" : "CODE_AND_PACKAGES (Repos & Packages)"}</option>
+                <option value="AI_DIRECTORY">{fa ? "AI_DIRECTORY (دایرکتوری‌های هوش مصنوعی)" : "AI_DIRECTORY (AI Directories)"}</option>
+                <option value="MATERIAL_DATABASE">{fa ? "MATERIAL_DATABASE (بانک‌های جهانی مصالح)" : "MATERIAL_DATABASE (Global Material Databases)"}</option>
+                <option value="CODES_AND_IR">{fa ? "CODES_AND_IR (استانداردها و مراجع ایران)" : "CODES_AND_IR (Codes & Iran Registries)"}</option>
               </select>
             </label>
             <label className="space-y-1">
@@ -952,7 +952,7 @@ export function QuickBankAdmin({
               <input
                 value={sourceForm.catalogScaleFa}
                 onChange={(e) => setSourceForm({ ...sourceForm, catalogScaleFa: e.target.value })}
-                placeholder="مثلاً: ۳٬۱۰۰+ پکیج زنده"
+                placeholder={fa ? "مثلاً: ۳٬۱۰۰+ پکیج زنده" : "e.g. 3,100+ live packages"}
                 className="w-full h-8 min-h-0 rounded border border-border bg-background px-2.5"
               />
             </label>

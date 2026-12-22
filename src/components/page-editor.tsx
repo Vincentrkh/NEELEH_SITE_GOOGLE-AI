@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useLang } from "@/components/language-provider";
 import { Loader2, Save, Eye, EyeOff } from "lucide-react";
 
 export type PageData = {
@@ -29,6 +30,8 @@ const EMPTY: PageData = {
 export function PageEditor({ initial }: { initial?: PageData }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { lang } = useLang();
+  const fa = lang === "fa";
   const [data, setData] = useState<PageData>(initial ?? EMPTY);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -41,7 +44,11 @@ export function PageEditor({ initial }: { initial?: PageData }) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!data.title.trim()) {
-      toast({ title: "خطا", description: "عنوان الزامی است", variant: "destructive" });
+      toast({
+        title: fa ? "خطا" : "Error",
+        description: fa ? "عنوان الزامی است" : "Title is required",
+        variant: "destructive",
+      });
       return;
     }
     setBusy(true);
@@ -54,14 +61,22 @@ export function PageEditor({ initial }: { initial?: PageData }) {
       });
       const result = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast({ title: "خطا", description: result.error, variant: "destructive" });
+        toast({ title: fa ? "خطا" : "Error", description: result.error, variant: "destructive" });
         return;
       }
-      toast({ title: isEdit ? "صفحه به‌روزرسانی شد" : "صفحه ساخته شد" });
+      toast({
+        title: isEdit
+          ? fa ? "صفحه به‌روزرسانی شد" : "Page updated"
+          : fa ? "صفحه ساخته شد" : "Page created",
+      });
       router.push("/dashboard/pages");
       router.refresh();
     } catch {
-      toast({ title: "خطا", description: "ارتباط برقرار نشد", variant: "destructive" });
+      toast({
+        title: fa ? "خطا" : "Error",
+        description: fa ? "ارتباط برقرار نشد" : "Connection failed",
+        variant: "destructive",
+      });
     } finally {
       setBusy(false);
     }
@@ -71,7 +86,9 @@ export function PageEditor({ initial }: { initial?: PageData }) {
     <form onSubmit={onSubmit} className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5">
         <span className="text-xs font-medium text-muted-foreground">
-          {isEdit ? "ویرایش صفحه ایستا" : "ایجاد صفحه ایستا"}
+          {isEdit
+            ? fa ? "ویرایش صفحه ایستا" : "Edit Static Page"
+            : fa ? "ایجاد صفحه ایستا" : "Create Static Page"}
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -79,7 +96,7 @@ export function PageEditor({ initial }: { initial?: PageData }) {
             onClick={() => router.back()}
             className="flex h-7 items-center px-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            انصراف
+            {fa ? "انصراف" : "Cancel"}
           </button>
           <button
             type="submit"
@@ -87,7 +104,9 @@ export function PageEditor({ initial }: { initial?: PageData }) {
             className="flex h-7 items-center gap-1.5 bg-foreground text-background rounded-md px-3 text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {busy ? <Loader2 className="size-3 animate-spin" /> : <Save className="size-3" />}
-            {isEdit ? "ذخیره تغییرات" : "ساخت صفحه"}
+            {isEdit
+              ? fa ? "ذخیره تغییرات" : "Save changes"
+              : fa ? "ساخت صفحه" : "Create page"}
           </button>
         </div>
       </div>
@@ -99,14 +118,14 @@ export function PageEditor({ initial }: { initial?: PageData }) {
               type="text"
               value={data.title}
               onChange={(e) => update("title", e.target.value)}
-              placeholder="عنوان صفحه..."
+              placeholder={fa ? "عنوان صفحه..." : "Page title..."}
               className="w-full bg-transparent border-b border-border py-1 text-base font-medium outline-none focus:border-foreground transition-colors"
             />
             <input
               type="text"
               value={data.slug}
               onChange={(e) => update("slug", e.target.value)}
-              placeholder="slug (اختیاری — خودکار)"
+              placeholder={fa ? "slug (اختیاری — خودکار)" : "slug (optional — auto-generated)"}
               dir="ltr"
               className="w-full bg-transparent border-b border-border py-1 text-xs text-muted-foreground outline-none focus:border-foreground transition-colors text-start"
             />
@@ -115,14 +134,14 @@ export function PageEditor({ initial }: { initial?: PageData }) {
             type="text"
             value={data.excerpt}
             onChange={(e) => update("excerpt", e.target.value)}
-            placeholder="خلاصه کوتاه (اختیاری)..."
+            placeholder={fa ? "خلاصه کوتاه (اختیاری)..." : "Short excerpt (optional)..."}
             className="w-full bg-transparent border-b border-border py-1 text-xs text-muted-foreground outline-none focus:border-foreground transition-colors"
           />
 
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-                محتوای صفحه (Markdown)
+                {fa ? "محتوای صفحه (Markdown)" : "Page Content (Markdown)"}
               </label>
               <button
                 type="button"
@@ -130,7 +149,7 @@ export function PageEditor({ initial }: { initial?: PageData }) {
                 className="flex h-6 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 {preview ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
-                {preview ? "ویرایش" : "پیش‌نمایش"}
+                {preview ? (fa ? "ویرایش" : "Edit") : (fa ? "پیش‌نمایش" : "Preview")}
               </button>
             </div>
             {preview ? (
@@ -147,16 +166,24 @@ export function PageEditor({ initial }: { initial?: PageData }) {
                   }
                   return <p key={i} className="text-xs leading-6 mb-2">{t}</p>;
                 })}
-                {!data.content && <p className="text-muted-foreground text-xs">محتوایی برای پیش‌نمایش نیست.</p>}
+                {!data.content && (
+                  <p className="text-muted-foreground text-xs">
+                    {fa ? "محتوایی برای پیش‌نمایش نیست." : "No content to preview."}
+                  </p>
+                )}
               </div>
             ) : (
               <textarea
                 value={data.content}
                 onChange={(e) => update("content", e.target.value)}
                 rows={12}
-                placeholder={"# عنوان بخش\n\nمتن پاراگراف...\n\n- آیتم لیست"}
+                placeholder={
+                  fa
+                    ? "# عنوان بخش\n\nمتن پاراگراف...\n\n- آیتم لیست"
+                    : "# Section Heading\n\nParagraph text...\n\n- List item"
+                }
                 className="w-full bg-card border border-border rounded-md p-2.5 text-xs font-mono outline-none focus:border-foreground transition-colors resize-y min-h-[250px]"
-                dir="rtl"
+                dir={fa ? "rtl" : "ltr"}
               />
             )}
           </div>
@@ -164,14 +191,16 @@ export function PageEditor({ initial }: { initial?: PageData }) {
 
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-2.5">
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">وضعیت انتشار</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              {fa ? "وضعیت انتشار" : "Publish status"}
+            </label>
             <select
               value={data.status}
               onChange={(e) => update("status", e.target.value as PageData["status"])}
               className="w-full bg-background border border-border rounded-md px-2 py-1 text-xs outline-none focus:border-foreground transition-colors h-7 min-h-0"
             >
-              <option value="DRAFT">پیش‌نویس</option>
-              <option value="PUBLISHED">منتشر شده</option>
+              <option value="DRAFT">{fa ? "پیش‌نویس" : "Draft"}</option>
+              <option value="PUBLISHED">{fa ? "منتشر شده" : "Published"}</option>
             </select>
           </div>
           <button
@@ -185,11 +214,13 @@ export function PageEditor({ initial }: { initial?: PageData }) {
           >
             {data.showInMenu ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
             <span className="text-xs flex-1 text-start">
-              {data.showInMenu ? "در منو ✓" : "نمایش در منو؟"}
+              {data.showInMenu
+                ? fa ? "در منو ✓" : "In menu ✓"
+                : fa ? "نمایش در منو؟" : "Show in menu?"}
             </span>
           </button>
           <div className="flex items-center justify-between gap-2">
-            <label className="text-[11px] text-muted-foreground">ترتیب:</label>
+            <label className="text-[11px] text-muted-foreground">{fa ? "ترتیب:" : "Order:"}</label>
             <input
               type="number"
               value={data.sortOrder}

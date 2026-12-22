@@ -19,6 +19,8 @@ import {
   OFFICE_DISCIPLINE_META,
   OFFICE_PLATE_CATEGORY_META,
   OFFICE_STATUS_META,
+  formatOfficeArea,
+  formatOfficeYear,
   normalizeOfficeDiscipline,
   normalizeOfficeStatus,
   parseProjectMonograph,
@@ -64,6 +66,25 @@ export function TmOfficeProjectMonograph({
   const hasDetails = monograph.plates.some((p) => p.category === "DETAIL");
   const hasStructural = monograph.plates.some((p) => p.category === "STRUCTURAL");
 
+  const isIbnSina = project.slug === "ibn-sina-clinic-damghan";
+
+  const getPlateCategoryLabel = React.useCallback(
+    (category: OfficePlateCategory): string => {
+      if (isIbnSina) {
+        return fa
+          ? OFFICE_PLATE_CATEGORY_META[category].fa
+          : OFFICE_PLATE_CATEGORY_META[category].en;
+      }
+      if (category === "INTERIOR") return fa ? "ایوان و فضای نیمه‌باز" : "Terrace & Interior";
+      if (category === "PLAN") return fa ? "تحلیل سایت و پلان" : "Site Analysis & Plan";
+      if (category === "DETAIL") return fa ? "دیتیل‌های اجرایی" : "Construction Detail";
+      return fa
+        ? OFFICE_PLATE_CATEGORY_META[category].fa
+        : OFFICE_PLATE_CATEGORY_META[category].en;
+    },
+    [fa, isIbnSina],
+  );
+
   const filterTabs = React.useMemo(() => {
     const tabs: { key: FilterKey; labelFa: string; labelEn: string; count: number }[] = [
       {
@@ -86,8 +107,8 @@ export function TmOfficeProjectMonograph({
     if (hasPlans) {
       tabs.push({
         key: "PLAN",
-        labelFa: "پلان‌ها و آکسونومتری",
-        labelEn: "Plans & 3D Axonometric",
+        labelFa: isIbnSina ? "پلان‌ها و آکسونومتری" : "تحلیل سایت و پلان‌ها",
+        labelEn: isIbnSina ? "Plans & 3D Axonometric" : "Site Analysis & Plans",
         count: monograph.plates.filter((p) => p.category === "PLAN").length,
       });
     }
@@ -102,8 +123,8 @@ export function TmOfficeProjectMonograph({
     if (hasDetails) {
       tabs.push({
         key: "DETAIL",
-        labelFa: "دیتیل‌های GFRC و اجرا",
-        labelEn: "GFRC & CNC Details",
+        labelFa: isIbnSina ? "دیتیل‌های GFRC و اجرا" : "دیتیل‌های اجرایی",
+        labelEn: isIbnSina ? "GFRC & CNC Details" : "Construction Details",
         count: monograph.plates.filter((p) => p.category === "DETAIL").length,
       });
     }
@@ -117,6 +138,7 @@ export function TmOfficeProjectMonograph({
     }
     return tabs;
   }, [
+    isIbnSina,
     monograph.plates,
     hasRenders,
     hasPlans,
@@ -200,7 +222,7 @@ export function TmOfficeProjectMonograph({
             <span aria-hidden="true">·</span>
             <span>{fa ? discMeta.shortFa : discMeta.shortEn}</span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{project.year}</span>
+            <span className="tabular-nums">{formatOfficeYear(lang, project.year)}</span>
           </div>
 
           <div className="flex items-center gap-2 tabular-nums">
@@ -287,7 +309,7 @@ export function TmOfficeProjectMonograph({
               {fa ? "مقیاس و سازمان فضایی" : "Scale & Program"}
             </div>
             <div className="text-[15px] font-medium text-[var(--tm-darkest)] tabular-nums">
-              {project.areaSqm || "—"}
+              {formatOfficeArea(lang, project.areaSqm) || "—"}
             </div>
           </div>
 
@@ -446,9 +468,13 @@ export function TmOfficeProjectMonograph({
                   03 · {fa ? "گالری و اسناد فنی بدون کادر" : "Visual Plates & Borderless Technical Dossier"}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[var(--tm-darkest)]">
-                  {fa
-                    ? "رندرهای معماری، پلان‌ها، نماها و دیتیل‌های اجرایی GFRC"
-                    : "Photorealistic Renders, Floor Plans, Elevations & GFRC Details"}
+                  {isIbnSina
+                    ? fa
+                      ? "رندرهای معماری، پلان‌ها، نماها و دیتیل‌های اجرایی GFRC"
+                      : "Photorealistic Renders, Floor Plans, Elevations & GFRC Details"
+                    : fa
+                      ? "رندرهای معماری، تحلیل سایت، نماها و دیتیل‌های اجرایی"
+                      : "Photorealistic Renders, Site Analysis, Elevations & Construction Details"}
                 </h2>
               </div>
               <span className="text-[13px] text-[var(--tm-muted)] tabular-nums">
@@ -490,7 +516,6 @@ export function TmOfficeProjectMonograph({
             {/* Plates Masonry/Editorial Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {visiblePlates.map((plate, idx) => {
-                const catMeta = OFFICE_PLATE_CATEGORY_META[plate.category];
                 const isLead =
                   activeFilter === "ALL" && (idx === 0 || plate.id === "plan-iso-3d");
                 const isPaper = plate.surfaceTone === "paper";
@@ -544,7 +569,7 @@ export function TmOfficeProjectMonograph({
                             {String(idx + 1).padStart(2, "0")}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{fa ? catMeta.fa : catMeta.en}</span>
+                          <span>{getPlateCategoryLabel(plate.category)}</span>
                           {plate.softwareTag && (
                             <>
                               <span aria-hidden="true">·</span>
@@ -677,7 +702,7 @@ export function TmOfficeProjectMonograph({
                         <span className="font-semibold text-[var(--tm-main)]">
                           {fa ? rMeta.shortFa : rMeta.shortEn}
                         </span>
-                        <span>{rel.year}</span>
+                        <span>{formatOfficeYear(lang, rel.year)}</span>
                       </div>
                       <h3 className="text-[16px] font-medium text-[var(--tm-darkest)] leading-snug mb-2 group-hover:text-[var(--tm-main)] transition-colors">
                         {fa ? rel.titleFa : rel.titleEn}

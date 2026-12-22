@@ -24,9 +24,49 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/components/language-provider";
-import { localeDate, localeNumber } from "@/lib/format";
+import { localeDate, localeNumber, toEnDigits } from "@/lib/format";
 import { sanitizeSafeHref } from "@/lib/security";
 import { TmEndCta } from "@/components/tm/tm-about";
+
+const BANK_META_EN: Record<string, string> = {
+  "استاندارد ASTM C947 · نصب خشک": "ASTM C947 · Dry-Fix Installation",
+  "مبحث ۱۹ مقررات ملی · نانومقیاس": "National Building Code Ch. 19 · Nanoscale",
+  "مبحث ۳ حریق · استاندارد EN 13501-1": "Ch. 3 Fire Safety · EN 13501-1",
+  "مقاومت فشاری C40+": "Compressive Strength C40+",
+  "فهرست مصالح تاییدشده BHRC": "BHRC Approved Materials List",
+  "مبحث ۳ — ویرایش رسمی": "Code Ch. 3 — Official Edition",
+  "مبحث ۱۹ — ویرایش بازنگری‌شده": "Code Ch. 19 — Revised Edition",
+  "به‌روزرسانی ضوابط کمیته نما": "Facade Committee Code Update",
+  "ضخامت 2–3 mm · ضدآب و ضدخش": "2–3 mm · Waterproof & Scratch-Resistant",
+  "MaterialDistrict · تاییدیه BHRC": "MaterialDistrict · BHRC Certified",
+  "MaterialDistrict / فناوری نانو ایران": "MaterialDistrict / Iran Nano Tech",
+  "BHRC · ضوابط ایمنی حریق": "BHRC · Fire Safety Regulations",
+  "International ThermoWood / بازار چوب نما": "International ThermoWood / Facade Timber Market",
+  "مرکز تحقیقات راه، مسکن و شهرسازی (BHRC)": "Road, Housing & Urban Dev. Research Center (BHRC)",
+  "دفتر مقررات ملی و کنترل ساختمان (INBR)": "National Building Regulations Office (INBR)",
+  "دفتر مقررات ملی / شورای عالی شهرسازی و معماری": "INBR / Supreme Council of Urban Planning & Architecture",
+  "بازار مصالح نوین ایران · تاییدیه شیمی ساختمان": "Iran Modern Materials Market · Construction Chemistry Certified",
+};
+
+function localizeBankMeta(raw: string | null | undefined, fa: boolean): string {
+  const val = String(raw ?? "").trim();
+  if (!val || fa) return val;
+  if (BANK_META_EN[val]) return BANK_META_EN[val];
+  return toEnDigits(val)
+    .replace(/مبحث\s*(\d+)/g, "Code Ch. $1")
+    .replace(/مقررات ملی ساختمان/g, "National Building Code")
+    .replace(/مقررات ملی/g, "National Code")
+    .replace(/استاندارد/g, "Standard")
+    .replace(/ویرایش بازنگری‌شده/g, "Revised Edition")
+    .replace(/ویرایش رسمی/g, "Official Edition")
+    .replace(/نصب خشک/g, "Dry-Fix Installation")
+    .replace(/نانومقیاس/g, "Nanoscale")
+    .replace(/تاییدیه/g, "Certified")
+    .replace(/ضخامت/g, "Thickness")
+    .replace(/ضدآب و ضدخش/g, "Waterproof & Scratch-Resistant")
+    .replace(/مقاومت فشاری/g, "Compressive Strength")
+    .replace(/به‌روزرسانی ضوابط کمیته نما/g, "Facade Committee Update");
+}
 
 export type QuickBankSourceDTO = {
   id: string;
@@ -1046,7 +1086,7 @@ export function TmToolBank({
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono text-[var(--tm-darkest)]" dir="ltr">
-                            {item.versionOrRelease}
+                            {localizeBankMeta(item.versionOrRelease, fa)}
                           </span>
                         </>
                       )}
@@ -1069,7 +1109,7 @@ export function TmToolBank({
                           {fa ? "نرم‌افزار مرتبط / نوع اجرا" : "Related Software / Runtime"}
                         </dt>
                         <dd className="font-medium text-[var(--tm-darkest)]">
-                          <bdi>{fa ? item.relatedSoftware : item.relatedSoftwareEn}</bdi>
+                          <bdi>{fa ? item.relatedSoftware : item.relatedSoftwareEn || item.relatedSoftware}</bdi>
                           {" · "}
                           <span className="text-[var(--tm-muted)]">
                             {item.isStandalone
@@ -1154,7 +1194,7 @@ export function TmToolBank({
                                   className="inline-flex items-center gap-1 font-mono text-[var(--tm-darkest)] hover:text-[var(--tm-main)]"
                                 >
                                   <Phone className="size-3 text-[var(--tm-muted)]" aria-hidden="true" />
-                                  {item.supplierPhone}
+                                  {fa ? item.supplierPhone : toEnDigits(item.supplierPhone)}
                                 </a>
                               )}
                               {item.supplierEmail && (
@@ -1203,11 +1243,11 @@ export function TmToolBank({
                             rel="noopener noreferrer"
                             className="truncate font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)] inline-flex items-center gap-1"
                           >
-                            <span>{item.sourceName}</span>
+                            <span>{localizeBankMeta(item.sourceName, fa)}</span>
                             <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                           </a>
                         ) : (
-                          <span className="truncate">{item.sourceName}</span>
+                          <span className="truncate">{localizeBankMeta(item.sourceName, fa)}</span>
                         )}
                       </span>
 
@@ -1294,7 +1334,7 @@ export function TmToolBank({
                     {fa ? "نرم‌افزار مرتبط / مستقل" : "Software / Runtime"}
                   </dt>
                   <dd className="font-medium text-[var(--tm-darkest)]">
-                    {fa ? selectedItem.relatedSoftware : selectedItem.relatedSoftwareEn}
+                    {fa ? selectedItem.relatedSoftware : selectedItem.relatedSoftwareEn || selectedItem.relatedSoftware}
                   </dd>
                 </div>
                 <div>
@@ -1312,7 +1352,7 @@ export function TmToolBank({
                     {fa ? "نسخه / شناسه بررسی" : "Version / Release"}
                   </dt>
                   <dd className="font-mono text-[var(--tm-darkest)]" dir="ltr">
-                    {selectedItem.versionOrRelease || "—"}
+                    {localizeBankMeta(selectedItem.versionOrRelease, fa) || "—"}
                   </dd>
                 </div>
                 <div>
@@ -1364,7 +1404,7 @@ export function TmToolBank({
                       </div>
                       {selectedItem.supplierPhone && (
                         <div dir="ltr" className="font-mono text-[var(--tm-darkest)] text-start">
-                          {selectedItem.supplierPhone}
+                          {fa ? selectedItem.supplierPhone : toEnDigits(selectedItem.supplierPhone)}
                         </div>
                       )}
                       {selectedItem.supplierAddressFa && (

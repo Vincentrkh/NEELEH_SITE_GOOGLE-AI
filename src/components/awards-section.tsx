@@ -45,7 +45,9 @@ export function AwardsSection({ courses = [] }: { courses?: LiveCourseView[] }) 
     remainingSeats: c.remainingSeats,
     regStatus: c.regStatus,
     syllabus:
-      c.sections.length > 0
+      c.sections.length > 0 &&
+      (lang === "fa" ||
+        c.sections.every((s) => !/[\u0600-\u06FF\u06F0-\u06F9]/.test(s.title)))
         ? c.sections.map((s) => s.title)
         : c.outputs.slice(0, 4),
   }));
