@@ -58,8 +58,7 @@ const HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD = {
   lodLevel: "Site Analysis + Phase-2 Details (1:5–1:30)",
   softwareStack: "AutoCAD · Rhino · SketchUp · GIS · Lumion · Enscape",
   artworkKey: "autocad",
-  coverImageUrl:
-    "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__1__28cbd8ed.webp",
+  coverImageUrl: "/assets/portfolio/house-of-soft-thresholds/cover.webp",
   summaryFa:
     "خانه‌ای خانوادگی با کانسپت توالی آستانه‌های آرام میان زیست درونی و جهان بیرون؛ تلفیق آجر روشن، قوس‌های کم‌عمق و پرگولای فولادی مشکی، سنگ‌فرش هندسی حیاط و تحلیل کامل بستر شهری (برای آقای تسلیمی، ۱۴۰۱).",
   summaryEn:

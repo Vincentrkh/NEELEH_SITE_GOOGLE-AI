@@ -16,11 +16,15 @@ import { sanitizeSvgMarkup } from "@/lib/brand-logo";
  * نام فایل برای جلوگیری از تداخل: <timestamp>-<random>.<ext>
  */
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+const UPLOAD_DIR = path.join(
+  process.env.NEELEH_APP_ROOT?.trim() || process.cwd(),
+  "public",
+  "uploads",
+);
 const MAX_SIZE = 50 * 1024 * 1024; // ۵۰ مگابایت
 
 const ALLOWED_MIME = [
-  "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
+  "image/jpeg", "image/png", "image/gif", "image/webp", "image/avif", "image/bmp", "image/svg+xml",
   "application/pdf",
   "application/zip", "application/x-zip-compressed",
   "application/x-rar-compressed",
@@ -42,6 +46,8 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/png": "png",
   "image/gif": "gif",
   "image/webp": "webp",
+  "image/avif": "avif",
+  "image/bmp": "bmp",
   "image/svg+xml": "svg",
   "application/pdf": "pdf",
   "application/zip": "zip",
@@ -106,7 +112,7 @@ export async function POST(req: NextRequest) {
     const isSvg = file.type === "image/svg+xml" || rawExt === "svg";
 
     const ALLOWED_EXTS = new Set([
-      "jpg", "jpeg", "png", "gif", "webp", "svg",
+      "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg",
       "pdf", "zip", "rar", "mp4", "webm", "mp3",
       "txt", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
       "json", "gh", "3dm", "dwg", "rvt", "bin",

@@ -116,8 +116,8 @@ export function SettingsEditor({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/dashboard/files", { method: "POST", body: fd });
-      const data = (await res.json()) as {
+      const res = await fetch("/api/dashboard/files/", { method: "POST", body: fd });
+      const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         file?: { id: string; filename: string; url: string; mimeType: string };
       };
@@ -196,7 +196,7 @@ export function SettingsEditor({
         label: item.label,
         type: item.type ?? "text",
       }));
-      const res = await fetch("/api/dashboard/settings", {
+      const res = await fetch("/api/dashboard/settings/", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ settings: items }),

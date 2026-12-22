@@ -200,7 +200,11 @@ export function PortfolioAdmin({
   }
 
   async function uploadCover(file: File) {
-    if (!file.type.startsWith("image/")) {
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const isImage =
+      file.type.startsWith("image/") ||
+      ["jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg"].includes(ext);
+    if (!isImage) {
       toast({
         title: fa ? "فایل نامعتبر" : "Invalid file",
         description: fa ? "لطفاً تصویر انتخاب کنید." : "Please select an image file.",
@@ -212,18 +216,27 @@ export function PortfolioAdmin({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/dashboard/files", { method: "POST", body: fd });
-      const data = (await res.json()) as { error?: string; file?: { url: string } };
+      const res = await fetch("/api/dashboard/files/", { method: "POST", body: fd });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        file?: { url: string };
+      };
       if (!res.ok || !data.file) {
         toast({
           title: fa ? "خطا در آپلود تصویر" : "Upload failed",
-          description: data.error,
+          description: data.error || `HTTP ${res.status}`,
           variant: "destructive",
         });
         return;
       }
       setForm((f) => ({ ...f, coverImageUrl: data.file!.url }));
       toast({ title: fa ? "تصویر بارگذاری شد" : "Cover uploaded" });
+    } catch {
+      toast({
+        title: fa ? "خطا در آپلود تصویر" : "Upload failed",
+        description: fa ? "ارتباط با سرور برقرار نشد." : "Network error while uploading.",
+        variant: "destructive",
+      });
     } finally {
       setUploadingCover(false);
     }
@@ -242,8 +255,8 @@ export function PortfolioAdmin({
     try {
       const isEdit = Boolean(form.id);
       const url = isEdit
-        ? `/api/dashboard/portfolio/${form.id}`
-        : "/api/dashboard/portfolio";
+        ? `/api/dashboard/portfolio/${form.id}/`
+        : "/api/dashboard/portfolio/";
       const res = await fetch(url, {
         method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -287,7 +300,7 @@ export function PortfolioAdmin({
     setBusyId(p.id);
     try {
       const nextVal = !p[field];
-      const res = await fetch(`/api/dashboard/portfolio/${p.id}`, {
+      const res = await fetch(`/api/dashboard/portfolio/${p.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [field]: nextVal }),
@@ -307,7 +320,7 @@ export function PortfolioAdmin({
   async function deleteProject(id: string) {
     setBusyId(id);
     try {
-      const res = await fetch(`/api/dashboard/portfolio/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/dashboard/portfolio/${id}/`, { method: "DELETE" });
       if (!res.ok) {
         toast({ title: fa ? "حذف نشد" : "Delete failed", variant: "destructive" });
         return;

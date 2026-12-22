@@ -131,7 +131,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "ext-courtyard-wide",
       category: "EXTERIOR",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__1__28cbd8ed.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/renders/01-courtyard-wide.webp",
       titleFa: "پرسپکتیو اصلی حیاط — پوسته آجری روشن، قوس‌های فولادی و پرگولای تراس",
       titleEn: "Main Courtyard Perspective — Light Brick Envelope, Shallow Arches & Steel Pergola",
       captionFa:
@@ -144,7 +144,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "ext-courtyard-detail",
       category: "EXTERIOR",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__2__d3c12e18.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/renders/02-courtyard-detail.webp",
       titleFa: "دید نزدیک حیاط — پله‌های ورودی، نیمکت کورتن و بافت پایه‌های آجری",
       titleEn: "Courtyard Threshold Close-Up — Entry Steps, Corten Bench & Brick Piers",
       captionFa:
@@ -157,7 +157,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "ext-street-facade",
       category: "EXTERIOR",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__12__dbe85427.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/renders/03-street-facade.webp",
       titleFa: "نمای دیوار معبر و دروازه ورودی (پلاک ۳/۳) — آجر، پنل طوسی و کورتن",
       titleEn: "Street Perimeter Wall & Entry Gate (No. 3/3) — Brick, Grey Cladding & Corten",
       captionFa:
@@ -170,7 +170,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "int-terrace-dusk",
       category: "INTERIOR",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__3__27aa3b77.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/renders/04-terrace-dusk.webp",
       titleFa: "ایوان سرپوشیده و آشپزخانه حیاط در گرگ‌ومیش — تداوم قوس و نور گرم",
       titleEn: "Covered Loggia Terrace & Outdoor Kitchen at Dusk",
       captionFa:
@@ -183,7 +183,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "plan-iso-3d",
       category: "PLAN",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__11__5b5c31bf.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/site-analysis/01-combined-overlay.webp",
       titleFa: "نقشه ترکیبی تحلیل سایت — بافت مسکونی، شبکه معابر و پهنه‌های باز",
       titleEn: "Combined Urban Land-Use & Circulation Site Analysis Overlay",
       captionFa:
@@ -196,7 +196,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "plan-fabric-grey",
       category: "PLAN",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__7__9e4d21a7.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/site-analysis/02-residential-fabric.webp",
       titleFa: "تحلیل بافت مسکونی پیرامونی — ادغام پروژه در ساختار موجود محله",
       titleEn: "Contextual Residential Fabric Analysis — Site Integration",
       captionFa:
@@ -209,7 +209,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "plan-township-blocks",
       category: "PLAN",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__8__a33401e5.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/site-analysis/03-township-blocks.webp",
       titleFa: "تحلیل بلوک‌بندی شهری — هم‌ترازی محوری و تداوم دانه‌بندی معبر",
       titleEn: "Township-Scale Residential Block Context — Urban Grain Alignment",
       captionFa:
@@ -222,7 +222,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "plan-road-hierarchy",
       category: "PLAN",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__9__f551ef23.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/site-analysis/04-road-hierarchy.webp",
       titleFa: "تحلیل سلسله‌مراتب معابر و دسترسی سواره — کنترل صوت و حفظ آرامش",
       titleEn: "Road Hierarchy, Vehicular Access & Acoustic Buffer Mapping",
       captionFa:
@@ -235,7 +235,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "plan-green-network",
       category: "PLAN",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__10__872fbf78.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/site-analysis/05-green-network.webp",
       titleFa: "همجواری با فضای باز عمومی و زیرساخت سبز (شعاع ۳۰۰–۴۰۰ متر)",
       titleEn: "Proximity to Public Open Space & Green Infrastructure (300–400 m)",
       captionFa:
@@ -248,7 +248,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "elev-front-sheet-a",
       category: "ELEVATION",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__6__df4a385d.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/drawings/sheet-a-elevation-plan.webp",
       titleFa: "شیت A — نمای اصلی رو به حیاط و پلان مقطع‌خورده (مقیاس ۱:۳۰)",
       titleEn: "Sheet A — Front Courtyard Elevation & Top View Plan (Scale 1:30)",
       captionFa:
@@ -261,7 +261,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "det-bay-b01",
       category: "DETAIL",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__5__d3d6fd75.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/drawings/sheet-b01-brick-bay.webp",
       titleFa: "شیت B01 — ایزومتری و نمای یک دهانه تیپ آجری (مقیاس ۱:۱۲)",
       titleEn: "Sheet B01 — Typical Brick Arch Bay Isometric & Elevation (Scale 1:12)",
       captionFa:
@@ -274,7 +274,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "det-bay-d03",
       category: "DETAIL",
-      url: "/assets/aistudio/Mr.Taslimi-Elevation_And_yard_1401-02-20__4__d42907e6.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/drawings/sheet-d03-bay-section.webp",
       titleFa: "شیت D03 — نماهای سه‌بعدی داخل/خارج، مقطع عمودی و ابعاد (مقیاس ۱:۱۵)",
       titleEn: "Sheet D03 — 3D Inside/Outside Views, Vertical Section & Heights (Scale 1:15)",
       captionFa:
@@ -287,7 +287,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "det-stone-base-d02",
       category: "DETAIL",
-      url: "/assets/aistudio/3__2026__03_33_18_PMTaslimi__2__fd23d98e.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/drawings/sheet-d02-stone-base.webp",
       titleFa: "شیت D02 — جزئیات پایه سنگی، هسته فولادی ۱۲×۱۲ و عایق XPS (۱:۱۰ و ۱:۱۲)",
       titleEn: "Sheet D02 — Stone Base Detail, 12×12 SHS Core & XPS Plan (1:10 & 1:12)",
       captionFa:
@@ -300,7 +300,7 @@ export const HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH: OfficeProjectMonograph = {
     {
       id: "det-wall-section-d04",
       category: "DETAIL",
-      url: "/assets/aistudio/3__2026__03_33_18_PMTaslimi__1__9951de24.webp",
+      url: "/assets/portfolio/house-of-soft-thresholds/drawings/sheet-d04-wall-section.webp",
       titleFa: "شیت D04 — جزئیات ازاره، اتصال قرنیز و مقطع تیپ دیوار (۱:۵ و ۱:۱۲)",
       titleEn: "Sheet D04 — Stone Base, Wall Construction Detail & Section (1:5 & 1:12)",
       captionFa:

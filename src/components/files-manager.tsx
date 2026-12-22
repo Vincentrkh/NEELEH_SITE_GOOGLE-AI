@@ -64,10 +64,17 @@ export function FilesManager({
       try {
         const fd = new FormData();
         fd.append("file", file);
-        const res = await fetch("/api/dashboard/files", { method: "POST", body: fd });
-        const data = (await res.json()) as { error?: string; file?: FileAsset };
+        const res = await fetch("/api/dashboard/files/", { method: "POST", body: fd });
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          file?: FileAsset;
+        };
         if (!res.ok) {
-          toast({ title: fa ? "آپلود نشد" : "Upload failed", description: data.error, variant: "destructive" });
+          toast({
+            title: fa ? "آپلود نشد" : "Upload failed",
+            description: data.error || `HTTP ${res.status}`,
+            variant: "destructive",
+          });
           return;
         }
         if (data.file) {
@@ -117,8 +124,8 @@ export function FilesManager({
     if (!confirm(fa ? "این فایل حذف شود؟" : "Delete this file?")) return;
     setDeleteBusy(id);
     try {
-      const res = await fetch(`/api/dashboard/files/${id}`, { method: "DELETE" });
-      const data = (await res.json()) as { error?: string };
+      const res = await fetch(`/api/dashboard/files/${id}/`, { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
         toast({ title: fa ? "حذف نشد" : "Delete failed", description: data.error, variant: "destructive" });
         return;

@@ -86,7 +86,15 @@ describe("office portfolio helpers", () => {
 
     const publicDir = path.join(process.cwd(), "public");
     const maxBytes = 300 * 1024;
+    const coverPath = path.join(publicDir, "assets/portfolio/house-of-soft-thresholds/cover.webp");
+    assert.ok(fs.existsSync(coverPath), "Missing house-of-soft-thresholds cover.webp");
+    assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
+
     for (const plate of HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH.plates) {
+      assert.ok(
+        !plate.url.includes("/assets/aistudio/"),
+        `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,
+      );
       const rel = plate.url.replace(/^\/+/, "");
       const fullPath = path.join(publicDir, rel);
       assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
