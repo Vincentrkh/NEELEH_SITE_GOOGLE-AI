@@ -43,12 +43,32 @@ export async function GET(
           where: { id },
           include: {
             lead: true,
+            company: true,
+            contact: true,
+            project: {
+              select: {
+                id: true,
+                projectCode: true,
+                title: true,
+                status: true,
+                acceptedProposalId: true,
+                budgetAmount: true,
+                currency: true,
+              },
+            },
             assignedTo: { select: { id: true, name: true, nameEn: true, email: true } },
             proposals: {
               where: { archivedAt: null },
               orderBy: [{ version: "desc" }, { createdAt: "desc" }],
               include: {
                 createdBy: { select: { id: true, name: true, nameEn: true } },
+                project: { select: { id: true, projectCode: true, status: true } },
+                revisions: {
+                  orderBy: { revisionNumber: "desc" },
+                  include: {
+                    createdBy: { select: { id: true, name: true, nameEn: true } },
+                  },
+                },
               },
             },
             activities: {

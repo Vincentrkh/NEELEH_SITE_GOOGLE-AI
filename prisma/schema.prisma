@@ -51,6 +51,14 @@ model User {
   createdProdProposals        ProductionProposal[]         @relation("ProductionProposalAuthor")
   createdProdProposalRevs     ProductionProposalRevision[] @relation("ProductionProposalRevisionAuthor")
   prodActivities              ProductionActivity[]         @relation("ProductionActivityActor")
+  ownedProdLeads              ProductionLead[]             @relation("ProductionLeadOwner")
+  managedProdProjects         ProductionProject[]          @relation("ProductionProjectManager")
+  assignedProdTasks           ProductionTask[]             @relation("ProductionTaskAssignee")
+  reviewedProdDeliverables    ProductionDeliverable[]      @relation("ProductionDeliverableReviewer")
+  prodQcReviews               ProductionQcReview[]         @relation("ProductionQcReviewer")
+  recordedProdPayments        ProductionPaymentRecord[]    @relation("ProductionPaymentRecorder")
+  sentProdComms               ProductionCommunicationLog[] @relation("ProductionCommSender")
+  uploadedProdFiles           ProductionProjectFile[]      @relation("ProductionFileUploader")
 }
 
 /// نقش‌ها — پویا. ادمین می‌تواند نقش جدید بسازد و دسترسی اختصاص دهد.
@@ -1185,6 +1193,9 @@ model ProductionCompany {
   companyDomain  String?   @unique // Corporate email/website domain (null for free/public providers)
   country        String
   website        String?
+  industry       String?
+  companySize    String?
+  timezone       String?
   status         String    @default("ACTIVE") // ACTIVE | PROSPECT | ARCHIVED
   notes          String?
   archivedAt     DateTime?
@@ -1194,6 +1205,8 @@ model ProductionCompany {
   contacts   ProductionContact[]
   leads      ProductionLead[]
   requests   ProductionRequest[]
+  projects   ProductionProject[]
+  comms      ProductionCommunicationLog[]
   activities ProductionActivity[]
 
   @@index([normalizedName, country])
@@ -1206,6 +1219,7 @@ model ProductionContact {
   fullName               String
   businessEmail          String
   normalizedEmail        String    @unique
+  phone                  String?
   roleTitle              String?
   preferredContactMethod String    @default("EMAIL") // EMAIL | PHONE | VIDEO_CALL | MESSENGER
   locale                 String    @default("en") // "en" | "fa"
@@ -1216,9 +1230,11 @@ model ProductionContact {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  company    ProductionCompany    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  company    ProductionCompany            @relation(fields: [companyId], references: [id], onDelete: Restrict)
   leads      ProductionLead[]
   requests   ProductionRequest[]
+  projects   ProductionProject[]
+  comms      ProductionCommunicationLog[]
   activities ProductionActivity[]
 
   @@index([companyId])
@@ -1229,6 +1245,7 @@ model ProductionLead {
   id                     String    @id @default(cuid())
   companyId              String?
   contactId              String?
+  ownerId                String?
   contactName            String
   companyName            String
   businessEmail          String
@@ -1240,6 +1257,13 @@ model ProductionLead {
   source                 String    @default("production-support-form")
   locale                 String    @default("en") // "en" | "fa"
   status                 String    @default("NEW") // NEW | QUALIFIED | IN_PROGRESS | CONVERTED | ARCHIVED
+  salesStage             String    @default("NEW_LEAD") // NEW_LEAD | CONTACTED | QUALIFIED | DISCOVERY | PROPOSAL | WON | LOST | ON_HOLD
+  leadScore              Int       @default(0)
+  qualificationStatus    String    @default("UNQUALIFIED") // UNQUALIFIED | IN_REVIEW | QUALIFIED | DISQUALIFIED
+  nextFollowUpAt         DateTime?
+  lastContactedAt        DateTime?
+  lostReason             String?
+  convertedAt            DateTime?
   notes                  String?
   consentProcessingAt    DateTime
   authorizedConfirmedAt  DateTime
@@ -1247,9 +1271,11 @@ model ProductionLead {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  company    ProductionCompany?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  contact    ProductionContact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  company    ProductionCompany?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contact    ProductionContact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  owner      User?                        @relation("ProductionLeadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   requests   ProductionRequest[]
+  comms      ProductionCommunicationLog[]
   activities ProductionActivity[]
 
   @@index([businessEmail])
@@ -1257,6 +1283,8 @@ model ProductionLead {
   @@index([companyDomain])
   @@index([companyId])
   @@index([contactId])
+  @@index([ownerId])
+  @@index([salesStage, nextFollowUpAt])
   @@index([companyCountry])
   @@index([status, createdAt])
   @@index([archivedAt])
@@ -1289,11 +1317,13 @@ model ProductionRequest {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  lead       ProductionLead       @relation(fields: [leadId], references: [id], onDelete: Restrict)
-  company    ProductionCompany?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  contact    ProductionContact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  assignedTo User?                @relation("ProductionAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  lead       ProductionLead               @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  company    ProductionCompany?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contact    ProductionContact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  assignedTo User?                        @relation("ProductionAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
   proposals  ProductionProposal[]
+  project    ProductionProject?
+  comms      ProductionCommunicationLog[]
   activities ProductionActivity[]
 
   @@index([workflowStatus, createdAt])
@@ -1313,23 +1343,28 @@ model ProductionProposal {
   currentRevisionId String?
   estimatedHours    Float
   proposedPrice     Float
-  currency          String    @default("USD") // Display/proposal currency only (no online payment in Phase 1)
+  currency          String    @default("USD") // Display/proposal currency only (no online payment in MVP)
   scope             String
   deliverables      String
   deadline          DateTime?
-  status            String    @default("DRAFT") // DRAFT | INTERNAL_REVIEW | SENT | ACCEPTED | REJECTED | EXPIRED
+  status            String    @default("DRAFT") // DRAFT | INTERNAL_REVIEW | SENT | ACCEPTED | REJECTED | EXPIRED | VOIDED
   createdById       String?
   sentAt            DateTime?
   respondedAt       DateTime?
+  voidedAt          DateTime?
+  voidReason        String?
   archivedAt        DateTime?
   archiveReason     String?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  request    ProductionRequest            @relation(fields: [requestId], references: [id], onDelete: Restrict)
-  createdBy  User?                        @relation("ProductionProposalAuthor", fields: [createdById], references: [id], onDelete: SetNull)
-  revisions  ProductionProposalRevision[]
-  activities ProductionActivity[]
+  request        ProductionRequest            @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  createdBy      User?                        @relation("ProductionProposalAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  revisions      ProductionProposalRevision[]
+  project        ProductionProject?
+  paymentRecords ProductionPaymentRecord[]
+  comms          ProductionCommunicationLog[]
+  activities     ProductionActivity[]
 
   @@unique([requestId, version])
   // Note: SQLite partial unique index "ProductionProposal_one_accepted_per_request"
@@ -1356,12 +1391,215 @@ model ProductionProposalRevision {
   createdById    String?
   createdAt      DateTime  @default(now())
 
-  proposal  ProductionProposal @relation(fields: [proposalId], references: [id], onDelete: Restrict)
-  createdBy User?              @relation("ProductionProposalRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  proposal         ProductionProposal  @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  createdBy        User?               @relation("ProductionProposalRevisionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  acceptedProjects ProductionProject[] @relation("ProductionProjectAcceptedRevision")
 
   @@unique([proposalId, revisionNumber])
   @@index([proposalId, createdAt])
   @@index([createdById])
+}
+
+model ProductionProject {
+  id                 String    @id @default(cuid())
+  projectCode        String    @unique
+  companyId          String?
+  primaryContactId   String?
+  sourceRequestId    String    @unique
+  acceptedProposalId String    @unique
+  acceptedRevisionId String?
+  title              String
+  managerId          String?
+  status             String    @default("APPROVED") // APPROVED | PLANNING | IN_PRODUCTION | QUALITY_CONTROL | DELIVERED | CLOSED
+  budgetAmount       Float     @default(0)
+  currency           String    @default("USD")
+  targetDeliveryAt   DateTime?
+  actualDeliveryAt   DateTime?
+  internalNotes      String?
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  company          ProductionCompany?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  primaryContact   ProductionContact?           @relation(fields: [primaryContactId], references: [id], onDelete: SetNull)
+  sourceRequest    ProductionRequest            @relation(fields: [sourceRequestId], references: [id], onDelete: Restrict)
+  acceptedProposal ProductionProposal           @relation(fields: [acceptedProposalId], references: [id], onDelete: Restrict)
+  acceptedRevision ProductionProposalRevision?  @relation("ProductionProjectAcceptedRevision", fields: [acceptedRevisionId], references: [id], onDelete: Restrict)
+  manager          User?                        @relation("ProductionProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  tasks            ProductionTask[]
+  deliverables     ProductionDeliverable[]
+  qcReviews        ProductionQcReview[]
+  paymentRecords   ProductionPaymentRecord[]
+  files            ProductionProjectFile[]
+  comms            ProductionCommunicationLog[]
+  activities       ProductionActivity[]
+
+  @@index([companyId])
+  @@index([primaryContactId])
+  @@index([managerId])
+  @@index([status, targetDeliveryAt])
+  @@index([archivedAt])
+}
+
+model ProductionTask {
+  id             String    @id @default(cuid())
+  projectId      String
+  title          String
+  description    String?
+  priority       String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  assigneeId     String?
+  estimatedHours Float     @default(0)
+  actualHours    Float     @default(0)
+  deadlineAt     DateTime?
+  status         String    @default("TODO") // TODO | IN_PROGRESS | BLOCKED | READY_FOR_QC | REWORK_REQUIRED | COMPLETED
+  completedAt    DateTime?
+  archivedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  project   ProductionProject    @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  assignee  User?                @relation("ProductionTaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  qcReviews ProductionQcReview[]
+
+  @@index([projectId, status])
+  @@index([assigneeId])
+  @@index([deadlineAt])
+  @@index([archivedAt])
+}
+
+model ProductionDeliverable {
+  id               String    @id @default(cuid())
+  projectId        String
+  title            String
+  fileFormat       String
+  specification    String?
+  revisionLabel    String    @default("R01")
+  required         Boolean   @default(true)
+  submittedAt      DateTime?
+  qcStatus         String    @default("PENDING") // PENDING | IN_REVIEW | APPROVED | CHANGES_REQUESTED
+  reviewerId       String?
+  reviewNotes      String?
+  reviewedAt       DateTime?
+  approvedAt       DateTime?
+  clientVisible    Boolean   @default(false)
+  clientAcceptedAt DateTime?
+  archivedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  project   ProductionProject       @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  reviewer  User?                   @relation("ProductionDeliverableReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  qcReviews ProductionQcReview[]
+  files     ProductionProjectFile[]
+
+  @@index([projectId, qcStatus])
+  @@index([reviewerId])
+  @@index([clientVisible])
+  @@index([archivedAt])
+}
+
+model ProductionQcReview {
+  id            String   @id @default(cuid())
+  projectId     String
+  deliverableId String?
+  taskId        String?
+  reviewerId    String?
+  decision      String   // APPROVED | CHANGES_REQUESTED
+  checklistJson String   @default("[]")
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  project     ProductionProject      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  deliverable ProductionDeliverable? @relation(fields: [deliverableId], references: [id], onDelete: Restrict)
+  task        ProductionTask?        @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  reviewer    User?                  @relation("ProductionQcReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([deliverableId, createdAt])
+  @@index([taskId, createdAt])
+}
+
+model ProductionPaymentRecord {
+  id              String    @id @default(cuid())
+  projectId       String
+  proposalId      String?
+  amount          Float
+  currency        String    @default("USD")
+  method          String    @default("BANK_TRANSFER") // BANK_TRANSFER | WIRE_INTERNATIONAL | CHECK | CASH_OFFLINE | OTHER_OFFLINE
+  referenceNumber String?
+  status          String    @default("PENDING") // PENDING | RECEIVED | VOIDED
+  paidAt          DateTime?
+  notes           String?
+  recordedById    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  project    ProductionProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  proposal   ProductionProposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  recordedBy User?               @relation("ProductionPaymentRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, currency])
+  @@index([status])
+}
+
+model ProductionCommunicationLog {
+  id             String   @id @default(cuid())
+  companyId      String?
+  contactId      String?
+  leadId         String?
+  requestId      String?
+  proposalId     String?
+  projectId      String?
+  channel        String   @default("EMAIL") // EMAIL | PHONE | VIDEO_CALL | NOTE
+  visibility     String   @default("INTERNAL") // INTERNAL | CLIENT_VISIBLE
+  templateKey    String?
+  recipientEmail String?
+  subject        String
+  body           String
+  deliveryStatus String   @default("DRAFT") // DRAFT | SENT | FAILED | NOT_CONFIGURED | LOGGED_MANUAL
+  errorMessage   String?
+  sentById       String?
+  createdAt      DateTime @default(now())
+
+  company  ProductionCompany?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contact  ProductionContact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  lead     ProductionLead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  request  ProductionRequest?  @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  proposal ProductionProposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  project  ProductionProject?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  sentBy   User?               @relation("ProductionCommSender", fields: [sentById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([requestId, createdAt])
+  @@index([leadId, createdAt])
+  @@index([companyId, createdAt])
+  @@index([visibility])
+}
+
+model ProductionProjectFile {
+  id              String    @id @default(cuid())
+  projectId       String
+  deliverableId   String?
+  fileName        String
+  mimeType        String
+  sizeBytes       Int
+  sha256Checksum  String?
+  versionNumber   Int       @default(1)
+  storageProvider String    @default("DISABLED_INTERIM_TRANSFER")
+  objectKey       String?
+  scanStatus      String    @default("PENDING")
+  retentionUntil  DateTime?
+  clientVisible   Boolean   @default(false)
+  uploadedById    String?
+  archivedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  project     ProductionProject      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  deliverable ProductionDeliverable? @relation(fields: [deliverableId], references: [id], onDelete: SetNull)
+  uploadedBy  User?                  @relation("ProductionFileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, archivedAt])
+  @@index([deliverableId])
 }
 
 model ProductionActivity {
@@ -1371,8 +1609,9 @@ model ProductionActivity {
   contactId  String?
   leadId     String?
   proposalId String?
+  projectId  String?
   actorId    String?
-  kind       String   // CREATED | NOTE | STATUS_CHANGE | ASSIGNMENT_CHANGE | PROPOSAL_CREATED | PROPOSAL_UPDATED | PROPOSAL_ARCHIVED | PROPOSAL_DELETED | LEAD_UPDATED
+  kind       String
   message    String
   fromStatus String?
   toStatus   String?
@@ -1384,6 +1623,7 @@ model ProductionActivity {
   contact  ProductionContact?  @relation(fields: [contactId], references: [id], onDelete: Restrict)
   lead     ProductionLead?     @relation(fields: [leadId], references: [id], onDelete: Restrict)
   proposal ProductionProposal? @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  project  ProductionProject?  @relation(fields: [projectId], references: [id], onDelete: Restrict)
   actor    User?               @relation("ProductionActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([requestId, createdAt])
@@ -1391,6 +1631,7 @@ model ProductionActivity {
   @@index([contactId, createdAt])
   @@index([leadId, createdAt])
   @@index([proposalId, createdAt])
+  @@index([projectId, createdAt])
   @@index([actorId])
 }
 

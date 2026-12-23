@@ -1,8 +1,8 @@
 # NEELEH Production Support — Go-Live Implementation & Readiness Report
 
 Branch: `feature/production-support-go-live`  
-Upstream base commit: `27a1896d3f8e8191636ac70be7b8a8b0d0169ffb`  
-Verified Phase 1A/1B/1.1 checkpoint: `42c8dee`  
+Upstream base commit (prior session audit): `27a1896d3f8e8191636ac70be7b8a8b0d0169ffb`  
+Workspace snapshot note: **`.git` metadata and `db/custom.db` are absent in this workspace snapshot** — no new commit/push was made here, and automated tests run strictly against isolated disposable SQLite DBs under `/tmp/neeleh-crm-golive-*`.  
 Production DB / VPS status: **Untouched** (no production push, deploy, or migration executed)
 
 ---
@@ -58,7 +58,7 @@ Audit of `https://github.com/Vincentrkh/NEELEH_SITE_GOOGLE-AI.git` history ident
 
 - **SQLite Partial Unique Index:** `ProductionProposal_one_accepted_per_request` (`unique=1, partial=1`) prevents more than one non-archived `ACCEPTED` proposal per request.
 - **Immutable Proposal Revisions:** SQLite `BEFORE UPDATE` / `BEFORE DELETE` triggers (`ProductionProposalRevision_no_update`, `ProductionProposalRevision_no_delete`).
-- **Atomic Acceptance:** `acceptProposalAtomically()` performs proposal validation, status update to `ACCEPTED`, request update to `APPROVED`, lead update to `WON`/`CONVERTED`, creation of **exactly 1** `ProductionProject`, `ProductionActivity`, and `AuditLog` in a single `db.$transaction` (full rollback on failure).
+- **Atomic Acceptance & Lifecycle Hardening:** `acceptProposalAtomically()` performs proposal validation, status update to `ACCEPTED`, request update to `APPROVED`, lead update to `WON`/`CONVERTED`, creation of **exactly 1** `ProductionProject`, `ProductionActivity`, and `AuditLog` in a single `db.$transaction` (full rollback on failure). `PATCH /proposals/[id]` treats `VOIDED` as terminal and rejects direct transitions to `ACCEPTED` or `VOIDED` (directing callers to `/accept` and `/void`). `DELETE /proposals/[id]` blocks direct archival of `SENT` and `ACCEPTED` proposals.
 - **QC Delivery Gate:** Project transitions to `DELIVERED` or `CLOSED` are blocked server-side while any required non-archived deliverable has `qcStatus !== "APPROVED"`. Failed QC (`CHANGES_REQUESTED`) automatically moves the deliverable to `CHANGES_REQUESTED` and linked task to `REWORK_REQUIRED`.
 - **RBAC & Assignee Validation:** Granular `production.*` permissions (`view`, `manage`, `proposal.manage`, `lead.manage`, `company.manage`, `project.manage`, `task.assign`, `qc.review`, `export`, `settings.manage`). `STUDENT` accounts are rejected from CRM assignments.
 - **Safe Document & Export Rendering:** Printable HTML/PDF documents use `escapeHtml` and strict CSP headers with zero fabricated legal details. CSV exports require `PRODUCTION_EXPORT` / `PRODUCTION_MANAGE` and neutralize spreadsheet formula injection.
@@ -93,6 +93,7 @@ npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/202
 npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261222120100_phase1b_crm_integrity_constraints/migration.sql
 npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261222120200_phase1_1_one_accepted_proposal/migration.sql
 npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261222140000_phase2_golive_crm_ops/migration.sql
+npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261222140100_proposal_revision_triggers/migration.sql
 
 # 3. Verify integrity, partial unique index, and triggers
 sqlite3 db/custom.db "PRAGMA integrity_check; PRAGMA foreign_key_check;"

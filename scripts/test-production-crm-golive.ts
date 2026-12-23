@@ -5,8 +5,8 @@
  *  1. Full chronological SQL migration chain (20261219 -> 20261220 -> phase1a -> phase1b -> phase1_1 -> phase2_golive)
  *     plus preservation of partial unique index & immutability triggers.
  *  2. Duplicate/generic email detection & ambiguous company matching (never auto-merge).
- *  3. Atomic proposal acceptance (acceptProposalAtomically):
- *     - forbids missing permission (403)
+ *  3. Atomic proposal acceptance (acceptProposalAtomically) & RBAC guard (hasProductionAccess):
+ *     - rejects missing permission via hasProductionAccess
  *     - rejects non-SENT proposal (409)
  *     - rejects STUDENT manager (400)
  *     - succeeds once -> creates exactly 1 ProductionProject, sets request APPROVED, lead WON/CONVERTED, activity + AuditLog
@@ -29,14 +29,15 @@ import {
   canMarkProjectDelivered,
   classifyCompanyMatch,
   escapeHtml,
+  extractCompanyDomain,
   formatCurrencyTotals,
+  isPublicEmailDomain,
+  neutralizeCsvCell,
   sumAmountsByCurrency,
 } from "@/lib/domain/production-support";
 import { PERMISSIONS } from "@/lib/permissions";
-import {
-  ProposalAcceptanceError,
-  acceptProposalAtomically,
-} from "@/lib/production-support-acceptance";
+import { acceptProposalAtomically } from "@/lib/production-support-acceptance";
+import { hasProductionAccess } from "@/lib/production-support-auth";
 
 const ROOT = process.cwd();
 const MIGRATIONS = [
@@ -46,6 +47,7 @@ const MIGRATIONS = [
   "prisma/migrations/20261222120100_phase1b_crm_integrity_constraints/migration.sql",
   "prisma/migrations/20261222120200_phase1_1_one_accepted_proposal/migration.sql",
   "prisma/migrations/20261222140000_phase2_golive_crm_ops/migration.sql",
+  "prisma/migrations/20261222140100_proposal_revision_triggers/migration.sql",
 ].map((rel) => path.join(ROOT, rel));
 
 const BASE_SHARED_TABLES_SQL = `
@@ -76,14 +78,29 @@ CREATE TABLE "Role" (
   "label" TEXT NOT NULL,
   "description" TEXT,
   "isSystem" INTEGER NOT NULL DEFAULT 0,
-  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE "UserRole" (
+  "id" TEXT NOT NULL PRIMARY KEY,
   "userId" TEXT NOT NULL,
   "roleId" TEXT NOT NULL,
-  PRIMARY KEY ("userId", "roleId"),
+  UNIQUE ("userId", "roleId"),
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE,
   FOREIGN KEY ("roleId") REFERENCES "Role"("id") ON DELETE CASCADE
+);
+CREATE TABLE "Permission" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "key" TEXT NOT NULL UNIQUE,
+  "label" TEXT NOT NULL
+);
+CREATE TABLE "RolePermission" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "roleId" TEXT NOT NULL,
+  "permissionId" TEXT NOT NULL,
+  UNIQUE ("roleId", "permissionId"),
+  FOREIGN KEY ("roleId") REFERENCES "Role"("id") ON DELETE CASCADE,
+  FOREIGN KEY ("permissionId") REFERENCES "Permission"("id") ON DELETE CASCADE
 );
 CREATE TABLE "AuditLog" (
   "id" TEXT NOT NULL PRIMARY KEY,
@@ -184,20 +201,25 @@ test("2. Company duplicate/ambiguous matching and generic email detection never 
   ];
 
   const exact = classifyCompanyMatch(
-    { companyName: "Atelier Nord GmbH", businessEmail: "ops@ateliernord.de" },
+    { name: "Atelier Nord GmbH", businessEmail: "ops@ateliernord.de" },
     existing,
   );
-  assert.equal(exact.kind, "EXACT_DOMAIN");
-  assert.equal(exact.isGenericEmail, false);
-  assert.equal(exact.candidates[0]?.id, "cmp-1");
+  assert.equal(exact.matchType, "EXACT_DOMAIN");
+  assert.equal(exact.matchedCompanyId, "cmp-1");
+  assert.deepEqual(exact.candidateCompanyIds, ["cmp-1"]);
+  assert.equal(exact.warning, null);
+  assert.equal(isPublicEmailDomain("ateliernord.de"), false);
 
   const ambiguous = classifyCompanyMatch(
-    { companyName: "Atelier Nord", businessEmail: "freelancer@gmail.com" },
+    { name: "Atelier Nord", businessEmail: "freelancer@gmail.com" },
     existing,
   );
-  assert.equal(ambiguous.kind, "AMBIGUOUS_NAME");
-  assert.equal(ambiguous.isGenericEmail, true);
-  assert.equal(ambiguous.domain, null);
+  assert.equal(ambiguous.matchType, "AMBIGUOUS_NAME");
+  assert.equal(ambiguous.matchedCompanyId, null);
+  assert.deepEqual(ambiguous.candidateCompanyIds, ["cmp-1"]);
+  assert.ok(ambiguous.warning && ambiguous.warning.length > 0);
+  assert.equal(isPublicEmailDomain("gmail.com"), true);
+  assert.equal(extractCompanyDomain("freelancer@gmail.com"), null);
 });
 
 test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, uniqueness, and full rollback", async () => {
@@ -212,7 +234,7 @@ test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, u
         ('u-student','09120000002','student@example.test','Student User','hash')`,
     );
     await prisma.$executeRawUnsafe(
-      `INSERT INTO "UserRole" ("userId","roleId") VALUES ('u-admin','r-admin'), ('u-student','r-student')`,
+      `INSERT INTO "UserRole" ("id","userId","roleId") VALUES ('ur-admin','u-admin','r-admin'), ('ur-student','u-student','r-student')`,
     );
 
     const company = await prisma.productionCompany.create({
@@ -245,6 +267,8 @@ test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, u
         normalizedEmail: contact.normalizedEmail,
         companyDomain: company.companyDomain,
         companyCountry: "Netherlands",
+        consentProcessingAt: new Date(),
+        authorizedConfirmedAt: new Date(),
       },
     });
     const reqRec = await prisma.productionRequest.create({
@@ -329,64 +353,84 @@ test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, u
       data: { currentRevisionId: revSent.id },
     });
 
-    // 3a. Missing permission -> 403
-    await assert.rejects(
-      () =>
-        acceptProposalAtomically(prisma, {
-          proposalId: propSent.id,
-          actor: { id: "u-student", roles: ["STUDENT"], permissions: [] },
-        }),
-      (err: unknown) => err instanceof ProposalAcceptanceError && err.httpStatus === 403,
+    // 3a. RBAC guard rejects user without PROPOSAL_MANAGE permission (enforced by API route)
+    assert.equal(
+      hasProductionAccess(
+        { roles: ["STUDENT"], permissions: [] },
+        PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE,
+      ),
+      false,
     );
-
-    const adminActor = {
-      id: "u-admin",
-      roles: ["ADMIN"],
-      permissions: [PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE],
-    };
+    assert.equal(
+      hasProductionAccess(
+        { roles: ["ADMIN"], permissions: [] },
+        PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE,
+      ),
+      true,
+    );
+    assert.equal(
+      hasProductionAccess(
+        { roles: ["STAFF"], permissions: [PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE] },
+        PERMISSIONS.PRODUCTION_PROPOSAL_MANAGE,
+      ),
+      true,
+    );
 
     // 3b. Non-SENT proposal -> 409
-    await assert.rejects(
-      () => acceptProposalAtomically(prisma, { proposalId: propDraft.id, actor: adminActor }),
-      (err: unknown) => err instanceof ProposalAcceptanceError && err.code === "INVALID_STATE",
-    );
+    const draftAttempt = await acceptProposalAtomically(prisma, {
+      proposalId: propDraft.id,
+      actorId: "u-admin",
+    });
+    assert.equal(draftAttempt.ok, false);
+    if (!draftAttempt.ok) {
+      assert.equal(draftAttempt.status, 409);
+      assert.equal(draftAttempt.code, "INVALID_STATUS");
+    }
 
     // 3c. STUDENT manager -> 400
-    await assert.rejects(
-      () =>
-        acceptProposalAtomically(prisma, {
-          proposalId: propSent.id,
-          actor: adminActor,
-          managerId: "u-student",
-        }),
-      (err: unknown) => err instanceof ProposalAcceptanceError && err.code === "INVALID_MANAGER",
-    );
+    const studentManagerAttempt = await acceptProposalAtomically(prisma, {
+      proposalId: propSent.id,
+      actorId: "u-admin",
+      managerId: "u-student",
+    });
+    assert.equal(studentManagerAttempt.ok, false);
+    if (!studentManagerAttempt.ok) {
+      assert.equal(studentManagerAttempt.status, 400);
+    }
 
-    // 3d. Simulated AuditLog failure -> FULL ROLLBACK (proposal stays SENT, 0 projects)
+    // 3d. Simulated AuditLog failure -> FULL ROLLBACK (proposal stays SENT, 0 projects, request/lead unchanged)
     await prisma.$executeRawUnsafe(
       `CREATE TRIGGER "test_fail_audit" BEFORE INSERT ON "AuditLog" BEGIN SELECT RAISE(ABORT, 'simulated_audit_failure'); END;`,
     );
     await assert.rejects(() =>
       acceptProposalAtomically(prisma, {
         proposalId: propSent.id,
-        actor: adminActor,
+        actorId: "u-admin",
         managerId: "u-admin",
       }),
     );
     await prisma.$executeRawUnsafe(`DROP TRIGGER "test_fail_audit";`);
     const afterRollbackProp = await prisma.productionProposal.findUnique({ where: { id: propSent.id } });
+    const afterRollbackReq = await prisma.productionRequest.findUnique({ where: { id: reqRec.id } });
+    const afterRollbackLead = await prisma.productionLead.findUnique({ where: { id: lead.id } });
     assert.equal(afterRollbackProp?.status, "SENT");
+    assert.equal(afterRollbackReq?.workflowStatus, "NEW");
+    assert.equal(afterRollbackLead?.salesStage, "NEW_LEAD");
     assert.equal(await prisma.productionProject.count(), 0);
+    assert.equal(await prisma.auditLog.count(), 0);
 
     // 3e. Valid accept -> creates exactly 1 project, updates request/lead, logs AuditLog
     const ok = await acceptProposalAtomically(prisma, {
       proposalId: propSent.id,
-      actor: adminActor,
+      actorId: "u-admin",
       managerId: "u-admin",
     });
-    assert.equal(ok.proposal.status, "ACCEPTED");
-    assert.equal(ok.project.budgetAmount, 5200);
-    assert.equal(ok.project.currency, "EUR");
+    assert.equal(ok.ok, true);
+    if (ok.ok) {
+      assert.equal(ok.proposal.status, "ACCEPTED");
+      assert.equal(ok.project.budgetAmount, 5200);
+      assert.equal(ok.project.currency, "EUR");
+    }
     assert.equal(await prisma.productionProject.count(), 1);
     const updatedReq = await prisma.productionRequest.findUnique({ where: { id: reqRec.id } });
     const updatedLead = await prisma.productionLead.findUnique({ where: { id: lead.id } });
@@ -395,11 +439,15 @@ test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, u
     assert.equal(updatedLead?.status, "CONVERTED");
     assert.equal(await prisma.auditLog.count(), 1);
 
-    // 3f. Second accept attempt on already-accepted proposal -> rejected
-    await assert.rejects(
-      () => acceptProposalAtomically(prisma, { proposalId: propSent.id, actor: adminActor }),
-      (err: unknown) => err instanceof ProposalAcceptanceError && err.httpStatus === 409,
-    );
+    // 3f. Second accept attempt on already-accepted proposal -> rejected (409)
+    const secondAttempt = await acceptProposalAtomically(prisma, {
+      proposalId: propSent.id,
+      actorId: "u-admin",
+    });
+    assert.equal(secondAttempt.ok, false);
+    if (!secondAttempt.ok) {
+      assert.equal(secondAttempt.status, 409);
+    }
   } finally {
     await prisma.$disconnect();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -408,30 +456,31 @@ test("3. Atomic proposal acceptance enforces RBAC, state, manager eligibility, u
 
 test("4. QC delivery gate blocks unapproved required deliverables and allows approved", () => {
   const blocked = canMarkProjectDelivered([
-    { required: true, qcStatus: "APPROVED", archivedAt: null },
-    { required: true, qcStatus: "CHANGES_REQUESTED", archivedAt: null },
-    { required: false, qcStatus: "PENDING", archivedAt: null },
+    { title: "Floor Plans", required: true, qcStatus: "APPROVED", archivedAt: null },
+    { title: "Coordination Model", required: true, qcStatus: "CHANGES_REQUESTED", archivedAt: null },
+    { title: "Optional Render", required: false, qcStatus: "PENDING", archivedAt: null },
   ]);
   assert.equal(blocked.ok, false);
-  assert.equal(blocked.pendingCount, 1);
+  assert.deepEqual(blocked.blockingTitles, ["Coordination Model"]);
 
   const allowed = canMarkProjectDelivered([
-    { required: true, qcStatus: "APPROVED", archivedAt: null },
-    { required: false, qcStatus: "PENDING", archivedAt: null },
-    { required: true, qcStatus: "PENDING", archivedAt: new Date() },
+    { title: "Floor Plans", required: true, qcStatus: "APPROVED", archivedAt: null },
+    { title: "Optional Render", required: false, qcStatus: "PENDING", archivedAt: null },
+    { title: "Archived Sheet", required: true, qcStatus: "PENDING", archivedAt: new Date() },
   ]);
   assert.equal(allowed.ok, true);
+  assert.equal(allowed.blockingTitles.length, 0);
 });
 
 test("5. Currency-isolated aggregation never sums USD, EUR, and IRR together", () => {
+  const records = [
+    { amount: 1500, currency: "USD", status: "RECEIVED" },
+    { amount: 2000, currency: "EUR", status: "RECEIVED" },
+    { amount: 500, currency: "USD", status: "PENDING" },
+    { amount: 100000000, currency: "IRR", status: "RECEIVED" },
+  ];
   const totals = sumAmountsByCurrency(
-    [
-      { amount: 1500, currency: "USD", status: "RECEIVED" },
-      { amount: 2000, currency: "EUR", status: "RECEIVED" },
-      { amount: 500, currency: "USD", status: "PENDING" },
-      { amount: 100000000, currency: "IRR", status: "RECEIVED" },
-    ],
-    new Set(["RECEIVED"]),
+    records.filter((r) => r.status === "RECEIVED"),
   );
   assert.deepEqual(totals, { USD: 1500, EUR: 2000, IRR: 100000000 });
   const formatted = formatCurrencyTotals(totals);
@@ -440,7 +489,12 @@ test("5. Currency-isolated aggregation never sums USD, EUR, and IRR together", (
   assert.ok(formatted.includes("100,000,000 IRR"));
 });
 
-test("6. escapeHtml neutralizes XSS vectors cleanly", () => {
+test("6. escapeHtml neutralizes XSS vectors and neutralizeCsvCell mitigates formula injection", () => {
   const out = escapeHtml(`<script>alert("x")</script>&'`);
   assert.equal(out, "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&amp;&#39;");
+  assert.equal(neutralizeCsvCell(`=CMD|'/C calc'!A0`), `"'=CMD|'/C calc'!A0"`);
+  assert.equal(neutralizeCsvCell(`+SUM(A1:A2)`), `"'+SUM(A1:A2)"`);
+  assert.equal(neutralizeCsvCell(`-1+2`), `"'-1+2"`);
+  assert.equal(neutralizeCsvCell(`@HYPERLINK("x")`), `"'@HYPERLINK(""x"")"`);
+  assert.equal(neutralizeCsvCell("Studio\nNord"), `"Studio Nord"`);
 });

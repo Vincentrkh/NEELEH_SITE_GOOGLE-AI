@@ -69,7 +69,7 @@ export async function PATCH(
           return { status: 409 as const, error: "Archived proposals cannot be modified." };
         }
 
-        const isTerminal = ["ACCEPTED", "REJECTED", "EXPIRED"].includes(existing.status);
+        const isTerminal = ["ACCEPTED", "REJECTED", "EXPIRED", "VOIDED"].includes(existing.status);
         const commercialChangeRequested =
           input.estimatedHours !== undefined ||
           input.proposedPrice !== undefined ||
@@ -86,6 +86,20 @@ export async function PATCH(
         }
 
         if (input.status !== undefined && input.status !== existing.status) {
+          if (input.status === "ACCEPTED") {
+            return {
+              status: 409 as const,
+              error:
+                "Direct status change to ACCEPTED is not allowed. Use POST /proposals/[id]/accept to atomically accept and create the project.",
+            };
+          }
+          if (input.status === "VOIDED") {
+            return {
+              status: 409 as const,
+              error:
+                "Direct status change to VOIDED is not allowed. Use POST /proposals/[id]/void with a required reason.",
+            };
+          }
           const transition = canTransitionProposalStatus(existing.status, input.status);
           if (!transition.ok) {
             return {
@@ -301,6 +315,13 @@ export async function DELETE(
           return {
             status: 409 as const,
             error: "Accepted proposals cannot be archived or deleted.",
+          };
+        }
+        if (existing.status === "SENT") {
+          return {
+            status: 409 as const,
+            error:
+              "SENT proposals cannot be archived directly. Use POST /proposals/[id]/void with a reason to preserve commercial history.",
           };
         }
 
