@@ -30,7 +30,7 @@ import {
   type OfficeProjectDTO,
 } from "@/lib/office-portfolio";
 
-type FilterKey = "ALL" | "RENDERS" | OfficePlateCategory;
+type FilterKey = "ALL" | "RENDERS" | "BUILT" | OfficePlateCategory;
 
 export function TmOfficeProjectMonograph({
   project,
@@ -58,19 +58,52 @@ export function TmOfficeProjectMonograph({
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [zoomed, setZoomed] = React.useState(false);
 
+  const isIbnSina = project.slug === "ibn-sina-clinic-damghan";
+  const isNorouzi = project.slug === "norouzi-commercial-building";
+  const hasBuiltPhotos = monograph.plates.some((p) => p.id.startsWith("photo-"));
   const hasRenders = monograph.plates.some(
-    (p) => p.category === "EXTERIOR" || p.category === "INTERIOR",
+    (p) =>
+      (p.category === "EXTERIOR" || p.category === "INTERIOR") &&
+      !p.id.startsWith("photo-"),
   );
   const hasPlans = monograph.plates.some((p) => p.category === "PLAN");
   const hasElevations = monograph.plates.some((p) => p.category === "ELEVATION");
   const hasDetails = monograph.plates.some((p) => p.category === "DETAIL");
   const hasStructural = monograph.plates.some((p) => p.category === "STRUCTURAL");
 
-  const isIbnSina = project.slug === "ibn-sina-clinic-damghan";
-
   const getPlateCategoryLabel = React.useCallback(
-    (category: OfficePlateCategory): string => {
+    (category: OfficePlateCategory, plateId?: string): string => {
+      if (isNorouzi) {
+        if (plateId?.startsWith("photo-")) {
+          return category === "INTERIOR"
+            ? fa
+              ? "عکس واقعی داخل"
+              : "Built Interior Photo"
+            : fa
+              ? "عکس واقعی اجرا"
+              : "Built Site Photo";
+        }
+        if (plateId === "plan-00-location") {
+          return fa ? "موقعیت سایت" : "Site Location";
+        }
+        if (category === "INTERIOR") return fa ? "رندر داخلی واقع‌گرایانه" : "Photoreal Interior Render";
+        if (category === "PLAN") return fa ? "پلان‌ها و آکسونومتری" : "Plans & Axonometric";
+        if (category === "ELEVATION") return fa ? "نماها و برش‌ها" : "Elevations & Sections";
+        if (category === "DETAIL") return fa ? "دیتیل‌های اجرایی" : "Construction Details";
+        return fa
+          ? OFFICE_PLATE_CATEGORY_META[category].fa
+          : OFFICE_PLATE_CATEGORY_META[category].en;
+      }
       if (isIbnSina) {
+        if (plateId?.startsWith("photo-")) {
+          return category === "INTERIOR"
+            ? fa
+              ? "عکس واقعی داخل"
+              : "Built Interior Photo"
+            : fa
+              ? "عکس واقعی اجرا"
+              : "Built Site Photo";
+        }
         return fa
           ? OFFICE_PLATE_CATEGORY_META[category].fa
           : OFFICE_PLATE_CATEGORY_META[category].en;
@@ -82,7 +115,7 @@ export function TmOfficeProjectMonograph({
         ? OFFICE_PLATE_CATEGORY_META[category].fa
         : OFFICE_PLATE_CATEGORY_META[category].en;
     },
-    [fa, isIbnSina],
+    [fa, isIbnSina, isNorouzi],
   );
 
   const filterTabs = React.useMemo(() => {
@@ -97,26 +130,36 @@ export function TmOfficeProjectMonograph({
     if (hasRenders) {
       tabs.push({
         key: "RENDERS",
-        labelFa: "رندرهای معماری",
-        labelEn: "Photoreal Renders",
+        labelFa: isNorouzi || isIbnSina ? "رندرهای سه‌بعدی" : "رندرهای معماری",
+        labelEn: isNorouzi || isIbnSina ? "3D Renders" : "Photoreal Renders",
         count: monograph.plates.filter(
-          (p) => p.category === "EXTERIOR" || p.category === "INTERIOR",
+          (p) =>
+            (p.category === "EXTERIOR" || p.category === "INTERIOR") &&
+            !p.id.startsWith("photo-"),
         ).length,
+      });
+    }
+    if (hasBuiltPhotos) {
+      tabs.push({
+        key: "BUILT",
+        labelFa: "عکس‌های واقعی اجرا",
+        labelEn: "Built Photos",
+        count: monograph.plates.filter((p) => p.id.startsWith("photo-")).length,
       });
     }
     if (hasPlans) {
       tabs.push({
         key: "PLAN",
-        labelFa: isIbnSina ? "پلان‌ها و آکسونومتری" : "تحلیل سایت و پلان‌ها",
-        labelEn: isIbnSina ? "Plans & 3D Axonometric" : "Site Analysis & Plans",
+        labelFa: isIbnSina || isNorouzi ? "پلان‌ها و آکسونومتری" : "تحلیل سایت و پلان‌ها",
+        labelEn: isIbnSina || isNorouzi ? "Plans & Site Map" : "Site Analysis & Plans",
         count: monograph.plates.filter((p) => p.category === "PLAN").length,
       });
     }
     if (hasElevations) {
       tabs.push({
         key: "ELEVATION",
-        labelFa: "نماهای معماری",
-        labelEn: "Elevations",
+        labelFa: isNorouzi ? "نماها و برش‌ها" : "نماهای معماری",
+        labelEn: isNorouzi ? "Elevations & Sections" : "Elevations",
         count: monograph.plates.filter((p) => p.category === "ELEVATION").length,
       });
     }
@@ -139,8 +182,10 @@ export function TmOfficeProjectMonograph({
     return tabs;
   }, [
     isIbnSina,
+    isNorouzi,
     monograph.plates,
     hasRenders,
+    hasBuiltPhotos,
     hasPlans,
     hasElevations,
     hasDetails,
@@ -151,8 +196,13 @@ export function TmOfficeProjectMonograph({
     if (activeFilter === "ALL") return monograph.plates;
     if (activeFilter === "RENDERS") {
       return monograph.plates.filter(
-        (p) => p.category === "EXTERIOR" || p.category === "INTERIOR",
+        (p) =>
+          (p.category === "EXTERIOR" || p.category === "INTERIOR") &&
+          !p.id.startsWith("photo-"),
       );
+    }
+    if (activeFilter === "BUILT") {
+      return monograph.plates.filter((p) => p.id.startsWith("photo-"));
     }
     return monograph.plates.filter((p) => p.category === activeFilter);
   }, [monograph.plates, activeFilter]);
@@ -209,7 +259,7 @@ export function TmOfficeProjectMonograph({
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--tm-hairline)] pb-4 text-[12.5px] text-[var(--tm-muted)]">
           <div className="flex items-center gap-2">
             <Link
-              href="/portfolio"
+              href="/portfolio/"
               className="inline-flex items-center gap-1.5 font-medium text-[var(--tm-darkest)] hover:text-[var(--tm-main)] transition-colors whitespace-nowrap"
             >
               {fa ? (
@@ -225,8 +275,36 @@ export function TmOfficeProjectMonograph({
             <span className="tabular-nums">{formatOfficeYear(lang, project.year)}</span>
           </div>
 
-          <div className="flex items-center gap-2 tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 tabular-nums">
             <span>{fa ? project.locationFa : project.locationEn}</span>
+            {isNorouzi && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://www.google.com/maps?q=36.1663103,54.3429274"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="font-mono text-[11.5px] text-[var(--tm-main)] hover:underline whitespace-nowrap"
+                >
+                  36.1663103, 54.3429274
+                </a>
+              </>
+            )}
+            {isIbnSina && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://www.google.com/maps?q=36.1659162,54.3407856"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="font-mono text-[11.5px] text-[var(--tm-main)] hover:underline whitespace-nowrap"
+                >
+                  36.1659162, 54.3407856
+                </a>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span className="text-[var(--tm-darkest)] font-medium">
               {fa ? statusMeta.fa : statusMeta.en}
@@ -265,7 +343,7 @@ export function TmOfficeProjectMonograph({
                   <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden />
                 </a>
               )}
-              <Link href="/contact" className="tm-link whitespace-nowrap">
+              <Link href="/contact/" className="tm-link whitespace-nowrap">
                 {fa ? "مشاوره پروژه مشابه" : "Commission Similar Work"}
               </Link>
             </div>
@@ -470,11 +548,15 @@ export function TmOfficeProjectMonograph({
                 <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[var(--tm-darkest)]">
                   {isIbnSina
                     ? fa
-                      ? "رندرهای معماری، پلان‌ها، نماها و دیتیل‌های اجرایی GFRC"
-                      : "Photorealistic Renders, Floor Plans, Elevations & GFRC Details"
-                    : fa
-                      ? "رندرهای معماری، تحلیل سایت، نماها و دیتیل‌های اجرایی"
-                      : "Photorealistic Renders, Site Analysis, Elevations & Construction Details"}
+                      ? "رندرهای معماری، عکس‌های واقعی اجرا، پلان‌ها، نماها و دیتیل‌های GFRC"
+                      : "Photorealistic Renders, Built Site Photos, Plans & GFRC Details"
+                    : isNorouzi
+                      ? fa
+                        ? "رندرهای سه‌بعدی، عکس‌های واقعی اجرا، نقشه‌ها و دیتیل‌ها"
+                        : "3D Renders, Built Site Photos, Drawings & Construction Details"
+                      : fa
+                        ? "رندرهای معماری، تحلیل سایت، نماها و دیتیل‌های اجرایی"
+                        : "Photorealistic Renders, Site Analysis, Elevations & Construction Details"}
                 </h2>
               </div>
               <span className="text-[13px] text-[var(--tm-muted)] tabular-nums">
@@ -517,7 +599,12 @@ export function TmOfficeProjectMonograph({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {visiblePlates.map((plate, idx) => {
                 const isLead =
-                  activeFilter === "ALL" && (idx === 0 || plate.id === "plan-iso-3d");
+                  activeFilter === "ALL" &&
+                  (idx === 0 ||
+                    plate.id === "plan-iso-3d" ||
+                    plate.id === "plan-00-location" ||
+                    plate.id === "photo-01-exterior-corner" ||
+                    plate.id === "photo-01-gfrc-corner");
                 const isPaper = plate.surfaceTone === "paper";
                 const isDarkFea = plate.surfaceTone === "dark-fea";
 
@@ -569,7 +656,7 @@ export function TmOfficeProjectMonograph({
                             {String(idx + 1).padStart(2, "0")}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{getPlateCategoryLabel(plate.category)}</span>
+                          <span>{getPlateCategoryLabel(plate.category, plate.id)}</span>
                           {plate.softwareTag && (
                             <>
                               <span aria-hidden="true">·</span>
@@ -682,7 +769,7 @@ export function TmOfficeProjectMonograph({
               <h2 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[var(--tm-darkest)]">
                 {fa ? "سایر پروژه‌های دفتر نیله" : "More Office Commissions"}
               </h2>
-              <Link href="/portfolio" className="tm-link whitespace-nowrap">
+              <Link href="/portfolio/" className="tm-link whitespace-nowrap">
                 {fa ? "آرشیو کامل پرتفولیو" : "All projects"}
               </Link>
             </div>
@@ -727,7 +814,7 @@ export function TmOfficeProjectMonograph({
 
       <TmEndCta
         title={fa ? "همکاری در طراحی و مهندسی پروژه بعدی" : "Commission Neeleh Office"}
-        linkHref="/contact"
+        linkHref="/contact/"
         linkLabel={fa ? "درخواست مشاوره و طراحی پروژه" : "Start a project brief"}
       />
 

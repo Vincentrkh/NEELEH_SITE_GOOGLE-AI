@@ -5,6 +5,7 @@ import { recordAuditLogTx } from "@/lib/events/dispatcher";
 import {
   dispatchEmailNotification,
   isSmtpConfigured,
+  validateSmtpConfig,
 } from "@/lib/messaging";
 import { PERMISSIONS } from "@/lib/permissions";
 import { hasProductionAccess } from "@/lib/production-support-auth";
@@ -39,9 +40,11 @@ export async function GET(req: NextRequest) {
         include: { sentBy: { select: { id: true, name: true, nameEn: true } } },
       }),
     );
+    const smtp = validateSmtpConfig();
     return NextResponse.json({
       ok: true,
-      smtpConfigured: isSmtpConfigured(),
+      smtpConfigured: smtp.configured,
+      smtpMode: smtp.mode,
       comms,
     });
   } catch (err) {
@@ -91,9 +94,10 @@ export async function POST(req: NextRequest) {
     if (!input.recipientEmail) {
       deliveryStatus = "FAILED";
       errorMessage = "Recipient email address is required to send EMAIL.";
-    } else if (!isSmtpConfigured()) {
+    } else if (!validateSmtpConfig().configured) {
+      const cfg = validateSmtpConfig();
       deliveryStatus = "NOT_CONFIGURED";
-      errorMessage = "SMTP is not configured on this server (SMTP_HOST / SMTP_USER / SMTP_PASS missing).";
+      errorMessage = `SMTP is not configured on this server (missing: ${cfg.missingVars.join(", ") || "SMTP credentials"}).`;
     } else {
       const sendRes = await dispatchEmailNotification({
         to: input.recipientEmail,

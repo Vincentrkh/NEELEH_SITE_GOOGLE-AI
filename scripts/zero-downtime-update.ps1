@@ -53,13 +53,29 @@ try {
     if (Test-Path (Join-Path $ProtectTmp "custom.db")) { Copy-Item (Join-Path $ProtectTmp "custom.db") "db\custom.db" -Force }
     if (Test-Path (Join-Path $ProtectTmp "uploads")) { Copy-Item (Join-Path $ProtectTmp "uploads\*") "public\uploads\" -Recurse -Force }
 
-    Write-Host "[neeleh-update] Installing dependencies & syncing database schema..."
+    Write-Host "[neeleh-update] Installing dependencies & running versioned database migrations..."
     if (Test-Path "package-lock.json") {
         npm ci --no-audit --no-fund
     } else {
         npm install --no-audit --no-fund
     }
-    npx prisma db push
+    $DbUrl = $env:DATABASE_URL
+    if (-not $DbUrl -and (Test-Path ".env")) {
+        $Line = Get-Content ".env" | Where-Object { $_ -match '^DATABASE_URL=' } | Select-Object -First 1
+        if ($Line) { $DbUrl = ($Line -replace '^DATABASE_URL=', '').Trim().Trim('"').Trim("'") }
+    }
+    if ($DbUrl -match '^postgres(ql)?://') {
+        Write-Host "[neeleh-update] Detected PostgreSQL database — running 'prisma migrate deploy'."
+        npx prisma migrate deploy
+    } else {
+        if (Test-Path "db\custom.db") {
+            Copy-Item "db\custom.db" (Join-Path $BackupDir "pre-migrate-$Stamp.db") -Force
+        }
+        npx prisma migrate deploy
+        if ($LASTEXITCODE -ne 0) {
+            throw "prisma migrate deploy failed. Do NOT run 'prisma db push'. Follow docs/SQLITE_MIGRATION_AND_ROLLBACK_RUNBOOK.md for unbaselined SQLite DBs."
+        }
+    }
     npx prisma generate
 
     Write-Host "[neeleh-update] Syncing catalog courses, translations, and articles if changed..."

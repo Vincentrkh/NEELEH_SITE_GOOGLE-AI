@@ -11,15 +11,25 @@ public/uploads/
 
 # Environment & secrets
 .env
-.env*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 db/.session_secret
 db/.supervisor.json
 db/.reload-trigger
 db/.active-dist
 db/backups/
-db/*.db
-db/*.db-wal
-db/*.db-shm
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 
 # AI Studio & build caches
 .aistudio/
@@ -28,6 +38,9 @@ tsconfig.tsbuildinfo
 
 # Generated backups & logs
 backups/
+*.bak
+*.dump
+*.sql.gz
 *.log
 *.tmp
 .DS_Store

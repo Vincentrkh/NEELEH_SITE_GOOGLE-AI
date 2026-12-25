@@ -39,7 +39,7 @@ export function TmFeaturedPortfolio({
               {fa ? "پروژه‌های معماری، BIM و پوسته پارامتریک" : "Architectural, BIM & Parametric Commissions"}
             </h2>
           </div>
-          <Link href="/portfolio" className="tm-btn-dark inline-flex items-center gap-2">
+          <Link href="/portfolio/" className="tm-btn-dark inline-flex items-center gap-2">
             <span>{fa ? "مشاهده کامل پرتفولیو" : "Explore full portfolio"}</span>
             <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden />
           </Link>

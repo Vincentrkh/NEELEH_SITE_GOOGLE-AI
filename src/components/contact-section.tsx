@@ -158,7 +158,7 @@ export function ContactSection() {
                   </span>
                 </a>
                 <Link
-                  href="/contact"
+                  href="/contact/"
                   className="inline-flex min-h-[48px] sm:min-h-[42px] items-center justify-center rounded-xl sm:rounded-md border border-white/30 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   {fa ? "صفحه کامل تماس" : "Contact page"}

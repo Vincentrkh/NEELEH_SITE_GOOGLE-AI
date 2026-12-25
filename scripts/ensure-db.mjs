@@ -56,8 +56,10 @@ const localPrismaJs = path.join(root, "node_modules", "prisma", "build", "index.
 const prismaClientPkg = path.join(root, "node_modules", "@prisma", "client");
 
 if (!fs.existsSync(prismaClientPkg) || (!fs.existsSync(localPrismaBin) && !fs.existsSync(localPrismaJs))) {
-  console.log("[ensure-db] Missing Prisma dependencies — running npm install...");
-  run("npm install");
+  console.error(
+    "[ensure-db] Missing Prisma dependencies in node_modules. Wait for dependency installation (bun install) to finish before starting the dev server.",
+  );
+  process.exit(1);
 }
 
 const prismaBin = fs.existsSync(localPrismaBin)
@@ -69,10 +71,83 @@ const prismaBin = fs.existsSync(localPrismaBin)
 const prismaClientIndex = path.join(root, "node_modules", ".prisma", "client", "index.d.ts");
 const clientMissingProdModels =
   fs.existsSync(prismaClientIndex) &&
-  !fs.readFileSync(prismaClientIndex, "utf8").includes("productionRequest");
+  !fs.readFileSync(prismaClientIndex, "utf8").includes("productionProject");
 
 if (!fs.existsSync(path.join(root, "node_modules", ".prisma")) || clientMissingProdModels) {
   run(`${prismaBin} generate`);
+}
+
+function splitSqlStatements(sql) {
+  const cleaned = sql.replace(/--.*$/gm, "");
+  const statements = [];
+  let current = "";
+  let inTriggerBlock = false;
+  for (const rawLine of cleaned.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (/^CREATE\s+TRIGGER\b/i.test(line)) inTriggerBlock = true;
+    current += (current ? "\n" : "") + rawLine;
+    if (inTriggerBlock) {
+      if (/^END\s*;\s*$/i.test(line)) {
+        statements.push(current.trim().replace(/;$/, ""));
+        current = "";
+        inTriggerBlock = false;
+      }
+    } else if (line.endsWith(";")) {
+      statements.push(current.trim().replace(/;$/, ""));
+      current = "";
+    }
+  }
+  if (current.trim()) statements.push(current.trim().replace(/;$/, ""));
+  return statements;
+}
+
+async function bootstrapEmptyDevDb(absDbFile) {
+  fs.mkdirSync(path.dirname(absDbFile), { recursive: true });
+  if (fs.existsSync(absDbFile) && fs.statSync(absDbFile).size > 0) {
+    throw new Error(`Refusing to bootstrap non-empty database: ${absDbFile}`);
+  }
+  console.log("[ensure-db] Bootstrapping empty local dev SQLite DB non-destructively from prisma/schema.prisma...");
+  const { execSync: exec } = await import("node:child_process");
+  const ddl = exec(
+    `${prismaBin} migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`,
+    { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+  );
+  if (/\bDROP\s+TABLE\b/i.test(ddl)) {
+    throw new Error("Refusing to apply generated DDL containing DROP TABLE.");
+  }
+
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient({
+    datasources: { db: { url: `file:${absDbFile}` } },
+  });
+  try {
+    const existingTables = await prisma.$queryRawUnsafe(
+      `SELECT name FROM sqlite_master WHERE type = 'table'`,
+    );
+    if (Array.isArray(existingTables) && existingTables.length > 0) {
+      throw new Error(`Refusing to bootstrap DB with ${existingTables.length} existing table(s).`);
+    }
+    await prisma.$queryRawUnsafe(`PRAGMA foreign_keys = ON;`);
+    for (const stmt of splitSqlStatements(ddl)) {
+      await prisma.$executeRawUnsafe(stmt);
+    }
+    const extraMigrations = [
+      "prisma/migrations/20261222120200_phase1_1_one_accepted_proposal/migration.sql",
+      "prisma/migrations/20261222140100_proposal_revision_triggers/migration.sql",
+    ];
+    for (const rel of extraMigrations) {
+      const full = path.join(root, rel);
+      if (!fs.existsSync(full)) continue;
+      const sql = fs.readFileSync(full, "utf8");
+      for (const stmt of splitSqlStatements(sql)) {
+        await prisma.$executeRawUnsafe(stmt);
+      }
+    }
+    console.log("[ensure-db] Empty local dev SQLite DB initialized cleanly.");
+  } finally {
+    await prisma.$disconnect().catch(() => {});
+  }
 }
 
 async function ensureAdditiveProductionTables(absDbFile) {
@@ -192,11 +267,29 @@ async function ensureAdditiveProductionTables(absDbFile) {
   }
 }
 
+const isPostgres = process.env.DATABASE_URL?.trim().toLowerCase().startsWith("postgres");
+const canBootstrapEmpty =
+  !isPostgres &&
+  process.env.NODE_ENV !== "production" &&
+  (!fs.existsSync(dbFile) || fs.statSync(dbFile).size === 0);
+
 if (!hasDb) {
-  console.error(
-    "[ensure-db] Missing db/custom.db. Refusing to run destructive 'prisma db push --accept-data-loss'. Apply versioned SQL migrations or 'npx prisma migrate deploy', then run seed scripts.",
-  );
-  process.exit(1);
+  if (canBootstrapEmpty) {
+    await bootstrapEmptyDevDb(dbFile);
+    try {
+      run(`node scripts/sync-catalog-runner.mjs`);
+    } catch (err) {
+      console.warn(
+        "[ensure-db] Initial catalog sync warning:",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  } else {
+    console.error(
+      "[ensure-db] Missing db/custom.db. Refusing to run destructive 'prisma db push --accept-data-loss'. Apply versioned SQL migrations or 'npx prisma migrate deploy', then run seed scripts.",
+    );
+    process.exit(1);
+  }
 } else {
   await ensureAdditiveProductionTables(dbFile);
   const expectedHash = computeSeedFingerprint();

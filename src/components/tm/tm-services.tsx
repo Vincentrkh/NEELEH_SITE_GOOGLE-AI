@@ -218,16 +218,16 @@ export function TmServices({
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/portfolio" className="tm-btn-dark">
+            <Link href="/portfolio/" className="tm-btn-dark">
               {fa ? "پرتفولیو پروژه‌های دفتر" : "View office portfolio"}
             </Link>
             <Link href="/paths" className="tm-link">
               {fa ? "مشاهده مسیر ارائه پروژه" : "Delivery flow"}
             </Link>
-            <Link href="/tool-bank" className="tm-link">
+            <Link href="/tool-bank/" className="tm-link">
               {fa ? "بانک ابزار و مصالح دفتر" : "Tool & Material Bank"}
             </Link>
-            <Link href="/contact" className="tm-link">
+            <Link href="/contact/" className="tm-link">
               {fa ? "ثبت سفارش پروژه" : "Commission a project"}
             </Link>
           </div>
@@ -372,7 +372,7 @@ export function TmServices({
 
       <TmEndCta
         title={fa ? "همکاری با دفتر نیله" : "Work with Neeleh Office"}
-        linkHref="/contact"
+        linkHref="/contact/"
         linkLabel={fa ? "شروع گفتگو و ثبت سفارش پروژه" : "Start a project brief"}
       />
     </main>

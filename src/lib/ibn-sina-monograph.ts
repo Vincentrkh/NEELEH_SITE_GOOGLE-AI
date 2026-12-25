@@ -1,6 +1,8 @@
 import type { OfficeProjectMonograph } from "@/lib/office-portfolio";
 
 export const IBN_SINA_SLUG = "ibn-sina-clinic-damghan";
+export const IBN_SINA_COORDINATES = "36.1659162,54.3407856";
+export const IBN_SINA_MAPS_URL = `https://www.google.com/maps?q=${IBN_SINA_COORDINATES}`;
 
 export const IBN_SINA_MONOGRAPH: OfficeProjectMonograph = {
   conceptTitleFa: "قوس و حمایت‌گری — روایت معماری پناه و شفابخشی",
@@ -126,6 +128,12 @@ export const IBN_SINA_MONOGRAPH: OfficeProjectMonograph = {
       valueFa: "Box 80×80×2.5 (شاسی اصلی) + Box 40×40×2 + راد Ø10",
       valueEn: "Box 80×80×2.5 primary frame + Box 40×40×2 sub-frame + Ø10 rods",
     },
+    {
+      labelFa: "مختصات جغرافیایی سایت",
+      labelEn: "Site Coordinates",
+      valueFa: "36.1659162, 54.3407856",
+      valueEn: "36.1659162, 54.3407856",
+    },
   ],
   plates: [
     {
@@ -204,6 +212,58 @@ export const IBN_SINA_MONOGRAPH: OfficeProjectMonograph = {
       captionEn:
         "Calm waiting salon framed by three vertical botanical green walls, fluid ceiling ribbons, and glazed courtyard access.",
       softwareTag: "SketchUp · Enscape · Photoreal",
+      surfaceTone: "photo",
+    },
+    {
+      id: "photo-01-gfrc-corner",
+      category: "EXTERIOR",
+      url: "/assets/portfolio/ibn-sina/photos/01-built-gfrc-corner.webp",
+      titleFa: "عکس واقعی اجرا — نمای دو نبش قوس‌های GFRC و دیوار بتن اکسپوز",
+      titleEn: "Built Site Photo — Corner GFRC Arches & Exposed Concrete Facade",
+      captionFa:
+        "تصویر واقعی از اجرای نمای دو نبش درمانگاه ابن سینا؛ نصب کامل تیغه‌های سفید قوسی GFRC بر روی صفحات مدولار بتن اکسپوز تیره، دیوار کوتاه محوطه و جفت سردر قوسی ورودی حیاط در سمت راست.",
+      captionEn:
+        "As-built corner perspective capturing completed curved white GFRC ribs wrapping dark charcoal exposed-concrete panels, recessed upper balconies, low concrete perimeter wall, and twin arched courtyard gates on the right.",
+      softwareTag: "Built Photo · عکاسی واقعی",
+      surfaceTone: "photo",
+    },
+    {
+      id: "photo-02-arch-gate-detail",
+      category: "EXTERIOR",
+      url: "/assets/portfolio/ibn-sina/photos/02-built-arch-gate-detail.webp",
+      titleFa: "عکس واقعی اجرا — دیتیل قوس‌های GFRC، شبکه بتن اکسپوز و سردر پیاده",
+      titleEn: "Built Site Photo — GFRC Arch Rib Detail & Arched Pedestrian Gate",
+      captionFa:
+        "نمای نزدیک عمودی از انحنای دقیق پنل‌های سفید GFRC، درزبندی منظم بتن اکسپوز، قاب پنجره‌ها و اجرای سردر قوسی ورودی پیاده در مرحله آجرچینی دیوار محوطه.",
+      captionEn:
+        "Vertical close-up documenting the curved white GFRC arch fins meeting the modular exposed-concrete grid, window reveals, and the arched pedestrian entrance gate during brick wall infill.",
+      softwareTag: "Site Progress · اجرا",
+      surfaceTone: "photo",
+    },
+    {
+      id: "photo-03-twin-gates-front",
+      category: "EXTERIOR",
+      url: "/assets/portfolio/ibn-sina/photos/03-built-twin-gates-front.webp",
+      titleFa: "عکس واقعی اجرا — نمای روبه‌رو و جفت سردر قوسی ورودی حیاط",
+      titleEn: "Built Site Photo — Front Elevation & Twin Arched Courtyard Gates",
+      captionFa:
+        "نمای اصلی روبه‌رو در مراحل پایانی نازک‌کاری؛ نمایش هم‌زمان سردر قوسی ورودی نفررو و پارکینگ در امتداد زبان فرمی قوس‌های نما و مجاورت با ساختمان همسایه.",
+      captionEn:
+        "Front facade view during finishing works showcasing both arched GFRC courtyard gates side by side alongside the completed dark exposed-concrete and curved rib facade.",
+      softwareTag: "Site Progress · اجرا",
+      surfaceTone: "photo",
+    },
+    {
+      id: "photo-04-street-perspective",
+      category: "EXTERIOR",
+      url: "/assets/portfolio/ibn-sina/photos/04-built-street-perspective.webp",
+      titleFa: "عکس واقعی اجرا — پرسپکتیو معبر، ازاره بتن اکسپوز و سردرهای حیاط",
+      titleEn: "Built Site Photo — Street Perspective, Perimeter Wall & Arched Gates",
+      captionFa:
+        "زاویه مایل از سمت خیابان که پیوستگی جداره بتن اکسپوز محوطه، ریتم سه قوس اصلی نما، درخت نبش معبر و دو طاق ورودی حیاط را در بافت شهری دامغان نشان می‌دهد.",
+      captionEn:
+        "Angled street-level perspective showing the continuous exposed-concrete perimeter plinth, three primary arched facade bays, corner tree, and twin GFRC courtyard portals in Damghan.",
+      softwareTag: "Built Photo · عکاسی واقعی",
       surfaceTone: "photo",
     },
     {

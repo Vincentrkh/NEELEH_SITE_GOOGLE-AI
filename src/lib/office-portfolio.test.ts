@@ -11,6 +11,7 @@ import {
 } from "./office-portfolio";
 import { IBN_SINA_MONOGRAPH } from "./ibn-sina-monograph";
 import { HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH } from "./house-of-soft-thresholds-monograph";
+import { NOROUZI_MONOGRAPH } from "./norouzi-monograph";
 
 describe("office portfolio helpers", () => {
   it("normalizes discipline and status safely with defaults", () => {
@@ -47,10 +48,10 @@ describe("office portfolio helpers", () => {
     assert.equal(parseProjectMonograph("[]").plates.length, 0);
 
     const parsed = parseProjectMonograph(JSON.stringify(IBN_SINA_MONOGRAPH));
-    assert.equal(parsed.plates.length, 18);
+    assert.equal(parsed.plates.length, 22);
     assert.equal(parsed.materials.length, 4);
     assert.equal(parsed.softwareTools.length, 6);
-    assert.equal(parsed.specs.length, 6);
+    assert.equal(parsed.specs.length, 7);
   });
 
   it("verifies all Ibn Sina monograph webp/svg files exist in public/ and stay <= 300KB", () => {
@@ -62,6 +63,10 @@ describe("office portfolio helpers", () => {
     assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
 
     for (const plate of IBN_SINA_MONOGRAPH.plates) {
+      assert.ok(
+        !plate.url.includes("/assets/aistudio/"),
+        `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,
+      );
       const rel = plate.url.replace(/^\/+/, "");
       const fullPath = path.join(publicDir, rel);
       assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
@@ -91,6 +96,35 @@ describe("office portfolio helpers", () => {
     assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
 
     for (const plate of HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH.plates) {
+      assert.ok(
+        !plate.url.includes("/assets/aistudio/"),
+        `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,
+      );
+      const rel = plate.url.replace(/^\/+/, "");
+      const fullPath = path.join(publicDir, rel);
+      assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
+      const size = fs.statSync(fullPath).size;
+      assert.ok(size <= maxBytes, `Asset ${plate.url} exceeds 300KB (${size} bytes)`);
+    }
+  });
+
+  it("verifies Norouzi commercial building monograph structure and all 37 webp assets <= 300KB", () => {
+    const parsed = parseProjectMonograph(JSON.stringify(NOROUZI_MONOGRAPH));
+    assert.equal(parsed.plates.length, 37);
+    assert.equal(parsed.materials.length, 4);
+    assert.equal(parsed.softwareTools.length, 6);
+    assert.equal(parsed.specs.length, 6);
+
+    const publicDir = path.join(process.cwd(), "public");
+    const maxBytes = 300 * 1024;
+    const coverPath = path.join(
+      publicDir,
+      "assets/portfolio/norouzi-commercial-building/cover.webp",
+    );
+    assert.ok(fs.existsSync(coverPath), "Missing norouzi-commercial-building cover.webp");
+    assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
+
+    for (const plate of NOROUZI_MONOGRAPH.plates) {
       assert.ok(
         !plate.url.includes("/assets/aistudio/"),
         `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,

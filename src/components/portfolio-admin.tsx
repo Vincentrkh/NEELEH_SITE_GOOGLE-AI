@@ -411,7 +411,7 @@ export function PortfolioAdmin({
 
         <div className="flex items-center gap-1.5">
           <Link
-            href="/portfolio"
+            href="/portfolio/"
             onClick={syncOfficeSkinCookie}
             className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors whitespace-nowrap shrink-0"
           >

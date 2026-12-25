@@ -278,7 +278,7 @@ export default async function PanelPage() {
                       {fa ? "مشاهده و انتخاب دوره" : "Browse courses"}
                     </Link>
                     <Link
-                      href="/contact"
+                      href="/contact/"
                       className="w-full sm:w-auto inline-flex min-h-[46px] sm:min-h-[44px] items-center justify-center rounded-xl sm:rounded-md border border-border px-5 text-sm font-medium hover:bg-secondary active:scale-[0.98] transition-all"
                     >
                       {fa ? "درخواست مشاوره مسیر" : "Request advising"}

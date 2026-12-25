@@ -286,7 +286,7 @@ export function TmOfficePortfolio({
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/contact" className="tm-btn-dark">
+            <Link href="/contact/" className="tm-btn-dark">
               {fa ? "ثبت سفارش و مشاوره پروژه" : "Start a project brief"}
             </Link>
             <Link href="/services" className="tm-link">
@@ -298,7 +298,7 @@ export function TmOfficePortfolio({
 
       <TmEndCta
         title={fa ? "همکاری با دفتر نیله" : "Work with Neeleh Office"}
-        linkHref="/contact"
+        linkHref="/contact/"
         linkLabel={fa ? "شروع گفتگو و ثبت سفارش پروژه" : "Start a project brief"}
       />
 
@@ -433,7 +433,7 @@ export function TmOfficePortfolio({
 
               <div className="mt-8 pt-5 border-t border-[var(--tm-hairline)] flex flex-wrap items-center gap-3">
                 <Link
-                  href="/contact"
+                  href="/contact/"
                   onClick={() => setSelected(null)}
                   className="tm-btn-dark"
                 >

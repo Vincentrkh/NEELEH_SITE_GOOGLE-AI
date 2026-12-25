@@ -56,7 +56,7 @@ export default async function AboutPage() {
               : fa ? "مشاهده همه دوره‌ها" : "All Courses"}
           </Link>
           <Link
-            href="/contact"
+            href="/contact/"
             className="inline-flex min-h-[44px] items-center rounded-md border border-border px-5 text-xs font-medium hover:bg-secondary transition-colors"
           >
             {isOffice

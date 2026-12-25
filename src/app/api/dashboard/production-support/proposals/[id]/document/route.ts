@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -122,6 +123,9 @@ export async function GET(
         ? `<div class="notice"><strong>Legal Sign-off Required:</strong> This summary sheet is an operational scope draft prepared by NEELEH Production Support. Binding legal entity details, registered address, tax/VAT identifiers, governing law, dispute clause, and payment instructions must be supplied and approved by authorized legal counsel before execution.</div>`
         : "";
 
+    const printScript = `document.getElementById("print-btn")?.addEventListener("click",function(){window.print();});`;
+    const printScriptHash = createHash("sha256").update(printScript, "utf8").digest("base64");
+
     const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -152,7 +156,7 @@ export async function GET(
 <body>
   <div class="sheet">
     <div class="no-print" style="text-align:right;">
-      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+      <button id="print-btn" class="print-btn" type="button">Print / Save as PDF</button>
     </div>
     <header>
       <div>
@@ -207,6 +211,7 @@ export async function GET(
       <span>Offline invoicing only · No automated payment collection</span>
     </footer>
   </div>
+  <script>${printScript}</script>
 </body>
 </html>`;
 
@@ -216,8 +221,9 @@ export async function GET(
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
         "Content-Security-Policy":
-          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+          `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${printScriptHash}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       },
     });
   } catch (err) {

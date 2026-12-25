@@ -20,8 +20,10 @@ sleep 3
 agent-browser eval "localStorage.setItem('site-lang','en'); document.cookie='site-lang=en;path=/;max-age=31536000;samesite=lax'; 'ok'" >/dev/null 2>&1
 agent-browser open http://localhost:3000/login >/dev/null 2>&1
 sleep 4
-agent-browser fill '#phone' '09121234567' >/dev/null 2>&1
-agent-browser fill '#password' 'Neeleh@1404' >/dev/null 2>&1
+: "${ADMIN_PHONE:?Set ADMIN_PHONE in environment}"
+: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in environment}"
+agent-browser fill '#phone' "$ADMIN_PHONE" >/dev/null 2>&1
+agent-browser fill '#password' "$ADMIN_PASSWORD" >/dev/null 2>&1
 agent-browser click 'button[type=submit]' >/dev/null 2>&1
 agent-browser wait --url "**/dashboard**" --timeout 25000 >/dev/null 2>&1
 sleep 4

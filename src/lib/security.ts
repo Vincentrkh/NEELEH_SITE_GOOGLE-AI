@@ -211,22 +211,80 @@ export async function verifyTurnstileToken(
 }
 
 /**
- * Forwards submitted consultation or B2B leads to an external CRM webhook when configured via CRM_WEBHOOK_URL (HTTPS only).
+ * Blocks loopback, private RFC1918, link-local, metadata, CGNAT, and internal hostnames
+ * to prevent Server-Side Request Forgery (SSRF) on outbound webhooks.
+ */
+export function isSafeOutboundHttpsUrl(rawUrl: string): URL | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
+
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (!host) return null;
+
+    if (
+      host === "localhost" ||
+      host === "0.0.0.0" ||
+      host === "::1" ||
+      host === "::" ||
+      host.endsWith(".localhost") ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal")
+    ) {
+      return null;
+    }
+
+    // Block IPv6 unique local / link-local / IPv4-mapped loopback
+    if (host.includes(":")) {
+      if (/^(fe80:|fc|fd|::ffff:127\.|::ffff:10\.|::ffff:169\.254\.|::ffff:192\.168\.|::ffff:172\.(1[6-9]|2\d|3[0-1])\.)/i.test(host)) {
+        return null;
+      }
+    }
+
+    // Block private/reserved IPv4 literals
+    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4) {
+      const a = Number(ipv4[1]);
+      const b = Number(ipv4[2]);
+      if (
+        a === 0 ||
+        a === 10 ||
+        a === 127 ||
+        (a === 100 && b >= 64 && b <= 127) ||
+        (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168) ||
+        a >= 224
+      ) {
+        return null;
+      }
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Forwards submitted consultation or B2B leads to an external CRM webhook when configured via CRM_WEBHOOK_URL (HTTPS only, SSRF-guarded).
  */
 export async function forwardLeadToCrmWebhook(payload: Record<string, unknown>): Promise<void> {
   const rawUrl = process.env.CRM_WEBHOOK_URL?.trim();
   if (!rawUrl) return;
+  const parsed = isSafeOutboundHttpsUrl(rawUrl);
+  if (!parsed) return;
   try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return;
     await fetch(parsed.toString(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      redirect: "error",
       signal: AbortSignal.timeout(4000),
     }).catch(() => {});
   } catch {
-    // Ignore invalid CRM webhook URL
+    // Ignore outbound webhook failures
   }
 }
 

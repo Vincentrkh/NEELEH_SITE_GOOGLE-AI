@@ -749,7 +749,7 @@ export default async function CoursePage({
                       : "This cohort is currently full."}
                   <span className="hidden md:inline">
                     <br />
-                    <Link href="/contact" className="underline underline-offset-4 text-foreground mt-2 inline-block">
+                    <Link href="/contact/" className="underline underline-offset-4 text-foreground mt-2 inline-block">
                       {fa ? "رزرو لیست انتظار / مشاوره" : "Join waitlist / inquire"}
                     </Link>
                   </span>
@@ -864,7 +864,7 @@ export default async function CoursePage({
             </Link>
           ) : (
             <Link
-              href="/contact"
+              href="/contact/"
               className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border border-foreground bg-foreground px-3.5 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
             >
               <span>{fa ? "لیست انتظار / مشاوره" : "Waitlist / Advise"}</span>

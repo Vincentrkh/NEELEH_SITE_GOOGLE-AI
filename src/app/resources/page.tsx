@@ -61,7 +61,7 @@ export default async function ResourcesPage() {
           </p>
           <div className="mt-6">
             <Link
-              href="/tool-bank"
+              href="/tool-bank/"
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium hover:bg-secondary transition-colors"
             >
               <span>

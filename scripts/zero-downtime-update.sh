@@ -56,13 +56,66 @@ mkdir -p db public/uploads
 [ -f "$PROTECT_TMP/custom.db" ] && cp -a "$PROTECT_TMP/custom.db" "db/custom.db"
 [ -d "$PROTECT_TMP/uploads" ] && cp -rn "$PROTECT_TMP/uploads/." "public/uploads/" || true
 
-echo "[neeleh-update] Installing dependencies & syncing database schema..."
+echo "[neeleh-update] Installing dependencies & running versioned database migrations..."
 if [ -f "package-lock.json" ]; then
   npm ci --no-audit --no-fund
 else
   npm install --no-audit --no-fund
 fi
-npx prisma db push
+
+# Engine-specific safe migration (NEVER run prisma db push or --accept-data-loss)
+DB_URL_VALUE="${DATABASE_URL:-}"
+if [ -z "$DB_URL_VALUE" ] && [ -f ".env" ]; then
+  DB_URL_VALUE="$(grep -E '^DATABASE_URL=' .env | head -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'")"
+fi
+
+case "$DB_URL_VALUE" in
+  postgres://*|postgresql://*)
+    echo "[neeleh-update] Detected PostgreSQL database — running 'prisma migrate deploy' (do NOT apply SQLite partial-index/trigger SQL)."
+    npx prisma migrate deploy
+    ;;
+  *)
+    if [ -s "db/custom.db" ]; then
+      echo "[neeleh-update] Running SQLite pre-migration backup & integrity check..."
+      bash scripts/backup-db.sh
+      python3 - <<'PYEOF'
+import sqlite3, sys
+conn = sqlite3.connect("db/custom.db")
+res = conn.execute("PRAGMA integrity_check;").fetchall()
+if res != [("ok",)]:
+    print(f"[neeleh-update] ERROR: SQLite integrity_check failed: {res}", file=sys.stderr)
+    sys.exit(1)
+conn.close()
+PYEOF
+    fi
+    if ! npx prisma migrate deploy; then
+      echo "[neeleh-update] ERROR: 'prisma migrate deploy' failed. Do NOT run 'prisma db push'." >&2
+      echo "[neeleh-update] If this is an unbaselined SQLite DB (P3005), follow docs/SQLITE_MIGRATION_AND_ROLLBACK_RUNBOOK.md." >&2
+      exit 1
+    fi
+    if [ -s "db/custom.db" ]; then
+      echo "[neeleh-update] Verifying SQLite integrity, partial unique index, and revision immutability triggers..."
+      python3 - <<'PYEOF'
+import sqlite3, sys
+conn = sqlite3.connect("db/custom.db")
+ic = conn.execute("PRAGMA integrity_check;").fetchall()
+fk = conn.execute("PRAGMA foreign_key_check;").fetchall()
+idx = conn.execute("SELECT name, partial, \"unique\" FROM pragma_index_list('ProductionProposal') WHERE name='ProductionProposal_one_accepted_per_request'").fetchall()
+trigs = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='ProductionProposalRevision' ORDER BY name").fetchall()]
+conn.close()
+if ic != [("ok",)]:
+    print(f"[neeleh-update] ERROR: integrity_check={ic}", file=sys.stderr); sys.exit(1)
+if fk:
+    print(f"[neeleh-update] ERROR: foreign_key_check={fk}", file=sys.stderr); sys.exit(1)
+if not idx:
+    print("[neeleh-update] ERROR: missing partial unique index ProductionProposal_one_accepted_per_request", file=sys.stderr); sys.exit(1)
+if len(trigs) < 2:
+    print(f"[neeleh-update] ERROR: missing ProductionProposalRevision triggers (found {trigs})", file=sys.stderr); sys.exit(1)
+print(f"[neeleh-update] SQLite checks OK — partial index present, triggers={trigs}")
+PYEOF
+    fi
+    ;;
+esac
 npx prisma generate
 
 echo "[neeleh-update] Syncing catalog courses, translations, and articles if changed..."

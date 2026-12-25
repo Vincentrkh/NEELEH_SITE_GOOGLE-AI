@@ -327,9 +327,9 @@ bash .zscripts/dev.sh          # سرور توسعه با پاک کردن کش
 bun run dev                     # سرور توسعه معمولی
 
 # دیتابیس
-bunx prisma db push             # اعمال schema
+bunx prisma migrate deploy      # اعمال امن مایگریشن‌های نسخه‌بندی‌شده
 bunx prisma generate            # تولید client
-bunx tsx scripts/seed.ts        # seed ادمین + نقش‌ها + تم + تنظیمات
+ADMIN_PHONE=<phone> ADMIN_PASSWORD=<strong-password> bunx tsx scripts/seed.ts  # seed ادمین + نقش‌ها + تم + تنظیمات
 bunx tsx scripts/seed-courses.ts  # seed ۹ دوره
 
 # build

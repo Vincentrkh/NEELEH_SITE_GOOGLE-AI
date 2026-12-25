@@ -8,8 +8,17 @@ import { ALL_PERMISSIONS } from "../src/lib/permissions";
 
 const db = new PrismaClient();
 
-const ADMIN_PHONE = process.env.ADMIN_PHONE || "09121234567";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Neeleh@1404";
+const ADMIN_PHONE = process.env.ADMIN_PHONE?.trim() || "";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+
+if (!ADMIN_PHONE || !ADMIN_PASSWORD) {
+  console.error("❌ ADMIN_PHONE and ADMIN_PASSWORD environment variables are required.");
+  process.exit(1);
+}
+if (ADMIN_PASSWORD.length < 12) {
+  console.error("❌ ADMIN_PASSWORD must be at least 12 characters.");
+  process.exit(1);
+}
 
 async function main() {
   console.log("🌱 شروع seed آکادمی نیله...\n");
@@ -138,7 +147,7 @@ async function main() {
       create: { userId: admin.id, roleId: adminRole.id },
     });
   }
-  console.log(`  ✔ ادمین: ${admin.phone} / ${ADMIN_PASSWORD}`);
+  console.log(`  ✔ ادمین ثبت شد (شناسه: ${admin.id})`);
 
   // 5) تم پیش‌فرض
   console.log("• ثبت تم پیش‌فرض...");
@@ -235,9 +244,7 @@ async function main() {
   }
 
   console.log("\n✅ seed کامل شد.");
-  console.log(`\n📋 ورود ادمین:`);
-  console.log(`   شماره موبایل: ${ADMIN_PHONE}`);
-  console.log(`   رمز عبور: ${ADMIN_PASSWORD}`);
+  console.log(`   حساب ادمین با مقادیر ADMIN_PHONE و ADMIN_PASSWORD محیط اجرا تنظیم شد.`);
   console.log(`   مسیر ورود: /login`);
 }
 

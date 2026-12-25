@@ -4,6 +4,7 @@ import {
   HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH,
   HOUSE_OF_SOFT_THRESHOLDS_SLUG,
 } from "@/lib/house-of-soft-thresholds-monograph";
+import { NOROUZI_MONOGRAPH, NOROUZI_SLUG } from "@/lib/norouzi-monograph";
 
 const IBN_SINA_SEED_RECORD = {
   slug: IBN_SINA_SLUG,
@@ -81,9 +82,48 @@ const HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD = {
   sortOrder: 1,
 };
 
+const NOROUZI_SEED_RECORD = {
+  slug: NOROUZI_SLUG,
+  titleFa: "ساختمان تجاری آقای نوروزی · آجرکاری پارامتریک با لعاب لاجورد",
+  titleEn: "Mr. Norouzi Commercial Building · Lapis-Glazed Parametric Brick",
+  discipline: "PARAMETRIC",
+  status: "COMPLETED",
+  clientFa: "آقای نوروزی",
+  clientEn: "Mr. Norouzi",
+  locationFa: "دامغان، بلوار امام خمینی (مجاور پارک شهید موسی دشتی)",
+  locationEn: "Imam Khomeini Blvd, Damghan",
+  year: "۱۳۹۹",
+  areaSqm: "۳ تراز (زیرزمین + همکف + بالکن)",
+  lodLevel: "BIM + Parametric Facade & Built",
+  softwareStack: "Archicad · Rhino · Grasshopper · Enscape · Lumion",
+  artworkKey: "grasshopper",
+  coverImageUrl: "/assets/portfolio/norouzi-commercial-building/cover.webp",
+  summaryFa:
+    "طراحی و اجرای بنای تجاری آقای نوروزی در نبش بلوار امام خمینی دامغان در سه تراز (زیرزمین، همکف و بالکن)؛ شاخصه اصلی بنا آجرکاری پارامتریک با لعاب لاجورد در یک کله آجر قزاقی است که از لعاب بقعه شاهرخ میرزا در مجموعه امامزادگان دامغان الهام گرفته شده است.",
+  summaryEn:
+    "Three-level commercial showroom in Damghan (basement, ground floor & mezzanine balcony) featuring parametric Qazaghi brickwork with lapis-lazuli glaze on a single header face—inspired by the historic Shahrokh Mirza Shrine in the Damghan Imamzadeh complex.",
+  challengeFa:
+    "خلق یک هویت شهری ماندگار در نبش پرتردد بلوار امام خمینی با الهام از میراث کاشی‌کاری دامغان بدون تقلید سطحی، در کنار سازمان‌دهی نمایشگاه دوطبقه بدون مانع بصری، بالکن نیم‌طبقه (+۲.۵۰) و جزئیات دقیق ریل کرکره‌های امنیتی در دل نمای آجری.",
+  challengeEn:
+    "Creating a distinctive civic corner landmark rooted in Damghan's glazed-tile heritage without pastiche, while resolving an unobstructed double-height showroom, +2.50 m mezzanine balcony, and concealed roller-shutter tracks inside the masonry envelope.",
+  solutionFa:
+    "طراحی چیدمان پارامتریک آجر قزاقی با بیرون‌زدگی تدریجی و لعاب لاجورد فقط بر روی یک کله هر آجر، امتداد زبان الگوریتمی به سقف کاذب مکعبی شکل دور ستون مرکزی، و تهیه مجموعه کامل پلان‌ها، نماها، برش‌ها و دیتیل‌های اجرایی (آجر ۳ سم، ملات ۲ سم، سفال ۱۵ سم و تراورتن عباس‌آباد ۲.۵ سم).",
+  solutionEn:
+    "Parametrically stepped Qazaghi brick relief glazed solely on one header face for dynamic view-dependent cobalt shifts; echoed inside by a stepped cubic ceiling blooming around the central column; backed by full construction drawings and real site execution.",
+  deliverablesFa:
+    "پلان‌های اجرایی زیرزمین (سرویس و آبدارخانه)، همکف (±0.00) و بالکن نیم‌طبقه (+2.50)\nالگوریتم پارامتریک آجرکاری لعاب‌دار نما و پلان/آکسونومتری سقف مکعبی (RCP +0.45)\nنماهای اصلی، جانبی، شرقی و برش‌های طولی و عرضی تا تراز قرنیز +5.71 متر\nدیتیل‌های اتصال ستون به کرکره (۴۰×۶۰/۴۰×۷۰/۴۰×۸۰) و سنگ تراورتن عباس‌آباد\nرندرهای روز و شب نما، رندرهای داخلی Enscape و مستندسازی عکاسی واقعی از اجرا",
+  deliverablesEn:
+    "Basement (WC & pantry), ground floor (±0.00) & mezzanine (+2.50) architectural plans\nParametric glazed-brick facade relief & stepped cubic ceiling RCP / 3D wireframe\nMain, side, and east elevations plus longitudinal & cross sections to +5.71 m parapet\nRoller-shutter steel profile junctions (40×60 / 40×70 / 40×80) & travertine jamb details\nDay/night exterior renders, Enscape interior visualizations & built-site photography",
+  galleryJson: JSON.stringify(NOROUZI_MONOGRAPH),
+  featured: true,
+  published: true,
+  sortOrder: 2,
+};
+
 const SEED_OFFICE_PROJECTS = [
   IBN_SINA_SEED_RECORD,
   HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
+  NOROUZI_SEED_RECORD,
   {
     slug: "zaferanieh-bim-mixed-tower",
     titleFa: "برج مسکونی–اداری زعفرانیه · مهندسی BIM",
@@ -118,7 +158,7 @@ const SEED_OFFICE_PROJECTS = [
       "Federated Revit LOD 350 multi-discipline model\nResolved clash detection dossier (Arch / Str / MEP)\nLive model-linked 5D BOQ schedules\nSite-ready coordinated construction sheet set",
     featured: true,
     published: true,
-    sortOrder: 2,
+    sortOrder: 3,
   },
   {
     slug: "damghan-parametric-brick-pavilion",
@@ -154,7 +194,7 @@ const SEED_OFFICE_PROJECTS = [
       "Parametric Grasshopper geometry & Ladybug solar study\nNumbered brick-course erection templates\nSeismic steel substructure & anchor detailing\nComplete architectural concept & Phase-2 dossier",
     featured: true,
     published: true,
-    sortOrder: 3,
+    sortOrder: 4,
   },
   {
     slug: "mashhad-specialist-clinic-phase2",
@@ -190,7 +230,7 @@ const SEED_OFFICE_PROJECTS = [
       "140+ Phase-2 architectural & interior finish sheets\nAcoustic partition schedules, medical doors & ceiling details\nPre-construction Enscape lighting & material renders\nMedical gas & HVAC ceiling coordination overlays",
     featured: true,
     published: true,
-    sortOrder: 4,
+    sortOrder: 5,
   },
   {
     slug: "isfahan-plaza-gfrc-canopy",
@@ -226,7 +266,7 @@ const SEED_OFFICE_PROJECTS = [
       "Rationalized NURBS surface & mold clustering optimization\nCNC shop drawings and GFRC panel anchorage details\n3D surveying coordinate schedules for site erection\nStructural facade engineer coordination package",
     featured: true,
     published: true,
-    sortOrder: 5,
+    sortOrder: 6,
   },
   {
     slug: "neeleh-ai-phase2-qa-pipeline",
@@ -262,7 +302,7 @@ const SEED_OFFICE_PROJECTS = [
       "Dynamo sheet-generation & auto-tagging scripts\nAutomated BIM model QA/QC health validator\nDigital compliance checklist for National Building Codes\nTeam deployment playbook & workflow handover",
     featured: true,
     published: true,
-    sortOrder: 6,
+    sortOrder: 7,
   },
   {
     slug: "shiraz-mixed-use-digital-twin",
@@ -298,13 +338,14 @@ const SEED_OFFICE_PROJECTS = [
       "Unified commercial & hospitality BIM model\n4D construction staging sequence simulation\nDay & dusk architectural visualization suite\nFacility-management (FM) structured asset hierarchy",
     featured: false,
     published: true,
-    sortOrder: 7,
+    sortOrder: 8,
   },
 ];
 
 let seededOnce = false;
 let ibnSinaSyncedOnce = false;
 let softThresholdsSyncedOnce = false;
+let norouziSyncedOnce = false;
 
 export async function ensureOfficePortfolioSeeded(): Promise<number> {
   if (!ibnSinaSyncedOnce) {
@@ -351,20 +392,43 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
     softThresholdsSyncedOnce = true;
   }
 
+  if (!norouziSyncedOnce) {
+    const existingNorouzi = await db.officeProject.findUnique({
+      where: { slug: NOROUZI_SLUG },
+      select: { id: true, galleryJson: true, coverImageUrl: true },
+    });
+    if (
+      !existingNorouzi ||
+      existingNorouzi.coverImageUrl !== NOROUZI_SEED_RECORD.coverImageUrl ||
+      existingNorouzi.galleryJson !== NOROUZI_SEED_RECORD.galleryJson
+    ) {
+      await db.officeProject.upsert({
+        where: { slug: NOROUZI_SLUG },
+        update: {
+          ...NOROUZI_SEED_RECORD,
+        },
+        create: NOROUZI_SEED_RECORD,
+      });
+    }
+    norouziSyncedOnce = true;
+  }
+
   if (seededOnce) {
     const existing = await db.officeProject.count();
     if (existing > 0) return existing;
   }
 
   const count = await db.officeProject.count();
-  if (count > 2) {
+  if (count > 3) {
     seededOnce = true;
     return count;
   }
 
   for (const item of SEED_OFFICE_PROJECTS) {
     const isFlagship =
-      item.slug === IBN_SINA_SLUG || item.slug === HOUSE_OF_SOFT_THRESHOLDS_SLUG;
+      item.slug === IBN_SINA_SLUG ||
+      item.slug === HOUSE_OF_SOFT_THRESHOLDS_SLUG ||
+      item.slug === NOROUZI_SLUG;
     await db.officeProject.upsert({
       where: { slug: item.slug },
       update: isFlagship ? item : {},

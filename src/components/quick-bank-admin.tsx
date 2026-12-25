@@ -446,7 +446,7 @@ export function QuickBankAdmin({
           </button>
 
           <Link
-            href="/tool-bank"
+            href="/tool-bank/"
             target="_blank"
             className="inline-flex h-7 min-h-0 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
           >

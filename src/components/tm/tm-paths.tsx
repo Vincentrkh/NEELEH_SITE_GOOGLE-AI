@@ -202,7 +202,7 @@ export function TmPaths({ paths }: { paths: TmPathItem[] }) {
                     : "All stages include formal studio QA checks, client review milestones, and editable native deliverables."}
                 </p>
                 <Link
-                  href="/contact"
+                  href="/contact/"
                   onClick={() => setSelected(null)}
                   className="tm-btn-dark"
                 >

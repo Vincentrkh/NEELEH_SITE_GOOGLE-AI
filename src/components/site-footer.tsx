@@ -89,7 +89,7 @@ export async function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/tool-bank" className="hover:text-foreground transition-colors">
+                <Link href="/tool-bank/" className="hover:text-foreground transition-colors">
                   {fa ? "بانک ابزار و مصالح نوین (دفتر)" : "Tool & Material Quick Bank"}
                 </Link>
               </li>
@@ -114,7 +114,7 @@ export async function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-foreground transition-colors">
+                <Link href="/contact/" className="hover:text-foreground transition-colors">
                   {fa ? "تماس و مشاوره" : "Contact & Advising"}
                 </Link>
               </li>

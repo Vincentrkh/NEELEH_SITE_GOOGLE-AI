@@ -13,12 +13,86 @@ export const MESSAGE_CHANNELS = [
 
 export type MessageChannel = (typeof MESSAGE_CHANNELS)[number];
 
+export type SmtpConfigStatus = {
+  configured: boolean;
+  mode: "auth" | "loopback-no-auth" | "unconfigured";
+  host: string | null;
+  port: number;
+  secure: boolean;
+  fromSet: boolean;
+  missingVars: string[];
+};
+
+function isLoopbackSmtpHost(host: string): boolean {
+  const h = host.trim().toLowerCase();
+  return h === "127.0.0.1" || h === "localhost" || h === "::1";
+}
+
+/**
+ * Validates SMTP environment configuration without ever returning secret values.
+ * Supports unauthenticated SMTP strictly for loopback test relays (e.g., Mailpit on 127.0.0.1:1025)
+ * or when SMTP_ALLOW_NO_AUTH=true is explicitly set.
+ */
+export function validateSmtpConfig(): SmtpConfigStatus {
+  const host = process.env.SMTP_HOST?.trim() || "";
+  const user = process.env.SMTP_USER?.trim() || "";
+  const pass = process.env.SMTP_PASS?.trim() || "";
+  const from = process.env.SMTP_FROM?.trim() || "";
+  const port = Number(process.env.SMTP_PORT ?? "587");
+  const validPort = Number.isInteger(port) && port > 0 && port <= 65535 ? port : 587;
+  const secure = process.env.SMTP_SECURE === "true" || validPort === 465;
+
+  const missingVars: string[] = [];
+  if (!host) missingVars.push("SMTP_HOST");
+
+  if (host && user && pass) {
+    return {
+      configured: true,
+      mode: "auth",
+      host,
+      port: validPort,
+      secure,
+      fromSet: Boolean(from),
+      missingVars: [],
+    };
+  }
+
+  const allowNoAuth =
+    host &&
+    !user &&
+    !pass &&
+    Boolean(from) &&
+    (isLoopbackSmtpHost(host) || process.env.SMTP_ALLOW_NO_AUTH === "true");
+
+  if (allowNoAuth) {
+    return {
+      configured: true,
+      mode: "loopback-no-auth",
+      host,
+      port: validPort,
+      secure: process.env.SMTP_SECURE === "true",
+      fromSet: true,
+      missingVars: [],
+    };
+  }
+
+  if (!user) missingVars.push("SMTP_USER");
+  if (!pass) missingVars.push("SMTP_PASS");
+  if (!from && host && !user) missingVars.push("SMTP_FROM");
+
+  return {
+    configured: false,
+    mode: "unconfigured",
+    host: host || null,
+    port: validPort,
+    secure,
+    fromSet: Boolean(from),
+    missingVars,
+  };
+}
+
 export function isSmtpConfigured(): boolean {
-  return Boolean(
-    process.env.SMTP_HOST?.trim() &&
-      process.env.SMTP_USER?.trim() &&
-      process.env.SMTP_PASS?.trim(),
-  );
+  return validateSmtpConfig().configured;
 }
 
 export function isTelegramBotConfigured(): boolean {
@@ -32,13 +106,18 @@ export async function dispatchEmailNotification(params: {
   studentName: string;
   division?: "academy" | "office";
   locale?: "en" | "fa";
-}): Promise<{ status: "SENT" | "FAILED" | "NOT_CONFIGURED" | "NO_EMAIL"; error?: string }> {
+}): Promise<{
+  status: "SENT" | "FAILED" | "NOT_CONFIGURED" | "NO_EMAIL";
+  error?: string;
+  messageId?: string;
+}> {
   const recipient = (params.to ?? "").trim();
   if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
     return { status: "NO_EMAIL" };
   }
 
-  if (!isSmtpConfigured()) {
+  const cfg = validateSmtpConfig();
+  if (!cfg.configured || !cfg.host) {
     return { status: "NOT_CONFIGURED" };
   }
 
@@ -46,16 +125,21 @@ export async function dispatchEmailNotification(params: {
   const isEn = params.locale === "en";
 
   try {
-    const port = Number(process.env.SMTP_PORT ?? "587");
-    const secure = process.env.SMTP_SECURE === "true" || port === 465;
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST!.trim(),
-      port,
-      secure,
-      auth: {
-        user: process.env.SMTP_USER!.trim(),
-        pass: process.env.SMTP_PASS!.trim(),
-      },
+      host: cfg.host,
+      port: cfg.port,
+      secure: cfg.secure,
+      ...(cfg.mode === "auth"
+        ? {
+            auth: {
+              user: process.env.SMTP_USER!.trim(),
+              pass: process.env.SMTP_PASS!.trim(),
+            },
+          }
+        : {}),
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 10_000,
     });
 
     const defaultSenderName = isOffice ? "Neeleh Office" : "Neeleh Academy";
@@ -74,14 +158,29 @@ export async function dispatchEmailNotification(params: {
         ? "دفتر معماری نیله"
         : "آکادمی معماری نیله";
 
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from,
       to: recipient,
       subject: params.subject,
       text: `${greeting}\n\n${params.text}\n\n— ${signature}`,
     });
 
-    return { status: "SENT" };
+    const accepted = Array.isArray(info.accepted) ? info.accepted : [];
+    const rejected = Array.isArray(info.rejected) ? info.rejected : [];
+    if (accepted.length === 0 || rejected.length > 0) {
+      return {
+        status: "FAILED",
+        error:
+          rejected.length > 0
+            ? `SMTP server rejected recipient (${rejected.length} rejected).`
+            : "SMTP server did not confirm recipient acceptance.",
+      };
+    }
+
+    return {
+      status: "SENT",
+      messageId: typeof info.messageId === "string" ? info.messageId : undefined,
+    };
   } catch (err) {
     return {
       status: "FAILED",

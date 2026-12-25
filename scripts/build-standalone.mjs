@@ -122,6 +122,24 @@ if (!fs.existsSync(localNextBin)) {
   }
 }
 
+const prismaClientIndex = path.join(root, "node_modules", ".prisma", "client", "index.d.ts");
+const needsPrismaGenerate =
+  !fs.existsSync(prismaClientIndex) ||
+  !fs.readFileSync(prismaClientIndex, "utf8").includes("productionProject");
+if (needsPrismaGenerate) {
+  const localPrismaJs = path.join(root, "node_modules", "prisma", "build", "index.js");
+  if (fs.existsSync(localPrismaJs)) {
+    console.log("[build-standalone] Generating Prisma Client before build...");
+    const genRes = spawnSync(process.execPath, [localPrismaJs, "generate"], {
+      cwd: root,
+      stdio: "inherit",
+    });
+    if (genRes.status !== 0) {
+      process.exit(genRes.status ?? 1);
+    }
+  }
+}
+
 const cleanEnv = createCleanBuildEnv(distDir);
 const buildRes = fs.existsSync(localNextBin)
   ? spawnSync(process.execPath, [localNextBin, "build"], {

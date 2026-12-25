@@ -33,35 +33,36 @@ for dbfile in "${DBS[@]}"; do
   name="$(basename "$dbfile" .db)"
   target="$BACKUP_DIR/${name}-${STAMP}.db"
 
-  # VACUUM INTO یک اسنپ‌شات تمیز و فشرده می‌سازد بدون قفل طولانی.
-  node - "$dbfile" "$target" <<'EOF'
-const fs = require("fs");
-const path = require("path");
-const [src, target] = process.argv.slice(2);
-
-// DATABASE_URL موقت برای یک اتصال خام sqlite3 از طریق Prisma engine لازم نیست؛
-// راه امن و بدون وابستگی: کپی سه فایلی WAL (db, -wal, -shm) بعد از checkpoint.
-// اما چون sqlite3 CLI نیست، از ترفند استاندارد Node استفاده می‌کنیم:
-// اگر better-sqlite3 نبود، کپی کامل فایل‌های مرتبط (سازگار با SQLite WAL).
-const wal = src + "-wal", shm = src + "-shm";
-// بررسی سلامت: فایل باید header استاندارد SQLite داشته باشد
-const fd = fs.openSync(src, "r");
-const header = Buffer.alloc(16);
-fs.readSync(fd, header, 0, 16, 0);
-fs.closeSync(fd);
-if (header.toString("utf8", 0, 6) !== "SQLite") {
-  console.error(`❌ ${src} فایل SQLite معتبر نیست.`);
-  process.exit(1);
-}
-fs.copyFileSync(src, target);
-for (const ext of ["-wal", "-shm"]) {
-  const f = src + ext;
-  if (fs.existsSync(f)) fs.copyFileSync(f, target + ext);
-}
-EOF
+  python3 - "$dbfile" "$target" <<'PYEOF'
+import os, shutil, sqlite3, sys
+src, target = sys.argv[1], sys.argv[2]
+with open(src, "rb") as f:
+    header = f.read(16)
+if not header.startswith(b"SQLite format 3"):
+    print(f"❌ {src} فایل SQLite معتبر نیست.", file=sys.stderr)
+    sys.exit(1)
+try:
+    src_conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=10)
+    dst_conn = sqlite3.connect(target)
+    src_conn.backup(dst_conn)
+    dst_conn.close()
+    src_conn.close()
+except Exception:
+    shutil.copy2(src, target)
+    for ext in ("-wal", "-shm"):
+        if os.path.exists(src + ext):
+            shutil.copy2(src + ext, target + ext)
+os.chmod(target, 0o600)
+chk = sqlite3.connect(f"file:{target}?mode=ro", uri=True)
+res = chk.execute("PRAGMA integrity_check;").fetchall()
+chk.close()
+if res != [("ok",)]:
+    print(f"❌ Backup integrity_check failed for {target}: {res}", file=sys.stderr)
+    sys.exit(1)
+PYEOF
 
   size="$(du -h "$target" | cut -f1)"
-  echo "✅ ${target} (${size})"
+  echo "✅ ${target} (${size}, integrity_check=ok, mode=600)"
 done
 
 # چرخش: فقط KEEP نسخه آخر از هر دیتابیس بماند

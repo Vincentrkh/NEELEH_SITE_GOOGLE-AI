@@ -289,7 +289,7 @@ export function runMigrations(databaseUrl: string): { success: boolean; output: 
   const env = { ...process.env, DATABASE_URL: databaseUrl };
   try {
     const out1 = execSync("npx prisma generate 2>&1", { cwd: process.cwd(), env, encoding: "utf-8", timeout: 60000 });
-    const out2 = execSync("npx prisma db push --accept-data-loss 2>&1", { cwd: process.cwd(), env, encoding: "utf-8", timeout: 60000 });
+    const out2 = execSync("npx prisma migrate deploy 2>&1", { cwd: process.cwd(), env, encoding: "utf-8", timeout: 60000 });
     return { success: true, output: out1 + out2 };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

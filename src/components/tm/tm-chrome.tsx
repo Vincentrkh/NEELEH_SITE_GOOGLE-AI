@@ -477,7 +477,7 @@ export function TmFooter({ menu }: { menu?: PublicMenuItem[] }) {
           }
         />
         <div className="tm-footer__cta-link">
-          <Link href="/contact" className="tm-link">
+          <Link href="/contact/" className="tm-link">
             {fa ? "گفتگو با دفتر نیله" : "Contact Neeleh Office"}
           </Link>
         </div>
@@ -499,13 +499,13 @@ export function TmFooter({ menu }: { menu?: PublicMenuItem[] }) {
         <Link href="/services" className="tm-footer__social-btn" aria-label={fa ? "خدمات دفتر نیله" : "Office Services"}>
           <Compass className="size-4" strokeWidth={1.6} />
         </Link>
-        <Link href="/tool-bank" className="tm-footer__social-btn" aria-label={fa ? "بانک ابزار و مصالح" : "Tool & Quick Bank"}>
+        <Link href="/tool-bank/" className="tm-footer__social-btn" aria-label={fa ? "بانک ابزار و مصالح" : "Tool & Quick Bank"}>
           <Wrench className="size-4" strokeWidth={1.6} />
         </Link>
         <Link href="/ai-lab" className="tm-footer__social-btn" aria-label={fa ? "استودیوی AI دفتر" : "AI Studio"}>
           <Sparkles className="size-4" strokeWidth={1.6} />
         </Link>
-        <Link href="/contact" className="tm-footer__social-btn" aria-label={fa ? "تماس" : "Contact"}>
+        <Link href="/contact/" className="tm-footer__social-btn" aria-label={fa ? "تماس" : "Contact"}>
           <Mail className="size-4" strokeWidth={1.6} />
         </Link>
       </div>

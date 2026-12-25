@@ -811,7 +811,7 @@ async function detectPm2AppName(): Promise<string | null> {
  * 1. Creates a full snapshot backup (DB + uploads + code) in system temp BEFORE any sync.
  * 2. Preserves protected paths (`db/custom.db`, `public/uploads`, `.env`, `db/.session_secret`).
  * 3. Diff-syncs changed source/public/config files and refreshes mtime so Next.js detects changes.
- * 4. Installs dependencies if `package.json` changed and runs safe additive `prisma db push` + `prisma generate`.
+ * 4. Installs dependencies if `package.json` changed and runs versioned `prisma migrate deploy` + `prisma generate`.
  * 5. In production, runs `npm run build` (`.next` + `.next/standalone`) and triggers PM2/custom reload when available.
  *    Honestly reports whether live traffic was reloaded or requires a server restart / re-publish.
  */
@@ -1278,13 +1278,14 @@ export async function applyZeroDowntimeUpdate(params: {
           if (!isUnbaselinedExistingDb) {
             throw migErr;
           }
-          console.warn(
-            "[system-updater] Existing DB has no Prisma migration baseline (P3005); running non-destructive `prisma db push`...",
+          throw new Error(
+            "Existing database has no Prisma migration baseline (P3005). Refusing to run 'prisma db push'. Follow docs/SQLITE_MIGRATION_AND_ROLLBACK_RUNBOOK.md to baseline safely.",
           );
-          await runPrisma(["db", "push"], timeoutMs);
         }
       } else {
-        await runPrisma(["db", "push"], timeoutMs);
+        throw new Error(
+          "No versioned SQL migrations found in prisma/migrations. Refusing to run 'prisma db push'.",
+        );
       }
 
       if (!isPostgres) {

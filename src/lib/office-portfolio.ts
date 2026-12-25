@@ -204,6 +204,7 @@ export function splitDeliverables(raw: string | null | undefined): string[] {
 const OFFICE_AREA_EXACT_EN: Record<string, string> = {
   "۳ طبقه (درمانگاه + مسکونی + پارکینگ)": "3 floors (Clinic + Residential + Parking)",
   "خانه خانوادگی (حیاط + ایوان + زیرزمین)": "Family dwelling (Courtyard + Terrace + Basement)",
+  "۳ تراز (زیرزمین + همکف + بالکن)": "3 levels (Basement + Ground + Mezzanine)",
   "۱۲+ پروژه فعال": "12+ active projects",
 };
 
