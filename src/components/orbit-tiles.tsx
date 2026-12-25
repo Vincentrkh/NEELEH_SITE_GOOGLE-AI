@@ -49,6 +49,7 @@ type OrbitTilesProps = {
 
 const DEFAULT_RADIUS = 230; // half of 461px from source
 const DEFAULT_ROTATION_DURATION = 24; // seconds (b=24 in source)
+const MAX_VISIBLE_SLOTS = 6;
 
 export function OrbitTiles({
   tiles,
@@ -59,7 +60,35 @@ export function OrbitTiles({
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const [active, setActive] = useState(true);
+
+  const slotCount = Math.min(tiles.length, MAX_VISIBLE_SLOTS);
+  const slotIndicesRef = useRef<number[]>(
+    Array.from({ length: slotCount }, (_, i) => i),
+  );
+  const nextPoolCursorRef = useRef<number>(slotCount);
+  const slotSwappedRef = useRef<boolean[]>(
+    Array.from({ length: slotCount }, () => false),
+  );
+
+  useEffect(() => {
+    const count = Math.min(tiles.length, MAX_VISIBLE_SLOTS);
+    slotIndicesRef.current = Array.from({ length: count }, (_, i) => i);
+    nextPoolCursorRef.current = count;
+    slotSwappedRef.current = Array.from({ length: count }, () => false);
+    tileCycleTimeRef.current = Array.from({ length: count }, () => 0);
+    tileProgressRef.current = Array.from({ length: count }, () => 0);
+    nextCycleRef.current = Array.from({ length: count }, () => 0);
+    for (let i = 0; i < count; i++) {
+      const img = imgRefs.current[i];
+      const item = tiles[i];
+      if (img && item && img.getAttribute("src") !== item.src) {
+        img.src = item.src;
+        img.alt = item.alt;
+      }
+    }
+  }, [tiles]);
 
   // Responsive orbit: on narrow viewports shrink the radius so the front
   // tile fits inside the screen (radius = min(requested, 34vw)). On ≥677px
@@ -87,17 +116,23 @@ export function OrbitTiles({
 
   // Drive the orbit rotation + per-tile progress each frame.
   // State: listRotation (deg), tileCycleTime[i] (0..cycleDuration, eased → progress)
-  const tileCycleTimeRef = useRef<number[]>(tiles.map(() => 0));
-  const tileProgressRef = useRef<number[]>(tiles.map(() => 0));
+  const tileCycleTimeRef = useRef<number[]>(
+    Array.from({ length: slotCount }, () => 0),
+  );
+  const tileProgressRef = useRef<number[]>(
+    Array.from({ length: slotCount }, () => 0),
+  );
   const listRotRef = useRef(0);
-  const nextCycleRef = useRef<number[]>(tiles.map(() => 0));
+  const nextCycleRef = useRef<number[]>(
+    Array.from({ length: slotCount }, () => 0),
+  );
   const lastTimeRef = useRef<number | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const staggerDelay = 0.075;
   const cycleDuration = 2.5;
 
   useEffect(() => {
-    if (!active) {
+    if (!active || slotCount === 0) {
       lastTimeRef.current = null;
       return;
     }
@@ -112,7 +147,7 @@ export function OrbitTiles({
       // List rotation: 360deg per rotationDuration seconds. Linear (matches source: ease "none").
       listRotRef.current += (360 / rotationDuration) * dt;
 
-      const d = tiles.length;
+      const d = slotCount;
       const now = timestamp / 1000;
 
       // Determine the "active" tile index (closest to integer progress = at front).
@@ -183,6 +218,35 @@ export function OrbitTiles({
         tile.style.transform = `translate(${x}px, ${y}px) rotate(${-listRotRef.current}deg) scale(${scale}, ${scale})`;
         tile.style.zIndex = String(z);
         tile.style.filter = `blur(${blur}px) brightness(${brightness})`;
+
+        // When more project photos exist than visible orbit slots, swap the
+        // image only while this tile is tucked dimly behind the front tile.
+        if (tiles.length > slotCount) {
+          if (easedA < 0.08) {
+            if (!slotSwappedRef.current[i]) {
+              const activePoolSet = new Set(slotIndicesRef.current);
+              let picked = nextPoolCursorRef.current % tiles.length;
+              for (let step = 0; step < tiles.length; step++) {
+                const candidate = (nextPoolCursorRef.current + step) % tiles.length;
+                if (!activePoolSet.has(candidate)) {
+                  picked = candidate;
+                  nextPoolCursorRef.current = (candidate + 1) % tiles.length;
+                  break;
+                }
+              }
+              slotIndicesRef.current[i] = picked;
+              slotSwappedRef.current[i] = true;
+              const img = imgRefs.current[i];
+              const nextTile = tiles[picked];
+              if (img && nextTile && img.getAttribute("src") !== nextTile.src) {
+                img.src = nextTile.src;
+                img.alt = nextTile.alt;
+              }
+            }
+          } else if (easedA > 0.35) {
+            slotSwappedRef.current[i] = false;
+          }
+        }
       });
 
       rafIdRef.current = requestAnimationFrame(tick);
@@ -194,7 +258,7 @@ export function OrbitTiles({
       rafIdRef.current = null;
       lastTimeRef.current = null;
     };
-  }, [active, rotationDuration, tiles.length]);
+  }, [active, rotationDuration, slotCount, tiles]);
 
   return (
     <div
@@ -221,7 +285,7 @@ export function OrbitTiles({
           willChange: "transform",
         }}
       >
-        {tiles.map((tile, i) => (
+        {tiles.slice(0, slotCount).map((tile, i) => (
           <div
             key={i}
             ref={(el) => {
@@ -242,6 +306,9 @@ export function OrbitTiles({
             }}
           >
             <img
+              ref={(el) => {
+                imgRefs.current[i] = el;
+              }}
               src={tile.src}
               alt={tile.alt}
               draggable={false}

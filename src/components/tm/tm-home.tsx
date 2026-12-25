@@ -1,3 +1,6 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { db } from "@/lib/db";
 import { TmHeader, TmFooter } from "@/components/tm/tm-chrome";
 import { MobileStickyCta } from "@/components/mobile-sticky-cta";
@@ -19,6 +22,7 @@ import { getCurrentUser, getPortalRole } from "@/lib/auth";
 import { localizeSectionAddress } from "@/lib/skin-shared";
 import { ensureOfficePortfolioSeeded } from "@/lib/office-portfolio-seed";
 import { TmFeaturedPortfolio } from "@/components/tm/tm-featured-portfolio";
+import { buildHeroMediaPools } from "@/lib/hero-media";
 import type { OfficeProjectDTO } from "@/lib/office-portfolio";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +41,9 @@ export const dynamic = "force-dynamic";
  */
 export async function TmHome() {
   await ensureOfficePortfolioSeeded().catch(() => 0);
-  const [data, officeHeaderMenu, officeFooterMenu, currentUser, featuredProjects] =
+  const [lang, data, officeHeaderMenu, officeFooterMenu, currentUser, allPublishedProjects] =
     await Promise.all([
+      getServerLang(),
       loadTmData(),
       getMenu("office_header"),
       getMenu("office_footer"),
@@ -47,16 +52,45 @@ export async function TmHome() {
         .findMany({
           where: { published: true },
           orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-          take: 3,
         })
         .catch(() => []),
     ]);
   const initialPortalRole = getPortalRole(currentUser);
-  const serializedFeatured: OfficeProjectDTO[] = featuredProjects.map((p) => ({
-    ...p,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
-  }));
+  const serializedFeatured: OfficeProjectDTO[] = allPublishedProjects
+    .slice(0, 3)
+    .map((p) => ({
+      ...p,
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    }));
+
+  const publicDir = path.join(process.cwd(), "public");
+  const fpCache = new Map<string, string | null>();
+  const getContentFingerprint = (url: string): string | null => {
+    if (fpCache.has(url)) return fpCache.get(url) ?? null;
+    let hash: string | null = null;
+    if (url.startsWith("/")) {
+      const fullPath = path.resolve(publicDir, url.replace(/^\/+/, ""));
+      if (fullPath.startsWith(publicDir + path.sep) && fs.existsSync(fullPath)) {
+        try {
+          hash = crypto
+            .createHash("sha256")
+            .update(fs.readFileSync(fullPath))
+            .digest("hex");
+        } catch {
+          hash = null;
+        }
+      }
+    }
+    fpCache.set(url, hash);
+    return hash;
+  };
+
+  const heroMedia = buildHeroMediaPools(allPublishedProjects, {
+    maxCovers: 6,
+    lang,
+    getContentFingerprint,
+  });
 
   return (
     <main className="tm-root">
@@ -66,7 +100,7 @@ export async function TmHome() {
       <TmHeader menu={officeHeaderMenu} initialPortalRole={initialPortalRole} />
 
       {/* Band 1 */}
-      <TmHero />
+      <TmHero heroMedia={heroMedia} />
 
       {/* Band 2 */}
       <TmTextBlock

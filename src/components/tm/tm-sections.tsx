@@ -13,6 +13,7 @@ import { DEFAULT_REVEAL_BG, type RevealBg } from "@/components/brush-settings";
 import { OrbitTiles, type OrbitTile } from "@/components/orbit-tiles";
 import { TmInstructorPortraitSvg } from "@/components/tm/tm-svg-art";
 import { BlockReveal, HeroBlockEntrance } from "@/components/block-reveal";
+import type { HeroMediaItem, HeroMediaPools } from "@/lib/hero-media";
 
 const BrushSettings = dynamic(
   () => import("@/components/brush-settings").then((m) => m.BrushSettings),
@@ -25,6 +26,47 @@ const OFFICE_TILES: OrbitTile[] = [
   { src: "/images/tm/office-3.png", alt: "Neeleh Office — Execution Craft", href: "#about-intro" },
   { src: "/images/hero.png", alt: "Neeleh Architecture Office", href: "#top" },
 ];
+
+function HeroCoverBackdrop({ covers }: { covers: HeroMediaItem[] }) {
+  const [activeIdx, setActiveIdx] = React.useState(0);
+
+  React.useEffect(() => {
+    if (covers.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % covers.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [covers.length]);
+
+  if (covers.length === 0) return null;
+
+  const safeIdx = activeIdx % covers.length;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#141517]"
+    >
+      {covers.map((item, idx) => {
+        const isActive = idx === safeIdx;
+        return (
+          <img
+            key={item.src}
+            src={item.src}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[1200ms] ease-out select-none"
+            style={{
+              opacity: isActive ? 0.88 : 0,
+              transform: isActive ? "scale(1.03)" : "scale(1.08)",
+            }}
+          />
+        );
+      })}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/25 to-black/45" />
+    </div>
+  );
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TM Sections — Exact Band 1, Band 2/4, Band 3 (6 KPI Grid), Band 7 (Team)
@@ -42,7 +84,7 @@ export type TmData = {
 
 /* ── Band 1: Hero (Brush-Reveal Canvas + Orbit Tiles + Stepped Editorial Copy) ── */
 
-export function TmHero() {
+export function TmHero({ heroMedia }: { heroMedia?: HeroMediaPools }) {
   const { lang } = useLang();
   const fa = lang === "fa";
 
@@ -51,13 +93,33 @@ export function TmHero() {
 
   const lines = fa ? ["طراحی", "فراتر از", "ابزار."] : ["Design", "beyond", "tools."];
 
+  const coverItems = heroMedia?.backgroundCovers ?? [];
+  const floatingTiles: OrbitTile[] = React.useMemo(() => {
+    const source = heroMedia?.floatingImages ?? [];
+    if (source.length > 0) {
+      return source.map((item) => ({
+        src: item.src,
+        alt: item.alt,
+        href: item.href,
+      }));
+    }
+    return OFFICE_TILES;
+  }, [heroMedia?.floatingImages]);
+
   return (
     <div className="relative bg-[var(--tm-white)]">
       <FluidReveal
         maskColor="var(--tm-white)"
         brushRadius={brushRadius}
         revealBackground={revealBg.value}
-        revealContent={<OrbitTiles tiles={OFFICE_TILES} />}
+        revealContent={
+          <>
+            {revealBg.mode === "none" && coverItems.length > 0 && (
+              <HeroCoverBackdrop covers={coverItems} />
+            )}
+            <OrbitTiles tiles={floatingTiles} />
+          </>
+        }
       >
         <section className="tm-hero tm-hero--brush" id="top">
           <div className="tm-hero__frame">
