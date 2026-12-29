@@ -30,154 +30,13 @@ import {
   type OfficeProjectDTO,
 } from "@/lib/office-portfolio";
 
+import {
+  BilingualDrawingBoard,
+  getBilingualOverlayAspect,
+  hasBilingualOverlay,
+} from "@/components/tm/bilingual-drawing-board";
+
 type FilterKey = "ALL" | "RENDERS" | "BUILT" | OfficePlateCategory;
-
-function ShamsaConceptBoard({
-  url,
-  alt,
-  fa,
-  loading = "eager",
-  className = "",
-}: {
-  url: string;
-  alt: string;
-  fa: boolean;
-  loading?: "eager" | "lazy";
-  className?: string;
-}) {
-  return (
-    <div
-      dir={fa ? "rtl" : "ltr"}
-      className={`relative aspect-[1600/1131] w-full max-h-full max-w-full bg-white select-none ${className}`}
-      style={{ containerType: "inline-size" }}
-    >
-      <img
-        src={url}
-        alt={alt}
-        loading={loading}
-        referrerPolicy="no-referrer"
-        className="block h-full w-full object-contain pointer-events-none"
-      />
-
-      {/* Top-Left Concept Narrative */}
-      <div
-        className="absolute flex flex-col justify-center overflow-hidden bg-[#e2e2e0] px-[1.4cqw] py-[0.8cqw] text-start"
-        style={{ left: "2.88%", top: "8.13%", width: "40.50%", height: "15.21%" }}
-      >
-        <p
-          className="font-semibold leading-[1.25] text-[#9b3f36]"
-          style={{ fontSize: "1.48cqw" }}
-        >
-          {fa
-            ? "تجلی سایه؛ بازخوانی هویت در تلاقی نور و هندسه"
-            : "Manifestation of Shadow — Light & Geometry"}
-        </p>
-        <p
-          className="font-medium leading-[1.25] text-[#222426] mt-[0.25cqw]"
-          style={{ fontSize: "1.02cqw" }}
-        >
-          {fa
-            ? "روایت کانسپت (برای بخش اصلی دیاگرام)"
-            : "Concept Narrative"}
-        </p>
-        <p
-          className="leading-[1.42] text-[#242628] mt-[0.35cqw]"
-          style={{ fontSize: "0.78cqw" }}
-        >
-          {fa
-            ? "طراحی این سایه‌بان، تلاشی است برای بازآفرینی خاطره جمعی از خنکای «باغ ایرانی». کانسپت طرح بر اساس هم‌زیستی میان هندسه صلب و فرم‌های سیال طبیعت بنا شده است؛ در اینجا «برگ چنار» نه به‌عنوان فرمی تحمیلی، بلکه به‌مثابه یک «اثر نوری» تعریف می‌شود تا خورشید بر بوم زمین نقش چنار را ترسیم کند."
-            : "Reimagining the collective memory of cool shade inside an Iranian garden. Balancing taut tensile geometry with fluid nature, the Chinar leaf is treated not as a literal imposed shape, but as a luminous imprint cast by the sun onto the terrace."}
-        </p>
-      </div>
-
-      {/* Top-Right Vertical Shadow Dance Box */}
-      <div
-        className="absolute flex flex-col justify-center overflow-hidden bg-[#e2e2e0] px-[0.7cqw] py-[0.7cqw] text-center"
-        style={{ left: "43.88%", top: "8.84%", width: "9.25%", height: "31.30%" }}
-      >
-        <p
-          className="font-semibold leading-[1.3] text-[#9b3f36]"
-          style={{ fontSize: "0.92cqw" }}
-        >
-          {fa ? "رقص سایه روی سطح" : "Shadow Dance"}
-        </p>
-        <p
-          className="leading-[1.42] text-[#242628] mt-[0.45cqw]"
-          style={{ fontSize: "0.72cqw" }}
-        >
-          {fa
-            ? "استفاده از فضای منفی برای خلق فرم؛ ۸ قطعه مجزا در هماهنگی کامل سایه‌ای یکپارچه به شمایل برگ چنار پدید می‌آورند تا حضور طبیعت در زیر سازه‌ای مدرن حس شود."
-            : "Negative space shapes form: eight radial tensile lobes align to cast a unified Chinar-leaf shadow across the raised deck."}
-        </p>
-      </div>
-
-      {/* Middle-Left Biomorphic Leaf Box */}
-      <div
-        className="absolute flex flex-col justify-center overflow-hidden bg-[#e2e2e0] px-[0.9cqw] py-[0.55cqw] text-start"
-        style={{ left: "2.69%", top: "73.39%", width: "16.19%", height: "11.23%" }}
-      >
-        <p
-          className="font-semibold leading-[1.28] text-[#9b3f36]"
-          style={{ fontSize: "0.86cqw" }}
-        >
-          {fa ? "ریخت‌شناسی طبیعت" : "Biomorphic Reference"}
-        </p>
-        <p
-          className="leading-[1.38] text-[#242628] mt-[0.25cqw]"
-          style={{ fontSize: "0.7cqw" }}
-        >
-          {fa
-            ? "الگوبرداری از تناسبات برگ چنار به‌عنوان نماد ایستایی و پایداری در معماری منظر ایران."
-            : "Abstracted from Chinar leaf proportions—a symbol of resilience in Iranian garden design."}
-        </p>
-      </div>
-
-      {/* Bottom-Left Parallel Diagram Box */}
-      <div
-        className="absolute flex flex-col justify-center overflow-hidden bg-[#e2e2e0] px-[1.05cqw] py-[0.45cqw] text-start"
-        style={{ left: "2.81%", top: "88.51%", width: "27.13%", height: "8.40%" }}
-      >
-        <p
-          className="font-semibold leading-[1.25] text-[#9b3f36]"
-          style={{ fontSize: "0.88cqw" }}
-        >
-          {fa
-            ? "دیاگرام کلی (اسکیس پارالل)"
-            : "Overall Radial Diagram"}
-        </p>
-        <p
-          className="leading-[1.35] text-[#242628] mt-[0.2cqw]"
-          style={{ fontSize: "0.72cqw" }}
-        >
-          {fa
-            ? "انتزاع ۸ وجهی؛ تبدیل نیروهای کششی کابل‌ها به تعادلی بصری که چتر آسایش را بر فراز فضا می‌گسترد."
-            : "Eight-way abstraction converting tensile cable forces into a balanced canopy of comfort."}
-        </p>
-      </div>
-
-      {/* Bottom-Right Vertical Shamsa Star Box */}
-      <div
-        className="absolute flex flex-col justify-center overflow-hidden bg-[#e2e2e0] px-[0.7cqw] py-[0.7cqw] text-center"
-        style={{ left: "63.06%", top: "58.62%", width: "9.25%", height: "31.12%" }}
-      >
-        <p
-          className="font-semibold leading-[1.3] text-[#9b3f36]"
-          style={{ fontSize: "0.9cqw" }}
-        >
-          {fa ? "بخش مرکزی (ستاره ۸ پر)" : "Central Shamsa Star"}
-        </p>
-        <p
-          className="leading-[1.42] text-[#242628] mt-[0.45cqw]"
-          style={{ fontSize: "0.72cqw" }}
-        >
-          {fa
-            ? "شمسه؛ قلب تپنده سازه، جایی که هندسه مقدس ایرانی نور را پالایش کرده و در مرکز ثقل طرح پیوندی میان آسمان و زمین برقرار می‌سازد."
-            : "The heart of the structure, where sacred Persian geometry filters daylight and unites sky and earth at the oculus."}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function TmOfficeProjectMonograph({
   project,
@@ -805,6 +664,10 @@ export function TmOfficeProjectMonograph({
                       className={`relative w-full overflow-hidden text-start cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--tm-main)] ${
                         isLead ? "aspect-[16/9] max-h-[620px]" : "aspect-[16/10]"
                       } ${
+                        hasBilingualOverlay(plate.url)
+                          ? "flex items-center justify-center"
+                          : ""
+                      } ${
                         isPaper
                           ? "bg-white p-4 sm:p-6"
                           : isDarkFea
@@ -812,14 +675,20 @@ export function TmOfficeProjectMonograph({
                             : "bg-[var(--tm-plate-bg)]"
                       }`}
                     >
-                      {plate.id === "draw-01-concept-shamsa" ? (
-                        <ShamsaConceptBoard
-                          url={plate.url}
-                          alt={fa ? plate.titleFa : plate.titleEn}
-                          fa={fa}
-                          loading={idx < 4 ? "eager" : "lazy"}
-                          className="mx-auto transition-transform duration-500 group-hover:scale-[1.012]"
-                        />
+                      {hasBilingualOverlay(plate.url) ? (
+                        <div
+                          className="flex h-full w-full items-center justify-center"
+                          style={{ containerType: "size" }}
+                        >
+                          <BilingualDrawingBoard
+                            url={plate.url}
+                            alt={fa ? plate.titleFa : plate.titleEn}
+                            fa={fa}
+                            loading={idx < 4 ? "eager" : "lazy"}
+                            fitToContainer
+                            className="transition-transform duration-500 group-hover:scale-[1.012]"
+                          />
+                        </div>
                       ) : (
                         <img
                           src={plate.url}
@@ -895,7 +764,11 @@ export function TmOfficeProjectMonograph({
                     <span className="text-[13.5px] font-medium text-[var(--tm-dark)]">
                       {fa ? sp.labelFa : sp.labelEn}
                     </span>
-                    <span className="text-[13.5px] font-mono font-medium text-[var(--tm-darkest)] tabular-nums">
+                    <span
+                      className={`text-[13.5px] font-medium text-[var(--tm-darkest)] tabular-nums ${
+                        fa ? "" : "font-mono"
+                      }`}
+                    >
                       {fa ? sp.valueFa : sp.valueEn}
                     </span>
                   </div>
@@ -1066,22 +939,34 @@ export function TmOfficeProjectMonograph({
               }
             }}
           >
-            {activePlate.id === "draw-01-concept-shamsa" ? (
-              <div
-                onClick={() => setZoomed((z) => !z)}
-                className={`transition-transform duration-300 ${
-                  zoomed
-                    ? "max-w-none w-[140%] sm:w-[125%] cursor-zoom-out"
-                    : "w-full max-w-[min(100%,calc(82vh*1600/1131))] cursor-zoom-in"
-                }`}
-              >
-                <ShamsaConceptBoard
-                  url={activePlate.url}
-                  alt={fa ? activePlate.titleFa : activePlate.titleEn}
-                  fa={fa}
-                  loading="eager"
-                />
-              </div>
+            {hasBilingualOverlay(activePlate.url) ? (
+              (() => {
+                const aspect = getBilingualOverlayAspect(activePlate.url)!;
+                return (
+                  <div
+                    onClick={() => setZoomed((z) => !z)}
+                    style={
+                      zoomed
+                        ? undefined
+                        : {
+                            maxWidth: `min(100%, calc(82vh * ${aspect.width} / ${aspect.height}))`,
+                          }
+                    }
+                    className={`transition-transform duration-300 ${
+                      zoomed
+                        ? "max-w-none w-[140%] sm:w-[125%] cursor-zoom-out"
+                        : "w-full cursor-zoom-in"
+                    }`}
+                  >
+                    <BilingualDrawingBoard
+                      url={activePlate.url}
+                      alt={fa ? activePlate.titleFa : activePlate.titleEn}
+                      fa={fa}
+                      loading="eager"
+                    />
+                  </div>
+                );
+              })()
             ) : (
               <img
                 src={activePlate.url}
