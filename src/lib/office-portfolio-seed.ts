@@ -5,6 +5,7 @@ import {
   HOUSE_OF_SOFT_THRESHOLDS_SLUG,
 } from "@/lib/house-of-soft-thresholds-monograph";
 import { NOROUZI_MONOGRAPH, NOROUZI_SLUG } from "@/lib/norouzi-monograph";
+import { LEMON_CAFE_MONOGRAPH, LEMON_CAFE_SLUG } from "@/lib/lemon-cafe-monograph";
 
 const IBN_SINA_SEED_RECORD = {
   slug: IBN_SINA_SLUG,
@@ -120,10 +121,49 @@ const NOROUZI_SEED_RECORD = {
   sortOrder: 2,
 };
 
+const LEMON_CAFE_SEED_RECORD = {
+  slug: LEMON_CAFE_SLUG,
+  titleFa: "فضای نیمه‌باز غربی کافه لیمو · سازه کششی شمسه و باغ ایرانی",
+  titleEn: "Lemon Cafe West Pavilion · 8-Point Shamsa Tensile Canopy & Iranian Garden",
+  discipline: "PARAMETRIC",
+  status: "COMPLETED",
+  clientFa: "سرکار خانم عالمی — کافه لیمو",
+  clientEn: "Mrs. Alemi — Lemon Cafe",
+  locationFa: "باغ ایرانی · جبهه غربی کافه لیمو",
+  locationEn: "Iranian Garden · West Terrace, Lemon Cafe",
+  year: "۱۴۰۴",
+  areaSqm: "۸×۷ متر (۵۶ م² سکو + ۷۶ م² غشا)",
+  lodLevel: "Architectural + Tensile Pattern & Furniture Shop (1:10)",
+  softwareStack: "Rhino · Grasshopper · AutoCAD · Archicad · Enscape",
+  artworkKey: "rhino",
+  coverImageUrl: "/assets/portfolio/lemon-cafe-iranian-garden/cover.webp",
+  summaryFa:
+    "طراحی فضای نیمه‌باز غربی کافه لیمو با کانسپت «تجلی سایه» و الهام از هندسه شمسه هشت‌پر ایرانی و برگ چنار؛ شامل سایه‌بان کششی هشت‌وجهی (اوکولوس نوری مرکزی)، مبلمان اختصاصی بتن و آجر قزاقی و پترن‌های گسترده ساخت کارگاهی.",
+  summaryEn:
+    "Western semi-open pavilion for Lemon Cafe conceived around 'Manifestation of Shadow'—an 8-panel radial tensile canopy parting into a Persian Shamsa star oculus inspired by Chinar leaf shadows, paired with custom concrete and Qazagi brick furniture.",
+  challengeFa:
+    "خلق یک فضای نشستن سایه‌دار، سبک و دعوت‌کننده متصل به بنای موجود کافه در بستر باغ ایرانی، به‌گونه‌ای که بدون مسدود کردن دید به درختان چنار، جریان هوا و بازی نور را درون فضای ۵۶ متری سکو کنترل کند.",
+  challengeEn:
+    "Crafting an airy, light-filtering shaded terrace against the existing cafe volume in an Iranian garden—preserving sightlines to mature plane trees while controlling daylight, wind tension, and seating density across 56 m².",
+  solutionFa:
+    "طراحی هشت قطعه کششی متقارن با فضای منفی مرکزی شمسه ۸ پر روی هشت تیرک مایل فولادی مشکی، گسترده‌سازی پترن ۱/۴ غشا (۱۹ مترمربع) در Grasshopper، و طراحی دقیق نیمکت‌های ۸۰ و ۱۲۰ سانتی و میز ۶۰×۶۰ از بتن، آجر قزاقی ۲۰×۵×۵ و مش فولادی.",
+  solutionEn:
+    "Engineered eight symmetrical tensile membrane lobes parting around a central Shamsa oculus supported by converging matte-black steel masts, unfolded 19 m² fabrication quadrants in Grasshopper, and detailed custom concrete/Qazagi-brick benches and tables (1:10).",
+  deliverablesFa:
+    "کانسپت «تجلی سایه»، دیاگرام شمسه ۸ پر و الگوبرداری از برگ چنار\nپلان بام و مهاربندی کابل‌ها (۸×۷ م)، پلان مبلمان، نماها و برش‌ها تا تراز +۴.۸۰\nشاپ‌دراوینگ نیمکت‌های ۸۰ و ۱۲۰ سانتی، میز ۶۰×۶۰ و چیدمان خوشه‌ها (AIE01–05 · 1:10)\nپترن گسترده کارگاهی ۱/۴ غشای کششی (۱۹ مترمربع) و بازسازی رندرهای روز و شب",
+  deliverablesEn:
+    "Manifestation of Shadow concept board, 8-point Shamsa & Chinar leaf diagram\nRoof/cable plan (8×7 m), seating plan, elevations & cross-sections to +4.80 m\n1:10 shop drawings for 80/120 cm concrete-brick benches & 60×60 table (AIE01–05)\nUnfolded 1/4 tensile membrane pattern (19 m²) & photoreal day/night CGI suite",
+  galleryJson: JSON.stringify(LEMON_CAFE_MONOGRAPH),
+  featured: true,
+  published: true,
+  sortOrder: 3,
+};
+
 const SEED_OFFICE_PROJECTS = [
   IBN_SINA_SEED_RECORD,
   HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
   NOROUZI_SEED_RECORD,
+  LEMON_CAFE_SEED_RECORD,
   {
     slug: "zaferanieh-bim-mixed-tower",
     titleFa: "برج مسکونی–اداری زعفرانیه · مهندسی BIM",
@@ -346,6 +386,7 @@ let seededOnce = false;
 let ibnSinaSyncedOnce = false;
 let softThresholdsSyncedOnce = false;
 let norouziSyncedOnce = false;
+let lemonCafeSyncedOnce = false;
 
 export async function ensureOfficePortfolioSeeded(): Promise<number> {
   if (!ibnSinaSyncedOnce) {
@@ -413,6 +454,27 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
     norouziSyncedOnce = true;
   }
 
+  if (!lemonCafeSyncedOnce) {
+    const existingLemonCafe = await db.officeProject.findUnique({
+      where: { slug: LEMON_CAFE_SLUG },
+      select: { id: true, galleryJson: true, coverImageUrl: true },
+    });
+    if (
+      !existingLemonCafe ||
+      existingLemonCafe.coverImageUrl !== LEMON_CAFE_SEED_RECORD.coverImageUrl ||
+      existingLemonCafe.galleryJson !== LEMON_CAFE_SEED_RECORD.galleryJson
+    ) {
+      await db.officeProject.upsert({
+        where: { slug: LEMON_CAFE_SLUG },
+        update: {
+          ...LEMON_CAFE_SEED_RECORD,
+        },
+        create: LEMON_CAFE_SEED_RECORD,
+      });
+    }
+    lemonCafeSyncedOnce = true;
+  }
+
   if (seededOnce) {
     const existing = await db.officeProject.count();
     if (existing > 0) return existing;
@@ -428,7 +490,8 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
     const isFlagship =
       item.slug === IBN_SINA_SLUG ||
       item.slug === HOUSE_OF_SOFT_THRESHOLDS_SLUG ||
-      item.slug === NOROUZI_SLUG;
+      item.slug === NOROUZI_SLUG ||
+      item.slug === LEMON_CAFE_SLUG;
     await db.officeProject.upsert({
       where: { slug: item.slug },
       update: isFlagship ? item : {},
