@@ -13,6 +13,7 @@ import { IBN_SINA_MONOGRAPH } from "./ibn-sina-monograph";
 import { HOUSE_OF_SOFT_THRESHOLDS_MONOGRAPH } from "./house-of-soft-thresholds-monograph";
 import { NOROUZI_MONOGRAPH } from "./norouzi-monograph";
 import { LEMON_CAFE_MONOGRAPH } from "./lemon-cafe-monograph";
+import { AUTO_CHERAGHIAN_MONOGRAPH } from "./auto-cheraghian-monograph";
 
 describe("office portfolio helpers", () => {
   it("normalizes discipline and status safely with defaults", () => {
@@ -155,6 +156,38 @@ describe("office portfolio helpers", () => {
     assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
 
     for (const plate of LEMON_CAFE_MONOGRAPH.plates) {
+      assert.ok(
+        !plate.url.includes("/assets/aistudio/"),
+        `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,
+      );
+      const rel = plate.url.replace(/^\/+/, "");
+      const fullPath = path.join(publicDir, rel);
+      assert.ok(fs.existsSync(fullPath), `Missing plate asset: ${plate.url}`);
+      const size = fs.statSync(fullPath).size;
+      assert.ok(size <= maxBytes, `Asset ${plate.url} exceeds 300KB (${size} bytes)`);
+    }
+  });
+
+  it("verifies Auto Cheraghian showroom monograph structure, 6 built photos, and all 28 webp assets <= 300KB", () => {
+    const parsed = parseProjectMonograph(JSON.stringify(AUTO_CHERAGHIAN_MONOGRAPH));
+    assert.equal(parsed.plates.length, 28);
+    assert.equal(parsed.materials.length, 4);
+    assert.equal(parsed.softwareTools.length, 6);
+    assert.equal(parsed.specs.length, 6);
+
+    const builtPhotos = parsed.plates.filter((p) => p.id.startsWith("photo-"));
+    assert.equal(builtPhotos.length, 6);
+
+    const publicDir = path.join(process.cwd(), "public");
+    const maxBytes = 300 * 1024;
+    const coverPath = path.join(
+      publicDir,
+      "assets/portfolio/auto-cheraghian-showroom/cover.webp",
+    );
+    assert.ok(fs.existsSync(coverPath), "Missing auto-cheraghian-showroom cover.webp");
+    assert.ok(fs.statSync(coverPath).size <= maxBytes, "cover.webp exceeds 300KB");
+
+    for (const plate of AUTO_CHERAGHIAN_MONOGRAPH.plates) {
       assert.ok(
         !plate.url.includes("/assets/aistudio/"),
         `Plate ${plate.id} must not reference gitignored /assets/aistudio/`,

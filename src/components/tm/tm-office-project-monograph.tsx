@@ -67,6 +67,7 @@ export function TmOfficeProjectMonograph({
   const isIbnSina = project.slug === "ibn-sina-clinic-damghan";
   const isNorouzi = project.slug === "norouzi-commercial-building";
   const isLemonCafe = project.slug === "lemon-cafe-iranian-garden";
+  const isCheraghian = project.slug === "auto-cheraghian-showroom";
   const hasBuiltPhotos = monograph.plates.some((p) => p.id.startsWith("photo-"));
   const hasRenders = monograph.plates.some(
     (p) =>
@@ -126,6 +127,25 @@ export function TmOfficeProjectMonograph({
           ? OFFICE_PLATE_CATEGORY_META[category].fa
           : OFFICE_PLATE_CATEGORY_META[category].en;
       }
+      if (isCheraghian) {
+        if (plateId?.startsWith("photo-")) {
+          return category === "INTERIOR"
+            ? fa
+              ? "عکس واقعی داخل"
+              : "Built Interior Photo"
+            : fa
+              ? "عکس واقعی اجرا"
+              : "Built Site Photo";
+        }
+        if (plateId === "det-03-steel-chassis") return fa ? "شاسی سازه‌ای و پروفیل" : "Steel Subframe";
+        if (category === "INTERIOR") return fa ? "رندر داخلی نمایشگاه" : "Showroom Interior Render";
+        if (category === "PLAN") return fa ? "پلان‌ها و جانمایی" : "Plans & Layouts";
+        if (category === "ELEVATION") return fa ? "نماها و برش" : "Elevations & Section";
+        if (category === "DETAIL") return fa ? "دیتیل‌های اجرا و نورپردازی" : "Facade & Lighting Details";
+        return fa
+          ? OFFICE_PLATE_CATEGORY_META[category].fa
+          : OFFICE_PLATE_CATEGORY_META[category].en;
+      }
       if (category === "INTERIOR") return fa ? "ایوان و فضای نیمه‌باز" : "Terrace & Interior";
       if (category === "PLAN") return fa ? "تحلیل سایت و پلان" : "Site Analysis & Plan";
       if (category === "DETAIL") return fa ? "دیتیل‌های اجرایی" : "Construction Detail";
@@ -133,7 +153,7 @@ export function TmOfficeProjectMonograph({
         ? OFFICE_PLATE_CATEGORY_META[category].fa
         : OFFICE_PLATE_CATEGORY_META[category].en;
     },
-    [fa, isIbnSina, isNorouzi, isLemonCafe],
+    [fa, isIbnSina, isNorouzi, isLemonCafe, isCheraghian],
   );
 
   const filterTabs = React.useMemo(() => {
@@ -148,8 +168,14 @@ export function TmOfficeProjectMonograph({
     if (hasRenders) {
       tabs.push({
         key: "RENDERS",
-        labelFa: isNorouzi || isIbnSina || isLemonCafe ? "رندرهای سه‌بعدی" : "رندرهای معماری",
-        labelEn: isNorouzi || isIbnSina || isLemonCafe ? "3D Renders" : "Photoreal Renders",
+        labelFa:
+          isNorouzi || isIbnSina || isLemonCafe || isCheraghian
+            ? "رندرهای سه‌بعدی"
+            : "رندرهای معماری",
+        labelEn:
+          isNorouzi || isIbnSina || isLemonCafe || isCheraghian
+            ? "3D Renders"
+            : "Photoreal Renders",
         count: monograph.plates.filter(
           (p) =>
             (p.category === "EXTERIOR" || p.category === "INTERIOR") &&
@@ -169,12 +195,12 @@ export function TmOfficeProjectMonograph({
       tabs.push({
         key: "PLAN",
         labelFa:
-          isIbnSina || isNorouzi || isLemonCafe
-            ? "پلان‌ها و آکسونومتری"
+          isIbnSina || isNorouzi || isLemonCafe || isCheraghian
+            ? "پلان‌ها و جانمایی"
             : "تحلیل سایت و پلان‌ها",
         labelEn:
-          isIbnSina || isNorouzi || isLemonCafe
-            ? "Plans & Diagrams"
+          isIbnSina || isNorouzi || isLemonCafe || isCheraghian
+            ? "Plans & Layouts"
             : "Site Analysis & Plans",
         count: monograph.plates.filter((p) => p.category === "PLAN").length,
       });
@@ -182,8 +208,8 @@ export function TmOfficeProjectMonograph({
     if (hasElevations) {
       tabs.push({
         key: "ELEVATION",
-        labelFa: isNorouzi || isLemonCafe ? "نماها و برش‌ها" : "نماهای معماری",
-        labelEn: isNorouzi || isLemonCafe ? "Elevations & Sections" : "Elevations",
+        labelFa: isNorouzi || isLemonCafe || isCheraghian ? "نماها و برش‌ها" : "نماهای معماری",
+        labelEn: isNorouzi || isLemonCafe || isCheraghian ? "Elevations & Sections" : "Elevations",
         count: monograph.plates.filter((p) => p.category === "ELEVATION").length,
       });
     }
@@ -194,20 +220,24 @@ export function TmOfficeProjectMonograph({
           ? "دیتیل‌های GFRC و اجرا"
           : isLemonCafe
             ? "مبلمان و پترن چادر"
-            : "دیتیل‌های اجرایی",
+            : isCheraghian
+              ? "دیتیل‌های نما و نورپردازی"
+              : "دیتیل‌های اجرایی",
         labelEn: isIbnSina
           ? "GFRC & CNC Details"
           : isLemonCafe
             ? "Furniture & Pattern Details"
-            : "Construction Details",
+            : isCheraghian
+              ? "Facade & Lighting Details"
+              : "Construction Details",
         count: monograph.plates.filter((p) => p.category === "DETAIL").length,
       });
     }
     if (hasStructural) {
       tabs.push({
         key: "STRUCTURAL",
-        labelFa: "آنالیز سازه‌ای شاسی",
-        labelEn: "Structural FEA",
+        labelFa: isCheraghian ? "شاسی سازه‌ای نما" : "آنالیز سازه‌ای شاسی",
+        labelEn: isCheraghian ? "Steel Subframe" : "Structural FEA",
         count: monograph.plates.filter((p) => p.category === "STRUCTURAL").length,
       });
     }
@@ -216,6 +246,7 @@ export function TmOfficeProjectMonograph({
     isIbnSina,
     isNorouzi,
     isLemonCafe,
+    isCheraghian,
     monograph.plates,
     hasRenders,
     hasBuiltPhotos,

@@ -6,6 +6,10 @@ import {
 } from "@/lib/house-of-soft-thresholds-monograph";
 import { NOROUZI_MONOGRAPH, NOROUZI_SLUG } from "@/lib/norouzi-monograph";
 import { LEMON_CAFE_MONOGRAPH, LEMON_CAFE_SLUG } from "@/lib/lemon-cafe-monograph";
+import {
+  AUTO_CHERAGHIAN_MONOGRAPH,
+  AUTO_CHERAGHIAN_SLUG,
+} from "@/lib/auto-cheraghian-monograph";
 
 const IBN_SINA_SEED_RECORD = {
   slug: IBN_SINA_SLUG,
@@ -159,11 +163,50 @@ const LEMON_CAFE_SEED_RECORD = {
   sortOrder: 3,
 };
 
+const AUTO_CHERAGHIAN_SEED_RECORD = {
+  slug: AUTO_CHERAGHIAN_SLUG,
+  titleFa: "نمایشگاه اتومبیل چراغیان (اتو چراغیان) · طراحی نما، داخل و اجرا",
+  titleEn: "Auto Cheraghian Car Showroom · Facade, Interior & Built Execution",
+  discipline: "ARCHITECTURE",
+  status: "COMPLETED",
+  clientFa: "سعید چراغیان",
+  clientEn: "Saeed Cheraghian",
+  locationFa: "دامغان، استان سمنان",
+  locationEn: "Damghan, Semnan Province",
+  year: "۱۴۰۲",
+  areaSqm: "نما و نمایشگاه تجاری + دک چوبی ۳۲ م²",
+  lodLevel: "Phase-2 + Steel Subframe & Built",
+  softwareStack: "Archicad · AutoCAD · Rhino · SketchUp · Enscape",
+  artworkKey: "autocad",
+  coverImageUrl: "/assets/portfolio/auto-cheraghian-showroom/cover.webp",
+  summaryFa:
+    "طراحی جامع نمای شکسته، دکوراسیون داخلی، نورپردازی خطی سقف و دیوار برند، پترن برش لیزر CNC پنل‌های پانچ ۸۶×۸۶ و تراس آلاچیق ۳۲ مترمربعی نمایشگاه اتومبیل سعید چراغیان (اتو چراغیان) در دامغان — به همراه ۶ عکس واقعی پس از اجرا.",
+  summaryEn:
+    "Full exterior portal design, interior showroom lighting, CNC 86×86 cm punched facade panels, 3D steel subframe schedule, and 32 m² terrace gazebo for Auto Cheraghian Car Showroom in Damghan — documented with 6 real post-execution photographs.",
+  challengeFa:
+    "خلق یک ویترین خودرویی متمایز در نبش خیابان شهری با دهانه‌های گسترده بدون ستون مزاحم، هم‌نشینی دقیق پنل‌های مشبک فلزی و ریب‌های ۴×۱۰ سانتی روی پوسته بتن اکسپوز دودی، و کنترل کامل روشنایی سقف برای نمایش تمیز بدنه خودروها.",
+  challengeEn:
+    "Creating a bold corner automotive showcase with wide unobstructed storefront bays, coordinating 23 laser-cut punched panels and 40×100 mm steel ribs over smoked exposed concrete, and engineering glare-free linear LED ceiling reflections.",
+  solutionFa:
+    "طراحی قاب شکسته با میکروسمنت و بتن اکسپوز دودی بر روی شاسی زیرکار فولادی (~۴۰۰ متر پروفیل)، جزئیات دقیق ریل کرکره (D-01) و ارتفاع موتور (D-02)، شبکه معلق قاب‌های ۱۲۱۲ و لاینر ۱۲۰۹ دیوار شرقی، به همراه طراحی تراس آلاچیق ۳۲ مترمربع.",
+  solutionEn:
+    "Engineered a folded microcement and smoked-concrete shell over a ~400 m steel truss subframe, detailed roller-shutter rails (D-01) and motor pockets (D-02), installed suspended 1212 LED frames with triple-line 1209 brand-wall illumination, and designed a 32 m² terrace pergola.",
+  deliverablesFa:
+    "پلان‌های همکف و اول (A.02 / A.04)، نماهای غربی، شمالی و شمال‌غربی و برش ساختمان (S.01)\nدیتیل‌های فاصله ریل (D-01)، ارتفاع موتور (D-02)، نماسازی (D-07) و پترن پانچ ۸۶×۸۶ CNC\nمدل سه‌بعدی شاسی زیرکار نماسازی میکروسمنت (A.10 / IES-03) و جدول متره و پروفیل‌ها\nنقشه‌های نورپردازی سقف (۱۲۱۲ و ۶۰×۶۰)، دیوار شرقی (۱۲۰۹) و جانمایی آلاچیق ۳۲ متری\n۱۰ رندر سه‌بعدی روز/شب/داخلی/تراس و ۶ عکس واقعی پس از اجرا",
+  deliverablesEn:
+    "Ground & first floor plans (A.02 / A.04), W/NW/N elevations & building section (S.01)\nRail-gap (D-01), motor-height (D-02), cladding (D-07) & 86×86 cm CNC punch pattern\n3D steel sub-framing truss model (A.10 / IES-03) with full member cut schedule\nCeiling LED grid (1212 & 60×60), east wall lighting (1209) & 32 m² gazebo plan\n10 day/dusk/night/interior/terrace renders plus 6 real post-execution photographs",
+  galleryJson: JSON.stringify(AUTO_CHERAGHIAN_MONOGRAPH),
+  featured: true,
+  published: true,
+  sortOrder: 4,
+};
+
 const SEED_OFFICE_PROJECTS = [
   IBN_SINA_SEED_RECORD,
   HOUSE_OF_SOFT_THRESHOLDS_SEED_RECORD,
   NOROUZI_SEED_RECORD,
   LEMON_CAFE_SEED_RECORD,
+  AUTO_CHERAGHIAN_SEED_RECORD,
   {
     slug: "zaferanieh-bim-mixed-tower",
     titleFa: "برج مسکونی–اداری زعفرانیه · مهندسی BIM",
@@ -387,6 +430,7 @@ let ibnSinaSyncedOnce = false;
 let softThresholdsSyncedOnce = false;
 let norouziSyncedOnce = false;
 let lemonCafeSyncedOnce = false;
+let autoCheraghianSyncedOnce = false;
 
 export async function ensureOfficePortfolioSeeded(): Promise<number> {
   if (!ibnSinaSyncedOnce) {
@@ -475,6 +519,29 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
     lemonCafeSyncedOnce = true;
   }
 
+  if (!autoCheraghianSyncedOnce) {
+    const existingAutoCheraghian = await db.officeProject.findUnique({
+      where: { slug: AUTO_CHERAGHIAN_SLUG },
+      select: { id: true, galleryJson: true, coverImageUrl: true },
+    });
+    if (
+      !existingAutoCheraghian ||
+      existingAutoCheraghian.coverImageUrl !==
+        AUTO_CHERAGHIAN_SEED_RECORD.coverImageUrl ||
+      existingAutoCheraghian.galleryJson !==
+        AUTO_CHERAGHIAN_SEED_RECORD.galleryJson
+    ) {
+      await db.officeProject.upsert({
+        where: { slug: AUTO_CHERAGHIAN_SLUG },
+        update: {
+          ...AUTO_CHERAGHIAN_SEED_RECORD,
+        },
+        create: AUTO_CHERAGHIAN_SEED_RECORD,
+      });
+    }
+    autoCheraghianSyncedOnce = true;
+  }
+
   if (seededOnce) {
     const existing = await db.officeProject.count();
     if (existing > 0) return existing;
@@ -491,7 +558,8 @@ export async function ensureOfficePortfolioSeeded(): Promise<number> {
       item.slug === IBN_SINA_SLUG ||
       item.slug === HOUSE_OF_SOFT_THRESHOLDS_SLUG ||
       item.slug === NOROUZI_SLUG ||
-      item.slug === LEMON_CAFE_SLUG;
+      item.slug === LEMON_CAFE_SLUG ||
+      item.slug === AUTO_CHERAGHIAN_SLUG;
     await db.officeProject.upsert({
       where: { slug: item.slug },
       update: isFlagship ? item : {},

@@ -15,9 +15,11 @@ type TextBlockSpec = {
   subEn?: string;
   code?: string;
   scale?: string;
+  rotate?: number;
   variant:
     | "watercolor-title"
     | "watercolor-studio"
+    | "watercolor-footer"
     | "shamsa-narrative"
     | "shamsa-vertical"
     | "shamsa-note"
@@ -38,6 +40,7 @@ type DrawingOverlayConfig = {
 
 const LEMON_CAFE_BASE = "/assets/portfolio/lemon-cafe-iranian-garden/drawings";
 const NOROUZI_BASE = "/assets/portfolio/norouzi-commercial-building/drawings";
+const CHERAGHIAN_BASE = "/assets/portfolio/auto-cheraghian-showroom/drawings";
 
 const BILINGUAL_OVERLAYS: Record<string, DrawingOverlayConfig> = {
   // 1. Lemon Cafe — Watercolor Presentation Sheet
@@ -70,6 +73,17 @@ const BILINGUAL_OVERLAYS: Record<string, DrawingOverlayConfig> = {
         en: "Architectural",
         subFa: "نیله",
         subEn: "Practice",
+      },
+      {
+        id: "wc-footer",
+        x: 1226,
+        y: 1074,
+        w: 344,
+        h: 21,
+        align: "center",
+        variant: "watercolor-footer",
+        fa: "email: r.khalilnejady@gmail.com  ·  web: www.neeleh.com  ·  phone: ۰۹۸۹۱۲۰۷۳۸۴۱۱",
+        en: "email: r.khalilnejady@gmail.com  ·  web: www.neeleh.com  ·  phone: +98 912 073 8411",
       },
     ],
   },
@@ -726,18 +740,18 @@ const BILINGUAL_OVERLAYS: Record<string, DrawingOverlayConfig> = {
     width: 1678,
     height: 1223,
     blocks: [
-      { id: "g-d11", x: 132, y: 161, w: 56, h: 56, code: "D-11", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d10", x: 173, y: 611, w: 56, h: 56, code: "D-10", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d09", x: 169, y: 803, w: 56, h: 56, code: "D-09", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d08", x: 491, y: 1001, w: 56, h: 56, code: "D-08", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d07", x: 703, y: 1001, w: 56, h: 56, code: "D-07", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d19", x: 915, y: 1005, w: 56, h: 56, code: "D-19", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d06", x: 1089, y: 1001, w: 56, h: 56, code: "D-06", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d05", x: 1295, y: 1001, w: 56, h: 56, code: "D-05", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d04", x: 1449, y: 757, w: 56, h: 56, code: "D-04", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d03", x: 1451, y: 441, w: 56, h: 56, code: "D-03", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d02", x: 1452, y: 271, w: 56, h: 56, code: "D-02", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "g-d01", x: 1452, y: 93, w: 56, h: 56, code: "D-01", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d11", x: 129, y: 158, w: 62, h: 62, code: "D-11", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d10", x: 170, y: 608, w: 62, h: 62, code: "D-10", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d09", x: 166, y: 800, w: 62, h: 62, code: "D-09", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d08", x: 488, y: 998, w: 62, h: 62, code: "D-08", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d07", x: 700, y: 998, w: 62, h: 62, code: "D-07", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d19", x: 912, y: 1002, w: 62, h: 62, code: "D-19", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d06", x: 1086, y: 998, w: 62, h: 62, code: "D-06", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d05", x: 1292, y: 998, w: 62, h: 62, code: "D-05", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d04", x: 1446, y: 754, w: 62, h: 62, code: "D-04", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d03", x: 1448, y: 438, w: 62, h: 62, code: "D-03", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d02", x: 1449, y: 268, w: 62, h: 62, code: "D-02", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "g-d01", x: 1449, y: 90, w: 62, h: 62, code: "D-01", variant: "plan-circle", fa: "بازشو", en: "Bay" },
     ],
   },
 
@@ -746,12 +760,12 @@ const BILINGUAL_OVERLAYS: Record<string, DrawingOverlayConfig> = {
     width: 1675,
     height: 1223,
     blocks: [
-      { id: "m-d09", x: 152, y: 803, w: 58, h: 58, code: "D-09", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "m-d08", x: 491, y: 990, w: 58, h: 58, code: "D-08", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "m-d07", x: 719, y: 991, w: 58, h: 58, code: "D-07", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "m-d14", x: 1301, y: 990, w: 58, h: 58, code: "D-14", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "m-d04", x: 1465, y: 789, w: 58, h: 58, code: "D-04", variant: "plan-circle", fa: "بازشو", en: "Bay" },
-      { id: "m-d12", x: 1473, y: 439, w: 58, h: 58, code: "D-12", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d09", x: 150, y: 801, w: 62, h: 62, code: "D-09", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d08", x: 493, y: 993, w: 66, h: 66, code: "D-08", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d07", x: 721, y: 993, w: 66, h: 66, code: "D-07", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d14", x: 1304, y: 993, w: 66, h: 66, code: "D-14", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d04", x: 1466, y: 786, w: 66, h: 66, code: "D-04", variant: "plan-circle", fa: "بازشو", en: "Bay" },
+      { id: "m-d12", x: 1473, y: 436, w: 66, h: 66, code: "D-12", variant: "plan-circle", fa: "بازشو", en: "Bay" },
 
       // Top AC split units (covering faint original Persian inside CAD rectangles)
       { id: "m-ac1", x: 430, y: 179, w: 118, h: 30, variant: "plan-pill", fa: "اسپلیت ۲۴۰۰۰", en: "24k Split AC" },
@@ -764,6 +778,608 @@ const BILINGUAL_OVERLAYS: Record<string, DrawingOverlayConfig> = {
       { id: "m-v3", x: 1160, y: 181, w: 80, h: 24, variant: "plan-tag", fa: "دریچه ۲۲×۷۰", en: "22×70 Vent" },
       { id: "m-vb1", x: 780, y: 891, w: 84, h: 24, variant: "plan-tag", fa: "دریچه ۳۲×۱۰۰", en: "32×100 Vent" },
       { id: "m-vb2", x: 1048, y: 892, w: 84, h: 24, variant: "plan-tag", fa: "دریچه ۳۲×۱۰۰", en: "32×100 Vent" },
+    ],
+  },
+
+  // ── Auto Cheraghian Car Showroom (10 sheets with replaced Persian text) ──
+  // 1. A.05 — West Elevation (E-01)
+  [`${CHERAGHIAN_BASE}/elev-01-west.webp`]: {
+    width: 1600,
+    height: 986,
+    blocks: [
+      {
+        id: "ch-e1-title",
+        x: 340,
+        y: 906,
+        w: 920,
+        h: 64,
+        code: "E-01",
+        scale: "1:50",
+        variant: "cad-title",
+        fa: "نمای غربی — نمایشگاه اتومبیل چراغیان",
+        en: "West Elevation — Auto Cheraghian Showroom",
+        subFa: "تراز نمایشگاهی، پنل‌های پانچ ۸۶×۸۶ و ریب‌های افقی",
+        subEn: "Storefront glazing, 86×86 cm punched panels & horizontal ribs",
+      },
+      {
+        id: "ch-e1-bay1",
+        x: 660,
+        y: 822,
+        w: 192,
+        h: 26,
+        variant: "plan-pill",
+        fa: "ابعاد داخل به داخل ریل کرکره (۵۵۲)",
+        en: "Inside-to-inside shutter track (552 cm)",
+      },
+      {
+        id: "ch-e1-bay2",
+        x: 1152,
+        y: 822,
+        w: 192,
+        h: 26,
+        variant: "plan-pill",
+        fa: "ابعاد داخل به داخل ریل کرکره (۶۰۸)",
+        en: "Inside-to-inside shutter track (608 cm)",
+      },
+    ],
+  },
+
+  // 2. A.06 — Northwest & North Elevations (E-02 & E-04)
+  [`${CHERAGHIAN_BASE}/elev-02-north-nw.webp`]: {
+    width: 1600,
+    height: 971,
+    blocks: [
+      {
+        id: "ch-e2-title",
+        x: 64,
+        y: 904,
+        w: 500,
+        h: 58,
+        code: "E-02",
+        scale: "1:50",
+        variant: "cad-title",
+        fa: "نمای شمال غربی",
+        en: "Northwest Elevation",
+      },
+      {
+        id: "ch-e4-title",
+        x: 690,
+        y: 904,
+        w: 760,
+        h: 58,
+        code: "E-04",
+        scale: "1:50",
+        variant: "cad-title",
+        fa: "نمای شمالی — پنل‌های پانچ و ریب‌ها",
+        en: "North Elevation — Punched Panels & Ribs",
+      },
+      {
+        id: "ch-e2-bay",
+        x: 204,
+        y: 814,
+        w: 206,
+        h: 26,
+        variant: "plan-pill",
+        fa: "محدوده داخل به داخل ریل کرکره (۳۳۱)",
+        en: "Shutter track clear width (331 cm)",
+      },
+      {
+        id: "ch-e4-bay",
+        x: 848,
+        y: 808,
+        w: 210,
+        h: 26,
+        variant: "plan-pill",
+        fa: "محدوده داخل به داخل ریل کرکره (۳۵۲)",
+        en: "Shutter track clear width (352 cm)",
+      },
+      {
+        id: "ch-e4-d07",
+        x: 988,
+        y: 390,
+        w: 94,
+        h: 48,
+        code: "D-07",
+        variant: "badge",
+        align: "center",
+        fa: "D-07 · جزئیات نماسازی",
+        en: "D-07 · Cladding",
+      },
+    ],
+  },
+
+  // 3. S.01 & D-01 — Building Section (1:30) + Rail Gap Detail (1:7)
+  [`${CHERAGHIAN_BASE}/section-01-building.webp`]: {
+    width: 1600,
+    height: 1124,
+    blocks: [
+      {
+        id: "ch-d1-title",
+        x: 80,
+        y: 742,
+        w: 700,
+        h: 48,
+        code: "D-01",
+        scale: "1:7",
+        variant: "cad-title",
+        fa: "جزئیات فاصله ریل کرکره",
+        en: "Roller-Shutter Rail Gap Detail",
+      },
+      {
+        id: "ch-d1-col",
+        x: 492,
+        y: 237,
+        w: 128,
+        h: 24,
+        variant: "badge",
+        align: "center",
+        fa: "محدوده ستون فلزی",
+        en: "Steel column zone",
+      },
+      {
+        id: "ch-d1-c1",
+        x: 64,
+        y: 274,
+        w: 232,
+        h: 28,
+        variant: "callout-end",
+        fa: "نمای سنگ مشکی کنار پنجره",
+        en: "Black stone window jamb",
+      },
+      {
+        id: "ch-d1-c2",
+        x: 116,
+        y: 336,
+        w: 186,
+        h: 26,
+        variant: "callout-end",
+        fa: "نمای بیرونی ستون",
+        en: "Exterior column face",
+      },
+      {
+        id: "ch-d1-c3",
+        x: 148,
+        y: 400,
+        w: 146,
+        h: 24,
+        variant: "callout-end",
+        fa: "ریل کرکره",
+        en: "Shutter rail",
+      },
+      {
+        id: "ch-d1-c4",
+        x: 92,
+        y: 432,
+        w: 222,
+        h: 52,
+        variant: "callout-end",
+        fa: "پایان نازک‌کاری بتن اکسپوز",
+        en: "Exposed concrete finish line",
+      },
+      {
+        id: "ch-d1-c5",
+        x: 78,
+        y: 492,
+        w: 196,
+        h: 26,
+        variant: "callout-end",
+        fa: "فریم ۶۰×۲۰ تمام‌شده پنجره",
+        en: "Finished 60×20 window frame",
+      },
+      {
+        id: "ch-d1-c6",
+        x: 84,
+        y: 542,
+        w: 202,
+        h: 26,
+        variant: "callout-end",
+        fa: "سنگ مشکی ۴ سانتی پله",
+        en: "4 cm black stone threshold",
+      },
+      {
+        id: "ch-d1-c7",
+        x: 110,
+        y: 616,
+        w: 196,
+        h: 26,
+        variant: "callout-end",
+        fa: "سنگ زیر پله طوسی",
+        en: "Grey stone riser",
+      },
+      {
+        id: "ch-d1-street",
+        x: 76,
+        y: 694,
+        w: 174,
+        h: 34,
+        variant: "badge",
+        align: "center",
+        fa: "محدوده خیابان",
+        en: "Street Side",
+      },
+      {
+        id: "ch-d1-inside",
+        x: 632,
+        y: 548,
+        w: 168,
+        h: 34,
+        variant: "badge",
+        align: "center",
+        fa: "محدوده داخلی",
+        en: "Interior Side",
+      },
+      // Right S-01 Building Section
+      {
+        id: "ch-s1-title",
+        x: 1018,
+        y: 1062,
+        w: 520,
+        h: 52,
+        code: "S-01",
+        scale: "1:30",
+        variant: "cad-title",
+        fa: "برش ساختمان",
+        en: "Building Section",
+      },
+      {
+        id: "ch-s1-subframe",
+        x: 1044,
+        y: 426,
+        w: 184,
+        h: 28,
+        variant: "plan-tag",
+        fa: "محدوده فریم زیرکار پنجره",
+        en: "Window sub-frame zone",
+      },
+      {
+        id: "ch-s1-d2",
+        x: 1332,
+        y: 552,
+        w: 120,
+        h: 52,
+        variant: "plan-pill",
+        fa: "D-02 · ارتفاع موتور",
+        en: "D-02 · Motor Height",
+      },
+      {
+        id: "ch-s1-frame",
+        x: 1086,
+        y: 772,
+        w: 146,
+        h: 26,
+        variant: "plan-tag",
+        fa: "فریم اصلی پنجره",
+        en: "Main window frame",
+      },
+      {
+        id: "ch-s1-rail",
+        x: 1126,
+        y: 830,
+        w: 110,
+        h: 24,
+        variant: "plan-tag",
+        fa: "ریل کرکره",
+        en: "Shutter rail",
+      },
+      {
+        id: "ch-s1-step",
+        x: 1054,
+        y: 906,
+        w: 168,
+        h: 26,
+        variant: "plan-tag",
+        fa: "سنگ مشکی ۴ سانت پله",
+        en: "4 cm black stone step",
+      },
+      {
+        id: "ch-s1-d1",
+        x: 1332,
+        y: 800,
+        w: 120,
+        h: 52,
+        variant: "plan-pill",
+        fa: "D-01 · فاصله ریل",
+        en: "D-01 · Rail Gap",
+      },
+    ],
+  },
+
+  // 4. D-02 — Shutter Motor Height Detail (1:7)
+  [`${CHERAGHIAN_BASE}/det-01-motor-height.webp`]: {
+    width: 1200,
+    height: 1108,
+    blocks: [
+      {
+        id: "ch-d2-title",
+        x: 80,
+        y: 1036,
+        w: 1040,
+        h: 58,
+        code: "D-02",
+        scale: "1:7",
+        variant: "cad-title",
+        fa: "جزئیات ارتفاع موتور کرکره",
+        en: "Roller-Shutter Motor Height Detail",
+      },
+      {
+        id: "ch-d2-c1",
+        x: 120,
+        y: 528,
+        w: 226,
+        h: 32,
+        variant: "callout-end",
+        fa: "پنل پانچ فلزی",
+        en: "Punched metal panel",
+      },
+      {
+        id: "ch-d2-c2",
+        x: 80,
+        y: 586,
+        w: 266,
+        h: 32,
+        variant: "callout-end",
+        fa: "بتن اکسپوز ۴ سانت دودی",
+        en: "4 cm smoked exposed concrete",
+      },
+      {
+        id: "ch-d2-c3",
+        x: 120,
+        y: 642,
+        w: 226,
+        h: 32,
+        variant: "callout-end",
+        fa: "ملات ماسه‌سیمان",
+        en: "Sand-cement mortar",
+      },
+      {
+        id: "ch-d2-c4",
+        x: 120,
+        y: 692,
+        w: 226,
+        h: 32,
+        variant: "callout-end",
+        fa: "ریل ۴ سانتی کرکره",
+        en: "4 cm shutter rail",
+      },
+      {
+        id: "ch-d2-c5",
+        x: 140,
+        y: 736,
+        w: 206,
+        h: 30,
+        variant: "callout-end",
+        fa: "بلوک سفالی",
+        en: "Hollow clay block",
+      },
+      {
+        id: "ch-d2-c6",
+        x: 120,
+        y: 786,
+        w: 226,
+        h: 30,
+        variant: "callout-end",
+        fa: "فریم بالای پنجره",
+        en: "Window header frame",
+      },
+      {
+        id: "ch-d2-col",
+        x: 682,
+        y: 958,
+        w: 146,
+        h: 26,
+        variant: "badge",
+        align: "center",
+        fa: "محدوده ستون فلزی",
+        en: "Steel column zone",
+      },
+    ],
+  },
+
+  // 5. D-07 / A.09 — Facade Cladding & Punched Mesh Detail (1:20)
+  [`${CHERAGHIAN_BASE}/det-02-facade-cladding.webp`]: {
+    width: 1200,
+    height: 1290,
+    blocks: [
+      {
+        id: "ch-d7-title",
+        x: 80,
+        y: 1204,
+        w: 1040,
+        h: 64,
+        code: "D-07",
+        scale: "1:20",
+        variant: "cad-title",
+        fa: "جزئیات نماسازی — پنل پانچ و ریب‌های فولادی",
+        en: "Facade Cladding Detail — Punched Panels & Steel Ribs",
+      },
+      {
+        id: "ch-d7-c1",
+        x: 968,
+        y: 364,
+        w: 200,
+        h: 32,
+        variant: "callout",
+        fa: "قوطی فلزی ۴۰×۱۰۰ میلی‌متر",
+        en: "40×100 mm steel RHS tube",
+      },
+      {
+        id: "ch-d7-c2",
+        x: 974,
+        y: 786,
+        w: 206,
+        h: 32,
+        variant: "callout",
+        fa: "نمای بتن اکسپوز دودی",
+        en: "Smoked exposed concrete cladding",
+      },
+      {
+        id: "ch-d7-c3",
+        x: 24,
+        y: 964,
+        w: 176,
+        h: 32,
+        variant: "callout-end",
+        fa: "مشبک پانچ فلزی",
+        en: "CNC punched steel mesh",
+      },
+    ],
+  },
+
+  // 6. A.10 / IES-03 — 3D Microcement Steel Sub-Framing Chassis
+  [`${CHERAGHIAN_BASE}/det-03-steel-chassis.webp`]: {
+    width: 1600,
+    height: 980,
+    blocks: [
+      {
+        id: "ch-ies-left",
+        x: 190,
+        y: 886,
+        w: 760,
+        h: 62,
+        code: "A.10",
+        scale: "1:70",
+        variant: "cad-title",
+        fa: "اسکلت شاسی زیرکار نماسازی میکروسمنت",
+        en: "3D Steel Sub-Framing Chassis for Microcement Facade",
+      },
+      {
+        id: "ch-ies-right",
+        x: 1122,
+        y: 782,
+        w: 468,
+        h: 58,
+        code: "IES-03",
+        scale: "1:1",
+        variant: "cad-title",
+        fa: "جدول تقریبی پروفیل اسکلت نماسازی",
+        en: "Steel Subframe Profile Schedule",
+      },
+      {
+        id: "ch-ies-note",
+        x: 1134,
+        y: 718,
+        w: 458,
+        h: 44,
+        variant: "badge",
+        align: "center",
+        fa: "جمع کل تقریبی: ۴۰۰ متر پروفیل (۶۷ شاخه ۶ متری) · تأیید مهندس سازه الزامی است",
+        en: "Approx. total: 400 m steel profiles (~67 × 6 m bars) · Subject to structural engineer approval",
+      },
+      {
+        id: "ch-ies-h1",
+        x: 1142,
+        y: 48,
+        w: 222,
+        h: 44,
+        variant: "plan-pill",
+        fa: "شناسه  |  طول مورب/افقی  |  عمودی",
+        en: "ID  |  Diag / Horiz (m)  |  Vert (m)",
+      },
+      {
+        id: "ch-ies-h2",
+        x: 1372,
+        y: 48,
+        w: 222,
+        h: 44,
+        variant: "plan-pill",
+        fa: "شناسه  |  طول مورب/افقی  |  عمودی",
+        en: "ID  |  Diag / Horiz (m)  |  Vert (m)",
+      },
+    ],
+  },
+
+  // 7. CNC Laser-Cut Punched Panel (86 × 86 cm)
+  [`${CHERAGHIAN_BASE}/det-04-punch-panel.webp`]: {
+    width: 1100,
+    height: 1044,
+    blocks: [
+      {
+        id: "ch-punch-top",
+        x: 422,
+        y: 12,
+        w: 156,
+        h: 36,
+        variant: "badge",
+        align: "center",
+        fa: "۸۶ سانتی‌متر",
+        en: "86 cm",
+      },
+      {
+        id: "ch-punch-right",
+        x: 966,
+        y: 498,
+        w: 116,
+        h: 36,
+        rotate: 90,
+        variant: "badge",
+        align: "center",
+        fa: "۸۶ سانتی‌متر",
+        en: "86 cm",
+      },
+    ],
+  },
+
+  // 8. A-01 — East Interior Wall Linear Lighting
+  [`${CHERAGHIAN_BASE}/int-01-east-wall-lighting.webp`]: {
+    width: 1600,
+    height: 655,
+    blocks: [
+      {
+        id: "ch-ew-note",
+        x: 160,
+        y: 339,
+        w: 186,
+        h: 26,
+        variant: "plan-pill",
+        fa: "لاینر خطی توکار 1209 سه لاین",
+        en: "Recessed 3-line LED channel (1209)",
+      },
+    ],
+  },
+
+  // 9. A-01 — Showroom Ceiling LED Lighting Plan
+  [`${CHERAGHIAN_BASE}/int-02-ceiling-lighting.webp`]: {
+    width: 1500,
+    height: 1012,
+    blocks: [
+      {
+        id: "ch-cl-tile",
+        x: 184,
+        y: 504,
+        w: 104,
+        h: 28,
+        variant: "plan-pill",
+        fa: "تایل ۶۰×۶۰",
+        en: "60×60 LED Tile",
+      },
+      {
+        id: "ch-cl-liner",
+        x: 146,
+        y: 566,
+        w: 150,
+        h: 26,
+        variant: "plan-pill",
+        fa: "لاینر خطی توکار 1212",
+        en: "Recessed LED 1212",
+      },
+    ],
+  },
+
+  // 10. A-01 — Terrace / Courtyard Gazebo Placement Plan
+  [`${CHERAGHIAN_BASE}/plan-03-gazebo-deck.webp`]: {
+    width: 1200,
+    height: 1453,
+    blocks: [
+      {
+        id: "ch-gz-deck",
+        x: 470,
+        y: 678,
+        w: 260,
+        h: 50,
+        variant: "plan-pill",
+        fa: "کف چوبی ۳۲ مترمربع",
+        en: "32 m² Wood Deck",
+      },
     ],
   },
 };
@@ -786,6 +1402,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
     top: `${(block.y / h) * 100}%`,
     width: `${(block.w / w) * 100}%`,
     height: `${(block.h / h) * 100}%`,
+    ...(block.rotate ? { transform: `rotate(${block.rotate}deg)`, transformOrigin: "center" } : {}),
   };
 
   if (block.variant === "watercolor-title") {
@@ -830,6 +1447,24 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
         >
           {fa ? block.subFa : block.subEn}
         </p>
+      </div>
+    );
+  }
+
+  if (block.variant === "watercolor-footer") {
+    return (
+      <div
+        key={block.id}
+        dir="ltr"
+        className="absolute flex items-center justify-center bg-[#dcdcdf] px-[0.4cqw] text-center"
+        style={style}
+      >
+        <span
+          className="font-medium leading-none tracking-[0.01em] text-[#554742] whitespace-nowrap"
+          style={{ fontSize: "0.49cqw" }}
+        >
+          {fa ? block.fa : block.en}
+        </span>
       </div>
     );
   }
@@ -952,7 +1587,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
     return (
       <div
         key={block.id}
-        className={`absolute flex items-center bg-white/90 px-[0.25cqw] ${
+        className={`absolute flex items-center bg-white px-[0.25cqw] ${
           isEnd ? "justify-end text-right" : "justify-start text-left"
         }`}
         style={style}
@@ -971,7 +1606,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
     return (
       <div
         key={block.id}
-        className={`absolute flex items-center bg-white/92 px-[0.2cqw] ${
+        className={`absolute flex items-center bg-white px-[0.2cqw] ${
           block.align === "end"
             ? "justify-end text-right"
             : block.align === "start"
@@ -994,7 +1629,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
     return (
       <div
         key={block.id}
-        className="absolute flex flex-col items-center justify-center rounded-full border border-[#b7855f] bg-white text-center shadow-[0_0_0_1px_white]"
+        className="absolute flex flex-col items-center justify-center rounded-full border border-[#b7855f] bg-white text-center shadow-[0_0_0_1.5px_white]"
         style={style}
       >
         <span
@@ -1019,7 +1654,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
     return (
       <div
         key={block.id}
-        className="absolute flex items-center justify-center border border-[#b76450]/75 bg-white/96 px-[0.3cqw] text-center"
+        className="absolute flex items-center justify-center border border-[#b76450]/80 bg-white px-[0.3cqw] text-center"
         style={style}
       >
         <span
@@ -1036,7 +1671,7 @@ function renderBlock(block: TextBlockSpec, fa: boolean, w: number, h: number) {
   return (
     <div
       key={block.id}
-      className="absolute flex items-center justify-center border border-[#c88c66]/70 bg-white/96 px-[0.2cqw] text-center"
+      className="absolute flex items-center justify-center border border-[#c88c66]/80 bg-white px-[0.2cqw] text-center"
       style={style}
     >
       <span
